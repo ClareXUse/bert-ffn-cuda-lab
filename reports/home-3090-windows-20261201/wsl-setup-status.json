@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-01T14:25:54.1148897+08:00",
+  "reboot_requested": false,
+  "features": [
+    {
+      "restart_needed": true,
+      "name": "VirtualMachinePlatform",
+      "state": "Enabled"
+    },
+    {
+      "restart_needed": true,
+      "name": "Microsoft-Windows-Subsystem-Linux",
+      "state": "Enabled"
+    }
+  ],
+  "errors": [],
+  "wsl_package_exit": 0,
+  "ubuntu_install_exit": 0,
+  "finished": "2026-12-01T14:39:23.6715493+08:00",
+  "wsl_version": "3.0.5.0",
+  "kernel_version": "6.18.58.1-1",
+  "distribution_registered": false,
+  "default_wsl_version": 2,
+  "virtualization_firmware_enabled": true,
+  "state": "reboot_required_before_Ubuntu_setup",
+  "note": "No reboot performed. Installer exit 0 does not mean Ubuntu registered; wsl --list --verbose reports no distributions."
+}

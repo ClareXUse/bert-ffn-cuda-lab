@@ -1,0 +1,32 @@
+{
+  "python": "3.10.9 | packaged by Anaconda, Inc. | (main, Mar  1 2023, 18:18:15) [MSC v.1916 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "packages": {
+    "torch": "2.5.1+cu121",
+    "transformers": "4.44.2",
+    "safetensors": "0.4.5"
+  },
+  "nvidia_smi": {
+    "returncode": 0,
+    "stdout": "NVIDIA GeForce RTX 3090, 596.49, 24576 MiB"
+  },
+  "gpu_runtime_state": {
+    "returncode": 0,
+    "stdout": "pstate, power.draw [W], power.limit [W], temperature.gpu, utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz]\nP0, 127.05 W, 350.00 W, 53, 8 %, 1695 MHz, 9751 MHz"
+  },
+  "nvcc": {
+    "returncode": 0,
+    "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2023 NVIDIA Corporation\nBuilt on Tue_Jun_13_19:42:34_Pacific_Daylight_Time_2023\nCuda compilation tools, release 12.2, V12.2.91\nBuild cuda_12.2.r12.2/compiler.32965470_0"
+  },
+  "torch_cuda_build": "12.1",
+  "cuda_available": true,
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 3090",
+      "capability": [
+        8,
+        6
+      ]
+    }
+  ]
+}

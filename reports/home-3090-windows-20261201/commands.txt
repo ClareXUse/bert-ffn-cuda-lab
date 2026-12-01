@@ -1,0 +1,18 @@
+# Run from repository root with .venv/Scripts/python.exe (PowerShell).
+python scripts/environment.py --out results/home-3090-20261201/environment.json
+python coursework/工具/lab.py bench build/bench.exe base results/home-3090-20261201/cpu-base1.csv
+python coursework/工具/lab.py bench build/bench.exe base results/home-3090-20261201/cpu-base2.csv
+python scripts/summarize_coursework.py results/home-3090-20261201/cpu-base1.csv results/home-3090-20261201/cpu-base2.csv --out results/home-3090-20261201/cpu-summary.csv
+python scripts/benchmark.py --model models/bert-base-uncased --local-files-only --require-gpu-name 3090 --dtype float32 --batches 1 --lengths 32 --scopes ffn --warmup 5 --samples 10 --rounds 1 --out results/home-3090-20261201/smoke
+python scripts/summarize.py results/home-3090-20261201/smoke/raw.csv --out results/home-3090-20261201/smoke/summary.csv
+python scripts/validate_run.py results/home-3090-20261201/smoke
+python scripts/check_run.py results/home-3090-20261201/smoke
+python scripts/benchmark.py --model models/bert-base-uncased --local-files-only --require-gpu-name 3090 --dtype float32 --batches 1 8 --lengths 32 128 512 --scopes ffn encoder --warmup 10 --samples 50 --rounds 2 --out results/home-3090-20261201/fp32
+python scripts/summarize.py results/home-3090-20261201/fp32/raw.csv --out results/home-3090-20261201/fp32/summary.csv
+python scripts/validate_run.py results/home-3090-20261201/fp32
+python scripts/check_run.py results/home-3090-20261201/fp32
+python scripts/benchmark.py --model models/bert-base-uncased --local-files-only --require-gpu-name 3090 --dtype float16 --batches 1 8 --lengths 32 128 512 --scopes ffn encoder --warmup 10 --samples 50 --rounds 2 --out results/home-3090-20261201/fp16
+python scripts/summarize.py results/home-3090-20261201/fp16/raw.csv --out results/home-3090-20261201/fp16/summary.csv
+python scripts/validate_run.py results/home-3090-20261201/fp16
+python scripts/check_run.py results/home-3090-20261201/fp16
+python scripts/benchmark.py --model models/bert-base-uncased --local-files-only --require-gpu-name 3090 --dtype float32 --batches 1 --lengths 128 --scopes ffn encoder --warmup 10 --samples 10 --rounds 1 --profile --out results/home-3090-20261201/profile-native
