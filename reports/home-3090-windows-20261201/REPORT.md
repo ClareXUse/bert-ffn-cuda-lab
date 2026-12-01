@@ -28,7 +28,7 @@
 
 Windows 环境为 Python 3.10.9 / PyTorch 2.5.1+cu121 / Transformers 4.44.2。PyTorch 大包下载超时后，通过独立复制既有同版本运行库建立环境，10813 个文件通过 RECORD 哈希验证；未修改原环境、未使用共享包路径或硬链接。见 torch-install-provenance.json 与 requirements-observed.txt。
 
-另一端 4070 使用 WSL/Python 3.12/PyTorch 2.7.1+cu126/Transformers 4.57.6，因此当前数据不用于计算 3090 对 4070 的硬件性能比。后续 WSL 复测需对齐依赖版本。
+RTX 4070 Laptop 的实验使用 WSL/Python 3.12/PyTorch 2.7.1+cu126/Transformers 4.57.6，与本次 Windows 环境不同，因此两组结果不用于计算硬件性能比。后续 RTX 3090 WSL 实验已对齐核心依赖，结果另行记录。
 
 
 ## Windows profiling 的限制

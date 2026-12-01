@@ -1,6 +1,6 @@
 # BERT-base 前馈网络 CUDA 优化实验
 
-导师确认的范围：公开 BERT-base、编码器前馈网络推理性能、真实 PyTorch Profiler 分析；GPU 使用个人 RTX 3090。
+本项目使用 RTX 3090，研究公开 BERT-base 编码器中前馈网络的推理性能，并用 PyTorch Profiler 分析 GPU 执行情况。
 
 目前已完成 CPU 基线，以及 RTX 4070 Laptop、RTX 3090 的 BERT 推理基线和 CUDA profiling。3090 的小配置分析显示，GEMM 占单层 FFN kernel 累计时间约 90.7%。下一阶段实现并验证融合候选，目前还没有自定义算子的性能结果。
 
@@ -14,7 +14,7 @@
 
 ## 环境
 
-推荐RTX 3090 设备使用现有 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：
+RTX 3090 实验使用 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：
 
 - https://pytorch.org/get-started/locally/
 - https://docs.nvidia.com/cuda/wsl-user-guide/index.html
@@ -41,7 +41,7 @@ python scripts/check_run.py results/baseline-01
 python scripts/benchmark.py --batches 1 --lengths 128 --samples 10 --rounds 1 --profile --out results/profile-01
 ```
 
-RTX 3090 验收命令可加 `--require-gpu-name 3090`，避免把其他设备结果当作 3090。环境支持 FP32/FP16，不需要安装视觉或音频包。原课程 CPU CSV 可用 `scripts/summarize_coursework.py base1.csv base2.csv --out summary.csv` 汇总，该脚本单独保留微秒单位并检查每场景 50 个不同 trial。
+运行命令可加 `--require-gpu-name 3090`，避免把其他设备结果当作 3090。环境支持 FP32/FP16，不需要安装视觉或音频包。原课程 CPU CSV 可用 `scripts/summarize_coursework.py base1.csv base2.csv --out summary.csv` 汇总，该脚本单独保留微秒单位并检查每场景 50 个不同 trial。
 
 默认覆盖 batch 1/8、序列长度 32/128/512、单层 FFN/完整编码器，FP32；FP16 用独立目录加 `--dtype float16`。首次需要下载公开权重；支持 `--model /本地模型目录 --local-files-only`。默认禁止远程自定义代码。
 
@@ -64,4 +64,4 @@ CPU 与 BERT 基线已经完成，后续工作如下：
 
 ## 数据与复现
 
-原始大 trace、权重和环境目录不入 Git。导师需要的经复核小型 CSV、摘要和报告可放 `reports/`，注明源码 commit、模型 revision、GPU、驱动、依赖、命令、计时范围和实验条件。RTX 3090 设备的部署和排障记录保存在独立的私有协作仓库。
+原始大 trace、权重和环境目录不入 Git。导师需要的经复核小型 CSV、摘要和报告可放 `reports/`，注明源码 commit、模型 revision、GPU、驱动、依赖、命令、计时范围和实验条件。部署和排障记录保存在独立的私有协作仓库。

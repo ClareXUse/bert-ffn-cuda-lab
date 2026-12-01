@@ -4,7 +4,7 @@ Windows 原生 CUDA Event 基线与 WSL/Linux 基线应分开记录，不能合�
 
 ## 已定位的 profiler 限制
 
-PyTorch 2.5.1 官方 [Dependencies.cmake](https://github.com/pytorch/pytorch/blob/v2.5.1/cmake/Dependencies.cmake#L1434-L1439) 在 MSVC 构建时设置 `LIBKINETO_NOCUPTI=ON`。本机短矩阵乘法探针成功执行 CUDA，但导出的 Chrome trace 只有 CPU 事件，CUDA kernel 数为 0。
+PyTorch 2.5.1 官方 [Dependencies.cmake](https://github.com/pytorch/pytorch/blob/v2.5.1/cmake/Dependencies.cmake#L1434-L1439) 在 MSVC 构建时设置 `LIBKINETO_NOCUPTI=ON`。RTX 3090 上的短矩阵乘法探针成功执行 CUDA，但导出的 Chrome trace 只有 CPU 事件，CUDA kernel 数为 0。
 
 因此不能用 CUDA 可用、CUDA Event 非零或 profiler 表中的时间替代 CUDA trace 验收。`benchmark.py --profile` 的 kernel 检查必须保留；失败目录与 metadata 也必须保留。Windows 上仍可先完成真实预训练 BERT 的非 profiler 基线。
 

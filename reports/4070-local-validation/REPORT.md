@@ -1,4 +1,4 @@
-# BERT-base：4070 Laptop 本机验证
+# BERT-base：RTX 4070 Laptop 基线验证
 
 ## 实验设置
 
@@ -6,7 +6,7 @@
 
 FP32/FP16 分别覆盖 batch 1/8、sequence 32/128/512、单层真实 FFN/完整编码器；每组两轮各 50 次，共 2400 条实际 GPU 采样。eval/inference_mode，attention=eager，FP32 禁用 TF32；固定种子合成 token，不含分词、H2D、pooler 或任务 head。两个 dtype 的重复前向最大绝对差均为 0，这只证明重复稳定性，不是 FP16 与 FP32 等价性验证。
 
-原始 CSV、汇总和对应源码 commit/环境条件见 `fp32/`、`fp16/`。模型缓存绝对路径在发布的 metadata 中替换为占位符，其他测量字段未改动。大 trace 留在本机 `results/4070-profile-02/`，此处提供哈希清单和小型摘要。
+原始 CSV、汇总和对应源码 commit/环境条件见 `fp32/`、`fp16/`。模型缓存绝对路径在发布的 metadata 中替换为占位符，其他测量字段未改动。大 trace 保存在执行机器的 `results/4070-profile-02/`，此处提供哈希清单和小型摘要。
 
 ## FFN 时间构成
 
