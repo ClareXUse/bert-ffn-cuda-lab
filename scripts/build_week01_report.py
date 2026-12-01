@@ -61,7 +61,9 @@ def main():
                ROOT/'reports/home-3090-wsl-20261201/fp32/summary.csv',
                ROOT/'reports/home-3090-wsl-20261201/fp16/summary.csv',
                profile/'encoder-ffn-attribution.json',profile/'ffn-float32-b1-s128.kernels.json']
-    manifest = [{'file':p.relative_to(ROOT).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sources]
+    # Git publishes these text records with LF even when an older checkout has CRLF.
+    manifest = [{'file':p.relative_to(ROOT).as_posix(),'sha256':hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
+                 'text_newlines':'LF'} for p in sources]
     (OUT/'report-data-sources.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print('Generated output/pdf/week01-report.tex from experiment CSV/JSON.')
 
