@@ -50,3 +50,5 @@ Windows 环境为 Python 3.10.9 / PyTorch 2.5.1+cu121 / Transformers 4.44.2。Py
 ## 复现与验收命令
 
 见 commands.txt；GPU 数据通过 scripts/validate_run.py 和 scripts/check_run.py，CPU 数据通过 scripts/summarize_coursework.py。原始 profiler 失败记录不属于通过验收的 baseline。当前未实现自定义 CUDA kernel，不报告优化加速倍数。
+
+发布文本统一为 LF 换行；测量数值未改动，原始运行目录仍保留本机文件。artifact-manifest.json 校验的是发布版本的字节。
