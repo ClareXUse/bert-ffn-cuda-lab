@@ -76,7 +76,9 @@ def run(args):
                 "model_config": model.config.to_dict(), "environment": collect(),
                 "timing": "CUDA event stream elapsed (may include host submission gaps) + synchronized wall time; no profiler during samples",
                 "input": "fixed-seed synthetic token IDs, full valid attention mask; FFN captures actual model activations",
-                "tf32": False, "correctness": "repeat stability only; candidate equivalence is not implemented"}
+                "tf32": False,
+                "fp16_reduced_precision_reduction": torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction,
+                "correctness": "repeat stability only; candidate equivalence is not implemented"}
 
     def save_meta():
         (args.out / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -163,6 +165,8 @@ def run(args):
                         del output
                     del hidden, ids, mask
         metadata["status"] = "completed"
+        metadata["finished_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        metadata["environment_end"] = collect()
     except Exception as exc:
         metadata["status"] = "failed"
         metadata["error_type"] = type(exc).__name__

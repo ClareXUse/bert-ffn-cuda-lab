@@ -37,6 +37,8 @@ python scripts/summarize.py results/baseline-01/raw.csv --out results/baseline-0
 python scripts/benchmark.py --batches 1 --lengths 128 --samples 10 --rounds 1 --profile --out results/profile-01
 ```
 
+家中验收命令可加 `--require-gpu-name 3090`，避免把其他设备结果当作 3090。环境支持 FP32/FP16，不需要安装视觉或音频包。原课程 CPU CSV 可用 `scripts/summarize_coursework.py base1.csv base2.csv --out summary.csv` 汇总，该脚本单独保留微秒单位并检查每场景 50 个不同 trial。
+
 默认覆盖 batch 1/8、序列长度 32/128/512、单层 FFN/完整编码器，FP32；FP16 用独立目录加 `--dtype float16`。首次需要下载公开权重；支持 `--model /本地模型目录 --local-files-only`。默认禁止远程自定义代码。
 
 输出：`raw.csv`（GPU CUDA Event 时间与同步墙钟时间分别保存）、`metadata.json`、可选 Chrome trace 与 profiler 表。完整编码器不含任务 head、分词、H2D 和模型加载；输入是固定种子的合成 token，不能将结果称为业务数据集效果。FFN 输入通过真实模型指定层的前置 hook 捕获，保留该层注意力后的实际激活和残差，非任意随机隐藏张量。

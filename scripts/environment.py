@@ -25,6 +25,7 @@ def collect():
         except importlib.metadata.PackageNotFoundError:
             data["packages"][package] = None
     data["nvidia_smi"] = command(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"])
+    data["gpu_runtime_state"] = command(["nvidia-smi", "--query-gpu=pstate,power.draw,power.limit,temperature.gpu,utilization.gpu,clocks.sm,clocks.mem", "--format=csv"])
     data["nvcc"] = command(["nvcc", "--version"]) if shutil.which("nvcc") else {"available": False}
     if data["packages"]["torch"]:
         import torch
