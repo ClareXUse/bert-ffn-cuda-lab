@@ -43,7 +43,8 @@ def build_tex():
                 body.append(r'\midrule')
                 continue
             if not in_table:
-                body.append(r'\begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{llrrr}\toprule')
+                columns = 'll'+'r'*(len(cells)-2)
+                body.append(r'\begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{'+columns+r'}\toprule')
                 in_table = True
             body.append(' & '.join(latex(c) for c in cells)+r' \\')
             continue
