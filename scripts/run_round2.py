@@ -1,5 +1,6 @@
 """Sequential, randomized fresh-process experiments. Never overwrites a run."""
 import argparse
+import csv
 import json
 import os
 from pathlib import Path
@@ -30,8 +31,10 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--skip-profile',action='store_true')
     p.add_argument('--skip-precision',action='store_true')
+    p.add_argument('--idle-threshold',type=float,default=20.)
+    p.add_argument('--allow-busy',action='store_true',help='Explicitly label this as a background-load diagnostic')
     a=p.parse_args()
-    if min([a.repeats,a.samples]+a.warmups)<1:p.error('Positive counts required')
+    if min([a.repeats,a.samples]+a.warmups)<1 or not 0<=a.idle_threshold<=100:p.error('Invalid counts or idle threshold')
     if len(set(a.cases))!=len(a.cases) or len(set(a.warmups))!=len(a.warmups):p.error('No duplicate cases or warmups')
     if a.out.exists() and any(a.out.iterdir()):p.error('Choose a new run directory')
     a.out.mkdir(parents=True,exist_ok=True)
@@ -49,9 +52,30 @@ def main():
     for i,job in enumerate(jobs):job['directory']=f'{i:03d}-{job["case"]}-{job["mode"]}-w{job["warmup"]}-p{job["repetition"]}'
     plan={'status':'running','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
           'gpu_requirement':a.require_gpu_name,'samples':a.samples,'repeats':a.repeats,'seed':2026,'jobs':jobs,
+          'allow_busy':a.allow_busy,'idle_threshold_percent':a.idle_threshold,
           'started_unix':time.time(),'note':'Each job is a new process; jobs run serially. Profile/correctness are separate.'}
     def save():
         (a.out/'plan.json').write_text(json.dumps(plan,indent=2)+'\n',encoding='utf-8')
+    save()
+    observations=[]
+    try:
+        for _ in range(3):
+            result=subprocess.run(['nvidia-smi','-i','0','--query-gpu=name,utilization.gpu,memory.used',
+                                   '--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=15,check=True)
+            name,util,memory=next(csv.reader(result.stdout.splitlines(),skipinitialspace=True))
+            if a.require_gpu_name.lower() not in name.lower():raise ValueError('Unexpected GPU')
+            observations.append({'unix':time.time(),'gpu':name,'utilization_percent':float(util),
+                                 'memory_used_mib':float(memory)})
+            time.sleep(1)
+    except (OSError,subprocess.SubprocessError,ValueError,StopIteration) as exc:
+        plan.update(status='not_started_preflight_unavailable',preflight=observations,preflight_error=str(exc))
+        save()
+        raise SystemExit('Preflight unavailable; no GPU experiment launched. See plan.json.')
+    plan['preflight']=observations
+    if max(x['utilization_percent'] for x in observations)>a.idle_threshold and not a.allow_busy:
+        plan['status']='not_started_gpu_busy'
+        save()
+        raise SystemExit('GPU busy; no experiment launched. Preserve this run directory and retry later with a new run ID.')
     save()
     telemetry=None
     try:

@@ -52,6 +52,7 @@ def run(a):
           'environment_before':collect(),'started_unix':time.time(),
           'timer':'CUDA event stream interval and synchronized wall; profiler excluded',
           'precision_tolerance_note':'Exploratory elementwise tolerance, not NLP task accuracy or candidate acceptance.'}
+    meta['torch_threads']={'intraop':torch.get_num_threads(),'interop':torch.get_num_interop_threads()}
 
     def save():
         (a.out/'metadata.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -147,6 +148,7 @@ def run(a):
                     start=torch.cuda.Event(enable_timing=True)
                     end=torch.cuda.Event(enable_timing=True)
                     checks=[]
+                    meta['measurement_started_unix']=time.time()
                     with (a.out/'raw.csv').open('w',newline='',encoding='utf-8') as f:
                         writer=csv.DictWriter(f,fieldnames=['trial','gpu_ms','wall_ms'])
                         writer.writeheader()
@@ -167,6 +169,7 @@ def run(a):
                                 checks.append({'trial':trial,'finite':finite,'repeat_max_abs':err})
                                 torch.testing.assert_close(output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,
                                                            atol=1e-5 if dtype==torch.float32 else 1e-3)
+                    meta['measurement_finished_unix']=time.time()
                     meta['checked_trials']=checks
                     meta['correctness_note']='Three selected outputs checked outside timing; not every timed output.'
         meta['status']='completed'
