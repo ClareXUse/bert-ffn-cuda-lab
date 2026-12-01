@@ -1,0 +1,6 @@
+[
+ {"id":"single","outputs":["y"],"nodes":[["t","Add","x","b"],["y","Relu","t"]]},
+ {"id":"branch","outputs":["y","z"],"nodes":[["t","Add","x","b"],["y","Relu","t"],["z","Add","t","b"]]},
+ {"id":"visible","outputs":["y","t"],"nodes":[["t","Add","x","b"],["y","Relu","t"]]},
+ {"id":"reverse","outputs":["y"],"nodes":[["t","Relu","x"],["y","Add","t","b"]]}
+]

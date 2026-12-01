@@ -1,0 +1,15 @@
+kind,input,expected
+e4m3fn_byte_hex,00,0
+e4m3fn_byte_hex,01,0.001953125
+e4m3fn_byte_hex,38,1
+e4m3fn_byte_hex,B8,-1
+e4m3fn_byte_hex,7E,448
+e4m3fn_byte_hex,7F,NaN
+fp8_round_even,1.0625,1
+fp8_round_even,1.1875,1.25
+fp8_saturate,512,448
+graph_fusions,single,1
+graph_fusions,branch,0
+graph_fusions,visible,0
+graph_fusions,reverse,0
+shard_sizes_3,7,3|2|2
