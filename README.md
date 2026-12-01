@@ -2,7 +2,9 @@
 
 导师确认的范围：公开 BERT-base、编码器前馈网络推理性能、真实 PyTorch Profiler 分析；GPU 使用个人 RTX 3090。
 
-当前交付为 **基线与 profiling 工程**。自定义 CUDA kernel、模型替换和优化收益尚未实现或验证；结果必须来自目标机器实际运行。
+当前交付为 **基线与 profiling 工程及本机实测报告**。本机 4070 Laptop 的 FP32/FP16 基线和 CUDA profiler 已运行，家中 3090 尚待复测。自定义 CUDA kernel、模型替换和优化收益尚未实现或验证。
+
+已完成报告：[原课程第一周 CPU 基线](reports/week01-cpu-8945hs-wsl/REPORT.md)、[BERT 4070 本机验证](reports/4070-local-validation/REPORT.md)。
 
 ## 实验对象
 
@@ -35,6 +37,7 @@ python scripts/benchmark.py --batches 1 --lengths 32 --warmup 5 --samples 10 --r
 python scripts/benchmark.py --out results/baseline-01
 python scripts/summarize.py results/baseline-01/raw.csv --out results/baseline-01/summary.csv
 python scripts/validate_run.py results/baseline-01
+python scripts/check_run.py results/baseline-01
 python scripts/benchmark.py --batches 1 --lengths 128 --samples 10 --rounds 1 --profile --out results/profile-01
 ```
 
