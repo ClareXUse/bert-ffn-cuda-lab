@@ -28,13 +28,9 @@ PyTorch 2.5.1 官方 [Dependencies.cmake](https://github.com/pytorch/pytorch/blo
 
 FP16 使用独立目录并加 `--dtype float16`。输出目录不为空时必须另取 run_id，不覆盖先前证据。
 
-## WSL 后续验收
+## WSL 复现
 
-2026-12-01 更新：用户已手动重启；Ubuntu 26.04.1 与独立 Linux 环境已就绪，3090 真实 CUDA profiling 和 Linux 完整基线均通过。结果见 [WSL 报告](../reports/home-3090-wsl-20261201/REPORT.md)。下文保留此前安装与继续条件的记录。
-
-用户已授权安装 WSL2/Ubuntu，但未授权重启。安装所需组件可以启用并等待重启；不得把“已下载包”或“组件已启用”写成“Ubuntu 已能启动”。[微软 WSL 安装说明](https://learn.microsoft.com/en-us/windows/wsl/install)。
-
-待系统具备启动条件后：
+2026-12-01，用户手动重启后已完成 Ubuntu 26.04.1 和独立 Linux 环境配置，3090 的 CUDA profiling 及完整基线均通过。结果见 [WSL 报告](../reports/home-3090-wsl-20261201/REPORT.md)。后续复现按以下步骤检查；安装方式参考 [微软 WSL 说明](https://learn.microsoft.com/en-us/windows/wsl/install)。涉及系统安装或重启时另行取得用户授权。
 
 1. 检查 `wsl --status` 和 `wsl -l -v`，确认 Ubuntu 使用 WSL2；在 Ubuntu 中验证 `nvidia-smi`，不另装 Linux 显示驱动。
 2. 在 Linux 文件系统创建单独 Python 环境；与已回报的 4070 环境对齐 Python 3.12、PyTorch 2.7.1+cu126、Transformers 4.57.6，并参考其依赖冻结文件。保留新的环境报告。Windows 2.5.1 结果只作为单独的平台基线，不用于推导两张卡的性能比。

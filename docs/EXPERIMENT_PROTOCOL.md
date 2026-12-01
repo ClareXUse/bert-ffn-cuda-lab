@@ -4,17 +4,17 @@
 
 - 公开预训练 `google-bert/bert-base-uncased`；revision 写入每次 metadata，使用相同权重比较。
 - 推理模式：`eval()` + `inference_mode()`，不含训练、梯度或任务 head。
-- 默认 eager attention；这不是声称它是最优 attention。与 SDPA 的结果分开记录，候选与基线保持同配置。
+- 默认 eager attention；与 SDPA 的结果分开记录，候选与基线保持同配置。
 - 输入使用固定种子合成 token、全有效 mask。此实验测模型计算，不测 tokenizer、CPU 数据处理或 H2D，也不报告 NLP 任务准确率。
 - FFN 取指定层 attention 输出作为残差输入，来源是真实 BERT 前向；输出包含两次 Linear、GELU、残差与 LayerNorm。
 
-## 三层证据
+## 比较范围
 
-1. 算子级：后续 CUDA Bias + GELU，与相同计算语义的 PyTorch 参考比较，包含尾块与 dtype 边界。
+1. 算子级：将选定的 CUDA 融合候选与相同语义的 PyTorch 参考比较，覆盖尾块和 dtype 边界。Bias+GELU 可用于基础练习，实际融合点依据 profiling 选择。
 2. FFN 级：真实权重的完整前馈模块；基线保留 PyTorch 的 Linear，不人为拆除原有 bias 融合。
 3. 编码器级：完整 12 层 BERT，不含 pooler。模块优化不保证整体有相同比例收益。
 
-当前脚本仅实现第 2/3 层原生基线。重复执行一致性不等于自定义算子正确性；后者在 CUDA 候选接入后独立验收。
+当前脚本覆盖 FFN 与编码器的原生基线，并检查重复执行一致性。CUDA 候选接入后，另测其与参考实现的输出误差。
 
 ## 计时与 profiling
 
