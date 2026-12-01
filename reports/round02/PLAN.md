@@ -33,6 +33,7 @@ RTX 3090 WSL 的 FP32 编码器在 B=1、S=512 时，两轮 P50 从 9.7823 ms �
 
 ```bash
 python scripts/run_round2.py --model models/bert-base-uncased --local-files-only --require-gpu-name 3090 --out results/3090-round02
+python scripts/analyze_round2.py results/3090-round02 --out results/3090-round02/analysis.json
 ```
 
 当前电脑使用 4070 时只能验证流程，使用单独目录并将设备要求设为 4070；报告不得与 3090 合并。发布小型 CSV、摘要、日志及环境记录；大型 trace 保留在执行机器并发布文件名、大小和哈希。
