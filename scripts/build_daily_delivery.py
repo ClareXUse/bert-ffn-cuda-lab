@@ -142,7 +142,7 @@ def main():
         'raw_sources':source_raw,'copied_files':origins},ensure_ascii=False,indent=2)+'\n').encode('utf-8')
     contents['README.md'] = '''# 12 月 1 日实验附件
 
-先看外部的两页日报。本附件仅保留 RTX 3090 第二轮相关代码与数据。
+先看外部的日报。本附件仅保留 RTX 3090 第二轮相关代码与数据。
 
 ## 数据
 
