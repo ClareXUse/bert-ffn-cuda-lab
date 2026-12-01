@@ -26,6 +26,19 @@ class FFNTraceTests(unittest.TestCase):
         self.assertEqual(result["ffn_kernel_us"], 4)
         self.assertEqual(result["layers"][0]["kernel_count"], 1)
 
+    def test_driver_launch_attributed_outside_cpu_range(self):
+        self.events[1].update(cat="cuda_driver", name="cuLaunchKernel")
+        result = self.check()
+        self.assertEqual(result["ffn_kernel_us"], 4)
+        self.assertEqual(result["layers"][0]["kernel_count"], 1)
+
+    def test_runtime_driver_collision_rejected(self):
+        driver = copy.deepcopy(self.events[1])
+        driver.update(cat="cuda_driver", name="cuLaunchKernel")
+        self.events.append(driver)
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            self.check()
+
     def test_non_ffn_kernel_only_in_denominator(self):
         launch = copy.deepcopy(self.events[1]); launch["ts"] = 30
         launch["args"]["correlation"] = 9

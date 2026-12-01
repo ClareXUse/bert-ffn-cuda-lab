@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "counts": {
+    "jobs": 55,
+    "timing_processes": 45,
+    "timing_samples": 9000,
+    "selected_output_checks": 135,
+    "precision_comparisons": 5,
+    "cuda_traces": 5,
+    "layer_attributions": 3
+  },
+  "source_commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+  "source_dirty_all_false": true,
+  "probe_sha256": "77d4227f6db14c01cc620630b4b36b3875689708c8178c3c4867e1269a8041ab",
+  "analysis_status": "completed",
+  "analysis_issues": [],
+  "checks": [
+    "all job exits and metadata",
+    "pinned source/script/model hashes",
+    "distinct contiguous trial IDs and 200 samples per process",
+    "all saved timing summaries recomputed from raw CSV",
+    "selected output check coverage and finite values",
+    "five precision comparisons passed",
+    "CPU and CUDA events; trace hashes, gaps and kernels recomputed",
+    "three encoder traces mapped to twelve FFN layers via CPU launches",
+    "fifteen groups with three processes each"
+  ],
+  "unit_tests_passed": 29,
+  "selected_output_max_abs": 0.0,
+  "unit_tests_before_run": 27,
+  "analysis_script_sha256": "064309c0fdd99de72d02a46f7650001e81e1f39d3ec960a77e388f8d77f3177c",
+  "analysis_note": "Post-run FFN attribution extended to CUDA driver launch events; timing probe and original measurement metadata unchanged."
+}

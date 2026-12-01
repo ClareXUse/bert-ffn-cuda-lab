@@ -20,7 +20,7 @@ def analyze(trace, expected_layers=12, repeats=3):
             layer = int(match[1])
             ranges.append((layer, e))
             calls[layer] += 1
-        if e.get("cat") == "cuda_runtime" and "correlation" in e.get("args", {}):
+        if e.get("cat") in {"cuda_runtime", "cuda_driver"} and "correlation" in e.get("args", {}):
             args = e["args"]
             launches[(args["correlation"], args.get("External id"))].append(e)
     if set(calls) != set(range(expected_layers)) or any(n != repeats for n in calls.values()):
@@ -57,7 +57,7 @@ def analyze(trace, expected_layers=12, repeats=3):
         raise ValueError("Missing CUDA kernels for FFN ranges")
     ffn_us = sum(totals.values())
     return {"units": "microseconds of CUDA kernel durations; not elapsed latency",
-            "attribution": "kernel correlation + External id -> CPU cuda_runtime launch -> same-thread FFN range",
+            "attribution": "kernel correlation + External id -> CPU CUDA runtime/driver launch -> same-thread FFN range",
             "limitations": "Kernel durations may overlap. Shares are of summed kernel durations, not encoder latency. One trace only.",
             "kernel_count": kernel_count, "total_kernel_us": total_us,
             "ffn_kernel_us": ffn_us, "ffn_share_of_kernel_sum": ffn_us / total_us,

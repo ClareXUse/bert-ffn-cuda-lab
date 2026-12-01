@@ -1,0 +1,311 @@
+{
+  "units": "microseconds of CUDA kernel durations; not elapsed latency",
+  "attribution": "kernel correlation + External id -> CPU CUDA runtime/driver launch -> same-thread FFN range",
+  "limitations": "Kernel durations may overlap. Shares are of summed kernel durations, not encoder latency. One trace only.",
+  "kernel_count": 639,
+  "total_kernel_us": 26333.239999999994,
+  "ffn_kernel_us": 10894.899000000001,
+  "ffn_share_of_kernel_sum": 0.41373180816337085,
+  "layers": [
+    {
+      "layer": 0,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 882.6809999999998,
+      "mean_kernel_us_per_call": 294.2269999999999,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 809.562
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 45.12
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.895
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 11.104
+        }
+      ]
+    },
+    {
+      "layer": 1,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 1116.217,
+      "mean_kernel_us_per_call": 372.07233333333335,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 1045.593
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 43.392
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.512
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.72
+        }
+      ]
+    },
+    {
+      "layer": 2,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 866.0099999999999,
+      "mean_kernel_us_per_call": 288.66999999999996,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 796.186
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 42.752
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.032
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 11.04
+        }
+      ]
+    },
+    {
+      "layer": 3,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 867.963,
+      "mean_kernel_us_per_call": 289.32099999999997,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 797.979
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 43.008
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.032
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.943999999999999
+        }
+      ]
+    },
+    {
+      "layer": 4,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 867.6760000000002,
+      "mean_kernel_us_per_call": 289.22533333333337,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 797.4359999999999
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 43.392
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 15.84
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 11.008000000000001
+        }
+      ]
+    },
+    {
+      "layer": 5,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 865.7209999999999,
+      "mean_kernel_us_per_call": 288.5736666666666,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 795.8969999999999
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 42.975
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 15.873000000000001
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.976
+        }
+      ]
+    },
+    {
+      "layer": 6,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 869.913,
+      "mean_kernel_us_per_call": 289.971,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 799.994
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 42.975
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.064
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.88
+        }
+      ]
+    },
+    {
+      "layer": 7,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 867.0000000000002,
+      "mean_kernel_us_per_call": 289.00000000000006,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 797.146
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 43.039
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.063000000000002
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.751999999999999
+        }
+      ]
+    },
+    {
+      "layer": 8,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 865.5640000000002,
+      "mean_kernel_us_per_call": 288.5213333333334,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 795.8980000000001
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 42.849000000000004
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 15.904
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.913
+        }
+      ]
+    },
+    {
+      "layer": 9,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 869.3679999999999,
+      "mean_kernel_us_per_call": 289.78933333333333,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 798.2330000000001
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 42.912
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 17.408
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 10.815
+        }
+      ]
+    },
+    {
+      "layer": 10,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 1088.3130000000003,
+      "mean_kernel_us_per_call": 362.77100000000013,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 1017.2089999999998
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 43.233
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.543
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 11.328
+        }
+      ]
+    },
+    {
+      "layer": 11,
+      "calls": 3,
+      "kernel_count": 15,
+      "total_kernel_us": 868.473,
+      "mean_kernel_us_per_call": 289.491,
+      "kernels": [
+        {
+          "name": "ampere_sgemm_128x64_tn",
+          "total_us": 797.787
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+          "total_us": 43.295
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+          "total_us": 16.255
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "total_us": 11.136
+        }
+      ]
+    }
+  ]
+}
