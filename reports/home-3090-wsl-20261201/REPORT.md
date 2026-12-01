@@ -4,7 +4,7 @@
 
 GPU profiling 环境阻塞已解除。Ubuntu 26.04.1/WSL2 内能够使用 RTX 3090 24GB，并输出真实 CPU/CUDA trace；Windows 原生基线和失败 trace 保留不动。
 
-- 运行源码：`2d52d5813ce86f6b9782c00c782ef14d2e2cd21e`；运行时工作树干净。
+- 运行源码：`2d52d5813ce86f6b9782c00c782ef14d2e2cd21e`；metadata 保留 `source_dirty=true`：运行目录存在未跟踪的 models/results 符号链接，分别复用固定权重与输出位置。benchmark 脚本 SHA256 与该 commit 一致，不把该标记改成 false，也不宣称当时工作树干净。
 - 模型 revision：`86b5e0934494bd15c9632b12f734a8a67f723594`；预训练 safetensors 的 SHA256 重新校验通过。
 - Python 3.12.16，PyTorch 2.7.1+cu126，Transformers 4.57.6；41 项依赖按 4070 冻结清单安装，uv pip check 通过。Ubuntu 和 Python 补丁版本等系统条件仍各自记录，不把环境称为完全相同。
 - FP32/FP16 各 1200 条采样：六形状 × FFN/encoder × 两轮各50。重复前向误差均为0，覆盖/唯一性/summary复算通过，跨时钟异常均为0。
