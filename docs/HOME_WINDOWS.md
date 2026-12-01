@@ -1,4 +1,4 @@
-# 家中 RTX 3090：Windows 基线与 WSL profiling
+# RTX 3090：Windows 基线与 WSL profiling
 
 Windows 原生 CUDA Event 基线与 WSL/Linux 基线应分开记录，不能合并成同一实验。桌面显示负载、WDDM 调度、CPU 提交间隙都会进入当前计时口径。
 

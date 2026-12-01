@@ -14,7 +14,7 @@
 
 ## 环境
 
-推荐家中机器使用现有 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：
+推荐RTX 3090 设备使用现有 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：
 
 - https://pytorch.org/get-started/locally/
 - https://docs.nvidia.com/cuda/wsl-user-guide/index.html
@@ -41,7 +41,7 @@ python scripts/check_run.py results/baseline-01
 python scripts/benchmark.py --batches 1 --lengths 128 --samples 10 --rounds 1 --profile --out results/profile-01
 ```
 
-家中验收命令可加 `--require-gpu-name 3090`，避免把其他设备结果当作 3090。环境支持 FP32/FP16，不需要安装视觉或音频包。原课程 CPU CSV 可用 `scripts/summarize_coursework.py base1.csv base2.csv --out summary.csv` 汇总，该脚本单独保留微秒单位并检查每场景 50 个不同 trial。
+RTX 3090 验收命令可加 `--require-gpu-name 3090`，避免把其他设备结果当作 3090。环境支持 FP32/FP16，不需要安装视觉或音频包。原课程 CPU CSV 可用 `scripts/summarize_coursework.py base1.csv base2.csv --out summary.csv` 汇总，该脚本单独保留微秒单位并检查每场景 50 个不同 trial。
 
 默认覆盖 batch 1/8、序列长度 32/128/512、单层 FFN/完整编码器，FP32；FP16 用独立目录加 `--dtype float16`。首次需要下载公开权重；支持 `--model /本地模型目录 --local-files-only`。默认禁止远程自定义代码。
 
@@ -64,4 +64,4 @@ CPU 与 BERT 基线已经完成，后续工作如下：
 
 ## 数据与复现
 
-原始大 trace、权重和环境目录不入 Git。导师需要的经复核小型 CSV、摘要和报告可放 `reports/`，注明源码 commit、模型 revision、GPU、驱动、依赖、命令、计时范围和实验条件。家中机器的部署和排障记录保存在独立的私有协作仓库。
+原始大 trace、权重和环境目录不入 Git。导师需要的经复核小型 CSV、摘要和报告可放 `reports/`，注明源码 commit、模型 revision、GPU、驱动、依赖、命令、计时范围和实验条件。RTX 3090 设备的部署和排障记录保存在独立的私有协作仓库。
