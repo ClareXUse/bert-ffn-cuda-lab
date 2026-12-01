@@ -1,0 +1,116 @@
+\documentclass[UTF8,a4paper,zihao=5,fontset=windows]{ctexart}
+\usepackage[left=19mm,right=19mm,top=16mm,bottom=17mm]{geometry}
+\usepackage{booktabs,amsmath,amssymb,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\linespread{1.08}
+\setlength{\emergencystretch}{2em}
+\ctexset{section={format=\large\bfseries,beforeskip=8pt,afterskip=4pt}}
+\pagestyle{plain}
+\begin{document}
+\begin{center}
+{\Large\bfseries 第 1 周实验报告：推理算子基线}\\[4pt]
+徐宗豪\quad 2026 年 12 月 1 日
+\end{center}
+
+\section*{一、任务与计算范围}
+本周按任务书复现分步 Bias+ReLU 的 CPU 实现，固定输入和计时范围，完成两轮采样、数值检查与 Python 汇总。另在沟通确认的 BERT-base 方向上建立 RTX 3090 推理基线，GPU 结果见第 2 页。
+
+输入 $x\in\mathbb{R}^{T\times H}$，偏置 $b\in\mathbb{R}^{H}$，中间张量与输出均为 $T\times H$：
+\[
+ x\ (T\times H),\ b\ (H)
+ \xrightarrow{\ \mathrm{Add}\ } tmp\ (T\times H)
+ \xrightarrow{\ \mathrm{ReLU}\ } y\ (T\times H),\qquad
+ y_{t,h}=\max(0,x_{t,h}+b_h).
+\]
+同一 $b_h$ 在不同 token 间复用。base 路径先遍历张量写入 $tmp$，再遍历执行 ReLU；计时覆盖这两次遍历，内存分配、输入初始化和误差检查均在计时外。
+
+\section*{二、实验设置与结果}
+CPU 为 AMD Ryzen 9 8945HS，系统为 Ubuntu/WSL2，GCC 13.3.0，编译参数为 \texttt{-O2 -std=c++17}。输入采用任务形状表，每种形状预热 10 次、采样 50 次，两轮共 400 条。正式采样前下载已结束，桌面后台负载和 CPU 频率未隔离或锁定。
+
+P50、P95 取最近秩分位数；吞吐由 $T\times10^6/P50_{\mu s}$ 计算。下表中的轮次是两次完整运行，各行均为 50 条样本。
+
+\begin{center}\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+场景 & $T$ & $H$ & 轮次 & P50 ($\mu$s) & P95 ($\mu$s) & token/s \\
+\midrule
+decode & 1 & 768 & 1 & 1.364 & 1.393 & 733,138 \\
+decode & 1 & 768 & 2 & 1.373 & 1.442 & 728,332 \\
+prefill & 64 & 768 & 1 & 88.242 & 108.786 & 725,278 \\
+prefill & 64 & 768 & 2 & 88.588 & 110.969 & 722,445 \\
+long & 256 & 1024 & 1 & 518.721 & 661.480 & 493,522 \\
+long & 256 & 1024 & 2 & 476.458 & 566.192 & 537,298 \\
+tail & 7 & 769 & 1 & 9.545 & 10.080 & 733,368 \\
+tail & 7 & 769 & 2 & 9.634 & 14.140 & 726,593 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+四种形状均覆盖两轮各 50 个有效 trial，最大绝对误差均为 0，满足 $\leq10^{-6}$ 的要求；所有组 P95 均不小于 P50。
+
+\section*{三、波动与后续比较条件}
+两轮 P50 变化最大的是 long，第二轮比第一轮降低约 8.15\%；其余场景的变化约为 0.39\% 至 0.93\%。目前没有同时记录逐样本频率与温度，波动可能与频率、系统调度和后台活动有关，尚不能确定具体原因。小输入的计时尺度接近微秒，比较小幅收益时尤其需要检查噪声。
+
+后续对照将保持供电和后台负载条件一致，延长预热并增加独立进程复测，分别报告每轮结果。当前完成的是分步实现的基线，尚无融合实现的加速数据。
+
+\section*{四、代码与数据}
+原始文件为 \texttt{base1.csv}、\texttt{base2.csv}，统计结果为 \texttt{summary.csv}，数据目录为：
+\begin{center}\small\path{reports/week01-cpu-8945hs-wsl/}\end{center}
+汇总脚本为 \path{scripts/summarize_coursework.py}，C++ 源码及输入形状保存在 \texttt{coursework/}。附带压缩包包含代码、数据和复现命令；i9-13900KF 的另一组 CPU 复现单独保留，不与本页结果合并。
+
+\newpage
+\begin{center}
+{\Large\bfseries BERT-base GPU 扩展实验}\\[3pt]
+RTX 3090 推理基线与 PyTorch Profiler 分析
+\end{center}
+
+\section*{一、实验方法}
+按沟通确认的方向，聚焦公开 BERT-base 编码器的 FFN。
+
+设备为 RTX 3090 24GB，Ubuntu 26.04.1/WSL2，驱动 596.49；Python 3.12.16、PyTorch 2.7.1+cu126、Transformers 4.57.6。模型为 12 层、hidden 768、intermediate 3072，FFN 包含两次 Linear、GELU、残差和 LayerNorm。
+
+使用固定种子的合成 token 和全有效 mask，开启 eval/inference\_mode，采用 eager attention，FP32 关闭 TF32。batch 取 1/8，序列长度取 32/128/512；FFN 与 encoder 分别测量，每组预热 10 次，在同一进程中测两轮、每轮 50 次，FP32/FP16 各 1200 条。FFN 输入来自模型实际前向；encoder 包括 embedding 与 12 层编码器，计时不含分词、H2D、pooler、任务 head 和加载。
+
+\section*{二、未开启 profiler 的延迟}
+下表选取第一轮小、大两组输入，单位 ms。GPU 列采用 CUDA Event，同步墙钟另列；Event 区间可能包含 CPU 提交间隙。完整六形状、两轮结果在附件中。
+\begin{center}\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{llrrrr}
+\toprule
+精度 & 范围 & $B\times S$ & GPU P50 & GPU P95 & 墙钟 P50 \\
+\midrule
+FP32 & encoder & 1$\times$128 & 3.2338 & 5.0954 & 3.5518 \\
+FP32 & FFN & 1$\times$128 & 0.1083 & 0.1094 & 0.2034 \\
+FP32 & encoder & 8$\times$512 & 77.2823 & 106.0618 & 78.2841 \\
+FP32 & FFN & 8$\times$512 & 2.1125 & 4.9500 & 2.5060 \\
+FP16 & encoder & 1$\times$128 & 2.4934 & 4.2455 & 2.7704 \\
+FP16 & FFN & 1$\times$128 & 0.0532 & 0.0549 & 0.1367 \\
+FP16 & encoder & 8$\times$512 & 27.5128 & 33.0721 & 28.3039 \\
+FP16 & FFN & 8$\times$512 & 0.7064 & 1.3844 & 0.8203 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+两种精度下重复前向的最大绝对差均为 0，说明各自配置的输出重复一致；本周尚未测试跨精度误差或候选算子等价性。桌面应用仍在运行，P95 存在波动，当前数据作为该环境的基线。
+
+\section*{三、profiling 发现与下一步}
+另在 $B=1,S=128$、FP32 下采集 3 次调用。编码器 trace 有 639 个 kernel，累计 10188.112~$\mu$s；12 层 FFN 合计 4105.734~$\mu$s，占 40.30\%。kernel 通过 CPU 启动关联归属到逐层 FFN 范围。该比例以 kernel 时长之和为分母，未消除并发重叠，不能作为端到端延迟占比。独立单层 FFN 的构成为：
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule 操作 & 3 次调用 kernel 合计 ($\mu$s) & 占比 \\
+\midrule
+GEMM & 309.220 & 90.75\% \\
+GELU & 9.541 & 2.80\% \\
+LayerNorm & 14.471 & 4.25\% \\
+Add & 7.523 & 2.21\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+GEMM 占单层 FFN kernel 时间约 90.7\%，原生 Linear 已包含 bias。下一步先补充其他输入规模的 profiling，并比较 eager 与 \texttt{torch.compile}；再评估残差 Add+LayerNorm 或 GEMM epilogue 融合，分别测算子、FFN 和编码器的误差与收益。以上均为后续计划，目前没有自定义 CUDA 算子的加速结果；当前 WSL 环境尚未配置 nvcc。
+
+{\footnotesize Windows 原生基线另行保留，其 profiler 缺少 CUDA 事件；本页分析仅使用 WSL trace。模型固定版本、运行源码版本及依赖见附件 metadata；报告整理所依据的仓库版本为 \texttt{634b98ba9367}。}\par
+\end{document}
