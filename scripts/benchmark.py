@@ -2,11 +2,13 @@
 import argparse
 import csv
 import datetime
+import hashlib
 import json
 import subprocess
 import time
 from pathlib import Path
 from environment import collect
+from profile_utils import ffn_ranges, operator_summary
 
 
 def parse_args():
@@ -25,6 +27,7 @@ def parse_args():
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--attention", choices=["eager", "sdpa"], default="eager")
     p.add_argument("--profile", action="store_true")
+    p.add_argument("--require-gpu-name", help="Fail if the active GPU name does not contain this text")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     if min(args.batches + args.lengths + [args.samples, args.rounds]) < 1 or args.warmup < 1:
@@ -39,6 +42,8 @@ def run(args):
     from transformers import BertModel
     if not torch.cuda.is_available():
         raise SystemExit("CUDA is unavailable. Install CUDA-enabled PyTorch and verify the GPU driver.")
+    if args.require_gpu_name and args.require_gpu_name.lower() not in torch.cuda.get_device_name().lower():
+        raise SystemExit("Active GPU does not match --require-gpu-name")
     if args.out.exists() and any(args.out.iterdir()):
         raise SystemExit("Output directory is not empty; choose a new run directory.")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -58,11 +63,18 @@ def run(args):
     layer = model.encoder.layer[args.layer]
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                             cwd=Path(__file__).resolve().parents[1]).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True,
+                           cwd=Path(__file__).resolve().parents[1]).stdout.strip()
+    local_source_path = Path(args.model) / "SOURCE.json"
+    local_source = json.loads(local_source_path.read_text(encoding="utf-8")) if local_source_path.is_file() else {}
     metadata = {"status": "running", "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
-                "source_commit": commit, "model_commit": getattr(model.config, "_commit_hash", None),
+                "source_commit": commit, "source_dirty": bool(dirty),
+                "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                "model_commit": getattr(model.config, "_commit_hash", None) or local_source.get("revision"),
+                "model_source": local_source.get("model", args.model),
                 "model_config": model.config.to_dict(), "environment": collect(),
-                "timing": "CUDA events + separately recorded synchronized wall time; no profiler during samples",
+                "timing": "CUDA event stream elapsed (may include host submission gaps) + synchronized wall time; no profiler during samples",
                 "input": "fixed-seed synthetic token IDs, full valid attention mask; FFN captures actual model activations",
                 "tf32": False, "correctness": "repeat stability only; candidate equivalence is not implemented"}
 
@@ -92,12 +104,10 @@ def run(args):
                     hidden = captured.pop()
 
                     def ffn():
-                        with torch.profiler.record_function("bert_ffn"):
-                            return layer.output(layer.intermediate(hidden), hidden)
+                        return layer.output(layer.intermediate(hidden), hidden)
 
                     def encoder():
-                        with torch.profiler.record_function("bert_encoder"):
-                            return model(input_ids=ids, attention_mask=mask).last_hidden_state
+                        return model(input_ids=ids, attention_mask=mask).last_hidden_state
 
                     for scope in args.scopes:
                         fn = ffn if scope == "ffn" else encoder
@@ -127,12 +137,13 @@ def run(args):
                                                      wall_ms=wall_ms, repeat_max_abs=error))
                             stream.flush()
                         if args.profile:
-                            with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
+                            with ffn_ranges(model), torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
                                                                    torch.profiler.ProfilerActivity.CUDA],
                                                         record_shapes=True, profile_memory=True,
                                                         with_stack=True) as profiler:
                                 for _ in range(3):
-                                    output = fn()
+                                    with torch.profiler.record_function(f"bert_{scope}"):
+                                        output = fn()
                                     profiler.step()
                                 torch.cuda.synchronize()
                             name = f"{scope}-{args.dtype}-b{batch}-s{sequence}"
@@ -146,6 +157,8 @@ def run(args):
                                 raise RuntimeError("Profiler trace contains no CUDA kernel events")
                             (args.out / f"{name}.profiler.txt").write_text(
                                 profiler.key_averages().table(sort_by="self_cuda_time_total", row_limit=80), encoding="utf-8")
+                            (args.out / f"{name}.operators.json").write_text(
+                                json.dumps(operator_summary(profiler), ensure_ascii=False, indent=2), encoding="utf-8")
                         print(f"Completed {scope}: B={batch} S={sequence} {args.dtype}", flush=True)
                         del output
                     del hidden, ids, mask
