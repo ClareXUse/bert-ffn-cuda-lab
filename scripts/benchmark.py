@@ -8,7 +8,7 @@ import subprocess
 import time
 from pathlib import Path
 from environment import collect
-from profile_utils import ffn_ranges, operator_summary
+from profile_utils import ffn_ranges, operator_summary, kernel_summary
 
 
 def parse_args():
@@ -157,6 +157,8 @@ def run(args):
                             metadata.setdefault("profile_cuda_kernel_events", {})[name] = kernels
                             if not kernels:
                                 raise RuntimeError("Profiler trace contains no CUDA kernel events")
+                            (args.out / f"{name}.kernels.json").write_text(
+                                json.dumps(kernel_summary(trace), ensure_ascii=False, indent=2), encoding="utf-8")
                             (args.out / f"{name}.profiler.txt").write_text(
                                 profiler.key_averages().table(sort_by="self_cuda_time_total", row_limit=80), encoding="utf-8")
                             (args.out / f"{name}.operators.json").write_text(
