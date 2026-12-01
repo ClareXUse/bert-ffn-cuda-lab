@@ -65,6 +65,24 @@ class RunValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "repeat error"):
             validate(self.root)
 
+    def test_cpu_only_trace_rejected_even_if_marked_completed(self):
+        self.meta["args"]["profile"] = True
+        self.meta["profile_cuda_kernel_events"] = {"ffn-float32-b1-s32": 1}
+        self.write()
+        (self.root / "ffn-float32-b1-s32.trace.json").write_text(
+            json.dumps({"traceEvents": [{"cat": "cpu_op"}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Missing CPU/CUDA"):
+            validate(self.root)
+
+    def test_trace_count_must_match_metadata(self):
+        self.meta["args"]["profile"] = True
+        self.meta["profile_cuda_kernel_events"] = {"ffn-float32-b1-s32": 2}
+        self.write()
+        (self.root / "ffn-float32-b1-s32.trace.json").write_text(
+            json.dumps({"traceEvents": [{"cat": "cpu_op"}, {"cat": "kernel"}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "kernel count mismatch"):
+            validate(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()
