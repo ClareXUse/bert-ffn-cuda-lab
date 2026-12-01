@@ -34,12 +34,15 @@ GPU kernel 编译阶段还需要匹配的 CUDA Toolkit/nvcc 和 C++ 编译器，
 python scripts/benchmark.py --batches 1 --lengths 32 --warmup 5 --samples 10 --rounds 1 --scopes ffn --out results/smoke
 python scripts/benchmark.py --out results/baseline-01
 python scripts/summarize.py results/baseline-01/raw.csv --out results/baseline-01/summary.csv
+python scripts/validate_run.py results/baseline-01
 python scripts/benchmark.py --batches 1 --lengths 128 --samples 10 --rounds 1 --profile --out results/profile-01
 ```
 
 家中验收命令可加 `--require-gpu-name 3090`，避免把其他设备结果当作 3090。环境支持 FP32/FP16，不需要安装视觉或音频包。原课程 CPU CSV 可用 `scripts/summarize_coursework.py base1.csv base2.csv --out summary.csv` 汇总，该脚本单独保留微秒单位并检查每场景 50 个不同 trial。
 
 默认覆盖 batch 1/8、序列长度 32/128/512、单层 FFN/完整编码器，FP32；FP16 用独立目录加 `--dtype float16`。首次需要下载公开权重；支持 `--model /本地模型目录 --local-files-only`。默认禁止远程自定义代码。
+
+`validate_run.py` 按 metadata 声明的采样网格检查每条样本唯一且完整、延迟有限且为正、重复执行误差为零，以及 summary 的分位数和吞吐可复算。开启 profiling 的运行还会重新读取 trace，检查 CPU/CUDA kernel 活动与 metadata 计数一致。该检查验证运行产物，不等于自定义算子正确性验证，也不会自动证明实验环境无干扰。
 
 输出：`raw.csv`（GPU CUDA Event 时间与同步墙钟时间分别保存）、`metadata.json`、可选 Chrome trace 与 profiler 表。完整编码器不含任务 head、分词、H2D 和模型加载；输入是固定种子的合成 token，不能将结果称为业务数据集效果。FFN 输入通过真实模型指定层的前置 hook 捕获，保留该层注意力后的实际激活和残差，非任意随机隐藏张量。
 
