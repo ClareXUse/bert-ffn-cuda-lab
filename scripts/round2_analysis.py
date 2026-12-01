@@ -21,7 +21,8 @@ def timing_summary(rows):
     return {'samples':len(rows),'gpu_p50_ms':p50,'gpu_p95_ms':percentile(gpu,.95),
             'gpu_min_ms':min(gpu),'gpu_max_ms':max(gpu),
             'wall_p50_ms':percentile(wall,.5),'wall_p95_ms':percentile(wall,.95),
-            'paired_wall_minus_event_p50_ms':percentile(gaps,.5),
+            # Clock differences are signed, unlike latency. Keep anomalies visible.
+            'paired_wall_minus_event_p50_ms':sorted(gaps)[math.ceil(len(gaps)*.5)-1],
             'p95_over_p50':percentile(gpu,.95)/p50,
             'event_exceeds_wall_by_0_1ms':sum(g>w+.1 for g,w in zip(gpu,wall))}
 

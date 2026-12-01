@@ -13,6 +13,11 @@ class Round2AnalysisTests(unittest.TestCase):
     def test_missing_or_duplicate_trials_rejected(self):
         with self.assertRaises(ValueError):timing_summary([dict(trial=1,gpu_ms=1,wall_ms=2)])
 
+    def test_signed_clock_anomalies_preserved(self):
+        out=timing_summary([dict(trial=0,gpu_ms=2,wall_ms=1),dict(trial=1,gpu_ms=3,wall_ms=2)])
+        self.assertEqual(out['paired_wall_minus_event_p50_ms'],-1)
+        self.assertEqual(out['event_exceeds_wall_by_0_1ms'],2)
+
     def test_overlapping_kernels_counted_once(self):
         events=[dict(cat='kernel',ph='X',ts=t,dur=d,args={'device':0}) for t,d in [(0,10),(5,10),(20,5)]]
         out=trace_gaps({'traceEvents':events})
