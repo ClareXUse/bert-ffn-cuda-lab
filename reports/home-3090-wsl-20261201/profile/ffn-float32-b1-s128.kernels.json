@@ -1,0 +1,31 @@
+{
+  "units": "microseconds of kernel events; overlaps are not removed",
+  "total_kernel_us": 340.755,
+  "kernels": [
+    {
+      "name": "ampere_sgemm_64x32_sliced1x4_tn",
+      "calls": 3,
+      "total_us": 161.445
+    },
+    {
+      "name": "ampere_sgemm_64x64_tn",
+      "calls": 3,
+      "total_us": 147.775
+    },
+    {
+      "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+      "calls": 3,
+      "total_us": 14.471
+    },
+    {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+      "calls": 3,
+      "total_us": 9.541
+    },
+    {
+      "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+      "calls": 3,
+      "total_us": 7.523
+    }
+  ]
+}

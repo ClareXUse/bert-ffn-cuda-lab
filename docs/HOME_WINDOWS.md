@@ -30,6 +30,8 @@ FP16 使用独立目录并加 `--dtype float16`。输出目录不为空时必须
 
 ## WSL 后续验收
 
+2026-12-01 更新：用户已手动重启；Ubuntu 26.04.1 与独立 Linux 环境已就绪，3090 真实 CUDA profiling 和 Linux 完整基线均通过。结果见 [WSL 报告](../reports/home-3090-wsl-20261201/REPORT.md)。下文保留此前安装与继续条件的记录。
+
 用户已授权安装 WSL2/Ubuntu，但未授权重启。安装所需组件可以启用并等待重启；不得把“已下载包”或“组件已启用”写成“Ubuntu 已能启动”。[微软 WSL 安装说明](https://learn.microsoft.com/en-us/windows/wsl/install)。
 
 待系统具备启动条件后：
