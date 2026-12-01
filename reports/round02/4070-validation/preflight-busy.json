@@ -1,0 +1,48 @@
+{
+  "status": "not_started_gpu_busy",
+  "source_commit": "2d0534a234bc85fad7f8c23cdcd8c0b9de1be97e",
+  "gpu_requirement": "4070",
+  "samples": 10,
+  "repeats": 1,
+  "seed": 2026,
+  "jobs": [
+    {
+      "case": "ffn-b1-s128",
+      "mode": "graph",
+      "warmup": 10,
+      "repetition": 0,
+      "directory": "000-ffn-b1-s128-graph-w10-p0"
+    },
+    {
+      "case": "ffn-b1-s128",
+      "mode": "eager",
+      "warmup": 10,
+      "repetition": 0,
+      "directory": "001-ffn-b1-s128-eager-w10-p0"
+    }
+  ],
+  "allow_busy": false,
+  "idle_threshold_percent": 20.0,
+  "started_unix": 1796115948.2982988,
+  "note": "Each job is a new process; jobs run serially. Profile/correctness are separate.",
+  "preflight": [
+    {
+      "unix": 1796115948.407489,
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "utilization_percent": 22.0,
+      "memory_used_mib": 1763.0
+    },
+    {
+      "unix": 1796115949.4982264,
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "utilization_percent": 38.0,
+      "memory_used_mib": 1763.0
+    },
+    {
+      "unix": 1796115950.6010475,
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "utilization_percent": 26.0,
+      "memory_used_mib": 1763.0
+    }
+  ]
+}

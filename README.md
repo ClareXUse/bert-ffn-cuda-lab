@@ -4,7 +4,7 @@
 
 目前已完成 CPU 基线，以及 RTX 4070 Laptop、RTX 3090 的 BERT 推理基线和 CUDA profiling。3090 的小配置分析显示，GEMM 占单层 FFN kernel 累计时间约 90.7%。下一阶段实现并验证融合候选，目前还没有自定义算子的性能结果。
 
-报告入口：[3090 WSL 实验与分析](reports/home-3090-wsl-20261201/REPORT.md)、[3090 Windows 基线](reports/home-3090-windows-20261201/REPORT.md)、[4070 流程验证](reports/4070-local-validation/REPORT.md)、[第一周 CPU 基线](reports/week01-cpu-8945hs-wsl/REPORT.md)。进度见 [当前状态](reports/STATUS.md)。
+报告入口：[3090 WSL 实验与分析](reports/home-3090-wsl-20261201/REPORT.md)、[3090 Windows 基线](reports/home-3090-windows-20261201/REPORT.md)、[4070 流程验证](reports/4070-local-validation/REPORT.md)、[第一周 CPU 基线](reports/week01-cpu-8945hs-wsl/REPORT.md)。进度见 [当前状态](reports/STATUS.md)。第二轮的[验证方案](reports/round02/PLAN.md)与[4070 流程实测](reports/round02/4070-validation/REPORT.md)分别记录；3090 正式复测结果尚待回报。
 
 本周提交材料：[两页实验报告（PDF）](output/pdf/week01-report.pdf)、[代码与数据说明](reports/week01-delivery/README.md)。
 

@@ -1,0 +1,109 @@
+{
+  "status": "completed",
+  "args": {
+    "model": "<USER_HOME>/models/bert-base-uncased/86b5e0934494bd15c9632b12f734a8a67f723594",
+    "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "local_files_only": true,
+    "require_gpu_name": "4070",
+    "mode": "graph",
+    "scope": "ffn",
+    "batch": 1,
+    "sequence": 128,
+    "dtype": "float32",
+    "warmup": 100,
+    "samples": 100,
+    "seed": 2026,
+    "atol": 0.02,
+    "rtol": 0.02,
+    "out": "results/4070-round02-validation-01/002-ffn-b1-s128-graph-w100-p0"
+  },
+  "source_commit": "ee443447754bfa837323134e2106ee0aa6f78445",
+  "source_dirty": false,
+  "script_sha256": "e7ecf2cf3bf02659a2dbf6800d0cb1ca13dabf4485cbd9434f9b789f6382de0e",
+  "environment_before": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.7.1+cu126",
+      "transformers": "4.57.6",
+      "safetensors": "0.8.0"
+    },
+    "nvidia_smi": {
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 4070 Laptop GPU, 591.44, 8188 MiB"
+    },
+    "gpu_runtime_state": {
+      "returncode": 0,
+      "stdout": "pstate, power.draw [W], power.limit [W], temperature.gpu, utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz]\nP0, 46.19 W, [N/A], 75, 55 %, 2160 MHz, 8000 MHz"
+    },
+    "nvcc": {
+      "available": false
+    },
+    "torch_cuda_build": "12.6",
+    "cuda_available": true,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "capability": [
+          8,
+          9
+        ]
+      }
+    ]
+  },
+  "started_unix": 1796115577.8771107,
+  "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+  "precision_tolerance_note": "Exploratory elementwise tolerance, not NLP task accuracy or candidate acceptance.",
+  "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+  "weight_sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+  "checked_trials": [
+    {
+      "trial": 0,
+      "finite": true,
+      "repeat_max_abs": 0.0
+    },
+    {
+      "trial": 50,
+      "finite": true,
+      "repeat_max_abs": 0.0
+    },
+    {
+      "trial": 99,
+      "finite": true,
+      "repeat_max_abs": 0.0
+    }
+  ],
+  "correctness_note": "Three selected outputs checked outside timing; not every timed output.",
+  "environment_after": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.7.1+cu126",
+      "transformers": "4.57.6",
+      "safetensors": "0.8.0"
+    },
+    "nvidia_smi": {
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 4070 Laptop GPU, 591.44, 8188 MiB"
+    },
+    "gpu_runtime_state": {
+      "returncode": 0,
+      "stdout": "pstate, power.draw [W], power.limit [W], temperature.gpu, utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz]\nP0, 38.68 W, [N/A], 72, 35 %, 1305 MHz, 8000 MHz"
+    },
+    "nvcc": {
+      "available": false
+    },
+    "torch_cuda_build": "12.6",
+    "cuda_available": true,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "capability": [
+          8,
+          9
+        ]
+      }
+    ]
+  },
+  "finished_unix": 1796115579.6104033
+}

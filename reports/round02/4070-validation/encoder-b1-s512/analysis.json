@@ -1,0 +1,205 @@
+{
+  "status": "completed",
+  "source_commit": "c488b1c95f7bad575b8ec38a58b8be29e5c919f0",
+  "gpu_requirement": "4070",
+  "timing": [
+    {
+      "case": "encoder-b1-s512",
+      "mode": "eager",
+      "warmup": 10,
+      "processes": 3,
+      "total_samples": 300,
+      "median_of_process_p50_ms": 35.11296081542969,
+      "min_process_p50_ms": 31.160320281982422,
+      "max_process_p50_ms": 36.9541130065918,
+      "p50_range_over_median": 0.1650043912578118,
+      "process_summaries": [
+        {
+          "repetition": 1,
+          "samples": 100,
+          "gpu_p50_ms": 35.11296081542969,
+          "gpu_p95_ms": 60.12409591674805,
+          "gpu_min_ms": 19.909568786621094,
+          "gpu_max_ms": 75.94598388671875,
+          "wall_p50_ms": 36.026898,
+          "wall_p95_ms": 61.865647,
+          "paired_wall_minus_event_p50_ms": 0.9668078488769538,
+          "p95_over_p50": 1.7123049301592281,
+          "event_exceeds_wall_by_0_1ms": 0
+        },
+        {
+          "repetition": 0,
+          "samples": 100,
+          "gpu_p50_ms": 31.160320281982422,
+          "gpu_p95_ms": 74.50624084472656,
+          "gpu_min_ms": 15.093759536743164,
+          "gpu_max_ms": 100.00077056884766,
+          "wall_p50_ms": 33.630207,
+          "wall_p95_ms": 77.517708,
+          "paired_wall_minus_event_p50_ms": 1.2627997727050797,
+          "p95_over_p50": 2.3910614579853244,
+          "event_exceeds_wall_by_0_1ms": 0
+        },
+        {
+          "repetition": 2,
+          "samples": 100,
+          "gpu_p50_ms": 36.9541130065918,
+          "gpu_p95_ms": 75.3776626586914,
+          "gpu_min_ms": 14.244864463806152,
+          "gpu_max_ms": 93.770751953125,
+          "wall_p50_ms": 38.303816,
+          "wall_p95_ms": 80.999984,
+          "paired_wall_minus_event_p50_ms": 1.4262104543457,
+          "p95_over_p50": 2.0397638185834874,
+          "event_exceeds_wall_by_0_1ms": 0
+        }
+      ]
+    },
+    {
+      "case": "encoder-b1-s512",
+      "mode": "eager",
+      "warmup": 100,
+      "processes": 3,
+      "total_samples": 300,
+      "median_of_process_p50_ms": 36.83327865600586,
+      "min_process_p50_ms": 34.17087936401367,
+      "max_process_p50_ms": 40.48384094238281,
+      "p50_range_over_median": 0.171392876461726,
+      "process_summaries": [
+        {
+          "repetition": 2,
+          "samples": 100,
+          "gpu_p50_ms": 36.83327865600586,
+          "gpu_p95_ms": 76.50201416015625,
+          "gpu_min_ms": 12.253664016723633,
+          "gpu_max_ms": 94.26841735839844,
+          "wall_p50_ms": 39.090649,
+          "wall_p95_ms": 80.242261,
+          "paired_wall_minus_event_p50_ms": 2.3379452678222634,
+          "p95_over_p50": 2.0769808431832932,
+          "event_exceeds_wall_by_0_1ms": 0
+        },
+        {
+          "repetition": 1,
+          "samples": 100,
+          "gpu_p50_ms": 40.48384094238281,
+          "gpu_p95_ms": 81.96710205078125,
+          "gpu_min_ms": 15.268959999084473,
+          "gpu_max_ms": 95.16339111328125,
+          "wall_p50_ms": 42.267135,
+          "wall_p95_ms": 86.097204,
+          "paired_wall_minus_event_p50_ms": 1.793596584716795,
+          "p95_over_p50": 2.024686890936016,
+          "event_exceeds_wall_by_0_1ms": 0
+        },
+        {
+          "repetition": 0,
+          "samples": 100,
+          "gpu_p50_ms": 34.17087936401367,
+          "gpu_p95_ms": 71.57862091064453,
+          "gpu_min_ms": 14.775296211242676,
+          "gpu_max_ms": 93.17068481445312,
+          "wall_p50_ms": 35.735837,
+          "wall_p95_ms": 75.41314,
+          "paired_wall_minus_event_p50_ms": 1.699294264404294,
+          "p95_over_p50": 2.0947257501961163,
+          "event_exceeds_wall_by_0_1ms": 0
+        }
+      ]
+    },
+    {
+      "case": "encoder-b1-s512",
+      "mode": "graph",
+      "warmup": 100,
+      "processes": 3,
+      "total_samples": 300,
+      "median_of_process_p50_ms": 39.430145263671875,
+      "min_process_p50_ms": 37.005313873291016,
+      "max_process_p50_ms": 51.23072052001953,
+      "p50_range_over_median": 0.36077489828156406,
+      "process_summaries": [
+        {
+          "repetition": 0,
+          "samples": 100,
+          "gpu_p50_ms": 51.23072052001953,
+          "gpu_p95_ms": 84.495361328125,
+          "gpu_min_ms": 19.23174476623535,
+          "gpu_max_ms": 86.65702056884766,
+          "wall_p50_ms": 55.182272,
+          "wall_p95_ms": 89.202778,
+          "paired_wall_minus_event_p50_ms": 2.419482831787107,
+          "p95_over_p50": 1.6493104229347424,
+          "event_exceeds_wall_by_0_1ms": 0
+        },
+        {
+          "repetition": 2,
+          "samples": 100,
+          "gpu_p50_ms": 39.430145263671875,
+          "gpu_p95_ms": 84.97254180908203,
+          "gpu_min_ms": 19.284992218017578,
+          "gpu_max_ms": 91.56403350830078,
+          "wall_p50_ms": 41.110438,
+          "wall_p95_ms": 88.820358,
+          "paired_wall_minus_event_p50_ms": 1.8796942814941389,
+          "p95_over_p50": 2.1550146782586084,
+          "event_exceeds_wall_by_0_1ms": 0
+        },
+        {
+          "repetition": 1,
+          "samples": 100,
+          "gpu_p50_ms": 37.005313873291016,
+          "gpu_p95_ms": 67.58502197265625,
+          "gpu_min_ms": 19.733503341674805,
+          "gpu_max_ms": 77.40006256103516,
+          "wall_p50_ms": 38.70742,
+          "wall_p95_ms": 70.658383,
+          "paired_wall_minus_event_p50_ms": 1.5352957568359358,
+          "p95_over_p50": 1.8263599169587497,
+          "event_exceeds_wall_by_0_1ms": 0
+        }
+      ]
+    }
+  ],
+  "precision": [
+    {
+      "case": "encoder-b1-s512",
+      "scope": "encoder",
+      "batch": 1,
+      "sequence": 512,
+      "input_note": "FFN uses the same FP32 activation cast to FP16; encoder uses identical token IDs.",
+      "elements": 393216,
+      "finite": true,
+      "max_abs": 0.01181715726852417,
+      "rmse": 0.0007779102306813002,
+      "relative_l2": 0.0017477869987487793,
+      "atol": 0.02,
+      "rtol": 0.02,
+      "elements_outside_tolerance": 0,
+      "passed": true
+    }
+  ],
+  "profiles": [
+    {
+      "case": "encoder-b1-s512",
+      "kernel_events": 639,
+      "kernel_span_us": 96377.888671875,
+      "kernel_union_us": 80194.5673828125,
+      "gaps_within_kernel_span_us": 16183.3212890625,
+      "largest_gaps_us": [
+        4552.5361328125,
+        3209.724609375,
+        789.65625,
+        701.875,
+        701.1826171875,
+        671.1083984375,
+        665.2646484375,
+        545.462890625,
+        474.35546875,
+        401.8251953125
+      ],
+      "note": "Union of kernel intervals on one device; not total GPU utilization. Gaps can include between-call intervals and other activity; no cause is inferred."
+    }
+  ],
+  "issues": [],
+  "interpretation": "Process medians are not pooled. Graph replay is a submission-path diagnostic. No causal assignment, candidate speedup, or statistical significance is asserted."
+}
