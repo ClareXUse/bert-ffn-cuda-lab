@@ -1,0 +1,35 @@
+{
+  "baseline_head": "f807777427c534d45fe0be7ea8c66d4069a101ea",
+  "service_tested_head": "1724f8b62314c1b2ca5e56e9627e4336f71fe970",
+  "preflight_tested_head": "fd6a174a7f743656ef59b9935080a97d065a9b7c",
+  "tests": {
+    "windows": {
+      "tests": 29,
+      "agent/tests": 106,
+      "agent/service_tests": 20
+    },
+    "wsl": {
+      "tests": 29,
+      "agent/tests": 106,
+      "agent/service_tests": 20
+    }
+  },
+  "burst_timeout_intervals": {
+    "windows-candidate": {
+      "min_ms": 1571.649,
+      "median_ms": 1709.436,
+      "max_ms": 1843.524
+    },
+    "wsl-candidate": {
+      "min_ms": 1507.633,
+      "median_ms": 1518.36,
+      "max_ms": 1530.472
+    }
+  },
+  "live_queue_seconds": 0.089297,
+  "old_snapshot_rejected": true,
+  "preflight_agreed_on_windows_and_wsl": true,
+  "registered_source_snapshot": "4a8b31a6b0daca7aa5db7f958454dfccc5c7398f138440caee78a45796a2746f",
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}

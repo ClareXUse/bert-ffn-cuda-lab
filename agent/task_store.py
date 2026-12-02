@@ -23,6 +23,9 @@ from .telemetry import phase
 BUSY_WAIT_SECONDS = 3
 LOG = logging.getLogger(__name__)
 TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
+QUEUE_WAIT_TIMEOUT = "queue_wait_timeout"
+QUEUE_DEADLINE = ("FROM task_queue_deadlines d JOIN tasks t ON t.id=d.task "
+                  "WHERE d.deadline<=?")
 KINDS = Literal["experiment", "official_docs", "code", "review_case", "experiment_report"]
 
 
@@ -166,6 +169,10 @@ class TaskStore:
                 CREATE TABLE IF NOT EXISTS task_evidence_queue(
                     task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE
                 );
+                CREATE TABLE IF NOT EXISTS task_queue_deadlines(
+                    task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE,
+                    deadline REAL NOT NULL
+                );
             """)
 
     def _connect(self):
@@ -270,15 +277,21 @@ class TaskStore:
                                           "ORDER BY seq LIMIT 128", (task_id, after))]
             return row["status"], events
 
-    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False):
+    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False, queue_wait_seconds=None):
         with self._write() as db:
-            row = self._task(db, self._owner(db, bearer), task_id)
+            owner = self._owner(db, bearer)
+            row = self._task(db, owner, task_id)
+            now = self.clock()
+            if self._expire_queued(db, now):
+                row = self._task(db, owner, task_id)
             if row["status"] in TERMINAL:
                 return row["status"], False
             if not db.execute("SELECT 1 FROM task_queue WHERE task=?", (task_id,)).fetchone():
                 if db.execute("SELECT COUNT(*) FROM task_queue").fetchone()[0] >= limit:
                     raise TaskError("queue_full", "The task queue is full; retry shortly")
                 db.execute("INSERT INTO task_queue(task) VALUES (?)", (task_id,))
+                if queue_wait_seconds is not None and (row["lease_until"] is None or row["lease_until"] <= now):
+                    db.execute("INSERT INTO task_queue_deadlines VALUES (?,?)", (task_id, now + queue_wait_seconds))
                 if evidence_worker:
                     spec = TaskSpec.model_validate_json(row["request"])
                     if spec.verify_claims and evidence_worker_candidate(
@@ -287,6 +300,18 @@ class TaskStore:
                         db.execute("INSERT INTO task_evidence_queue(task) VALUES (?)", (task_id,))
                 self._event(db, task_id, "dispatch_requested")
             return row["status"], True
+
+    def _expire_queued(self, db, now):
+        expired = db.execute(f"SELECT t.id,t.owner {QUEUE_DEADLINE} ORDER BY d.deadline,t.id", (now,)).fetchall()
+        for row in expired:
+            self._stop(db, row, QUEUE_WAIT_TIMEOUT, "failed")
+        return len(expired)
+
+    def expire_queued(self):
+        if self._pending(f"SELECT t.id,t.owner,t.lease_until {QUEUE_DEADLINE} LIMIT 1", (self.clock(),)) is None:
+            return 0
+        with self._write() as db:
+            return self._expire_queued(db, self.clock())
 
     def pending_dispatch(self):
         return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
@@ -354,6 +379,11 @@ class TaskStore:
                 raise TaskError("already_running", "A worker already holds the task lease")
             if row["cancelled"]:
                 return self._stop(db, row, "cancelled", "cancelled")
+            waiting = db.execute("SELECT deadline FROM task_queue_deadlines WHERE task=?", (task_id,)).fetchone()
+            if waiting is not None:
+                if waiting["deadline"] <= now:
+                    return self._stop(db, row, QUEUE_WAIT_TIMEOUT, "failed")
+                db.execute("DELETE FROM task_queue_deadlines WHERE task=?", (task_id,))
             if row["snapshot"] and row["snapshot"] != snapshot:
                 return self._stop(db, row, "source_changed", "failed")
             state = decode_state(row["checkpoint"])

@@ -125,6 +125,51 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(sum(event["kind"] == "dispatch_requested" for event in first_events), 1)
             self.assertIsNone(self.store.pending_dispatch())
 
+    def test_queue_wait_limit_expires_with_the_model_lane_occupied(self):
+        started, release = threading.Event(), threading.Event()
+        clock = [100.0]
+        self.store.clock = lambda: clock[0]
+        calls = []
+
+        def worker(owner, task_id):
+            calls.append(task_id)
+            if len(calls) == 1:
+                started.set()
+                if not release.wait(5):
+                    raise RuntimeError("The running task was not released")
+            return self.store.cancel(owner, task_id)
+
+        with patch("agent.service.QUEUE_LIMIT", 2), self.client(worker=worker, stream_seconds=1) as client:
+            owner, foreign = self.auth(client), self.auth(client)
+            active, short, next_task = [f"/v1/tasks/{self.new_task(client, owner, key)}"
+                                        for key in ("active", "short", "next")]
+            try:
+                client.post(active + "/resume", headers=owner).raise_for_status()
+                self.assertTrue(started.wait(2))
+                for params in ({"queue_wait_seconds": "nan"}, {"queue_wait_seconds": .01},
+                               {"queued": "false", "queue_wait_seconds": 1}):
+                    self.assertEqual(client.post(short + "/resume", headers=owner, params=params).status_code, 422)
+                post = client.post(short + "/resume", headers=owner, params={"queue_wait_seconds": .25})
+                self.assertTrue(post.raise_for_status().json()["scheduled"])
+                self.assertEqual(client.post(next_task + "/resume", headers=owner).status_code, 503)
+                clock[0] = 100.25
+                deadline = time.monotonic() + 2
+                while time.monotonic() < deadline:
+                    status = client.get(short, headers=owner).raise_for_status().json()
+                    if status["status"] == "failed":
+                        break
+                    time.sleep(.03)
+                self.assertEqual(status["result"]["stop_reason"], "queue_wait_timeout")
+                events = self.events(client.get(short + "/events", headers=owner))
+                self.assertEqual([item["kind"] for item in events], ["created", "dispatch_requested", "queue_wait_timeout"])
+                self.assertEqual(client.get(short, headers=foreign).status_code, 404)
+                self.assertFalse(client.post(short + "/resume", headers=owner).json()["scheduled"])
+                self.assertTrue(client.post(next_task + "/resume", headers=owner).json()["scheduled"])
+                self.assertEqual(calls, [active.rsplit("/", 1)[-1]])
+                client.post(next_task + "/cancel", headers=owner).raise_for_status()
+            finally:
+                release.set()
+
     def test_separate_evidence_worker_bypasses_busy_slot_but_model_tasks_wait_in_order(self):
         started, unblocked, evidence_finished = threading.Event(), threading.Event(), threading.Event()
         second_finished = threading.Event()

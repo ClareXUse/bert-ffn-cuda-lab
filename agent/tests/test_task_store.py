@@ -96,6 +96,38 @@ class DurableTaskTests(unittest.TestCase):
         self.spec = TaskSpec(question="Find evidence", verify_claims=False)
         self.task = self.store.create(self.a, self.spec, "request-1")["task_id"]
 
+    def test_admission_deadline_survives_reopen_and_duplicate_enqueue(self):
+        now = [100.0]
+        store = TaskStore(self.path, clock=lambda: now[0])
+        short = store.create(self.a, TaskSpec(question="Expire while queued"), "short-queue")["task_id"]
+        next_task = store.create(self.b, TaskSpec(question="Use the released slot"), "next-queue")["task_id"]
+        self.assertEqual(store.enqueue(self.a, short, 1, queue_wait_seconds=.5), ("queued", True))
+        now[0] = 100.49
+        reopened = TaskStore(self.path, clock=lambda: now[0])
+        self.assertEqual(reopened.expire_queued(), 0)
+        self.assertEqual(reopened.enqueue(self.a, short, 1, queue_wait_seconds=10), ("queued", True))
+        now[0] = 100.5
+        self.assertEqual(reopened.enqueue(self.b, next_task, 1), ("queued", True))
+        expired = reopened.inspect(self.a, short)
+        self.assertEqual(expired["result"], {"stop_reason": "queue_wait_timeout", "answer": None})
+        self.assertEqual(expired["status"], "failed")
+        self.assertEqual([event["kind"] for event in expired["events"]], ["created", "dispatch_requested", "queue_wait_timeout"])
+        self.assertEqual(reopened.enqueue(self.a, short, 1, queue_wait_seconds=10), ("failed", False))
+        self.assertEqual(reopened.pending_dispatch()[1], next_task)
+
+    def test_acquire_rejects_due_deadline_and_removes_it_for_active_lease(self):
+        now = [100.0]
+        store = TaskStore(self.path, clock=lambda: now[0])
+        due, active = [store.create(self.a, TaskSpec(question=key), key)["task_id"] for key in ("due", "active")]
+        store.enqueue(self.a, due, 2, queue_wait_seconds=.5)
+        store.enqueue(self.a, active, 2, queue_wait_seconds=1)
+        now[0] += .5
+        self.assertEqual(store.acquire(self.a, due, "snapshot")["result"]["stop_reason"], "queue_wait_timeout")
+        lease = store.acquire(self.a, active, "snapshot")
+        self.assertEqual(lease.elapsed_before, 0)
+        now[0] += 1
+        self.assertEqual(store.expire_queued(), 0)
+        self.assertEqual(store.status(self.a, active)["status"], "running")
     def enter_temp(self):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
