@@ -5,7 +5,7 @@ Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)�
 ## Linux Compose
 
 1. 准备只读证据目录，其中包括 `reports/`、已构建的 `evidence.sqlite` 与 `corpus.sqlite`。按[数据工具说明](../agent/README.md)生成快照，停写后再用于部署。
-2. 准备已有 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
+2. 准备 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。先启动证据服务时，可以配置包含这两个子目录的空目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
 3. 从仓库根启动下列命令。数据库和证据服务可以先启动，随后单独启动 Ollama。模型健康检查只确认端点可达，具体任务仍会验证模型名称和 digest。三个服务都已就绪时，也可以省略服务名一次启动并等待全栈。
 
 ```bash
@@ -34,6 +34,6 @@ python -m agent.verify_pgvector --corpus tmp/corpus.sqlite --vectors tmp/vectors
 
 ## 测试范围
 
-GitHub Actions 配置 Windows 和 Linux 的离线回归。Linux Compose 集成使用已发布 Trace 摘要、空模型目录和隔离的协议测试替身，验证模型不健康时的冷启动、HTTP 授权、数据库扩展和任务检查点续跑。真实 Qwen3 验证可按 [P09](../agent/P09_SERVICE.md) 和 [P10](../agent/P10_OBSERVABILITY.md) 单独执行。
+GitHub Actions 配置 Windows 和 Linux 的离线回归。Linux Compose 集成使用已发布 Trace 摘要、空模型目录和隔离的协议测试替身，验证模型不健康时的冷启动、HTTP 授权、数据库扩展和任务检查点续跑。真实 Qwen3 验证可按 [P09](../agent/P09_SERVICE.md) 和 [P10](../agent/P10_OBSERVABILITY.md) 单独执行。[Compose 实测](P28_COMPOSE_MODEL_RECOVERY.md)
 
 本机使用 Compose 5.8.1 校验了三个服务的渲染配置。GitHub Actions 随后实际启动三个容器并通过边界探测。Windows 和 Linux 两个回归任务也通过。首次运行暴露了 Windows 测试文件句柄未关闭，以及空的只读模型挂载缺少初始子目录。验证使用合成输入和空模型目录。[通过的 GitHub Actions 运行](https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46857509181)
