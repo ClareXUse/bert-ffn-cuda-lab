@@ -277,7 +277,7 @@ class TaskStore:
                                           "ORDER BY seq LIMIT 128", (task_id, after))]
             return row["status"], events
 
-    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False, queue_wait_seconds=None):
+    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False, queue_wait_seconds=None, session_limit=0):
         with self._write() as db:
             owner = self._owner(db, bearer)
             row = self._task(db, owner, task_id)
@@ -289,6 +289,11 @@ class TaskStore:
             if not db.execute("SELECT 1 FROM task_queue WHERE task=?", (task_id,)).fetchone():
                 if db.execute("SELECT COUNT(*) FROM task_queue").fetchone()[0] >= limit:
                     raise TaskError("queue_full", "The task queue is full; retry shortly")
+                if session_limit:
+                    owned = db.execute("SELECT COUNT(*) FROM task_queue q JOIN tasks t ON t.id=q.task WHERE t.owner=?",
+                                       (owner,)).fetchone()[0]
+                    if owned >= session_limit:
+                        raise TaskError("session_queue_full", "This session's task queue is full; retry shortly")
                 db.execute("INSERT INTO task_queue(task) VALUES (?)", (task_id,))
                 if queue_wait_seconds is not None and (row["lease_until"] is None or row["lease_until"] <= now):
                     db.execute("INSERT INTO task_queue_deadlines VALUES (?,?)", (task_id, now + queue_wait_seconds))

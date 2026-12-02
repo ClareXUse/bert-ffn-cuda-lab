@@ -51,7 +51,7 @@ SESSION = "/v1/sessions"
 ERROR_STATUS = {
     "unauthorized": 401, "not_found": 404, "unknown_tool": 404,
     "idempotency_conflict": 409, "already_running": 409,
-    "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422,
+    "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422, "session_queue_full": 429,
     "worker_busy": 503, "store_busy": 503, "queue_full": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
     "unknown_evidence": 404,
 }
@@ -60,7 +60,7 @@ ERROR_STATUS = {
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
-    elif code in {"store_busy", "queue_full"}:
+    elif code in {"store_busy", "queue_full", "session_queue_full"}:
         headers = {"Retry-After": "1"}
     return JSONResponse({"error": {"code": code, "message": message}},
                         status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
@@ -227,7 +227,7 @@ class EventStream(StreamingResponse):
 
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
-               run_evidence_task=None):
+               run_evidence_task=None, session_queue_limit=0):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -414,7 +414,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 return {"task_id": task_id, "status": current["status"], "scheduled": True}
             if queued and current["status"] not in TERMINAL:
                 enqueue = partial(store.enqueue, token, task_id, QUEUE_LIMIT,
-                                  evidence_worker=run_evidence_task is not None, queue_wait_seconds=queue_wait_seconds)
+                                  evidence_worker=run_evidence_task is not None, queue_wait_seconds=queue_wait_seconds,
+                                  session_limit=session_queue_limit)
                 status, scheduled = await anyio.to_thread.run_sync(enqueue)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
@@ -485,9 +486,13 @@ def main():
                         help="Reuse bounded subprocesses for direct HTTP and MCP tools")
     parser.add_argument("--separate-evidence-worker", action=argparse.BooleanOptionalAction, default=None,
                         help="Allow one bounded evidence worker alongside the FIFO model worker")
+    parser.add_argument("--session-queue-limit", type=int, default=os.environ.get("PROFILER_SESSION_QUEUE_LIMIT", "0"),
+                        help="Maximum durable queue entries per session (0 disables the per-session limit)")
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
+    if not 0 <= args.session_queue_limit <= QUEUE_LIMIT:
+        parser.error(f"--session-queue-limit must be between 0 and {QUEUE_LIMIT}")
     if args.separate_evidence_worker is None:
         setting = os.environ.get("PROFILER_SEPARATE_EVIDENCE_WORKER", "0")
         if setting not in {"0", "1"}:
@@ -500,7 +505,7 @@ def main():
     runner = partial(run_local, store, **locations)
     evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
     app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
-                     run_evidence_task=evidence)
+                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit)
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)

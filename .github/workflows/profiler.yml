@@ -78,6 +78,15 @@ jobs:
           path: tmp/compose-ci/crash-recovery-receipts.json
           if-no-files-found: error
           retention-days: 14
+      - name: Enable the per-session admission limit and check two clients
+        run: python -m deploy.compose_session_queue_smoke --workdir tmp/compose-ci
+      - name: Save session admission receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-session-queue-receipts
+          path: tmp/compose-ci/session-queue-receipts.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Show service startup errors
         if: failure()
         run: |
