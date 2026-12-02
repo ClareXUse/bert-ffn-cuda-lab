@@ -49,11 +49,11 @@
       "claim_verification": true,
       "cohort": null,
       "document_version": null,
-      "elapsed_seconds": 0.34515599999576807,
+      "elapsed_seconds": 0.3206884999963222,
       "langgraph": "1.2.24",
       "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the recorded kernel event count and measured SM occupancy.",
       "required_sources": [],
-      "started_utc": "2026-12-02T15:15:11.882280+00:00",
+      "started_utc": "2026-12-02T15:27:53.595556+00:00",
       "stop_reason": "insufficient_evidence",
       "tokens": {
         "input": 0,
@@ -65,7 +65,7 @@
           "arguments": {
             "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
           },
-          "elapsed_seconds": 0.31396629998926073,
+          "elapsed_seconds": 0.28936170000815764,
           "event": "tool",
           "name": "summarize_trace",
           "origin": "scoped_experiment",
@@ -223,11 +223,11 @@
       "claim_verification": true,
       "cohort": null,
       "document_version": null,
-      "elapsed_seconds": 0.34515599999576807,
+      "elapsed_seconds": 0.3206884999963222,
       "langgraph": "1.2.24",
       "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the recorded kernel event count and measured SM occupancy.",
       "required_sources": [],
-      "started_utc": "2026-12-02T15:15:11.882280+00:00",
+      "started_utc": "2026-12-02T15:27:53.595556+00:00",
       "stop_reason": "insufficient_evidence",
       "tokens": {
         "input": 0,
@@ -239,7 +239,7 @@
           "arguments": {
             "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
           },
-          "elapsed_seconds": 0.31396629998926073,
+          "elapsed_seconds": 0.28936170000815764,
           "event": "tool",
           "name": "summarize_trace",
           "origin": "scoped_experiment",
@@ -362,7 +362,7 @@
           "arguments": {
             "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
           },
-          "elapsed_seconds": 0.3086648000025889,
+          "elapsed_seconds": 0.29131479999341536,
           "event": "tool",
           "name": "summarize_trace",
           "origin": "scoped_experiment",
@@ -559,13 +559,13 @@
       "claim_verification": true,
       "cohort": null,
       "document_version": null,
-      "elapsed_seconds": 6.037379353205324,
+      "elapsed_seconds": 6.027201658129343,
       "langgraph": "1.2.24",
       "question": "For registered profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, give the recorded number of kernel events.",
       "required_sources": [
         "experiment"
       ],
-      "started_utc": "2026-12-02T15:15:09.397666+00:00",
+      "started_utc": "2026-12-02T15:27:51.132931+00:00",
       "stop_reason": "answered",
       "tokens": {
         "input": 1488,
@@ -577,7 +577,7 @@
           "arguments": {
             "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
           },
-          "elapsed_seconds": 0.3086648000025889,
+          "elapsed_seconds": 0.29131479999341536,
           "event": "tool",
           "name": "summarize_trace",
           "origin": "scoped_experiment",
@@ -638,17 +638,17 @@
           "context_bytes": 6552,
           "done_reason": "stop",
           "eval_count": 11,
-          "eval_duration": 397597400,
+          "eval_duration": 339063500,
           "event": "model",
-          "load_duration": 50861000,
+          "load_duration": 53751300,
           "message": {
             "content": "{\"status\":\"answered\",\"selected\":[\"C1\"]}",
             "role": "assistant"
           },
           "prompt_eval_count": 1488,
-          "prompt_eval_duration": 51877200,
-          "total_duration": 503495700,
-          "wall_seconds": 0.5047436000022572
+          "prompt_eval_duration": 37847900,
+          "total_duration": 434277500,
+          "wall_seconds": 0.4352653000096325
         },
         {
           "code": "scoped_candidate_selection",

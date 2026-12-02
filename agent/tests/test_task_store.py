@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 from agent.ollama_local import ModelFailure
 from agent.runtime_tools import ToolResult, failure
@@ -247,3 +248,17 @@ class DurableTaskTests(unittest.TestCase):
         self.assertEqual(execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True),
                          result)
         self.assertEqual((model.admissions, model.generations), (1, 1))
+
+    def test_worker_finishing_before_acquire_cannot_bypass_cached_model_guard(self):
+        model = GuardedModel("A")
+        result = execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True)
+        before = self.store.inspect(self.a, self.task)["events"]
+        changed = GuardedModel("B")
+        with patch.object(self.store, "status", return_value={"status": "queued"}):
+            with self.assertRaises(TaskError) as raced:
+                execute(self.store, self.a, self.task, changed, None, lambda: "evidence", bind_model=True)
+            self.assertEqual(raced.exception.code, "source_changed")
+            self.assertEqual(self.store.inspect(self.a, self.task)["events"], before)
+            self.assertEqual(execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True),
+                             result)
+        self.assertEqual(self.store.inspect(self.a, self.task)["events"][-1]["kind"], "terminal_result_reused")

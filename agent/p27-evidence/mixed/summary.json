@@ -8,12 +8,12 @@
   },
   "completed": 16,
   "dispatch_mode": "fifo",
-  "elapsed_seconds": 56.75246509999852,
+  "elapsed_seconds": 56.15840909999679,
   "end_to_end": {
     "count": 16,
-    "max_ms": 9085.799,
-    "p50_ms": 5560.9974999999995,
-    "p95_ms": 9085.799
+    "max_ms": 8095.211,
+    "p50_ms": 4455.690500000001,
+    "p95_ms": 8095.211
   },
   "evaluation": {
     "citation_identity": {
@@ -34,8 +34,8 @@
     },
     "independent_review_count": 0,
     "latency_ms": {
-      "p50": 2347.5425,
-      "p95_nearest_rank": 8691.337
+      "p50": 2189.2675,
+      "p95_nearest_rank": 5896.167
     },
     "numbers": {
       "denominator": {
@@ -100,9 +100,9 @@
   "offered": 16,
   "queue_and_admission": {
     "count": 16,
-    "max_ms": 8108.726,
-    "p50_ms": 1419.7965,
-    "p95_ms": 8108.726
+    "max_ms": 5831.865,
+    "p50_ms": 859.721,
+    "p95_ms": 5831.865
   },
   "rate_limit_probe": {
     "first_requests": {
@@ -132,13 +132,13 @@
       "attempt_failures": [],
       "case": "trace-coverage-18-process",
       "dispatched_seconds": 0.0002,
-      "end_to_end_ms": 714.043,
+      "end_to_end_ms": 681.848,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 0,
-      "queue_and_admission_ms": 280.634,
+      "queue_and_admission_ms": 261.01,
       "raw_file": "001-trace-coverage-18-process.json",
-      "raw_sha256": "fdc73e6a0e6b1d778d8fe6c024421cfa1dc596954289640e3cc70f5d9927b79f",
+      "raw_sha256": "ab1f8bffb8db058591755c4239ce9f845946e859ac0a02ec413e33e1471a7cd9",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -146,7 +146,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 319.659,
+        "duration_ms": 344.823,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -157,7 +157,7 @@
         "numeric_checks": [],
         "output_tokens": 0,
         "tool_calls": 1,
-        "tool_ms": 287.508
+        "tool_ms": 295.498
       },
       "sequence": 1,
       "session": 1,
@@ -166,14 +166,14 @@
     {
       "attempt_failures": [],
       "case": "trace-coverage-10-export",
-      "dispatched_seconds": 5.0035,
-      "end_to_end_ms": 9085.799,
+      "dispatched_seconds": 5.0127,
+      "end_to_end_ms": 2540.05,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 5,
-      "queue_and_admission_ms": 253.793,
+      "queue_and_admission_ms": 297.793,
       "raw_file": "002-trace-coverage-10-export.json",
-      "raw_sha256": "e28e03ec509ef15e84f61bad4ccc34578cc32a5d73de44ff747aa001506e78de",
+      "raw_sha256": "47c477aff9a84f83dd64efa252f75583587c2e68b79eb70820f018929b763494",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -181,18 +181,18 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 8691.337,
+        "duration_ms": 2192.641,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 1965,
         "model_calls": 1,
-        "model_ms": 7940.766,
+        "model_ms": 1492.181,
         "model_retries": 0,
         "numeric_checks": [],
         "output_tokens": 14,
         "tool_calls": 2,
-        "tool_ms": 572.294,
+        "tool_ms": 572.027,
         "trace_checks": [
           {
             "field": "kernel_events",
@@ -207,14 +207,14 @@
     {
       "attempt_failures": [],
       "case": "bound-comparison-warmup",
-      "dispatched_seconds": 10.0069,
-      "end_to_end_ms": 4599.052,
+      "dispatched_seconds": 10.0137,
+      "end_to_end_ms": 743.256,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 10,
-      "queue_and_admission_ms": 4168.241,
+      "queue_and_admission_ms": 298.437,
       "raw_file": "003-bound-comparison-warmup.json",
-      "raw_sha256": "146e4dcc540fe057c8c74064fd8ec525d36f65ac53d5133b0fb565399a227411",
+      "raw_sha256": "ac3f69b3f33ae6c14417090b20eafe3f97d93deecdc716bfc53a5e300b9a8349",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -222,7 +222,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 323.516,
+        "duration_ms": 325.183,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -234,7 +234,7 @@
         "output_tokens": 0,
         "refusal_evidence": true,
         "tool_calls": 1,
-        "tool_ms": 292.578
+        "tool_ms": 293.668
       },
       "sequence": 3,
       "session": 3,
@@ -243,14 +243,14 @@
     {
       "attempt_failures": [],
       "case": "joint-p00-ffn-b8-s512",
-      "dispatched_seconds": 15.0098,
-      "end_to_end_ms": 6215.874,
+      "dispatched_seconds": 15.0078,
+      "end_to_end_ms": 6065.047,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 15,
-      "queue_and_admission_ms": 314.615,
+      "queue_and_admission_ms": 302.092,
       "raw_file": "004-joint-p00-ffn-b8-s512.json",
-      "raw_sha256": "5d6b1cc447671648d348c9f6aebc91da4a01efa70439138f45537bce8ff7ffbf",
+      "raw_sha256": "1b2345d4282392d39f3bb6f64e6b7c6debe5a20b632432b457f1d2d97559da66",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -265,13 +265,13 @@
             "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
           ]
         },
-        "duration_ms": 5798.789,
+        "duration_ms": 5627.389,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 3874,
         "model_calls": 1,
-        "model_ms": 3859.45,
+        "model_ms": 3696.914,
         "model_retries": 0,
         "numeric_checks": [
           {
@@ -295,7 +295,7 @@
         ],
         "output_tokens": 17,
         "tool_calls": 6,
-        "tool_ms": 1727.887
+        "tool_ms": 1693.725
       },
       "sequence": 4,
       "session": 4,
@@ -304,14 +304,14 @@
     {
       "attempt_failures": [],
       "case": "docs-graph-host",
-      "dispatched_seconds": 20.0134,
-      "end_to_end_ms": 8066.342,
+      "dispatched_seconds": 20.003,
+      "end_to_end_ms": 5188.01,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 20,
-      "queue_and_admission_ms": 3821.769,
+      "queue_and_admission_ms": 1102.447,
       "raw_file": "005-docs-graph-host.json",
-      "raw_sha256": "dca2fa3c93e781633d633fb458534f4015b011f9d9a9cd944a3e1e63c1add2c6",
+      "raw_sha256": "49e12b6f3913614e3e8debd1a7b103b696a9d485ebc03bbc459aa55076532705",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -326,18 +326,18 @@
             "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
           ]
         },
-        "duration_ms": 4291.846,
+        "duration_ms": 4059.66,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 3932,
         "model_calls": 2,
-        "model_ms": 3839.874,
+        "model_ms": 3622.981,
         "model_retries": 0,
         "numeric_checks": [],
         "output_tokens": 65,
         "tool_calls": 1,
-        "tool_ms": 287.112
+        "tool_ms": 292.691
       },
       "sequence": 5,
       "session": 1,
@@ -346,14 +346,14 @@
     {
       "attempt_failures": [],
       "case": "trace-coverage-18-process",
-      "dispatched_seconds": 20.0138,
-      "end_to_end_ms": 8579.651,
+      "dispatched_seconds": 20.0033,
+      "end_to_end_ms": 5857.385,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 20,
-      "queue_and_admission_ms": 8108.726,
+      "queue_and_admission_ms": 5441.211,
       "raw_file": "006-trace-coverage-18-process.json",
-      "raw_sha256": "df4ad03bdc466f79abf138d4c1192c6b59a229cd51a0d39eec19370645d71c98",
+      "raw_sha256": "ece274ec28dec1338219eeecee2ac6dc5699d7f86b4be52610df31b12f6efe2f",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -361,7 +361,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 320.305,
+        "duration_ms": 319.337,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -372,7 +372,7 @@
         "numeric_checks": [],
         "output_tokens": 0,
         "tool_calls": 1,
-        "tool_ms": 288.521
+        "tool_ms": 287.866
       },
       "sequence": 6,
       "session": 2,
@@ -381,14 +381,14 @@
     {
       "attempt_failures": [],
       "case": "trace-coverage-10-export",
-      "dispatched_seconds": 20.014,
-      "end_to_end_ms": 3607.524,
+      "dispatched_seconds": 20.0035,
+      "end_to_end_ms": 8095.211,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 20,
-      "queue_and_admission_ms": 1334.146,
+      "queue_and_admission_ms": 5831.865,
       "raw_file": "007-trace-coverage-10-export.json",
-      "raw_sha256": "7fa13f33d944e65058d6fd54d4ac7a2e292ae530d22b38c4d58c0028f6267e5c",
+      "raw_sha256": "6106abd54ef1d96bcdf520d5a88b22c1d15885981f49912e720e717b40897c45",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -396,18 +396,18 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 2295.534,
+        "duration_ms": 2196.035,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 1965,
         "model_calls": 1,
-        "model_ms": 1566.453,
+        "model_ms": 1467.82,
         "model_retries": 0,
         "numeric_checks": [],
         "output_tokens": 14,
         "tool_calls": 2,
-        "tool_ms": 573.801,
+        "tool_ms": 579.746,
         "trace_checks": [
           {
             "field": "kernel_events",
@@ -422,14 +422,14 @@
     {
       "attempt_failures": [],
       "case": "bound-comparison-warmup",
-      "dispatched_seconds": 25.0127,
-      "end_to_end_ms": 4173.076,
+      "dispatched_seconds": 25.0082,
+      "end_to_end_ms": 3642.612,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 25,
-      "queue_and_admission_ms": 3749.324,
+      "queue_and_admission_ms": 3204.38,
       "raw_file": "008-bound-comparison-warmup.json",
-      "raw_sha256": "1e9cc7c11c2f1bef7dd857a9ae73eb55af25675b702c96f787c7e7c75fe70f75",
+      "raw_sha256": "85ce304d2d32e69eb1990f562cf196fa54235f59c232bef6f5bc79841222c94e",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -437,7 +437,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 324.133,
+        "duration_ms": 320.988,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -449,7 +449,7 @@
         "output_tokens": 0,
         "refusal_evidence": true,
         "tool_calls": 1,
-        "tool_ms": 293.636
+        "tool_ms": 291.161
       },
       "sequence": 8,
       "session": 4,
@@ -458,14 +458,14 @@
     {
       "attempt_failures": [],
       "case": "joint-p00-ffn-b8-s512",
-      "dispatched_seconds": 30.007,
-      "end_to_end_ms": 6468.382,
+      "dispatched_seconds": 30.0151,
+      "end_to_end_ms": 6277.952,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 30,
-      "queue_and_admission_ms": 314.72,
+      "queue_and_admission_ms": 280.914,
       "raw_file": "009-joint-p00-ffn-b8-s512.json",
-      "raw_sha256": "8be4df6dce80a999dab99cf9726c7a623a3a849813de676b2aaff8e2f45ba8af",
+      "raw_sha256": "fb0dac3885db7e874e75eca42e5fd1682ef4186a31b384992e0a026c49c28de3",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -480,13 +480,13 @@
             "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
           ]
         },
-        "duration_ms": 6164.05,
+        "duration_ms": 5896.167,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 3874,
         "model_calls": 1,
-        "model_ms": 4040.245,
+        "model_ms": 3938.098,
         "model_retries": 0,
         "numeric_checks": [
           {
@@ -510,7 +510,7 @@
         ],
         "output_tokens": 17,
         "tool_calls": 6,
-        "tool_ms": 1888.551
+        "tool_ms": 1722.934
       },
       "sequence": 9,
       "session": 1,
@@ -519,14 +519,14 @@
     {
       "attempt_failures": [],
       "case": "docs-graph-host",
-      "dispatched_seconds": 35.0019,
-      "end_to_end_ms": 6240.643,
+      "dispatched_seconds": 35.0054,
+      "end_to_end_ms": 5502.853,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 35,
-      "queue_and_admission_ms": 1559.645,
+      "queue_and_admission_ms": 1341.884,
       "raw_file": "010-docs-graph-host.json",
-      "raw_sha256": "7548b9bdc5984d9e90b836adb5f24f255208f2d53ac2fbcb08de97a2e8f0f048",
+      "raw_sha256": "9cd76f47145ac3c4bf3ce221541172cb9ff8d436d6aac285c7ac3a530e0072f4",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -541,18 +541,18 @@
             "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
           ]
         },
-        "duration_ms": 4525.591,
+        "duration_ms": 3991.315,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 3932,
         "model_calls": 2,
-        "model_ms": 4058.682,
+        "model_ms": 3550.059,
         "model_retries": 0,
         "numeric_checks": [],
         "output_tokens": 65,
         "tool_calls": 1,
-        "tool_ms": 290.72
+        "tool_ms": 284.373
       },
       "sequence": 10,
       "session": 2,
@@ -561,14 +561,14 @@
     {
       "attempt_failures": [],
       "case": "trace-coverage-18-process",
-      "dispatched_seconds": 40.0059,
-      "end_to_end_ms": 4919.401,
+      "dispatched_seconds": 40.0117,
+      "end_to_end_ms": 813.732,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 40,
-      "queue_and_admission_ms": 4501.604,
+      "queue_and_admission_ms": 563.033,
       "raw_file": "011-trace-coverage-18-process.json",
-      "raw_sha256": "6e28854bc12de08103f8ae4fa3844b0dd2eb09414e4e01bfabb0de8474c846f2",
+      "raw_sha256": "75e7c21ee997622ba7c3357900012ba064c1468a27fbb2d2527f7c6e1b7f0968",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -576,7 +576,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 324.228,
+        "duration_ms": 321.787,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -587,7 +587,7 @@
         "numeric_checks": [],
         "output_tokens": 0,
         "tool_calls": 1,
-        "tool_ms": 293.065
+        "tool_ms": 291.603
       },
       "sequence": 11,
       "session": 3,
@@ -596,14 +596,14 @@
     {
       "attempt_failures": [],
       "case": "trace-coverage-10-export",
-      "dispatched_seconds": 40.0061,
-      "end_to_end_ms": 3776.512,
+      "dispatched_seconds": 40.0118,
+      "end_to_end_ms": 3317.702,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 40,
-      "queue_and_admission_ms": 1322.816,
+      "queue_and_admission_ms": 1002.449,
       "raw_file": "012-trace-coverage-10-export.json",
-      "raw_sha256": "d7a7a284046bbebb67825d53fe76e28b1a1612369915b8c509865e869d99f2b5",
+      "raw_sha256": "4376bd4d3bd3a98587a436105749a0e9e60cff014d3cd618836a28fafb07d64f",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -611,18 +611,18 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 2399.551,
+        "duration_ms": 2185.894,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 1965,
         "model_calls": 1,
-        "model_ms": 1675.507,
+        "model_ms": 1474.861,
         "model_retries": 0,
         "numeric_checks": [],
         "output_tokens": 14,
         "tool_calls": 2,
-        "tool_ms": 570.262,
+        "tool_ms": 584.705,
         "trace_checks": [
           {
             "field": "kernel_events",
@@ -637,14 +637,14 @@
     {
       "attempt_failures": [],
       "case": "bound-comparison-warmup",
-      "dispatched_seconds": 40.0062,
-      "end_to_end_ms": 4404.122,
+      "dispatched_seconds": 40.0119,
+      "end_to_end_ms": 3723.371,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 40,
-      "queue_and_admission_ms": 3969.095,
+      "queue_and_admission_ms": 3285.669,
       "raw_file": "013-bound-comparison-warmup.json",
-      "raw_sha256": "7a09cdb736e36df1dc600c5bf9f47faa5de036ee5f269cc9bd0bc51900442e66",
+      "raw_sha256": "939d1f7c38bfd96007a5e18c9c3858a370fd5211403321f673da125064e88916",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -652,7 +652,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 327.407,
+        "duration_ms": 334.073,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -664,7 +664,7 @@
         "output_tokens": 0,
         "refusal_evidence": true,
         "tool_calls": 1,
-        "tool_ms": 297.251
+        "tool_ms": 303.078
       },
       "sequence": 13,
       "session": 1,
@@ -673,14 +673,14 @@
     {
       "attempt_failures": [],
       "case": "joint-p00-ffn-b8-s512",
-      "dispatched_seconds": 45.0048,
-      "end_to_end_ms": 6419.028,
+      "dispatched_seconds": 45.0079,
+      "end_to_end_ms": 6012.459,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 45,
-      "queue_and_admission_ms": 297.141,
+      "queue_and_admission_ms": 299.438,
       "raw_file": "014-joint-p00-ffn-b8-s512.json",
-      "raw_sha256": "3966a8fa3f6ace0eae721db647bbd7a404a4e9967bd7d3f90924679653454597",
+      "raw_sha256": "69b29e79cdd475d731cc323494306bba124fcc1a3f15c142d2dfc7e9a21dd16d",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -695,13 +695,13 @@
             "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
           ]
         },
-        "duration_ms": 6043.87,
+        "duration_ms": 5741.152,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 3874,
         "model_calls": 1,
-        "model_ms": 4078.571,
+        "model_ms": 3780.108,
         "model_retries": 0,
         "numeric_checks": [
           {
@@ -725,7 +725,7 @@
         ],
         "output_tokens": 17,
         "tool_calls": 6,
-        "tool_ms": 1717.319
+        "tool_ms": 1686.739
       },
       "sequence": 14,
       "session": 2,
@@ -734,14 +734,14 @@
     {
       "attempt_failures": [],
       "case": "docs-graph-host",
-      "dispatched_seconds": 50.0133,
-      "end_to_end_ms": 6202.594,
+      "dispatched_seconds": 50.0137,
+      "end_to_end_ms": 5662.196,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 50,
-      "queue_and_admission_ms": 1505.447,
+      "queue_and_admission_ms": 1147.701,
       "raw_file": "015-docs-graph-host.json",
-      "raw_sha256": "1a69adf2fd55714f141c8f6cc219e0bbf7de7685484aa649a43012586e40f177",
+      "raw_sha256": "7449298c6f9c25a0df5be7fe081b390deb491b38d08930ce86f6066bde62421c",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -756,18 +756,18 @@
             "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
           ]
         },
-        "duration_ms": 4585.539,
+        "duration_ms": 4437.514,
         "expected_status": "answered",
         "fact_ids": true,
         "failure_category": "answered",
         "input_tokens": 3932,
         "model_calls": 2,
-        "model_ms": 4049.69,
+        "model_ms": 3991.053,
         "model_retries": 0,
         "numeric_checks": [],
         "output_tokens": 65,
         "tool_calls": 1,
-        "tool_ms": 289.201
+        "tool_ms": 289.32
       },
       "sequence": 15,
       "session": 3,
@@ -776,14 +776,14 @@
     {
       "attempt_failures": [],
       "case": "trace-coverage-18-process",
-      "dispatched_seconds": 55.0041,
-      "end_to_end_ms": 1745.069,
+      "dispatched_seconds": 55.0022,
+      "end_to_end_ms": 1151.411,
       "foreign_status": 404,
       "health_status": 200,
       "offered_seconds": 55,
-      "queue_and_admission_ms": 1316.497,
+      "queue_and_admission_ms": 716.993,
       "raw_file": "016-trace-coverage-18-process.json",
-      "raw_sha256": "394931fbcae320d19662702a861e240a2603c7e5de72ba87af140eba46f485a7",
+      "raw_sha256": "bb64b23318acd0d2b0091225d49fde7923cde7ba8a422f7f2cf2f8f10cd8aeb5",
       "registration_failures": [],
       "score": {
         "answer_or_refusal": true,
@@ -791,7 +791,7 @@
         "citation_identity": true,
         "deterministic_gate": true,
         "doc_retrieval": null,
-        "duration_ms": 321.299,
+        "duration_ms": 311.419,
         "expected_status": "insufficient_evidence",
         "fact_ids": true,
         "failure_category": "insufficient_evidence",
@@ -802,12 +802,12 @@
         "numeric_checks": [],
         "output_tokens": 0,
         "tool_calls": 1,
-        "tool_ms": 289.355
+        "tool_ms": 280.709
       },
       "sequence": 16,
       "session": 4,
       "status": "insufficient_evidence"
     }
   ],
-  "verified_utc": "2026-12-02T15:17:42.407489+00:00"
+  "verified_utc": "2026-12-02T15:29:15.859007+00:00"
 }
