@@ -7,12 +7,32 @@ from agent.eval_freeze import Label
 from agent.evaluate_answers import score
 from agent.runtime import run
 from agent.runtime_tools import ToolResult
-from agent.trace_requests import requested_measurements
+from agent.trace_requests import checked_trace_refusal, requested_measurements
 
 
 RUN = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
 OTHER = f"{LEGACY}/048-encoder-b8-s32-profile-w100-p0"
 QUESTION = f"Report the kernel event count and measured SM occupancy for trace {RUN}."
+PHRASING_CONTROLS = {
+    "short-en": (f"For trace {RUN}, SM occupancy?", ("sm_occupancy",)),
+    "short-zh": (f"Trace {RUN}，SM 占用率？", ("sm_occupancy",)),
+    "short-list": (f"Trace {RUN}: achieved occupancy and peak GPU memory?", ("peak_gpu_memory", "sm_occupancy")),
+    "short-mixed": (f"Trace {OTHER}：端到端 P95 延迟和峰值显存用量？", ("end_to_end_latency", "peak_gpu_memory")),
+    "suffix-run": (f"SM occupancy for trace {RUN}?", ("sm_occupancy",)),
+    "contraction": (f"What’s the measured SM occupancy for trace {RUN}?", ("sm_occupancy",)),
+    "dram": (f"Trace {RUN}: DRAM throughput?", ("memory_bandwidth",)),
+    "independent": (f"Report kernel count for trace {RUN}; peak GPU memory?", ("peak_gpu_memory",)),
+    "exclude": (f"For trace {RUN}, report kernel events, not SM occupancy.", ()),
+    "cannot": (f"Can this trace {RUN} quantify SM occupancy?", ()),
+    "method": (f"Report kernel count for trace {RUN} and explain how to measure SM occupancy.", ()),
+    "definition": (f"Read trace {RUN}. What is the definition of SM occupancy?", ()),
+    "unqualified-throughput": (f"Trace {RUN}: throughput?", ()),
+    "declarative": (f"Trace {RUN}: SM occupancy is unavailable.", ()),
+    "excluded-shorthand": (f"Trace {RUN}: no SM occupancy?", ()),
+    "run-2": (f"SM occupancy for trace {RUN} or trace {OTHER}?", ()),
+    "zh-exclusion": (f"Trace {RUN}，不要峰值显存？", ()),
+    "zh-inline": (f"Trace {RUN}，SM occupancy和峰值显存？", ("peak_gpu_memory", "sm_occupancy")),
+}
 
 
 class TraceTransport:
@@ -33,6 +53,18 @@ class UnexpectedModel:
 
 
 class TraceRequestTests(unittest.TestCase):
+    def test_trace_metric_phrasing(self):
+        for name, (question, expected) in PHRASING_CONTROLS.items():
+            with self.subTest(phrasing=name):
+                self.assertEqual(requested_measurements(question), expected)
+
+    def test_shorthand_requires_a_tool_receipt_for_each_requested_field(self):
+        question, fields = PHRASING_CONTROLS["short-mixed"]
+        result = run(question, UnexpectedModel(), TraceTransport(), verify_claims=True, grounded_diagnostics=True)
+        self.assertTrue(checked_trace_refusal(result, OTHER, fields, original_trace_sha256="a" * 64))
+        self.assertFalse(checked_trace_refusal(result, RUN, fields))
+        self.assertFalse(checked_trace_refusal(result, OTHER, fields[:1]))
+
     def test_requested_measurements_exclude_caveats_and_explicit_negation(self):
         examples = {
             "Report kernel count, memory bandwidth and SM occupancy.": ("memory_bandwidth", "sm_occupancy"),
