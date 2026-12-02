@@ -66,3 +66,5 @@ class JointEvidenceTests(unittest.TestCase):
                 select_checked(raw, options)
         answered = select_checked('{"status":"answered","selected":["C1"]}', options)
         self.assertEqual(answered["citations"], ["E1"])
+        with self.assertRaisesRegex(ValueError, "available verified candidate"):
+            select_checked('{"status":"answered","selected":["C2"]}', options[:1])

@@ -82,9 +82,11 @@ def arguments(event):
 
 def proof_parts(comparison, verifier):
     chosen = arguments(comparison)
-    eager_id, graph_id = chosen["baseline_id"], chosen["treatment_id"]
     cohort = comparison["result"]["data"]["condition"]["cohort"]
-    wanted_ids = {eager_id, graph_id}
+    return pair_proofs(cohort, {chosen["baseline_id"], chosen["treatment_id"]}, verifier)
+
+
+def pair_proofs(cohort, wanted_ids, verifier):
     code, configs, graph_docs = {}, {}, []
     complete_warmup = False
     proof_ids = {item["id"] for item in official_facts()["cuda_graph_launch"]["proofs"]}
@@ -111,6 +113,17 @@ def proof_parts(comparison, verifier):
     return code, configs, graph_docs
 
 
+def protocol_queries(cohort, graph_id):
+    if cohort == LEGACY:
+        return [
+            (key, {"run_id": graph_id, "query": query, "file": "scripts/round2_probe.py", "symbol": "run", "limit": 3})
+            for key, query in (("extra_replay_warmup", "graph.replay warmup"),
+                               ("interleaved_csv_and_check", "writer.writerow assert_close"))
+        ]
+    return [("controlled_sequence", {"run_id": graph_id, "query": "formal_warmup sampling post_measurement_check write_csv",
+                                    "file": "scripts/timing_protocol.py", "symbol": "measure", "limit": 3})]
+
+
 def supplemental_calls(comparison, verifier, trace, slots):
     """Plan only missing lookups tied to the model's successful comparison."""
     code, configs, graph_docs = proof_parts(comparison, verifier)
@@ -120,17 +133,8 @@ def supplemental_calls(comparison, verifier, trace, slots):
     calls = []
     if not graph_docs:
         calls.append(("search_docs", {"query": GRAPH_QUERY, "version": "2.7", "kind": "official_docs", "limit": 2}))
-    if cohort == LEGACY:
-        for signal, query in (("extra_replay_warmup", "graph.replay warmup"),
-                              ("interleaved_csv_and_check", "writer.writerow assert_close")):
-            if signal not in code:
-                calls.append(("search_code", {"run_id": graph_id, "query": query, "file": "scripts/round2_probe.py",
-                                              "symbol": "run", "limit": 3}))
-    else:
-        if "controlled_sequence" not in code:
-            calls.append(("search_code", {"run_id": graph_id,
-                                          "query": "formal_warmup sampling post_measurement_check write_csv",
-                                          "file": "scripts/timing_protocol.py", "symbol": "measure", "limit": 3}))
+    calls.extend(("search_code", args) for key, args in protocol_queries(cohort, graph_id) if key not in code)
+    if cohort == CONTROLLED:
         for run_id in (chosen["baseline_id"], graph_id):
             if run_id not in configs:
                 calls.append(("get_run_config", {"run_id": run_id}))
@@ -142,28 +146,41 @@ def supplemental_calls(comparison, verifier, trace, slots):
     return [planned_call(name, args) for name, args in calls[:max(0, slots)]]
 
 
-def checked_options(comparison, verifier):
-    code, configs, graph_docs = proof_parts(comparison, verifier)
+def timing_claim(comparison):
     data, ids = comparison["result"]["data"], comparison["reference_ids"]
     condition = data["condition"]
     midpoint = len(data["baseline"]["processes"])
-    if not graph_docs or not 0 < midpoint < len(ids):
-        return []
-    timing = {"kind": "timing_summary", "receipt": comparison["receipt"],
-              **{key: condition[key] for key in ("cohort", "case", "warmup")},
-              "citations": [ids[0], ids[midpoint]]}
-    cohort = condition["cohort"]
+    if 0 < midpoint < len(ids):
+        return {"kind": "timing_summary", "receipt": comparison["receipt"],
+                **{key: condition[key] for key in ("cohort", "case", "warmup")},
+                "citations": [ids[0], ids[midpoint]]}
+
+
+def protocol_claim(cohort, code, configs, legacy_timing):
     if cohort == LEGACY:
         if not {"extra_replay_warmup", "interleaved_csv_and_check"} <= set(code):
-            return []
-        sequence = [ids[0], *code.values()]
+            return None
+        sequence = [*legacy_timing, *code.values()]
         fact = "legacy_sequence"
     else:
         if "controlled_sequence" not in code or len(configs) != 2:
-            return []
+            return None
         sequence = [code["controlled_sequence"], *configs.values()]
         fact = "controlled_sequence"
-    claims = [timing, {"kind": "protocol", "fact": fact, "cohort": cohort, "citations": list(dict.fromkeys(sequence))},
-              {"kind": "documentation", "fact": "cuda_graph_launch", "version": "2.7", "citations": graph_docs[:1]}]
+    return {"kind": "protocol", "fact": fact, "cohort": cohort, "citations": list(dict.fromkeys(sequence))}
+
+
+def verified_options(claims, verifier):
     checked, issues = verifier.review(ProposedAnswer.model_validate({"status": "answered", "claims": claims}))
     return checked if not issues else []
+
+
+def checked_options(comparison, verifier):
+    code, configs, graph_docs = proof_parts(comparison, verifier)
+    timing = timing_claim(comparison)
+    cohort = comparison["result"]["data"]["condition"]["cohort"]
+    sequence = protocol_claim(cohort, code, configs, comparison["reference_ids"][:1])
+    if not graph_docs or not timing or not sequence:
+        return []
+    return verified_options([timing, sequence, {"kind": "documentation", "fact": "cuda_graph_launch",
+                                               "version": "2.7", "citations": graph_docs[:1]}], verifier)

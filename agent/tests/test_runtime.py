@@ -2,6 +2,7 @@ import sys
 import unittest
 
 from agent.ollama_local import ModelFailure
+from agent.claim_verification import LEGACY
 from agent.runtime import Budget, ToolTransport, parse_answer, run
 from agent.runtime_tools import Source, ToolResult, failure, validate_call
 
@@ -32,6 +33,19 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_scoped_comparison_with_missing_mode_does_not_search_a_different_warmup(self):
+        listing = ToolResult(status="ok", data={"matches": 1, "runs": [
+            {"id": f"{LEGACY}/eager", "case": "ffn-b1-s128", "warmup": 10,
+             "mode": "eager", "protocol": "round02-legacy"},
+        ]})
+        tools = RecordTools(listing)
+        result = run("Compare FFN B1/S128 eager and Graph P50 at warmup 10.", ScriptedModel(), tools,
+                     cohort=LEGACY, required_sources=["experiment"], verify_claims=True, scoped_experiments=True)
+        self.assertEqual(result["stop_reason"], "insufficient_evidence")
+        self.assertEqual(result["answer"]["citations"], [])
+        self.assertEqual(len(tools.calls), 1)
+        self.assertEqual(tools.calls[0][1]["warmup"], 10)
+
     def test_model_can_correct_unknown_parameter_and_ground_answer(self):
         model = ScriptedModel(invoke("search_docs", {"query": "CUDA", "path": "../private"}),
                               invoke("search_docs", {"query": "CUDA Graph", "version": "2.7"}),

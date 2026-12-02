@@ -29,7 +29,7 @@ def source_snapshot(root, catalog, corpus):
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json",
-        "joint_evidence.py", "telemetry.py")]
+        "joint_evidence.py", "scoped_evidence.py", "telemetry.py")]
     for path in [catalog, corpus, *artifacts, *implementation]:
         try:
             data = path.read_bytes()

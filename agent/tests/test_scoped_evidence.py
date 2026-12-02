@@ -1,0 +1,42 @@
+from types import SimpleNamespace
+import unittest
+
+from agent.claim_verification import CONTROLLED, LEGACY
+from agent.runtime_tools import TOOLS, dispatch
+from agent.scoped_evidence import scoped_experiment
+
+
+class ScopedEvidenceTests(unittest.TestCase):
+    def test_shape_without_precision_does_not_guess_a_case_suffix(self):
+        question = "Compare encoder B1/S512 eager and Graph P50 at warmup 100."
+        plan = scoped_experiment(question, LEGACY, {"experiment"}, 8, set(TOOLS))
+        filters = plan.start()["function"]["arguments"]
+        self.assertEqual(filters, {"cohort": LEGACY, "shape": "encoder-b1-s512", "warmup": 100, "limit": 18})
+        explicit = scoped_experiment(question + " Use FP16.", LEGACY, {"experiment"}, 8, set(TOOLS))
+        self.assertEqual(explicit.start()["function"]["arguments"]["case"], "encoder-b1-s512-fp16")
+        for suffix in (" Use BF16.", " Also compare warmup 10.", " Compare against P00.", " Why is Graph faster?"):
+            self.assertIsNone(scoped_experiment(question + suffix, LEGACY, {"experiment"}, 8, set(TOOLS)))
+
+    def test_roster_requires_both_modes_at_one_unambiguous_condition(self):
+        rows = [{"id": f"test/{mode}", "case": "encoder-b1-s128-fp16", "warmup": 100,
+                 "mode": mode, "protocol": "p00-controlled-v1", "cohort": CONTROLLED} for mode in ("eager", "graph")]
+        extra = {**rows[-1], "id": "test/other", "case": "encoder-b1-s1280"}
+        catalog = SimpleNamespace(list_runs=lambda: [*rows, extra])
+        result = dispatch(catalog, None, "list_runs", {"shape": "encoder-b1-s128"})
+        plan = scoped_experiment("P00 encoder B1/S128: where is Graph capture relative to samples?",
+                                 CONTROLLED, {"experiment", "code"}, 4, set(TOOLS))
+        tools = plan.followups(result.model_dump())
+        self.assertEqual([tool["function"]["name"] for tool in tools],
+                         ["get_run_config", "get_run_config", "search_code"])
+        self.assertEqual(tools[-1]["function"]["arguments"]["file"], "scripts/timing_protocol.py")
+        data = result.model_dump()["data"]
+        for bad in ({**data, "matches": 3}, {"runs": data["runs"][:1], "matches": 1},
+                    {**data, "runs": [data["runs"][0], {**data["runs"][1], "warmup": 10}]},
+                    {**data, "runs": [data["runs"][0], {**data["runs"][1], "case": "encoder-b1-s128"}]}):
+            self.assertFalse(plan.followups({"status": "ok", "data": bad}))
+
+    def test_p00_is_a_cohort_and_additional_percentiles_use_the_general_path(self):
+        question = "在 P00的 FFN B8/S512、100 次预热中，比较 eager 和 Graph 的进程 P50中位数。"
+        plan = scoped_experiment(question, CONTROLLED, {"experiment"}, 8, set(TOOLS))
+        self.assertEqual(plan.start()["function"]["arguments"]["shape"], "ffn-b8-s512")
+        self.assertIsNone(scoped_experiment(question + " 同时给出 P95。", CONTROLLED, {"experiment"}, 8, set(TOOLS)))

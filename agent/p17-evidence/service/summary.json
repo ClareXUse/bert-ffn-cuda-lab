@@ -1,0 +1,1169 @@
+{
+  "bundle": {
+    "count": 14,
+    "group_count": 21,
+    "labels_sha256": "04b3a8c26b31d5729af9b02d94297614aaa0b9082b23ead11993aa2c7cf10eb8",
+    "questions_sha256": "8927389ee14c734e9e16efb0b89adbadff67c883915209297ceb8d52c99f2e3a"
+  },
+  "busy_with_queued_task": 23,
+  "elapsed_seconds": 116.44102389999898,
+  "evaluation": {
+    "citation_identity": {
+      "passed": 24,
+      "total": 24
+    },
+    "deterministic_gate": {
+      "passed": 24,
+      "total": 24
+    },
+    "expected_refusal": {
+      "passed": 0,
+      "total": 0
+    },
+    "failure_categories": {
+      "answered": 24
+    },
+    "independent_review_count": 0,
+    "latency_ms": {
+      "p50": 3864.0885000000003,
+      "p95_nearest_rank": 6215.49
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 36,
+        "total": 36
+      },
+      "unit": {
+        "passed": 36,
+        "total": 36
+      },
+      "value": {
+        "passed": 36,
+        "total": 36
+      }
+    },
+    "questions": 24,
+    "retrieval": {
+      "mean_recall_at_5": 1.0,
+      "mrr": 0.5,
+      "questions": 6
+    },
+    "status_decision": {
+      "passed": 24,
+      "total": 24
+    },
+    "totals": {
+      "input_tokens": 66684,
+      "model_calls": 30,
+      "output_tokens": 588,
+      "tool_calls": 54
+    }
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_unchanged": true,
+  "sessions": 3,
+  "tasks": [
+    {
+      "case": "legacy-large-encoder-delta",
+      "client_ms": 4087.09,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "001-legacy-large-encoder-delta.json",
+      "raw_sha256": "5e960c28ec0dd254b90d7b5a3aad8ebeb42b56405f832c050966a2835636d27f",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3467.05,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2242,
+        "model_calls": 1,
+        "model_ms": 1955.553,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 585.109
+      },
+      "sequence": 1,
+      "status": "answered"
+    },
+    {
+      "case": "p00-encoder-delta",
+      "client_ms": 3597.449,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "002-p00-encoder-delta.json",
+      "raw_sha256": "aa3d88ffd51ef083df03200f034d30b660674a09f904b79a073827355684bef0",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3037.381,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2141,
+        "model_calls": 1,
+        "model_ms": 1813.542,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 597.739
+      },
+      "sequence": 2,
+      "status": "answered"
+    },
+    {
+      "case": "p00-sequence",
+      "client_ms": 5246.196,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "003-p00-sequence.json",
+      "raw_sha256": "77c5593e3a42f7828c33deba90d29ec4011d0cf56f386777bcb7ccab98b1d618",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4653.921,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2917,
+        "model_calls": 1,
+        "model_ms": 2640.499,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1143.092
+      },
+      "sequence": 3,
+      "status": "answered"
+    },
+    {
+      "case": "docs-graph-host",
+      "client_ms": 6189.848,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "004-docs-graph-host.json",
+      "raw_sha256": "0a43a50ab4f41c7f75b2f9ca808a431e1d02067bb1d1d6a2038c6831040d5bb2",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 5740.945,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3814,
+        "model_calls": 2,
+        "model_ms": 3906.557,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 302.609
+      },
+      "sequence": 4,
+      "status": "answered"
+    },
+    {
+      "case": "legacy-large-encoder-delta",
+      "client_ms": 3672.024,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "005-legacy-large-encoder-delta.json",
+      "raw_sha256": "655c45f9347ad9120b99fd482003a7b63e6f6cfc4313ce3f1156d055f2a97c89",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3104.153,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2242,
+        "model_calls": 1,
+        "model_ms": 1916.745,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 580.175
+      },
+      "sequence": 5,
+      "status": "answered"
+    },
+    {
+      "case": "p00-encoder-delta",
+      "client_ms": 3298.009,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "006-p00-encoder-delta.json",
+      "raw_sha256": "e5938558f13ce90de67a355abe679a17540a9fbed82f8348f2fab7584337d177",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2753.856,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2141,
+        "model_calls": 1,
+        "model_ms": 1862.417,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 584.586
+      },
+      "sequence": 6,
+      "status": "answered"
+    },
+    {
+      "case": "p00-sequence",
+      "client_ms": 6709.687,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "007-p00-sequence.json",
+      "raw_sha256": "4b0f7e6d610366a3f093b586a1b36e669eaff7eb6b96ee141cb96c55324416d1",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 6215.49,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2917,
+        "model_calls": 1,
+        "model_ms": 2523.592,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1141.452
+      },
+      "sequence": 7,
+      "status": "answered"
+    },
+    {
+      "case": "docs-graph-host",
+      "client_ms": 4977.169,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "008-docs-graph-host.json",
+      "raw_sha256": "41a20e13094ab8b00a0b1518f18d8346cbc0b0ee2b50401a30dfb9ab9b4ecd24",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4360.753,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3814,
+        "model_calls": 2,
+        "model_ms": 3749.527,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 301.969
+      },
+      "sequence": 8,
+      "status": "answered"
+    },
+    {
+      "case": "legacy-large-encoder-delta",
+      "client_ms": 3554.658,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "009-legacy-large-encoder-delta.json",
+      "raw_sha256": "3dfdc142b23c343353488089a01bd8ed3f4e3e76319116876eb83be1b880e8ad",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2762.593,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2242,
+        "model_calls": 1,
+        "model_ms": 1830.412,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 592.633
+      },
+      "sequence": 9,
+      "status": "answered"
+    },
+    {
+      "case": "p00-encoder-delta",
+      "client_ms": 3483.826,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "010-p00-encoder-delta.json",
+      "raw_sha256": "afc46c37f023acd4d62cd850cb5679e263a978cc018696dfb5bc56b05bf7ce6b",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2856.268,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2141,
+        "model_calls": 1,
+        "model_ms": 1627.942,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 587.087
+      },
+      "sequence": 10,
+      "status": "answered"
+    },
+    {
+      "case": "p00-sequence",
+      "client_ms": 4794.955,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "011-p00-sequence.json",
+      "raw_sha256": "0fc3a4b16e57013c88f62a2fd7da0046cdac7cedb35ade2e75aa04ccbe9495c3",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4261.127,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2917,
+        "model_calls": 1,
+        "model_ms": 2452.812,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1149.243
+      },
+      "sequence": 11,
+      "status": "answered"
+    },
+    {
+      "case": "docs-graph-host",
+      "client_ms": 5697.468,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "012-docs-graph-host.json",
+      "raw_sha256": "3570faaba7f654d750f7ab756d9e3a40382eb3fe554d362b243bf539227e10f6",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 5245.733,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3814,
+        "model_calls": 2,
+        "model_ms": 3695.185,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 292.756
+      },
+      "sequence": 12,
+      "status": "answered"
+    },
+    {
+      "case": "legacy-large-encoder-delta",
+      "client_ms": 3534.899,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "013-legacy-large-encoder-delta.json",
+      "raw_sha256": "959b0a225da74566d54a924fdf9f4a249a374ffbaca4e8e287f46b541e3afd07",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2909.164,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2242,
+        "model_calls": 1,
+        "model_ms": 1769.174,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 576.761
+      },
+      "sequence": 13,
+      "status": "answered"
+    },
+    {
+      "case": "p00-encoder-delta",
+      "client_ms": 3264.284,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "014-p00-encoder-delta.json",
+      "raw_sha256": "f5e36212f9c7f4a6e121dbd96bffb7cf68aaa47ea0479c1b0d2bef83db70a29c",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2806.454,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2141,
+        "model_calls": 1,
+        "model_ms": 1887.187,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 578.834
+      },
+      "sequence": 14,
+      "status": "answered"
+    },
+    {
+      "case": "p00-sequence",
+      "client_ms": 5661.516,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "015-p00-sequence.json",
+      "raw_sha256": "0c416c04871b0ec7eac6be5f4dd7aed5c2d0b20aa8c4a85cfa5fda13218838ef",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5071.049,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2917,
+        "model_calls": 1,
+        "model_ms": 2567.625,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1130.925
+      },
+      "sequence": 15,
+      "status": "answered"
+    },
+    {
+      "case": "docs-graph-host",
+      "client_ms": 5001.211,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "016-docs-graph-host.json",
+      "raw_sha256": "ed3d34c9bd4d32ff31183cd1446a1db977aef262b051de181055e00a336e25d1",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4265.997,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3814,
+        "model_calls": 2,
+        "model_ms": 3609.727,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 298.713
+      },
+      "sequence": 16,
+      "status": "answered"
+    },
+    {
+      "case": "legacy-large-encoder-delta",
+      "client_ms": 3526.777,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "017-legacy-large-encoder-delta.json",
+      "raw_sha256": "47c795a9d225cd15f78ca4a21f363eb2abb6aac956d828d526ac11b22bb4955b",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2704.631,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2242,
+        "model_calls": 1,
+        "model_ms": 1803.86,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 571.955
+      },
+      "sequence": 17,
+      "status": "answered"
+    },
+    {
+      "case": "p00-encoder-delta",
+      "client_ms": 3809.736,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "018-p00-encoder-delta.json",
+      "raw_sha256": "15331c6c800ee67a54f2e7f24b18030245826d3ab0ecd58d2797eb3839b6d841",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3232.692,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2141,
+        "model_calls": 1,
+        "model_ms": 1976.0,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 582.79
+      },
+      "sequence": 18,
+      "status": "answered"
+    },
+    {
+      "case": "p00-sequence",
+      "client_ms": 5486.904,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "019-p00-sequence.json",
+      "raw_sha256": "20a57962ad6d65dd4bfe8da398571aac525bd9b528ed2a4eacb4b71a2af29f85",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4885.375,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2917,
+        "model_calls": 1,
+        "model_ms": 2850.489,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1129.963
+      },
+      "sequence": 19,
+      "status": "answered"
+    },
+    {
+      "case": "docs-graph-host",
+      "client_ms": 9205.047,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "020-docs-graph-host.json",
+      "raw_sha256": "f7f148e3080a8e5a7fdbf0e42414568ea9fe41073d833e61376e5a2f8771fd28",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 6566.167,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3814,
+        "model_calls": 2,
+        "model_ms": 3742.134,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 286.437
+      },
+      "sequence": 20,
+      "status": "answered"
+    },
+    {
+      "case": "legacy-large-encoder-delta",
+      "client_ms": 3547.323,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "021-legacy-large-encoder-delta.json",
+      "raw_sha256": "9515b3b59d9c6693c0d5adade2ed32fc370cdf34b82d4021f8878a2c8fbe4995",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3075.373,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2242,
+        "model_calls": 1,
+        "model_ms": 2129.274,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 576.435
+      },
+      "sequence": 21,
+      "status": "answered"
+    },
+    {
+      "case": "p00-encoder-delta",
+      "client_ms": 3488.452,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "022-p00-encoder-delta.json",
+      "raw_sha256": "914186e4158691013a32a48bdbca10906c6bc42b3b80b572c6f3ac16450c7b19",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2605.228,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2141,
+        "model_calls": 1,
+        "model_ms": 1672.077,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 572.441
+      },
+      "sequence": 22,
+      "status": "answered"
+    },
+    {
+      "case": "p00-sequence",
+      "client_ms": 6253.118,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "023-p00-sequence.json",
+      "raw_sha256": "febaa0e19812e6009b1eaf1fb787d3c1804fe3ec52ebe41e578eb29b3ba6ff45",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5602.216,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2917,
+        "model_calls": 1,
+        "model_ms": 2556.808,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1144.534
+      },
+      "sequence": 23,
+      "status": "answered"
+    },
+    {
+      "case": "docs-graph-host",
+      "client_ms": 5054.729,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": null,
+      "raw_file": "024-docs-graph-host.json",
+      "raw_sha256": "3f0a2265dc5bd69483cf76c95d5aeabdd95eacc6b2abd006688b2024e8b2b4df",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4677.922,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3814,
+        "model_calls": 2,
+        "model_ms": 3772.23,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 286.221
+      },
+      "sequence": 24,
+      "status": "answered"
+    }
+  ],
+  "verified_utc": "2026-12-02T11:36:24.615652+00:00"
+}

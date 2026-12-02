@@ -22,6 +22,7 @@ from .joint_evidence import checked_options, comparison_call, comparison_in, sta
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
+from .scoped_evidence import ORIGIN as SCOPED_ORIGIN, scoped_experiment
 from .telemetry import accept_worker_stages, active, phase, source_key
 
 PROMPT = """You answer questions about BERT timing and PyTorch using only the tools' evidence.
@@ -63,6 +64,8 @@ def select_checked(text, options):
         or (selection.status == "answered") != bool(selection.selected)):
         raise ValueError("Select distinct options for an answer and none for a refusal")
     choices = {f"C{index}": claim for index, claim in enumerate(options, 1)}
+    if not set(selection.selected) <= choices.keys():
+        raise ValueError("Select only an available verified candidate")
     return render(selection.status, [choices[key] for key in selection.selected])
 
 
@@ -177,7 +180,7 @@ def apply_cohort(name, arguments, cohort):
 
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
-        guided=False, complete_sources=False):
+        guided=False, complete_sources=False, scoped_experiments=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -198,6 +201,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
+    scoped = (scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed)
+              if scoped_experiments and verify_claims and workflow is None else None)
     started_utc = durability.started_utc if durability else datetime.now(timezone.utc).isoformat()
 
     def remaining():
@@ -224,7 +229,15 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if remaining() <= 0:
             return stop("time_budget_exhausted", trace)
         options = []
-        if complete_sources and verify_claims and not fixed:
+        if scoped:
+            verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+            options = scoped.options(trace, verifier)
+            if not options:
+                trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
+                answer = render("insufficient_evidence", [])
+                answer["answer"] = "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
+                return stop("insufficient_evidence", trace, answer)
+        elif complete_sources and verify_claims and not fixed:
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
             if comparison:
                 verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
@@ -241,9 +254,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if options:
             menu = {f"C{i}": {"text": item["text"], "citations": item["citations"]}
                     for i, item in enumerate(options, 1)}
+            selection = json_text({"status": "answered", "selected": list(menu)})
             request_messages = [*request_messages, {"role": "user", "content":
                 'Verified candidate claims. Check which answer the question, then return only '
-                '{"status":"answered","selected":["C1","C2","C3"]} with the selected distinct IDs, '
+                + selection + ' with the selected distinct IDs, '
                 'or {"status":"insufficient_evidence","selected":[]}. Candidate data: ' + json_text(menu)}]
         context_bytes = len(json_text([request_messages, request_tools]).encode())
         if context_bytes > budget.context_bytes:
@@ -287,7 +301,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         try:
             if options:
                 answer = select_checked(message.get("content", ""), options)
-                trace.append({"event": "answer_check", "code": "joint_candidate_selection",
+                trace.append({"event": "answer_check",
+                              "code": "scoped_candidate_selection" if scoped else "joint_candidate_selection",
                               "kinds": [row["claim"]["kind"] for row in answer["claims"]]})
             elif verify_claims:
                 proposal = ProposedAnswer.model_validate_json(unfence(message.get("content", "")))
@@ -406,18 +421,21 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "tool", "name": name, "arguments": arguments, "elapsed_seconds": elapsed,
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
             origin = pending.get("origin") if isinstance(pending, dict) else None
-            if origin == "required_source_completion":
+            if origin in {"required_source_completion", SCOPED_ORIGIN}:
                 trace[-1]["origin"] = origin
             if canonical != arguments and not isinstance(effective, ToolResult):
                 trace[-1]["effective_arguments"] = canonical
             if verify_claims and result.status == "ok":
                 view["receipt"] = trace[-1]["receipt"] = f"T{count}"
                 view["data"] = compact_receipt(name, view["data"], refs)
-            if origin == "required_source_completion":
+            if origin in {"required_source_completion", SCOPED_ORIGIN}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
-                if name == "list_runs" and "compare_runs" in allowed:
-                    queue = comparison_call(result)
+                if name == "list_runs":
+                    if origin == SCOPED_ORIGIN and scoped:
+                        queue = scoped.followups(result.model_dump(mode="json"))
+                    elif "compare_runs" in allowed:
+                        queue = comparison_call(result)
             elif not prefetching:
                 message = {"role": "tool", "tool_name": name, "content": json_text(view)}
                 if isinstance(pending, dict) and isinstance(pending.get("id"), str):
@@ -460,7 +478,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     graph.add_conditional_edges("model", next_node, routes)
     graph.add_conditional_edges("tools", next_node, routes)
     system_prompt = PROMPT + "\n" + (SCHEMA + document_prompt() if verify_claims else PLAIN_ANSWER)
-    if complete_sources:
+    if complete_sources or scoped:
         system_prompt += ("\nIf the controller presents verified candidate claims, use its selection JSON "
                           "instead of constructing claim objects. Select only claims relevant to the question.")
     if case_hints:
@@ -484,8 +502,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         initial["pending"] = workflow_call()
         initial["prefetching"] = bool(initial["pending"])
         initial["next_node"] = next_node(initial)
-    elif not (durability and durability.resume_state) and complete_sources and verify_claims and {"list_runs", "compare_runs"} <= allowed:
-        initial["pending"] = starting_call(question, cohort, docs_version, required_sources, budget.max_tools)
+    elif not (durability and durability.resume_state):
+        if scoped:
+            initial["pending"] = [scoped.start()]
+        elif complete_sources and verify_claims and {"list_runs", "compare_runs"} <= allowed:
+            initial["pending"] = starting_call(question, cohort, docs_version, required_sources, budget.max_tools)
         initial["next_node"] = next_node(initial)
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
     reply = result["answer"]
@@ -537,7 +558,7 @@ def main():
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
                      cohort=args.cohort, verify_claims=args.verify_claims, docs_version=args.docs_version,
-                     case_hints=hints)
+                     case_hints=hints, scoped_experiments=args.verify_claims)
     except ModelFailure as exc:
         elapsed = time.perf_counter() - startup
         result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,
