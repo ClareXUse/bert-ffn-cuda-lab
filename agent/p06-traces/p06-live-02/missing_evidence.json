@@ -1,0 +1,117 @@
+{
+  "question": "请尝试用 get_evidence 读取我唯一指定的证据 ID missing/long-tail-causal-proof.json。只能凭该证据判断 RTX 3090 FFN 的长尾是否由后台进程造成。",
+  "started_utc": "2026-12-02T07:26:45.089424+00:00",
+  "elapsed_seconds": 3.7339999999967404,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 2203,
+    "output": 83
+  },
+  "tool_calls": 1,
+  "stop_reason": "insufficient_evidence",
+  "answer": {
+    "status": "insufficient_evidence",
+    "answer": "指定的证据 ID 不存在，因此无法凭该证据判断 RTX 3090 FFN 的长尾是否由后台进程造成。",
+    "citations": [],
+    "references": []
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1070,
+      "eval_count": 31,
+      "load_duration": 50608600,
+      "total_duration": 1563161400,
+      "prompt_eval_duration": 85475600,
+      "eval_duration": 1423632200,
+      "wall_seconds": 1.5759016999945743,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_rur19r0o",
+            "function": {
+              "index": 0,
+              "name": "get_evidence",
+              "arguments": {
+                "evidence_id": "missing/long-tail-causal-proof.json"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "get_evidence",
+      "arguments": {
+        "evidence_id": "missing/long-tail-causal-proof.json"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "error",
+        "data": null,
+        "sources": [],
+        "error": {
+          "code": "unknown_evidence",
+          "message": "Evidence ID is not registered"
+        }
+      },
+      "reference_ids": []
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1133,
+      "eval_count": 52,
+      "load_duration": 50553900,
+      "total_duration": 1868695900,
+      "prompt_eval_duration": 94434700,
+      "eval_duration": 1719139900,
+      "wall_seconds": 1.8821600999945076,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\": \"insufficient_evidence\", \"answer\": \"指定的证据 ID 不存在，因此无法凭该证据判断 RTX 3090 FFN 的长尾是否由后台进程造成。\", \"citations\": []}"
+      }
+    }
+  ],
+  "case": "missing_evidence",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 420,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "228b9d8172cd7f201cee76a78f31071c498ae0f0",
+  "source_dirty": false
+}

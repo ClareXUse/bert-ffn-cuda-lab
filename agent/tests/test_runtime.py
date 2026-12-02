@@ -1,0 +1,106 @@
+import sys
+import unittest
+
+from agent.ollama_local import ModelFailure
+from agent.runtime import Budget, ToolTransport, parse_answer, run
+from agent.runtime_tools import Source, ToolResult, failure, validate_call
+
+
+def invoke(name, arguments):
+    return {"tool_calls": [{"function": {"name": name, "arguments": arguments}}]}
+
+
+class ScriptedModel:
+    def __init__(self, *messages):
+        self.replies = iter(messages)
+
+    def chat(self, messages, definitions, timeout):
+        value = next(self.replies)
+        if isinstance(value, Exception):
+            raise value
+        return {"message": {"role": "assistant", **value}, "prompt_eval_count": 6, "eval_count": 3}
+
+
+class RecordTools:
+    def __init__(self, *replies):
+        self.replies = iter(replies)
+        self.calls = []
+
+    def invoke(self, name, arguments, timeout):
+        self.calls.append((name, arguments))
+        return next(self.replies)
+
+
+class RuntimeTests(unittest.TestCase):
+    def test_model_can_correct_unknown_parameter_and_ground_answer(self):
+        model = ScriptedModel(invoke("search_docs", {"query": "CUDA", "path": "../private"}),
+                              invoke("search_docs", {"query": "CUDA Graph", "version": "2.7"}),
+                              {"content": '{"status":"answered","answer":"Supported.","citations":["E1"]}'})
+        evidence = Source(source_id="chunk", url="https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+                          title="Why CUDA Graphs", kind="official_docs")
+        tools = RecordTools(ToolResult(status="ok", data={"excerpt": "test"}, sources=[evidence]))
+        result = run("How does replay work?", model, tools)
+        self.assertEqual(result["stop_reason"], "answered")
+        self.assertEqual(result["answer"]["references"][0]["url"], str(evidence.url))
+        self.assertEqual(len(tools.calls), 1)
+        self.assertEqual(result["trace"][1]["result"]["error"]["code"], "invalid_arguments")
+
+    def test_missing_result_does_not_reexecute_duplicate(self):
+        call = invoke("get_evidence", {"evidence_id": "missing"})
+        tools = RecordTools(failure("unknown_evidence", "missing"))
+        result = run("Find evidence", ScriptedModel(call, call), tools)
+        self.assertEqual(result["stop_reason"], "no_new_evidence")
+        self.assertEqual(len(tools.calls), 1)
+        self.assertEqual(result["answer"]["citations"], [])
+
+    def test_tool_and_answer_schema_reject_invented_references(self):
+        self.assertEqual(validate_call("shell", {}).error.code, "unknown_tool")
+        with self.assertRaises(ValueError):
+            parse_answer('{"status":"answered","answer":"claim","citations":["E99"]}', {})
+
+    def test_worker_timeout_is_bounded(self):
+        cmd = [sys.executable, "-c", "import time; time.sleep(6)"]
+        result = ToolTransport._execute(cmd, {}, .12)
+        self.assertEqual(result.error.code, "tool_timeout")
+        self.assertEqual(result.sources, [])
+
+    def test_transient_model_retries_are_bounded(self):
+        fail = ModelFailure("model_unavailable", "test", retryable=True)
+        result = run("Look up CUDA", ScriptedModel(fail, fail), RecordTools(),
+                     budget=Budget(model_retries=1))
+        self.assertEqual(result["stop_reason"], "model_unavailable")
+        self.assertEqual(len(result["trace"]), 2)
+
+    def test_tool_budget_blocks_extra_calls_from_same_message(self):
+        a = invoke("search_docs", {"query": "first"})["tool_calls"][0]
+        b = invoke("search_docs", {"query": "second"})["tool_calls"][0]
+        tools = RecordTools(failure("no_match", "test"))
+        result = run("Find evidence", ScriptedModel({"tool_calls": [a, b]}), tools,
+                     budget=Budget(max_tools=1))
+        self.assertEqual(result["stop_reason"], "tool_budget_exhausted")
+        self.assertEqual(len(tools.calls), 1)
+
+    def test_combined_answer_reopens_retrieval_if_a_requested_source_is_missing(self):
+        docs = Source(source_id="doc", url="https://docs.pytorch.org/docs/2.7/notes/cuda.html",
+                      title="CUDA", kind="official_docs")
+        code = Source(source_id="code", url="https://github.com/example/repository",
+                      title="Corresponding code", kind="code")
+        transport = RecordTools(ToolResult(status="ok", data={"text": "docs"}, sources=[docs]),
+                                ToolResult(status="ok", data={"text": "code"}, sources=[code]))
+        model = ScriptedModel(invoke("search_docs", {"query": "CUDA"}),
+                              {"content": '{"status":"answered","answer":"Partial.","citations":["E1"]}'},
+                              invoke("search_code", {"run_id": "registered", "query": "CUDA"}),
+                              {"content": '{"status":"answered","answer":"Both.","citations":["E1","E2"]}'})
+        result = run("Compare docs and code", model, transport, required_sources=["official_docs", "code"])
+        self.assertEqual(result["stop_reason"], "answered")
+        self.assertEqual([e["kinds"] for e in result["trace"] if e["event"] == "answer_check"], [["code"]])
+
+    def test_cohort_lock_prevents_executing_tools_on_other_runs(self):
+        transport = RecordTools(ToolResult(status="ok", data={"runs": []}))
+        model = ScriptedModel(invoke("get_run_config", {"run_id": "p00/actual"}),
+                              invoke("list_runs", {}),
+                              {"content": '{"status":"insufficient_evidence","answer":"No matching runs.","citations":[]}'})
+        result = run("Look up only the legacy cohort", model, transport, cohort="legacy")
+        self.assertEqual(result["trace"][1]["result"]["error"]["code"], "cohort_mismatch")
+        self.assertEqual(transport.calls[0][1]["cohort"], "legacy")
+        self.assertEqual(len(transport.calls), 1)

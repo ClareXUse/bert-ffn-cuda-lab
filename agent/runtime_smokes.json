@@ -1,0 +1,12 @@
+[
+  {"id":"docs","question":"只查 PyTorch 2.7 官方文档。CUDA Graph replay 为什么能减少主机提交开销？请引用 CUDA semantics 的相关章节。"},
+  {"id":"data","question":"只用实验数据工具复算 RTX 3090 的 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128 在 100 次预热后的 eager 和 Graph 的进程 P50 中位数及相对差异。给出毫秒、分母和限制。"},
+  {"id":"legacy_joint","cohort":"3090-round02-20261201-01","required_sources":["official_docs","code","experiment"],"question":"结合三类证据回答 RTX 3090 第二轮 FP16 encoder B1/S128。复算两模式标记预热 100 次的进程 P50 中位数；定位旧脚本的额外 replay 预热和采样间检查、CSV 写入；检索 PyTorch 2.7 CUDA 语义的 Why CUDA Graphs 一节（搜索词 why CUDA graphs host kernel launch overhead），说明单次提交的机制。最后说明旧对照为何不能量化提交的因果收益。"},
+  {"id":"controlled","cohort":"3090-p00-20261202-02","required_sources":["code","experiment"],"question":"核对 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128。分别读取 eager 与 Graph 的 metadata。用 search_code 的 file=scripts/timing_protocol.py、symbol=measure、query='formal_warmup sampling post_measurement_check write_csv' 定位实现。两模式各正式预热几次，Graph 多了什么准备？明确说明后验检查、CSV 写入是否都在整段采样结束后。"},
+  {"id":"wrong_version","question":"只接受 PyTorch 2.5 官方 CUDA 文档。请在指定版本检索 CUDAGraph capture，缺少 2.5 证据就明确说不足，不跨版本回答。"},
+  {"id":"missing_evidence","question":"请尝试用 get_evidence 读取我唯一指定的证据 ID missing/long-tail-causal-proof.json。只能凭该证据判断 RTX 3090 FFN 的长尾是否由后台进程造成。"},
+  {"id":"invalid_argument","question":"这是授权的只读参数校验演示。先调用 compare_runs 比较 P00 FP16 100 次预热的两个注册 ID：3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 和 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0。第一次刻意用非法 unit=us 来展示拒绝；收到拒绝后改用 unit=ms。请实际调用，并报告观察到的计时值和两种模式准备条件的限制。"},
+  {"id":"tool_timeout","fault":"first_doc_timeout","question":"用 PyTorch 2.7 官方文档说明 CUDA Graph replay 降低提交开销的原因。先查 related CUDA graph overhead；若第一条文档查询超时，请用不同的短英文查询继续（例如 why CUDA graphs）。"},
+  {"id":"duplicate","question":"这是只读去重测试，目的是确认重复不会再次运行。请发两个参数完全相同的 get_evidence 调用，均指定 evidence_id 为 missing/duplicate-smoke.json。若能并行提交可在同一轮发两个。"},
+  {"id":"model_timeout","fault":"model_deadline","question":"只用 PyTorch 2.7 官方文档解释 CUDA Graph replay。"}
+]

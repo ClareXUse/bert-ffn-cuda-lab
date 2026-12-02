@@ -1,0 +1,205 @@
+"""Bounded projections of the seven read-only tools for the model."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, JsonValue, ValidationError, model_validator
+
+from .code_index import CodeRequest, search_code
+from .evidence import CompareRequest, EvidenceCatalog, EvidenceError, EvidenceRequest, RunRequest
+from .retrieval import SearchRequest, search_docs
+
+
+class ListRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    cohort: str | None = Field(default=None, max_length=80)
+    case: str | None = Field(default=None, max_length=80)
+    mode: Literal["eager", "graph", "profile", "precision"] | None = None
+    warmup: int | None = Field(default=None, ge=1, le=1000)
+    limit: int = Field(default=12, ge=1, le=18)
+
+
+class DocRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=1, max_length=500)
+    version: str | None = Field(default=None, max_length=64)
+    kind: Literal["official_docs", "experiment_report", "review_case"] | None = None
+    limit: int = Field(default=2, ge=1, le=3)
+
+
+class Source(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    source_id: str = Field(max_length=300)
+    url: HttpUrl
+    title: str = Field(max_length=240)
+    sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    kind: Literal["official_docs", "experiment_report", "review_case", "code", "experiment"]
+
+
+class ToolError(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    code: str
+    message: str
+
+
+class ToolResult(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    status: Literal["ok", "error"]
+    data: JsonValue = None
+    sources: list[Source] = Field(default_factory=list, max_length=12)
+    error: ToolError | None = None
+
+    @model_validator(mode="after")
+    def check_shape(self):
+        if self.status == "ok" and (self.error is not None or self.data is None):
+            raise ValueError("Successful tool output requires data and no error")
+        if self.status == "error" and (self.error is None or self.data is not None or self.sources):
+            raise ValueError("Failed tool output requires an error and carries no evidence")
+        return self
+
+
+TOOLS: dict[str, tuple[type[BaseModel], str]] = {
+    "list_runs": (ListRequest, "Find registered run IDs by optional exact cohort, case, mode and warmup. Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02. FP16 B1/S128 encoder case: encoder-b1-s128-fp16."),
+    "get_run_config": (RunRequest, "Read a registered run's model, source commit, timing protocol and observed preparation stages."),
+    "compare_runs": (CompareRequest, "Recompute two comparable conditions from raw CSV. Use registered exemplar run IDs from list_runs; reports process P50s, spread and a signed change in ms."),
+    "summarize_trace": (RunRequest, "Get a verified trace summary for a registered profile run, not the full trace."),
+    "get_evidence": (EvidenceRequest, "Verify an exact registered evidence ID returned by a data tool, then retrieve compact content and a pinned citation."),
+    "search_docs": (DocRequest, "Search documents lexically. Use short English API/section terms for PyTorch docs. Use the exact requested version (supported official version: 2.7); do not substitute."),
+    "search_code": (CodeRequest, "Find code at the source commit of a registered run ID; optional exact file and function. Search keywords or identifiers."),
+}
+
+
+def schemas():
+    definitions = []
+    for name, (request, description) in TOOLS.items():
+        schema = request.model_json_schema()
+        # Titles repeat the field names and consume model context.
+        schema.pop("title", None)
+        for field in schema.get("properties", {}).values():
+            field.pop("title", None)
+        definitions.append({"type": "function", "function": {
+            "name": name, "description": description, "parameters": schema}})
+    return definitions
+
+
+def failure(code, message):
+    return ToolResult(status="error", error=ToolError(code=code, message=message))
+
+
+def validate_call(name: str, arguments: Any):
+    if name not in TOOLS:
+        return failure("unknown_tool", "Use one of the registered read-only tools.")
+    try:
+        return TOOLS[name][0].model_validate(arguments, strict=True)
+    except ValidationError as exc:
+        fields = ", ".join(".".join(str(x) for x in e["loc"]) for e in exc.errors()[:4])
+        return failure("invalid_arguments", "Arguments failed the schema: " + fields[:160])
+
+
+def artifact(ref):
+    return Source(source_id=ref["id"], url=ref["url"], title=ref["file"].split("/")[-1],
+                  sha256=ref["sha256"], kind="experiment")
+
+
+def comparison(result):
+    data = {k: result[k] for k in ("unit", "relative_change_percent", "denominator_ms", "protocol_limit")}
+    refs = []
+    for name in ("baseline", "treatment"):
+        group = result[name]
+        data[name] = {k: group[k] for k in ("mode", "process_p50_median", "process_p50_ms_range")}
+        data[name]["processes"] = [
+            {k: p[k] for k in ("id", "samples", "gpu_p50_ms", "gpu_p95_ms", "p95_over_p50")}
+            for p in group["processes"]]
+        refs.extend(artifact(p["sources"][1]) for p in group["processes"])
+    return data, refs
+
+
+def dispatch(catalog, corpus, name, argument):
+    request = validate_call(name, argument)
+    if isinstance(request, ToolResult):
+        return request
+    try:
+        if name == "search_docs":
+            result = search_docs(corpus, None, None, SearchRequest(**request.model_dump(), method="bm25"))
+        elif name == "search_code":
+            result = search_code(catalog.db_path, catalog, request)
+        elif name == "list_runs":
+            filters = request.model_dump(exclude={"limit"}, exclude_none=True)
+            matching = [row for row in catalog.list_runs() if all(row[k] == v for k, v in filters.items())]
+            if not matching:
+                return failure("no_runs", "No registered runs match these filters.")
+            rows = [{k: row[k] for k in ("id", "mode", "warmup", "protocol")} for row in matching[:request.limit]]
+            return ToolResult(status="ok", data={"matches": len(matching), "runs": rows})
+        else:
+            result = getattr(catalog, name)(request)
+        if name in {"search_docs", "search_code"}:
+            if not result["hits"]:
+                return failure(result["status"], "No matching evidence in the requested version and scope.")
+            refs = []
+            data = []
+            for hit in result["hits"][:3]:
+                if name == "search_docs":
+                    doc = hit["source"]
+                    refs.append(Source(source_id=hit["id"], url=hit["url"], title=hit["section"][:240],
+                                       sha256=doc["source_digest"], kind=doc["kind"]))
+                    data.append({"version": doc["version"], "excerpt": hit["body"][:1200]})
+                else:
+                    refs.append(Source(source_id=hit["id"], url=hit["url"], title=hit["file"] + ":" + hit["symbol"],
+                                       sha256=hit["content_sha256"], kind="code"))
+                    data.append({"commit": hit["commit"], "line_start": hit["line_start"],
+                                 "line_end": hit["line_end"], "excerpt": hit["context"][:2300]})
+        elif name == "compare_runs":
+            data, refs = comparison(result)
+        elif name == "get_run_config":
+            config = result["config"]
+            data = {k: config[k] for k in ("source_commit", "model_commit", "timer", "correctness_note") if k in config}
+            data["protocol"] = result["run"]["protocol"]
+            data["protocol_limit"] = result["protocol_limit"]
+            data["args"] = {k: config["args"][k] for k in ("mode", "scope", "batch", "sequence", "dtype", "warmup", "samples")}
+            data["stages"] = [{k: v for k, v in stage.items() if k not in
+                               {"started_unix", "finished_unix", "elapsed_seconds"}}
+                              for stage in config.get("stages", ())]
+            if config.get("stages"):
+                data["output_checks"] = {key: config[key] for key in
+                                         ("pre_measurement_check", "post_measurement_check") if key in config}
+            data["evidence_ids"] = list(result["run"]["files"].values())
+            refs = [artifact(result["source"])]
+        elif name == "get_evidence":
+            ref = artifact(result["source"])
+            content = result["content"]
+            data = {"format": result["source"]["file"].split(".")[-1], "evidence_id": ref.source_id}
+            if isinstance(content, dict):
+                data["scalars"] = {k: v for k, v in content.items()
+                                   if isinstance(v, (bool, float, int)) or (isinstance(v, str) and len(v) <= 180)}
+            refs = [ref]
+        else:
+            data = {k: result[k] for k in ("status", "unit", "original_trace_sha256")}
+            gaps = result["summaries"].get("gaps.json", {})
+            data["kernel_events"] = gaps.get("kernel_events")
+            data["kernel_union_us"] = gaps.get("kernel_union_us")
+            data["gaps_within_kernel_span_us"] = gaps.get("gaps_within_kernel_span_us")
+            data["kernel_duration_sum_us"] = result["summaries"].get("kernels.json", {}).get("total_kernel_us")
+            data["notes"] = "Kernel interval/union statistics are distinct from end-to-end latency."
+            refs = [artifact(x) for x in result["sources"].values()]
+        return ToolResult(status="ok", data=data, sources=refs)
+    except EvidenceError as exc:
+        return failure(exc.code, str(exc)[:240])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", required=True, type=Path)
+    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("--corpus", required=True, type=Path)
+    paths = parser.parse_args()
+    payload = json.load(sys.stdin)
+    response = dispatch(EvidenceCatalog(paths.root, paths.db), paths.corpus,
+                        payload["name"], payload["arguments"])
+    print(response.model_dump_json())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,234 @@
+{
+  "question": "用 PyTorch 2.7 官方文档说明 CUDA Graph replay 降低提交开销的原因。先查 related CUDA graph overhead；若第一条文档查询超时，请用不同的短英文查询继续（例如 why CUDA graphs）。",
+  "started_utc": "2026-12-02T07:32:08.156855+00:00",
+  "elapsed_seconds": 18.844000000011874,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 5742,
+    "output": 448
+  },
+  "required_sources": [],
+  "tool_calls": 2,
+  "stop_reason": "answered",
+  "answer": {
+    "status": "answered",
+    "answer": "CUDA Graph replay 通过减少 CPU 开销来提高性能。具体来说，CUDA Graph 的 replay 跳过了所有参数设置和内核调度的层级，包括 Python、C++ 和 CUDA 驱动的开销。在底层，replay 通过一次调用 `cudaGraphLaunch` 将整个图的工作提交到 GPU。此外，尽管内核在 replay 中执行速度略有提升，但主要的性能提升来自于消除了 CPU 开销。",
+    "citations": [
+      "E1",
+      "E2"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+        "title": "Why CUDA Graphs?",
+        "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "kind": "official_docs"
+      },
+      {
+        "id": "E2",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:43",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cuda-graphs",
+        "title": "CUDA Graphs",
+        "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "kind": "official_docs"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1090,
+      "eval_count": 38,
+      "load_duration": 52385900,
+      "total_duration": 1449238000,
+      "prompt_eval_duration": 87277300,
+      "eval_duration": 1304567300,
+      "wall_seconds": 1.4504806000040844,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_wrq3dh2d",
+            "function": {
+              "index": 0,
+              "name": "search_docs",
+              "arguments": {
+                "kind": "official_docs",
+                "query": "related CUDA graph overhead",
+                "version": "2.7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_docs",
+      "arguments": {
+        "kind": "official_docs",
+        "query": "related CUDA graph overhead",
+        "version": "2.7"
+      },
+      "elapsed_seconds": 0.42199999999138527,
+      "result": {
+        "status": "error",
+        "data": null,
+        "sources": [],
+        "error": {
+          "code": "tool_timeout",
+          "message": "Tool deadline exceeded; change the search or use another source."
+        }
+      },
+      "reference_ids": []
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1162,
+      "eval_count": 32,
+      "load_duration": 51546600,
+      "total_duration": 1352355400,
+      "prompt_eval_duration": 119555500,
+      "eval_duration": 1177550500,
+      "wall_seconds": 1.353572099993471,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_0sx0we0z",
+            "function": {
+              "index": 0,
+              "name": "search_docs",
+              "arguments": {
+                "kind": "official_docs",
+                "query": "why CUDA graphs",
+                "version": "2.7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_docs",
+      "arguments": {
+        "kind": "official_docs",
+        "query": "why CUDA graphs",
+        "version": "2.7"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "version": "2.7",
+            "excerpt_sha256": "5a030a5754c1c5385661392cb535a9a0c1328b0ec86b5afd652a6c90ccf0158e",
+            "excerpt_chars": 749
+          },
+          {
+            "version": "2.7",
+            "excerpt_sha256": "e0b4fa4ef877e21a0f1ae718518abed6edbd5b5443487efde77f17f3c48d283a",
+            "excerpt_chars": 863
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+            "title": "Why CUDA Graphs?",
+            "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+            "kind": "official_docs"
+          },
+          {
+            "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:43",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cuda-graphs",
+            "title": "CUDA Graphs",
+            "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+            "kind": "official_docs"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1609,
+      "eval_count": 248,
+      "load_duration": 53168400,
+      "total_duration": 9770227900,
+      "prompt_eval_duration": 500555400,
+      "eval_duration": 9205862000,
+      "wall_seconds": 9.771817700006068,
+      "message": {
+        "role": "assistant",
+        "content": "CUDA Graph replay 通过减少 CPU 开销来提高性能。具体来说，CUDA Graph 的 replay 跳过了所有参数设置和内核调度的层级，包括 Python、C++ 和 CUDA 驱动的开销。在底层，replay 通过一次调用 `cudaGraphLaunch` 将整个图的工作提交到 GPU。此外，尽管内核在 replay 中执行速度略有提升，但主要的性能提升来自于消除了 CPU 开销。\n\n更多信息可以参考以下文档：\n1. [Why CUDA Graphs?](E1)\n2. [CUDA Graphs](E2)\n\n{\"status\": \"answered\", \"answer\": \"CUDA Graph replay 通过减少 CPU 开销来提高性能。具体来说，CUDA Graph 的 replay 跳过了所有参数设置和内核调度的层级，包括 Python、C++ 和 CUDA 驱动的开销。在底层，replay 通过一次调用 `cudaGraphLaunch` 将整个图的工作提交到 GPU。此外，尽管内核在 replay 中执行速度略有提升，但主要的性能提升来自于消除了 CPU 开销。\", \"citations\": [\"E1\", \"E2\"]}"
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1881,
+      "eval_count": 130,
+      "load_duration": 50748800,
+      "total_duration": 5550612800,
+      "prompt_eval_duration": 895428600,
+      "eval_duration": 4592111600,
+      "wall_seconds": 5.55198570000357,
+      "message": {
+        "role": "assistant",
+        "content": "```json\n{\n  \"status\": \"answered\",\n  \"answer\": \"CUDA Graph replay 通过减少 CPU 开销来提高性能。具体来说，CUDA Graph 的 replay 跳过了所有参数设置和内核调度的层级，包括 Python、C++ 和 CUDA 驱动的开销。在底层，replay 通过一次调用 `cudaGraphLaunch` 将整个图的工作提交到 GPU。此外，尽管内核在 replay 中执行速度略有提升，但主要的性能提升来自于消除了 CPU 开销。\",\n  \"citations\": [\"E1\", \"E2\"]\n}\n```"
+      }
+    }
+  ],
+  "case": "tool_timeout",
+  "injected_fault": "first_doc_timeout",
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 420,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "92f0b5490379f81cca3397e64fbcbf145e15ed2c",
+  "source_dirty": false
+}

@@ -1,0 +1,579 @@
+{
+  "question": "核对 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128。分别读取 eager 与 Graph 的 metadata。用 search_code 的 file=scripts/timing_protocol.py、symbol=measure、query='formal_warmup sampling post_measurement_check write_csv' 定位实现。两模式各正式预热几次，Graph 多了什么准备？明确说明后验检查、CSV 写入是否都在整段采样结束后。",
+  "started_utc": "2026-12-02T07:40:25.167608+00:00",
+  "elapsed_seconds": 27.468999999997322,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 6731,
+    "output": 587
+  },
+  "required_sources": [
+    "code",
+    "experiment"
+  ],
+  "cohort": "3090-p00-20261202-02",
+  "tool_calls": 6,
+  "stop_reason": "answered",
+  "answer": {
+    "status": "answered",
+    "answer": "在 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128 的 eager 模式和 graph 模式中，正式预热（formal_warmup）的次数均为 100 次。graph 模式相较于 eager 模式，额外包含了一个 graph 捕获的准备步骤（mode_setup 中的 graph_captures）。后验检查（post_measurement_check）和 CSV 写入（write_csv）均在整段采样（sampling）结束后进行。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "sha256": "5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3",
+        "kind": "experiment"
+      },
+      {
+        "id": "E2",
+        "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "sha256": "70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e",
+        "kind": "experiment"
+      },
+      {
+        "id": "E3",
+        "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46",
+        "title": "scripts/timing_protocol.py:measure",
+        "sha256": "9337e5ec865b07fbaabd21f74d9af1fae370ed0c05a05a39d40c5721b38b1768",
+        "kind": "code"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1226,
+      "eval_count": 135,
+      "load_duration": 50191900,
+      "total_duration": 6270363800,
+      "prompt_eval_duration": 928169400,
+      "eval_duration": 5283091600,
+      "wall_seconds": 6.28216909999901,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ixzq73rz",
+            "function": {
+              "index": 0,
+              "name": "list_runs",
+              "arguments": {
+                "mode": "eager",
+                "warmup": null,
+                "case": "encoder-b1-s128-fp16",
+                "cohort": "3090-p00-20261202-02"
+              }
+            }
+          },
+          {
+            "id": "call_8t7ro53u",
+            "function": {
+              "index": 1,
+              "name": "list_runs",
+              "arguments": {
+                "case": "encoder-b1-s128-fp16",
+                "cohort": "3090-p00-20261202-02",
+                "mode": "graph",
+                "warmup": null
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "mode": "eager",
+        "warmup": null,
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 3,
+          "runs": [
+            {
+              "id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "mode": "eager",
+        "limit": 12
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "mode": "graph",
+        "warmup": null
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 3,
+          "runs": [
+            {
+              "id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "mode": "graph",
+        "limit": 12
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1791,
+      "eval_count": 288,
+      "load_duration": 50350500,
+      "total_duration": 11414840800,
+      "prompt_eval_duration": 674257900,
+      "eval_duration": 10673643700,
+      "wall_seconds": 11.416183099994669,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4e1jirst",
+            "function": {
+              "index": 0,
+              "name": "get_run_config",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+              }
+            }
+          },
+          {
+            "id": "call_wzr3hhof",
+            "function": {
+              "index": 1,
+              "name": "get_run_config",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+              }
+            }
+          },
+          {
+            "id": "call_68i9xocy",
+            "function": {
+              "index": 2,
+              "name": "search_code",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+                "file": "scripts/timing_protocol.py",
+                "symbol": "measure",
+                "query": "formal_warmup sampling post_measurement_check write_csv"
+              }
+            }
+          },
+          {
+            "id": "call_gfrsihog",
+            "function": {
+              "index": 3,
+              "name": "search_code",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                "file": "scripts/timing_protocol.py",
+                "symbol": "measure",
+                "query": "formal_warmup sampling post_measurement_check write_csv"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "get_run_config",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "source_commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+          "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+          "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+          "correctness_note": "Pre/post measurement untimed invocations checked; timed outputs were not inspected.",
+          "protocol": "p00-controlled-v1",
+          "protocol_limit": null,
+          "args": {
+            "mode": "eager",
+            "scope": "encoder",
+            "batch": 1,
+            "sequence": 128,
+            "dtype": "float16",
+            "warmup": 100,
+            "samples": 200
+          },
+          "stages": [
+            {
+              "name": "model_and_input_setup",
+              "status": "completed"
+            },
+            {
+              "name": "common_prepare",
+              "encoder_input_capture_invocations": 2,
+              "reference_invocations": 1,
+              "status": "completed"
+            },
+            {
+              "name": "mode_setup",
+              "graph_captures": 0,
+              "validation_invocations": 1,
+              "status": "completed"
+            },
+            {
+              "name": "formal_warmup",
+              "invocations": 100,
+              "mode": "eager",
+              "status": "completed"
+            },
+            {
+              "name": "sampling",
+              "requested": 200,
+              "status": "completed"
+            },
+            {
+              "name": "post_measurement_check",
+              "invocations": 1,
+              "status": "completed"
+            },
+            {
+              "name": "write_csv",
+              "rows": 200,
+              "status": "completed"
+            }
+          ],
+          "output_checks": {
+            "pre_measurement_check": {
+              "finite": true,
+              "repeat_max_abs": 0.0
+            },
+            "post_measurement_check": {
+              "finite": true,
+              "repeat_max_abs": 0.0
+            }
+          },
+          "evidence_ids": [
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/summary.json"
+          ]
+        },
+        "sources": [
+          {
+            "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "sha256": "5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1"
+      ]
+    },
+    {
+      "event": "tool",
+      "name": "get_run_config",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": {
+          "source_commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+          "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+          "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+          "correctness_note": "Pre/post measurement untimed invocations checked; timed outputs were not inspected.",
+          "protocol": "p00-controlled-v1",
+          "protocol_limit": null,
+          "args": {
+            "mode": "graph",
+            "scope": "encoder",
+            "batch": 1,
+            "sequence": 128,
+            "dtype": "float16",
+            "warmup": 100,
+            "samples": 200
+          },
+          "stages": [
+            {
+              "name": "model_and_input_setup",
+              "status": "completed"
+            },
+            {
+              "name": "common_prepare",
+              "encoder_input_capture_invocations": 2,
+              "reference_invocations": 1,
+              "status": "completed"
+            },
+            {
+              "name": "mode_setup",
+              "graph_captures": 1,
+              "validation_invocations": 1,
+              "status": "completed"
+            },
+            {
+              "name": "formal_warmup",
+              "invocations": 100,
+              "mode": "graph",
+              "status": "completed"
+            },
+            {
+              "name": "sampling",
+              "requested": 200,
+              "status": "completed"
+            },
+            {
+              "name": "post_measurement_check",
+              "invocations": 1,
+              "status": "completed"
+            },
+            {
+              "name": "write_csv",
+              "rows": 200,
+              "status": "completed"
+            }
+          ],
+          "output_checks": {
+            "pre_measurement_check": {
+              "finite": true,
+              "repeat_max_abs": 0.0
+            },
+            "post_measurement_check": {
+              "finite": true,
+              "repeat_max_abs": 0.0
+            }
+          },
+          "evidence_ids": [
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/summary.json"
+          ]
+        },
+        "sources": [
+          {
+            "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "sha256": "70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E2"
+      ]
+    },
+    {
+      "event": "tool",
+      "name": "search_code",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "file": "scripts/timing_protocol.py",
+        "symbol": "measure",
+        "query": "formal_warmup sampling post_measurement_check write_csv"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 27,
+            "line_end": 46,
+            "excerpt": "def measure(metadata, prepare_mode, synchronize, sample, check_output, write_rows,\n            *, mode, warmup, samples):\n    rows = []\n    try:\n        with stage(metadata, \"mode_setup\", graph_captures=int(mode == \"graph\"),\n                   validation_invocations=1):\n            invoke = prepare_mode()\n        with stage(metadata, \"formal_warmup\", invocations=warmup, mode=mode):\n            for _ in range(warmup):\n                invoke()\n            synchronize()\n        with stage(metadata, \"sampling\", requested=samples):\n            for trial in range(samples):\n                gpu_ms, wall_ms = sample(invoke)\n                rows.append((trial, gpu_ms, wall_ms))\n        with stage(metadata, \"post_measurement_check\", invocations=1):\n            metadata[\"post_measurement_check\"] = check_output(invoke())\n    finally:\n        with stage(metadata, \"write_csv\", rows=len(rows)):\n            write_rows(rows)\n"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46",
+            "title": "scripts/timing_protocol.py:measure",
+            "sha256": "9337e5ec865b07fbaabd21f74d9af1fae370ed0c05a05a39d40c5721b38b1768",
+            "kind": "code"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E3"
+      ],
+      "effective_arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "query": "formal_warmup sampling post_measurement_check write_csv",
+        "file": "scripts/timing_protocol.py",
+        "symbol": "measure",
+        "limit": 5
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_code",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "file": "scripts/timing_protocol.py",
+        "symbol": "measure",
+        "query": "formal_warmup sampling post_measurement_check write_csv"
+      },
+      "elapsed_seconds": 0.2659999999887077,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 27,
+            "line_end": 46,
+            "excerpt": "def measure(metadata, prepare_mode, synchronize, sample, check_output, write_rows,\n            *, mode, warmup, samples):\n    rows = []\n    try:\n        with stage(metadata, \"mode_setup\", graph_captures=int(mode == \"graph\"),\n                   validation_invocations=1):\n            invoke = prepare_mode()\n        with stage(metadata, \"formal_warmup\", invocations=warmup, mode=mode):\n            for _ in range(warmup):\n                invoke()\n            synchronize()\n        with stage(metadata, \"sampling\", requested=samples):\n            for trial in range(samples):\n                gpu_ms, wall_ms = sample(invoke)\n                rows.append((trial, gpu_ms, wall_ms))\n        with stage(metadata, \"post_measurement_check\", invocations=1):\n            metadata[\"post_measurement_check\"] = check_output(invoke())\n    finally:\n        with stage(metadata, \"write_csv\", rows=len(rows)):\n            write_rows(rows)\n"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46",
+            "title": "scripts/timing_protocol.py:measure",
+            "sha256": "9337e5ec865b07fbaabd21f74d9af1fae370ed0c05a05a39d40c5721b38b1768",
+            "kind": "code"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E3"
+      ],
+      "effective_arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "query": "formal_warmup sampling post_measurement_check write_csv",
+        "file": "scripts/timing_protocol.py",
+        "symbol": "measure",
+        "limit": 5
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 3714,
+      "eval_count": 164,
+      "load_duration": 52157400,
+      "total_duration": 8121377900,
+      "prompt_eval_duration": 2128746500,
+      "eval_duration": 5927087500,
+      "wall_seconds": 8.122520600009011,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"在 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128 的 eager 模式和 graph 模式中，正式预热（formal_warmup）的次数均为 100 次。graph 模式相较于 eager 模式，额外包含了一个 graph 捕获的准备步骤（mode_setup 中的 graph_captures）。后验检查（post_measurement_check）和 CSV 写入（write_csv）均在整段采样（sampling）结束后进行。\",\n  \"citations\": [\"E1\", \"E2\", \"E3\"]\n}"
+      }
+    }
+  ],
+  "case": "controlled",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "72cfe429982785c527436863178fec62efa3d964",
+  "source_dirty": false
+}

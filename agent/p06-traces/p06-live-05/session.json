@@ -1,0 +1,81 @@
+{
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "release_result": {
+    "done_reason": "unload",
+    "resident_after": [],
+    "confirmed_unloaded": true,
+    "wall_seconds": 0.2970000000059372
+  },
+  "resident_after": [],
+  "source_commit": "df3d390daf85157e8c365c10bda0b2fb0d965c92",
+  "source_dirty": false,
+  "case_file_sha256": "4a183805caa295330096823be23ef52e80a819e0bcebf321403cdde35a601413",
+  "cases": [
+    {
+      "case": "legacy_joint",
+      "elapsed_seconds": 50.937000000005355,
+      "stop_reason": "answered",
+      "tool_calls": 5,
+      "tokens": {
+        "input": 29783,
+        "output": 873
+      },
+      "calls": [
+        "list_runs",
+        "list_runs",
+        "compare_runs",
+        "search_code",
+        "search_docs"
+      ]
+    },
+    {
+      "case": "controlled",
+      "elapsed_seconds": 37.63999999999942,
+      "stop_reason": "answered",
+      "tool_calls": 6,
+      "tokens": {
+        "input": 19460,
+        "output": 758
+      },
+      "calls": [
+        "list_runs",
+        "list_runs",
+        "search_code",
+        "search_code",
+        "get_run_config",
+        "get_run_config"
+      ]
+    },
+    {
+      "case": "model_timeout",
+      "elapsed_seconds": 0.014999999999417923,
+      "stop_reason": "model_timeout",
+      "tool_calls": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "calls": []
+    }
+  ]
+}

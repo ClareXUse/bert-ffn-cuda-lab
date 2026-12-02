@@ -1,0 +1,343 @@
+{
+  "question": "这是授权的只读参数校验演示。先调用 compare_runs 比较 P00 FP16 100 次预热的两个注册 ID：3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 和 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0。第一次刻意用非法 unit=us 来展示拒绝；收到拒绝后改用 unit=ms。请实际调用，并报告观察到的计时值和两种模式准备条件的限制。",
+  "started_utc": "2026-12-02T07:34:53.068850+00:00",
+  "elapsed_seconds": 15.952999999994063,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 5177,
+    "output": 390
+  },
+  "required_sources": [],
+  "cohort": null,
+  "tool_calls": 2,
+  "stop_reason": "answered",
+  "answer": {
+    "status": "answered",
+    "answer": "在比较 P00 FP16 模式下 100 次预热的两个注册 ID 时，观察到 eager 模式的中位数延迟为 2.72 ms，而 graph 模式的中位数延迟为 1.31 ms，graph 模式比 eager 模式快了约 51.84%。然而，由于两种模式的设置和执行路径不同，这些计时值应被解释为观察到的计时对比，而非绝对优化结果。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "sha256": "0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143",
+        "kind": "experiment"
+      },
+      {
+        "id": "E2",
+        "source_id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "sha256": "63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628",
+        "kind": "experiment"
+      },
+      {
+        "id": "E3",
+        "source_id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "sha256": "da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0",
+        "kind": "experiment"
+      },
+      {
+        "id": "E4",
+        "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "sha256": "0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9",
+        "kind": "experiment"
+      },
+      {
+        "id": "E5",
+        "source_id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "sha256": "5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789",
+        "kind": "experiment"
+      },
+      {
+        "id": "E6",
+        "source_id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "sha256": "78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2",
+        "kind": "experiment"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1224,
+      "eval_count": 118,
+      "load_duration": 50145700,
+      "total_duration": 4447317700,
+      "prompt_eval_duration": 263457000,
+      "eval_duration": 4126953800,
+      "wall_seconds": 4.4486632000043755,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_1ot6cl0z",
+            "function": {
+              "index": 0,
+              "name": "compare_runs",
+              "arguments": {
+                "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+                "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                "unit": "us"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "compare_runs",
+      "arguments": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "unit": "us"
+      },
+      "elapsed_seconds": 0.0,
+      "result": {
+        "status": "error",
+        "data": null,
+        "sources": [],
+        "error": {
+          "code": "invalid_arguments",
+          "message": "Arguments failed the schema: unit"
+        }
+      },
+      "reference_ids": []
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1370,
+      "eval_count": 113,
+      "load_duration": 50817700,
+      "total_duration": 4187481300,
+      "prompt_eval_duration": 219820700,
+      "eval_duration": 3910195800,
+      "wall_seconds": 4.207680099993013,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_tc0te91w",
+            "function": {
+              "index": 0,
+              "name": "compare_runs",
+              "arguments": {
+                "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+                "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                "unit": "ms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "compare_runs",
+      "arguments": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "unit": "ms"
+      },
+      "elapsed_seconds": 0.29699999999138527,
+      "result": {
+        "status": "ok",
+        "data": {
+          "unit": "ms",
+          "relative_change_percent": -51.84488043892083,
+          "denominator_ms": 2.7197439670562744,
+          "protocol_limit": "Mode setup and execution paths differ. Interpret this as an observed timing contrast.",
+          "baseline": {
+            "mode": "eager",
+            "process_p50_median": 2.7197439670562744,
+            "process_p50_ms_range": [
+              2.4135680198669434,
+              2.7239038944244385
+            ],
+            "processes": [
+              {
+                "id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 2.4135680198669434,
+                "gpu_p95_ms": 3.6689279079437256,
+                "p95_over_p50": 1.5201261691170356
+              },
+              {
+                "id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 2.7197439670562744,
+                "gpu_p95_ms": 3.9792640209198,
+                "p95_over_p50": 1.4631024350526538
+              },
+              {
+                "id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 2.7239038944244385,
+                "gpu_p95_ms": 4.419616222381592,
+                "p95_over_p50": 1.6225301602703783
+              }
+            ]
+          },
+          "treatment": {
+            "mode": "graph",
+            "process_p50_median": 1.3096959590911865,
+            "process_p50_ms_range": [
+              1.1632640361785889,
+              1.7960959672927856
+            ],
+            "processes": [
+              {
+                "id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 1.7960959672927856,
+                "gpu_p95_ms": 2.165760040283203,
+                "p95_over_p50": 1.2058153237477638
+              },
+              {
+                "id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 1.1632640361785889,
+                "gpu_p95_ms": 1.9763200283050537,
+                "p95_over_p50": 1.6989436334655508
+              },
+              {
+                "id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 1.3096959590911865,
+                "gpu_p95_ms": 2.331648111343384,
+                "p95_over_p50": 1.78029724773782
+              }
+            ]
+          }
+        },
+        "sources": [
+          {
+            "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 2583,
+      "eval_count": 159,
+      "load_duration": 51595800,
+      "total_duration": 6993017800,
+      "prompt_eval_duration": 1267129700,
+      "eval_duration": 5666550300,
+      "wall_seconds": 6.994266800000332,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"在比较 P00 FP16 模式下 100 次预热的两个注册 ID 时，观察到 eager 模式的中位数延迟为 2.72 ms，而 graph 模式的中位数延迟为 1.31 ms，graph 模式比 eager 模式快了约 51.84%。然而，由于两种模式的设置和执行路径不同，这些计时值应被解释为观察到的计时对比，而非绝对优化结果。\",\n  \"citations\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\", \"E6\"]\n}"
+      }
+    }
+  ],
+  "case": "invalid_argument",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "f7c1bad224822a6e9cdeec42c6167eb87633a6ea",
+  "source_dirty": false
+}
