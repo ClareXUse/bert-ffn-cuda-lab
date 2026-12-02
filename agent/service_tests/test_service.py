@@ -222,6 +222,40 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(execution, [first, second])
             self.assertIsNone(self.store.pending_dispatch())
 
+    def test_inflight_heartbeat_renews_lease_beyond_its_original_expiry(self):
+        now = [10]
+        self.store = TaskStore(self.store.path, lease_seconds=6, heartbeat_seconds=.01, clock=lambda: now[0])
+        token = self.store.new_session()
+        task_id = self.store.create(token, TaskSpec(question="Heartbeat probe"), "heartbeat")["task_id"]
+        self.store.enqueue(token, task_id, 16)
+        lease = self.store.acquire(token, task_id, "fixture")
+        renewed = threading.Event()
+        renew = self.store.renew
+
+        def observe(lease):
+            renew(lease)
+            renewed.set()
+
+        now[0] = 14
+        with patch.object(self.store, "renew", side_effect=observe), self.store.keep_lease(lease):
+            self.assertTrue(renewed.wait(2))
+            now[0] = 17
+            contender = TaskStore(self.store.path, clock=lambda: now[0])
+            with self.assertRaises(TaskError) as exc:
+                contender.acquire(token, task_id, "fixture")
+            self.assertEqual(exc.exception.code, "already_running")
+        now[0] = self.store.pending_dispatch()[2] + 1
+        replacement = contender.acquire(token, task_id, "fixture")
+        self.assertNotEqual(lease.key, replacement.key)
+        with self.assertRaises(TaskError) as exc:
+            self.store.renew(lease)
+        self.assertEqual(exc.exception.code, "lease_lost")
+        self.assertEqual(self.store.pending_dispatch()[1], task_id)
+        for error in ("already_running", "lease_lost", "worker_failed"):
+            self.store.worker_error(token, task_id, error)
+            self.assertEqual(self.store.pending_dispatch()[1], task_id)
+        self.assertFalse(any(row["kind"] == "worker_error" for row in self.store.inspect(token, task_id)["events"]))
+
     def test_busy_task_registration_can_retry_same_request(self):
         payload = {"request_id": "busy-retry", "spec": {"question": "Explain CUDA Graphs"}}
         with self.client() as client:

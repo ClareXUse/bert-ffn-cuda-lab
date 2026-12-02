@@ -24,6 +24,8 @@ curl -fsS http://127.0.0.1:11434/api/version
 
 Linux Compose 对照覆盖了 16 个队列位置全部占用、取消后重新接纳，以及模型返回错误后的续跑。开启独立证据槽后，模型阻塞期间有 2/2 个已知缺证任务完成。全部任务结束后重建服务容器，任务结果和 SSE 历史仍可核对。[满队列与容器重建实测](P30_COMPOSE_EVIDENCE_WORKER.md)
 
+HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原任务墙钟预算仍有效，超时的任务会结束。继续查询原任务和 SSE 历史即可确认复用了哪些回执。[运行中断恢复实测](P31_ACTIVE_LEASE_RECOVERY.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。

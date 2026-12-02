@@ -5,10 +5,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import logging
 from pathlib import Path
 import secrets
 import sqlite3
-from threading import Lock
+from threading import Event, Lock, Thread
 import time
 from typing import Literal
 
@@ -20,6 +21,7 @@ from .runtime_tools import TOOLS
 from .telemetry import phase
 
 BUSY_WAIT_SECONDS = 3
+LOG = logging.getLogger(__name__)
 TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
 KINDS = Literal["experiment", "official_docs", "code", "review_case", "experiment_report"]
 
@@ -130,10 +132,11 @@ class LeaseModel:
 
 
 class TaskStore:
-    def __init__(self, path: Path, *, lease_seconds=180.0, clock=time.time):
+    def __init__(self, path: Path, *, lease_seconds=180.0, heartbeat_seconds=None, clock=time.time):
         self.path = path
         self._writer = Lock()
         self.lease_seconds = lease_seconds
+        self.heartbeat_seconds = heartbeat_seconds
         self.clock = clock
         with closing(self._connect()) as db:
             db.executescript("""
@@ -308,8 +311,12 @@ class TaskStore:
         return StoredOwner(row["owner"]), row["id"], row["lease_until"]
 
     def worker_error(self, bearer, task_id, code):
+        if code in {"already_running", "lease_lost"}:
+            return
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
+            if row["lease"] and row["lease_until"] > self.clock():
+                return
             self._event(db, row["id"], "worker_error", {"code": code})
             db.execute("DELETE FROM task_queue WHERE task=?", (task_id,))
 
@@ -369,6 +376,37 @@ class TaskStore:
     def lease_cancelled(self, lease):
         with closing(self._connect()) as db:
             return bool(self._leased(db, lease)["cancelled"])
+
+    def renew(self, lease):
+        with self._write() as db:
+            self._leased(db, lease)
+            db.execute("UPDATE tasks SET lease_until=? WHERE id=?", (self.clock() + self.lease_seconds, lease.task_id))
+
+    @contextmanager
+    def keep_lease(self, lease):
+        if self.heartbeat_seconds is None:
+            yield
+            return
+        done = Event()
+
+        def heartbeat():
+            while not done.wait(self.heartbeat_seconds):
+                try:
+                    self.renew(lease)
+                except TaskError as exc:
+                    if exc.code != "store_busy":
+                        return
+                except sqlite3.Error as exc:
+                    LOG.error("Task lease heartbeat stopped after %s", type(exc).__name__)
+                    return
+
+        thread = Thread(target=heartbeat, name="profiler-task-lease", daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            done.set()
+            thread.join()
 
     def model_identity(self, bearer, task_id):
         with closing(self._connect()) as db:
@@ -474,18 +512,19 @@ def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=
             return reuse(acquired["status"])
         return acquired
     spec = acquired.spec
-    try:
-        if bind_model or evidence_only:
-            adapter = LeaseModel(adapter, acquired, evidence_only=evidence_only)
-        result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
-                     cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
-                     durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
-                     recover_docs=True, bind_explicit_runs=True, bind_trace_docs=True)
-        return store.finish(acquired, result, snapshot())
-    except DeferredModel as exc:
-        return store.defer_model(acquired, exc.code)
-    except ModelSlotRequired:
-        return store.wait_for_model(acquired)
-    except Exception:
-        store.release_after_error(acquired)
-        raise
+    with store.keep_lease(acquired):
+        try:
+            if bind_model or evidence_only:
+                adapter = LeaseModel(adapter, acquired, evidence_only=evidence_only)
+            result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
+                         cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
+                         durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
+                         recover_docs=True, bind_explicit_runs=True, bind_trace_docs=True)
+            return store.finish(acquired, result, snapshot())
+        except DeferredModel as exc:
+            return store.defer_model(acquired, exc.code)
+        except ModelSlotRequired:
+            return store.wait_for_model(acquired)
+        except Exception:
+            store.release_after_error(acquired)
+            raise
