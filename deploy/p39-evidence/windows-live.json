@@ -1,0 +1,161 @@
+{
+  "answer": {
+    "answer": "Profiler 记录：Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+    "citations": [
+      "E1",
+      "E2",
+      "E4"
+    ],
+    "claims": [
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E1",
+          "E2",
+          "E4"
+        ],
+        "claim": {
+          "citations": [
+            "E1",
+            "E2",
+            "E4"
+          ],
+          "kind": "trace_summary",
+          "receipt": "T1",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+        },
+        "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+        "semantic_review": "pending_human_review",
+        "text": "Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+        "trace_metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 26333.239999999983
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 26333.232421875
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "unit": "us",
+            "value": 4189.9130859375
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "kind": "experiment",
+        "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+        "title": "gaps.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      },
+      {
+        "id": "E2",
+        "kind": "experiment",
+        "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+        "title": "kernels.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      },
+      {
+        "id": "E4",
+        "kind": "experiment",
+        "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      }
+    ],
+    "status": "answered"
+  },
+  "case_id": "trace-coverage-01-count",
+  "cross_session_status": 404,
+  "events": [
+    {
+      "at": 1796237963.5274096,
+      "detail": {},
+      "id": 1,
+      "kind": "created"
+    },
+    {
+      "at": 1796237963.5432472,
+      "detail": {},
+      "id": 2,
+      "kind": "dispatch_requested"
+    },
+    {
+      "at": 1796237963.6325443,
+      "detail": {
+        "cached_tool_attempts": 0,
+        "next_node": "model"
+      },
+      "id": 3,
+      "kind": "started"
+    },
+    {
+      "at": 1796237963.945361,
+      "detail": {
+        "attempt": 1,
+        "error_code": null,
+        "name": "summarize_trace",
+        "status": "ok"
+      },
+      "id": 4,
+      "kind": "tool"
+    },
+    {
+      "at": 1796237963.945361,
+      "detail": {
+        "next_node": "model",
+        "tool_attempts": 1
+      },
+      "id": 5,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796237971.243004,
+      "detail": {
+        "next_node": "__end__",
+        "tool_attempts": 1
+      },
+      "id": 6,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796237971.3312268,
+      "detail": {
+        "reason": "answered",
+        "status": "answered"
+      },
+      "id": 7,
+      "kind": "finished"
+    }
+  ],
+  "model_calls": 1,
+  "queue_seconds": 0.089297,
+  "queue_wait_seconds": 3,
+  "scheduled": true,
+  "source_sha256": {
+    "service.py": "ec3861e8990d074f30e09305fb0b9084c0a030e0be3181daf87fd73bb4df5369",
+    "task_store.py": "fbbef220055e9137dcfce045e89fcf12cad2dacc3fd3f164f03f821a4c25a576"
+  },
+  "status": "answered",
+  "tool_calls": 1,
+  "trace_checks": [
+    {
+      "field": "kernel_events",
+      "passed": true
+    }
+  ]
+}
