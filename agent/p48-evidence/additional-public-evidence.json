@@ -1,0 +1,71 @@
+{
+  "reports/home-3090-windows-20261201": {
+    "scope": "Native Windows RTX 3090 timing baseline with CPU-only profiler diagnostic.",
+    "release_commit": "7519faf8274efa2cffc05b83cda9520a4c2d34b4",
+    "manifest_sha256": "487f4a3e37a5a2807b668f4f39777f85a3a476f8696104614fa85f54e95f1860",
+    "artifacts": 29,
+    "hashes_verified": 29,
+    "matching_registered_artifact_paths": 0,
+    "candidate_raw_or_trace_summary_files": 4,
+    "matching_registered_measurement_hashes": 0,
+    "validated_native_baseline_runs": [
+      {
+        "status": "passed",
+        "samples": 1200,
+        "groups": 24,
+        "profile": false,
+        "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594"
+      },
+      {
+        "status": "passed",
+        "samples": 1200,
+        "groups": 24,
+        "profile": false,
+        "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594"
+      }
+    ],
+    "round02_timing_processes_recomputed": 0,
+    "round02_raw_timing_samples": 0
+  },
+  "reports/home-3090-wsl-20261201": {
+    "scope": "WSL RTX 3090 baseline with separately captured CPU/CUDA profiler evidence.",
+    "release_commit": "7519faf8274efa2cffc05b83cda9520a4c2d34b4",
+    "manifest_sha256": "ace6054ab150d507f06d73c771cff48851f394960a207721ee4eccdda796ed66",
+    "artifacts": 30,
+    "hashes_verified": 30,
+    "matching_registered_artifact_paths": 0,
+    "candidate_raw_or_trace_summary_files": 4,
+    "matching_registered_measurement_hashes": 0,
+    "validated_native_baseline_runs": [
+      {
+        "status": "passed",
+        "samples": 1200,
+        "groups": 24,
+        "profile": false,
+        "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594"
+      },
+      {
+        "status": "passed",
+        "samples": 1200,
+        "groups": 24,
+        "profile": false,
+        "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594"
+      }
+    ],
+    "round02_timing_processes_recomputed": 0,
+    "round02_raw_timing_samples": 0
+  },
+  "reports/round02/4070-validation": {
+    "scope": "RTX 4070 Laptop diagnostic under recorded background load.",
+    "release_commit": "7519faf8274efa2cffc05b83cda9520a4c2d34b4",
+    "manifest_sha256": "5fed66fed4e30a3cc5ca6d3d461815793fae49a72e28905733326e74f3e0840d",
+    "artifacts": 97,
+    "hashes_verified": 97,
+    "matching_registered_artifact_paths": 0,
+    "candidate_raw_or_trace_summary_files": 22,
+    "matching_registered_measurement_hashes": 0,
+    "validated_native_baseline_runs": [],
+    "round02_timing_processes_recomputed": 18,
+    "round02_raw_timing_samples": 1800
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "baseline_head": "7519faf8274efa2cffc05b83cda9520a4c2d34b4",
+  "controls": [
+    {
+      "id": "missing_label_vs_available_trace",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": false,
+      "current_freeze_allowed": false,
+      "current_inspection_flagged": true,
+      "blocker_types": [
+        "experiment_family",
+        "registered_run"
+      ],
+      "freeze_message_kept_inputs_private": true
+    },
+    {
+      "id": "different_artifacts_same_run",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": false,
+      "current_freeze_allowed": false,
+      "current_inspection_flagged": true,
+      "blocker_types": [
+        "experiment_family",
+        "registered_run"
+      ],
+      "freeze_message_kept_inputs_private": true
+    },
+    {
+      "id": "different_mode_same_family",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": false,
+      "current_freeze_allowed": false,
+      "current_inspection_flagged": true,
+      "blocker_types": [
+        "experiment_family"
+      ],
+      "freeze_message_kept_inputs_private": true
+    },
+    {
+      "id": "same_trace_digest_with_reissued_id",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": false,
+      "current_freeze_allowed": false,
+      "current_inspection_flagged": true,
+      "blocker_types": [
+        "original_trace_digest"
+      ],
+      "freeze_message_kept_inputs_private": true
+    },
+    {
+      "id": "translated_registered_document_fact",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": false,
+      "current_freeze_allowed": false,
+      "current_inspection_flagged": true,
+      "blocker_types": [
+        "registered_document_fact"
+      ],
+      "freeze_message_kept_inputs_private": true
+    },
+    {
+      "id": "same_instrument_distinct_family",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": false,
+      "current_freeze_allowed": true,
+      "current_inspection_flagged": false,
+      "blocker_types": [],
+      "freeze_message_kept_inputs_private": true
+    },
+    {
+      "id": "advisory_shared_generic_reference",
+      "previous_freeze_allowed": true,
+      "previous_inspection_flagged": true,
+      "current_freeze_allowed": true,
+      "current_inspection_flagged": true,
+      "blocker_types": [],
+      "freeze_message_kept_inputs_private": true
+    }
+  ],
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}
