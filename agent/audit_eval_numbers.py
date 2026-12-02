@@ -76,6 +76,29 @@ def audit(catalog, labels):
                          for key, value in audited.items()]
 
 
+def audit_traces(catalog, labels):
+    fields = {
+        "kernel_events": ("gaps.json", "kernel_events"),
+        "kernel_union_us": ("gaps.json", "kernel_union_us"),
+        "gaps_within_kernel_span_us": ("gaps.json", "gaps_within_kernel_span_us"),
+        "kernel_duration_sum_us": ("kernels.json", "total_kernel_us"),
+    }
+    traces = {}
+    rows = []
+    for label in labels:
+        for target in label.trace_numbers:
+            if target.run_id not in traces:
+                traces[target.run_id] = catalog.summarize_trace(RunRequest(run_id=target.run_id))
+            trace = traces[target.run_id]
+            filename, field = fields[target.field]
+            value = trace["summaries"][filename][field]
+            if value != target.value or trace["unit"] != "microseconds":
+                raise ValueError("A trace target disagrees with the registered profiler summary")
+            rows.append({"case_id": label.id, **target.model_dump(), "original_trace_sha256": trace["original_trace_sha256"],
+                         "source": trace["sources"][filename]["id"]})
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "db", "labels", "report"):
@@ -84,13 +107,18 @@ def main():
     args = parser.parse_args()
     raw = args.labels.read_bytes()
     labels = TypeAdapter(list[Label]).validate_json(raw)
-    changes, conditions = audit(EvidenceCatalog(args.root, args.db), labels)
+    catalog = EvidenceCatalog(args.root, args.db)
+    changes, conditions = audit(catalog, labels)
+    traces = audit_traces(catalog, labels)
     if args.write_labels:
         if args.write_labels.resolve() == args.labels.resolve():
             parser.error("Keep the original labels and use a separate corrected output")
         dump(args.write_labels, [label.model_dump(mode="json") for label in labels])
-    dump(args.report, {"label_input_sha256": hash_bytes(raw), "method": "nearest-rank process P50, median across processes",
-                       "conditions": conditions, "corrections": changes})
+    report = {"label_input_sha256": hash_bytes(raw), "method": "nearest-rank process P50, median across processes",
+              "conditions": conditions, "corrections": changes}
+    if traces:
+        report["profiler_summary_targets"] = traces
+    dump(args.report, report)
     if changes and not args.write_labels:
         parser.exit(2)
 

@@ -3,6 +3,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 from typing import Annotated, Literal
@@ -13,6 +14,13 @@ LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
 GRAPH_DOC = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
 GRAPH_TEXT = "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。"
+TRACE_METRICS = {
+    "kernel_events": ("Kernel 事件数", "count"),
+    "kernel_duration_sum_us": ("Kernel 持续时间之和", "us"),
+    "kernel_union_us": ("Kernel 区间并集", "us"),
+    "gaps_within_kernel_span_us": ("首尾 Kernel 时间窗内的空档", "us"),
+}
+TRACE_ARTIFACTS = ("gaps.json", "kernels.json", "metadata.json")
 SCHEMA = """Return only compact JSON {"status":"answered","claims":[...]}, or
 {"status":"insufficient_evidence","claims":[]}. Never put prose or URLs in the JSON.
 Use these claim shapes, each with citations of relevant E IDs only:
@@ -23,6 +31,9 @@ Choose one option when the examples use "or" or "|". Those are not literal optio
 For an eager/Graph comparison that asks for medians and relative difference, prefer this one shape:
 {"kind":"timing_summary","receipt":"T3","cohort":"exact cohort","case":"case from condition","warmup":100,"citations":["E1","E4"]}
 Cite at least one CSV from each mode. The controller fills the numbers, denominator and protocol limit.
+For registered profiler traces use
+{"kind":"trace_summary","receipt":"T2","run_id":"exact registered run ID","citations":["E1","E2","E4"]}
+Cite gaps.json, kernels.json and metadata.json from that run. The controller renders interval units and limits.
 Do not add a protocol claim just to state the comparison limit. A protocol claim requires separate
 code and run evidence for a question about preparation or sampling order.
 {"kind":"documentation","fact":"cuda_graph_launch","version":"2.7","citations":["E1"]}
@@ -33,7 +44,7 @@ CSV/output checks, and a legacy timing CSV or metadata. For controlled_sequence 
 metadata and timing_protocol.py measure. Do not include unrelated citations.
 {"kind":"hypothesis","topic":"host_submission or background_gpu_activity","citations":["E1"]}
 {"kind":"next_experiment","topic":"matched_warmup or capture_timing_followup","citations":["E1"]}
-Provide whichever claims the question needs, at most six. Numeric claims must reuse compare_runs
+Provide whichever claims the question needs, at most six. Timing comparisons must reuse compare_runs
 receipt values. A receipt identifies verified tool output, not a citation; keep both. The controller
 renders factual prose after checks. If a check fails, fix it using existing evidence or get a missing source."""
 
@@ -79,6 +90,12 @@ class Official(ScopedClaim):
     version: str = Field(min_length=1, max_length=25)
 
 
+class TraceSummary(ScopedClaim):
+    kind: Literal["trace_summary"]
+    receipt: str = Field(pattern=r"^T[1-8]$")
+    run_id: str = Field(min_length=1, max_length=160)
+
+
 class Protocol(ScopedClaim):
     kind: Literal["protocol"]
     fact: Literal["legacy_sequence", "controlled_sequence"]
@@ -95,7 +112,7 @@ class NextExperiment(ScopedClaim):
     topic: Literal["matched_warmup", "capture_timing_followup"]
 
 
-Claim = Annotated[Measurement | TimingSummary | Official | Protocol | Hypothesis | NextExperiment,
+Claim = Annotated[Measurement | TimingSummary | TraceSummary | Official | Protocol | Hypothesis | NextExperiment,
                   Field(discriminator="kind")]
 
 
@@ -296,6 +313,34 @@ class VerifyClaims:
         return {"text": "".join(text), "citations": [*left, *right], "measurements": values,
                 "comparison_condition": condition, "protocol_limit": data["protocol_limit"]}
 
+    def trace_summary(self, claim, refs):
+        receipt = self.receipts.get(claim.receipt)
+        require(receipt and receipt["name"] == "summarize_trace"
+                and self.args(receipt)["run_id"] == claim.run_id, "trace_receipt_mismatch",
+                "Use a successful summarize_trace receipt from the requested run")
+        expected = {f"{claim.run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+        require({ref["source_id"] for ref in refs.values()} == expected
+                and set(refs) <= set(receipt["reference_ids"]) and all(ref["kind"] == "experiment" for ref in refs.values()),
+                "trace_citation_mismatch", "Cite the registered gaps, kernels and metadata from this trace receipt")
+        data = receipt["result"]["data"]
+        trace_hash = data.get("original_trace_sha256")
+        require(data.get("unit") == "microseconds" and isinstance(trace_hash, str)
+                and re.fullmatch(r"[a-f0-9]{64}", trace_hash), "trace_identity_missing",
+                "A registered trace SHA-256 and microsecond unit are required")
+        metrics, text = [], []
+        for field, (name, unit) in TRACE_METRICS.items():
+            value = data.get(field)
+            is_count = unit == "count"
+            require(type(value) in ({int} if is_count else {int, float}) and math.isfinite(value) and value >= 0,
+                    "trace_metric_unavailable", "The registered trace lacks a required interval metric")
+            metrics.append({"field": field, "value": value, "unit": unit})
+            shown = f"{value} 个" if is_count else f"{value:.3f} us"
+            text.append(f"{name}为 {shown}。")
+        text.append("时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。"
+                    "这些指标无法单独证明端到端延迟或空档原因。")
+        return {"text": "".join(text), "citations": list(refs), "trace_metrics": metrics,
+                "original_trace_sha256": trace_hash}
+
     def documentation(self, claim, refs):
         fact = official_facts().get(claim.fact)
         require(fact is not None, "unsupported_document_fact", "Use a registered documentation fact ID")
@@ -385,6 +430,8 @@ class VerifyClaims:
                     output = self.measurement(claim, refs)
                 elif isinstance(claim, TimingSummary):
                     output = self.timing_summary(claim, refs)
+                elif isinstance(claim, TraceSummary):
+                    output = self.trace_summary(claim, refs)
                 elif isinstance(claim, Official):
                     output = self.documentation(claim, refs)
                 elif isinstance(claim, Protocol):
@@ -398,7 +445,7 @@ class VerifyClaims:
                     }[claim.topic]
                     output = {"text": text, "citations": list(refs)}
                 state = "deterministic_checks_passed" if claim.kind in {
-                    "measurement", "timing_summary", "documentation", "protocol"} else "proposal_only"
+                    "measurement", "timing_summary", "trace_summary", "documentation", "protocol"} else "proposal_only"
                 claims.append({"claim": claim.model_dump(), "check_status": state, **output,
                                "semantic_review": "pending_human_review"})
             except ClaimError as error:
@@ -407,7 +454,8 @@ class VerifyClaims:
 
 
 def render(status, claims):
-    labels = {"measurement": "测量事实", "timing_summary": "测量事实", "documentation": "文档事实", "protocol": "协议事实",
+    labels = {"measurement": "测量事实", "timing_summary": "测量事实", "trace_summary": "Profiler 记录",
+              "documentation": "文档事实", "protocol": "协议事实",
               "hypothesis": "假设", "next_experiment": "建议实验"}
     text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)
     if not text:

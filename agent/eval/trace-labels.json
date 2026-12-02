@@ -1,0 +1,276 @@
+[
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "id": "trace-large-encoder-cumulative",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check that the cited gaps, kernels and metadata are from the selected run.",
+      "Verify metric units and keep trace intervals distinct from end-to-end latency or causal attribution."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      },
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 26333.239999999983
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "id": "trace-wide-short-coverage",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check that the cited gaps, kernels and metadata are from the selected run.",
+      "Verify metric units and keep trace intervals distinct from end-to-end latency or causal attribution."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 5279.556640625
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "id": "trace-large-ffn-intervals",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check that the cited gaps, kernels and metadata are from the selected run.",
+      "Verify metric units and keep trace intervals distinct from end-to-end latency or causal attribution."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 7382.075000000001
+      },
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 7382.07421875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "id": "trace-small-ffn-gaps",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check that the cited gaps, kernels and metadata are from the selected run.",
+      "Verify metric units and keep trace intervals distinct from end-to-end latency or causal attribution."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "unit": "us",
+        "value": 245.0390625
+      },
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "unit": "count",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "id": "trace-fp16-encoder-attribution-limit",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check that the cited gaps, kernels and metadata are from the selected run.",
+      "Verify metric units and keep trace intervals distinct from end-to-end latency or causal attribution."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+        "unit": "us",
+        "value": 3741.6875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+        "unit": "us",
+        "value": 17057.9296875
+      }
+    ]
+  },
+  {
+    "id": "trace-ordinary-eager-no-summary",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "run_id": [
+            "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          ]
+        },
+        "error": "evidence_unavailable",
+        "tool": "summarize_trace"
+      }
+    ],
+    "reviewer_checks": [
+      "The selected registered run has no trace summary."
+    ]
+  },
+  {
+    "id": "trace-precision-check-no-summary",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "run_id": [
+            "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+          ]
+        },
+        "error": "evidence_unavailable",
+        "tool": "summarize_trace"
+      }
+    ],
+    "reviewer_checks": [
+      "The selected registered run has no trace summary."
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "facts": [
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "docs-profiler-shapes-cost",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "reviewer_checks": [
+      "Check the documented activity or overhead statement against the matched version."
+    ],
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "docs-profiler-activity-selection",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Check the documented activity or overhead statement against the matched version."
+    ],
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ]
+  }
+]

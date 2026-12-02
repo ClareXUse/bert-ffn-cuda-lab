@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import CONTROLLED, LEGACY
+from .claim_verification import CONTROLLED, LEGACY, TRACE_ARTIFACTS, render
 from .joint_evidence import (
     arguments, pair_proofs, protocol_claim, protocol_queries, timing_claim, verified_options,
 )
@@ -50,7 +50,7 @@ class ScopedExperiment:
             pair.setdefault(row["mode"], row)
         return pair if set(pair) == {"eager", "graph"} else {}
 
-    def followups(self, result):
+    def followups(self, result, trace=()):
         pair = self.pair(result)
         if not pair:
             return []
@@ -107,6 +107,116 @@ class ScopedExperiment:
         return verified_options([claim], verifier) if claim else []
 
 
+def experiment_shape(text):
+    scopes = set(re.findall(r"\b(encoder|ffn)\b", text, re.ASCII))
+    shapes = {(int(b), int(s)) for b, s in re.findall(r"\bb(\d{1,7})\s*[/ -]\s*s(\d{1,7})\b", text, re.ASCII)}
+    warmups = {int(next(value for value in parts if value)) for parts in re.findall(
+        r"(\d+)\s*次(?:正式)?预热|warmup[ =-]*(\d+)\b|\bw(\d+)\b", text, re.ASCII)}
+    precisions = {PRECISION.get(word) for word in re.findall(
+        r"\b(?:bfloat\d+|bf\d+|float\d+|fp\d+|tf32|half|double|u?int\d+)\b", text, re.ASCII)}
+    if len(scopes) != 1 or len(shapes) != 1 or len(warmups) > 1 or len(precisions) > 1 or None in precisions:
+        return None
+    batch, sequence = shapes.pop()
+    warmup = warmups.pop() if warmups else None
+    if batch and sequence and (warmup is None or 1 <= warmup <= 1000):
+        return scopes.pop(), batch, sequence, next(iter(precisions), None), warmup
+
+
+@dataclass(frozen=True)
+class CrossComparison:
+    filters: tuple[dict, dict]
+
+    def start(self):
+        return planned("list_runs", self.filters[0])
+
+    def followups(self, result, trace):
+        seen = [item for item in trace if item.get("origin") == ORIGIN and item["name"] == "list_runs"]
+        if len(seen) not in (1, 2) or arguments(seen[-1]) != self.filters[len(seen) - 1]:
+            return []
+        expected = self.filters[len(seen) - 1]
+        if result["status"] != "ok":
+            return []
+        data = result["data"]
+        rows = data["runs"]
+        if not rows or len(rows) != data["matches"] or any(
+            row["mode"] != expected["mode"] or row["case"] != expected["case"]
+            or row["warmup"] != expected["warmup"] or not row["id"].startswith(expected["cohort"] + "/")
+            for row in rows
+        ) or len({row["protocol"] for row in rows}) != 1:
+            return []
+        if len(seen) == 1:
+            return [planned("list_runs", self.filters[1])]
+        baseline = seen[0]["result"]["data"]["runs"][0]
+        treatment = rows[0]
+        if baseline["protocol"] != treatment["protocol"]:
+            return [planned("compare_runs", {"baseline_id": baseline["id"], "treatment_id": treatment["id"]})]
+        return []
+
+    def refusal(self, trace):
+        for index, row in enumerate(trace):
+            if row.get("origin") != ORIGIN or row["name"] != "compare_runs":
+                continue
+            error = row["result"].get("error")
+            if error and error["code"] == "config_conflict":
+                answer = render("insufficient_evidence", [])
+                answer["answer"] = "两条登记运行采用不同的计时协议。比较工具核对配置后拒绝配对，因此不能给出这组运行的有效加速百分比。"
+                answer["refusal_evidence"] = {"trace_index": index, "tool": "compare_runs", "code": error["code"],
+                                              **arguments(row)}
+                return answer
+
+
+def cross_comparison(question, cohort, sources, budget, allowed):
+    if cohort is not None or sources != {"experiment"} or budget < 3 or not {"list_runs", "compare_runs"} <= allowed:
+        return None
+    text = question.casefold()
+    old = re.findall(r"\b(?:round[ -]*0?2|legacy)\s+(eager|(?:cuda\s+)?graph)\b", text, re.ASCII)
+    new = re.findall(r"\bp00\s+(eager|(?:cuda\s+)?graph)\b", text, re.ASCII)
+    shape = experiment_shape(text)
+    if len(old) != 1 or len(new) != 1 or not shape or not re.search(r"compar|speedup|percentage|对比|比较|加速", text):
+        return None
+    modes = [item.split()[-1] for item in (*old, *new)]
+    if set(modes) != {"eager", "graph"} or shape[-1] is None or shape[-2] is None:
+        return None
+    filters = []
+    for batch_id, mode in zip((LEGACY, CONTROLLED), modes):
+        listing = ScopedExperiment(batch_id, *shape, protocol_only=False).start()["function"]["arguments"]
+        filters.append({**listing, "mode": mode})
+    filters.sort(key=lambda row: row["mode"] != "eager")
+    return CrossComparison(tuple(filters))
+
+
+@dataclass(frozen=True)
+class ProfileTrace:
+    run_id: str
+
+    def start(self):
+        return planned("summarize_trace", {"run_id": self.run_id})
+
+    def options(self, trace, verifier):
+        wanted = {f"{self.run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+        for event in trace:
+            if (event.get("origin") != ORIGIN or event["name"] != "summarize_trace"
+                or "receipt" not in event or arguments(event)["run_id"] != self.run_id):
+                continue
+            refs = [ref for ref in event["reference_ids"] if verifier.evidence[ref]["source_id"] in wanted]
+            if len(refs) == len(wanted):
+                return verified_options([{"kind": "trace_summary", "run_id": self.run_id,
+                                          "receipt": event["receipt"], "citations": refs}], verifier)
+        return []
+
+
+def profile_trace(question, cohort, sources, allowed):
+    if sources != {"experiment"} or "summarize_trace" not in allowed:
+        return None
+    ids = set(re.findall(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])",
+                         question.casefold()))
+    if len(ids) == 1 and re.search(r"profiler|trace|kernel|跟踪", question, re.IGNORECASE):
+        run_id = ids.pop()
+        batch = run_id.split("/", 1)[0]
+        if batch in {LEGACY, CONTROLLED} and (cohort is None or cohort == batch):
+            return ProfileTrace(run_id)
+
+
 def scoped_experiment(question, cohort, sources, budget, allowed):
     if cohort not in {LEGACY, CONTROLLED}:
         return None
@@ -130,18 +240,6 @@ def scoped_experiment(question, cohort, sources, budget, allowed):
           or re.search(r"\b(?:microseconds?|nanoseconds?|throughput|wall[ -]clock|ttft)\b|微秒|纳秒|吞吐|墙钟",
                        text, re.ASCII)):
         return None
-    scopes = set(re.findall(r"\b(encoder|ffn)\b", text, re.ASCII))
-    shapes = {(int(b), int(s)) for b, s in re.findall(r"\bb(\d{1,7})\s*[/ -]\s*s(\d{1,7})\b", text, re.ASCII)}
-    warmups = {int(next(value for value in parts if value)) for parts in re.findall(
-        r"(\d+)\s*次(?:正式)?预热|warmup[ =-]*(\d+)\b|\bw(\d+)\b", text, re.ASCII)}
-    precisions = {PRECISION.get(word) for word in re.findall(
-        r"\b(?:bfloat\d+|bf\d+|float\d+|fp\d+|tf32|half|double|u?int\d+)\b", text, re.ASCII)}
-    if (len(scopes) != 1 or len(shapes) != 1 or len(warmups) > 1
-        or (not protocol_only and not warmups) or len(precisions) > 1 or None in precisions):
-        return None
-    scope = scopes.pop()
-    batch, sequence = shapes.pop()
-    warmup = warmups.pop() if warmups else None
-    if not (batch and sequence and (warmup is None or 1 <= warmup <= 1000)):
-        return None
-    return ScopedExperiment(cohort, scope, batch, sequence, next(iter(precisions), None), warmup, protocol_only)
+    shape = experiment_shape(text)
+    if shape and (protocol_only or shape[-1] is not None):
+        return ScopedExperiment(cohort, *shape, protocol_only=protocol_only)

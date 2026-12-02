@@ -2,7 +2,9 @@ import sys
 import unittest
 
 from agent.ollama_local import ModelFailure
-from agent.claim_verification import LEGACY
+from agent.claim_verification import CONTROLLED, LEGACY, TRACE_ARTIFACTS
+from agent.eval_freeze import Label
+from agent.evaluate_answers import score
 from agent.runtime import Budget, ToolTransport, parse_answer, run
 from agent.runtime_tools import Source, ToolResult, failure, validate_call
 
@@ -33,6 +35,51 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_cross_protocol_refusal_requires_the_bound_conflict_receipt(self):
+        shape = "encoder-b1-s128-fp16"
+        first, second = f"{LEGACY}/eager", f"{CONTROLLED}/graph"
+        entries = [
+            ToolResult(status="ok", data={"matches": 1, "runs": [
+                {"id": run_id, "case": shape, "warmup": 100, "mode": mode, "protocol": protocol},
+            ]})
+            for run_id, mode, protocol in [(first, "eager", "legacy"), (second, "graph", "controlled")]
+        ]
+        label = Label.model_validate({"id": "conflict", "outcome": "insufficient_evidence",
+            "reviewer_checks": ["Check the exact pair."], "refusal_receipts": [
+                {"tool": "compare_runs", "error": "config_conflict",
+                 "arguments": {"baseline_id": [first], "treatment_id": [second]}},
+            ]})
+        question = "Round 2 eager encoder B1/S128 FP16 W100 versus P00 Graph encoder B1/S128 FP16 W100. Compare speedup."
+        tools = RecordTools(*entries, failure("config_conflict", "Different comparison fields: protocol"))
+        result = run(question, ScriptedModel(), tools, required_sources=["experiment"],
+                     verify_claims=True, grounded_diagnostics=True)
+        self.assertEqual([name for name, _ in tools.calls], ["list_runs", "list_runs", "compare_runs"])
+        self.assertEqual(result["answer"]["refusal_evidence"]["baseline_id"], first)
+        self.assertTrue(score(label, result)["deterministic_gate"])
+        label.refusal_receipts[0].arguments["baseline_id"] = [second]
+        self.assertFalse(score(label, result)["deterministic_gate"])
+
+    def test_trace_summary_binds_microseconds_to_checked_sources(self):
+        run_id = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
+        sources = [Source(source_id=f"{run_id}/{file}", url=f"https://example.test/{file}",
+                          title=file, sha256="a" * 64, kind="experiment") for file in TRACE_ARTIFACTS]
+        output = ToolResult(status="ok", sources=sources, data={
+            "unit": "microseconds", "original_trace_sha256": "b" * 64, "kernel_events": 8,
+            "kernel_duration_sum_us": 12.5, "kernel_union_us": 11.5, "gaps_within_kernel_span_us": 1.5,
+        })
+        tools = RecordTools(output)
+        question = f"Summarize the kernel interval metrics in profiler run {run_id}."
+        result = run(question, ScriptedModel({"content": '{"status":"answered","selected":["C1"]}'}), tools,
+                     required_sources=["experiment"], verify_claims=True, grounded_diagnostics=True)
+        self.assertEqual(tools.calls, [("summarize_trace", {"run_id": run_id})])
+        self.assertEqual(result["answer"]["claims"][0]["trace_metrics"][2],
+                         {"field": "kernel_union_us", "value": 11.5, "unit": "us"})
+        self.assertEqual(len(result["answer"]["references"]), 3)
+        tools = RecordTools(ToolResult(status="ok", sources=sources[:1], data=output.data))
+        result = run(question, ScriptedModel(), tools, required_sources=["experiment"],
+                     verify_claims=True, grounded_diagnostics=True)
+        self.assertEqual(result["stop_reason"], "insufficient_evidence")
+        self.assertEqual(result["answer"]["references"], [])
     def test_scoped_comparison_with_missing_mode_does_not_search_a_different_warmup(self):
         listing = ToolResult(status="ok", data={"matches": 1, "runs": [
             {"id": f"{LEGACY}/eager", "case": "ffn-b1-s128", "warmup": 10,

@@ -54,6 +54,37 @@ class NumberTarget(BaseModel):
         return self
 
 
+class TraceTarget(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+    run_id: str = Field(min_length=1, max_length=160)
+    field: Literal["kernel_events", "kernel_duration_sum_us", "kernel_union_us", "gaps_within_kernel_span_us"]
+    unit: Literal["us", "count"]
+    value: int | float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def unit_matches_metric(self):
+        expected = "count" if self.field == "kernel_events" else "us"
+        if self.unit != expected or (expected == "count" and type(self.value) is not int):
+            raise ValueError("A trace target requires the registered unit and an integer event count")
+        return self
+
+
+class RefusalReceipt(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    tool: Literal["compare_runs", "list_runs", "search_docs", "summarize_trace"]
+    error: Literal["config_conflict", "no_runs", "source_version_missing", "evidence_unavailable", "unknown_run"] | None = None
+    modes: list[Literal["eager", "graph"]] = Field(default_factory=list, max_length=2)
+    arguments: dict[str, list[str | int]] = Field(min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def receipt_shape(self):
+        if bool(self.error) == bool(self.modes) or (self.modes and self.tool != "list_runs"):
+            raise ValueError("Specify a tool error or the modes in a complete run roster")
+        if not all(self.arguments.values()):
+            raise ValueError("Supply at least one acceptable value for each bound argument")
+        return self
+
+
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
@@ -62,6 +93,8 @@ class Label(BaseModel):
     evidence_groups: list[list[str]] = Field(default_factory=list, max_length=12)
     retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
     numbers: list[NumberTarget] = Field(default_factory=list, max_length=6)
+    trace_numbers: list[TraceTarget] = Field(default_factory=list, max_length=8)
+    refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
     facts: list[str] = Field(default_factory=list, max_length=6)
     reviewer_checks: list[str] = Field(min_length=1, max_length=12)
 
@@ -73,6 +106,9 @@ class Label(BaseModel):
             raise ValueError("Evidence IDs and reviewer checks must contain text")
         if any(not group or not set(group).issubset(self.source_ids) for group in self.evidence_groups):
             raise ValueError("Evidence groups must be nonempty and use acceptable source IDs")
+        if (self.outcome == "answered" and self.refusal_receipts
+            or self.outcome == "insufficient_evidence" and self.trace_numbers):
+            raise ValueError("Receipt and trace targets must match the expected decision")
         return self
 
 

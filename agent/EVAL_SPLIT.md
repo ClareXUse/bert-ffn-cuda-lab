@@ -14,8 +14,11 @@ python -m agent.assemble_development \
   --member agent/eval/guided-questions.json agent/eval/guided-labels-v2.json \
   --member agent/eval/repair-questions.json agent/eval/repair-labels-v2.json \
   --member agent/eval/rerank-questions.json agent/eval/rerank-labels-v2.json \
-  --member agent/eval/expanded-questions.json agent/eval/expanded-labels-v2.json \
+  --member agent/eval/expanded-questions.json agent/eval/expanded-labels-v3.json \
+  --member agent/eval/trace-questions.json agent/eval/trace-labels.json \
   --output tmp/unified-development
 ```
 
 有新的公开开发题时把它们加入上述清单。留出题按照独立评审流程另行保管和核验。
+
+部分拒答题的标注要求实际工具回执。输入参数和结果须同时匹配受约束的标注。仅输出证据不足，或得到无效参数和重复请求错误，无法通过这些题的确定性门槛。Profiler 数值题另核对运行标识、指标、单位与原始摘要。
