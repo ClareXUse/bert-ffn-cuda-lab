@@ -10,6 +10,7 @@ from .joint_evidence import (
 
 ORIGIN = "scoped_experiment"
 PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float16": "float16"}
+RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
 
 
 def planned(name, args):
@@ -186,6 +187,72 @@ def cross_comparison(question, cohort, sources, budget, allowed):
 
 
 @dataclass(frozen=True)
+class ExactComparison:
+    baseline_id: str
+    treatment_id: str
+
+    @property
+    def pair(self):
+        return {"baseline_id": self.baseline_id, "treatment_id": self.treatment_id}
+
+    def start(self):
+        return planned("compare_runs", self.pair)
+
+    def options(self, trace, verifier):
+        for _, row in self.receipts(trace):
+            if row["result"]["status"] == "ok" and (claim := timing_claim(row)):
+                return verified_options([claim], verifier)
+        return []
+
+    def receipts(self, trace):
+        for index, row in enumerate(trace):
+            if row.get("origin") == ORIGIN and row["name"] == "compare_runs" and all(
+                arguments(row).get(key) == value for key, value in self.pair.items()
+            ):
+                yield index, row
+
+    def refusal(self, trace):
+        for index, row in self.receipts(trace):
+            error = row["result"].get("error")
+            if error and error["code"] in {"config_conflict", "unknown_run"}:
+                answer = render("insufficient_evidence", [])
+                answer["answer"] = ("指定运行缺少登记记录，无法计算这组 P50 差异。"
+                    if error["code"] == "unknown_run" else
+                    "比较工具拒绝这对运行。指定记录的计时配置或类型不兼容，无法计算可比的 P50 差异。")
+                answer["refusal_evidence"] = {"trace_index": index, "tool": "compare_runs",
+                                              "code": error["code"], **self.pair}
+                return answer
+        return None
+
+
+def exact_comparison(question, cohort, sources, allowed):
+    if sources != {"experiment"} or "compare_runs" not in allowed:
+        return None
+    text = question.casefold()
+    if not re.search(r"compar|对比|比较", text) or not re.search(r"p50|中位数", text):
+        return None
+    description = RUN_ID.sub("", text)
+    if (set(re.findall(r"\bp[1-9]\d{0,2}\b", description, re.ASCII)) - {"p50"} or
+        re.search(r"\b(?:throughput|ttft|wall[ -]clock|microseconds?|nanoseconds?)\b|吞吐|墙钟|微秒|纳秒", description) or
+        re.search(r"\b(?:do not|don't|never) compare\b", text)):
+        return None
+    identifiers = list(RUN_ID.finditer(text))
+    if len(identifiers) != 2 or identifiers[0][0] == identifiers[1][0]:
+        return None
+    roles = {}
+    for match in identifiers:
+        before = text[max(0, match.start() - 28):match.start()].rstrip(chr(96) + '"')
+        after = text[match.end():match.end() + 32].lstrip(chr(96) + '"')
+        found = [name for name, aliases in (("baseline_id", "baseline|基线"), ("treatment_id", "treatment|处理组"))
+                 if re.search(rf"(?:{aliases})(?: (?:run|id))?\s*[:=：]?\s*$", before)
+                 or re.match(rf"\s+as (?:the )?(?:{aliases})(?![a-z])", after)]
+        if len(found) != 1 or found[0] in roles or (cohort and match[0].split("/", 1)[0] != cohort):
+            return None
+        roles[found[0]] = match[0]
+    return ExactComparison(**roles)
+
+
+@dataclass(frozen=True)
 class ProfileTrace:
     run_id: str
 
@@ -208,8 +275,7 @@ class ProfileTrace:
 def profile_trace(question, cohort, sources, allowed):
     if sources != {"experiment"} or "summarize_trace" not in allowed:
         return None
-    ids = set(re.findall(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])",
-                         question.casefold()))
+    ids = set(RUN_ID.findall(question.casefold()))
     if len(ids) == 1 and re.search(r"profiler|trace|kernel|跟踪", question, re.IGNORECASE):
         run_id = ids.pop()
         batch = run_id.split("/", 1)[0]

@@ -369,7 +369,7 @@ def execute(store, bearer, task_id, adapter, transport, snapshot):
         result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
                      cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
                      durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
-                     recover_docs=True)
+                     recover_docs=True, bind_explicit_runs=True)
         return store.finish(acquired, result, snapshot())
     except Exception:
         store.release_after_error(acquired)

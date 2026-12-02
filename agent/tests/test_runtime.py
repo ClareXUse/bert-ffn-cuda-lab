@@ -38,6 +38,34 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_explicit_comparison_keeps_named_roles_and_binds_negative_receipt(self):
+        eager = f"{LEGACY}/003-ffn-b8-s512-eager-w10-p2"
+        graph = f"{LEGACY}/001-ffn-b8-s512-graph-w100-p1"
+        # Treatment is named first, so text order cannot determine tool argument roles.
+        question = f"Compare treatment: {graph} with baseline: {eager}. Give the signed P50 change if comparable."
+        for error in ("config_conflict", "unknown_run"):
+            with self.subTest(error=error):
+                tools = RecordTools(failure(error, "Fixture"))
+                result = run(question, ScriptedModel(), tools, cohort=LEGACY, required_sources=["experiment"],
+                             verify_claims=True, bind_explicit_runs=True)
+                expected = {"baseline_id": eager, "treatment_id": graph}
+                self.assertEqual(tools.calls, [("compare_runs", {**expected, "unit": "ms"})])
+                self.assertEqual(result["answer"]["refusal_evidence"],
+                                 {**expected, "tool": "compare_runs", "trace_index": 0, "code": error})
+                self.assertEqual(result["tokens"], {"input": 0, "output": 0})
+
+    def test_explicit_comparison_does_not_infer_roles_or_override_scope(self):
+        from agent.scoped_evidence import exact_comparison
+
+        a = f"{LEGACY}/003-ffn-b8-s512-eager-w10-p2"
+        b = f"{CONTROLLED}/001-ffn-b8-s512-graph-w100-p0"
+        request = f"Compare P50, with {a} as baseline and {b} as treatment."
+        options = {"sources": {"experiment"}, "allowed": {"compare_runs"}}
+        self.assertIsNotNone(exact_comparison(request, None, **options))
+        self.assertIsNone(exact_comparison(request, LEGACY, **options))
+        self.assertIsNone(exact_comparison(f"Compare P50 for {a} and {b}.", None, **options))
+        self.assertIsNone(exact_comparison(request + " Also compare P95.", None, **options))
+
     def test_rejected_documentation_citation_checks_one_more_rank(self):
         root = Path(__file__).resolve().parents[1] / "p19-evidence"
         failed = json.loads((root / "evaluation-smoke/docs-profiler-activity-selection.agent_grounded.json")
