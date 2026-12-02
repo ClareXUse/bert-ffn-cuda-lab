@@ -9,7 +9,8 @@ from .joint_evidence import (
 from .runtime_tools import TOOLS
 from .scoped_evidence import (
     ORIGIN, CrossComparison, ExactComparison, ProfileTrace, ScopedExperiment,
-    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, scoped_experiment, timing_request_percentiles,
+    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, scoped_experiment, timing_basis_requests,
+    timing_request_percentiles,
 )
 from .trace_documents import REQUESTS, ProfileDocumentation, profile_documentation
 
@@ -93,8 +94,9 @@ def registered_candidates(case, max_tools):
         comparison = comparison_in(tool_events, case.cohort, case.docs_version, sources, case.question)
         if comparison:
             requested = timing_request_percentiles(case.question)
-            percentiles = requested if requested and set(requested) <= set(TIMING_PERCENTILES) else ("p50",)
-            return checked_options(comparison, verifier, percentiles)
+            if requested and set(requested) <= set(TIMING_PERCENTILES):
+                return checked_options(comparison, verifier, timing_basis_requests(case.question, requested))
+            return checked_options(comparison, verifier)
         if sources == {"official_docs"} and len(facts) == 1 and case.docs_version:
             for ref, evidence in verifier.evidence.items():
                 if evidence["kind"] == "official_docs":

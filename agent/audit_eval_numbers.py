@@ -10,21 +10,22 @@ from statistics import median
 
 from pydantic import TypeAdapter
 
+from .claim_verification import SYNCHRONIZED_WALL, timing_basis
 from .eval_freeze import Label, hash_bytes
 from .evaluate_answers import dump
-from .evidence import EvidenceCatalog, RunRequest
+from .evidence import EvidenceCatalog, RunRequest, has_synchronized_wall
 
 
-def process_percentiles(raw, expected_count, percentiles):
+def process_percentiles(raw, expected_count, percentiles, column="gpu_ms"):
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8")))
     if reader.fieldnames != ["trial", "gpu_ms", "wall_ms"]:
         raise ValueError("Unrecognized timing schema")
     rows = list(reader)
     if len(rows) != expected_count or sorted(int(row["trial"]) for row in rows) != list(range(expected_count)):
         raise ValueError("Incomplete or duplicate trials")
-    ordered = sorted(float(row["gpu_ms"]) for row in rows)
+    ordered = sorted(float(row[column]) for row in rows)
     if not ordered or any(not math.isfinite(x) or x <= 0 for x in ordered):
-        raise ValueError("Invalid GPU Event values")
+        raise ValueError(f"Invalid timing values in {column}")
     return {f"p{p}": ordered[(p * len(ordered) + 99) // 100 - 1] for p in percentiles}
 
 
@@ -37,22 +38,27 @@ def targets(catalog, labels):
     conditions = {}
     for label in labels:
         for target in label.numbers:
-            key = (target.cohort, target.case, target.warmup)
+            key = (target.cohort, target.case, target.warmup, timing_basis(target.basis))
             conditions.setdefault(key, set()).add(95 if "p95" in target.field else 50)
     by_condition = {}
     for key, requested in conditions.items():
         percentiles = sorted(requested | {50})  # Keep P50 in older audit outputs.
+        column = "wall_ms" if key[3] == SYNCHRONIZED_WALL else "gpu_ms"
         inputs = {}
         for mode in ("eager", "graph"):
-            group = [row for row in runs if (row["cohort"], row["case"], row["warmup"], row["mode"]) == (*key, mode)]
+            group = [row for row in runs if (row["cohort"], row["case"], row["warmup"], row["mode"]) == (*key[:3], mode)]
             if not group:
                 raise ValueError("A labeled condition is missing a comparison mode")
             entries = []
             for row in group:
-                metadata = catalog.get_run_config(RunRequest(run_id=row["id"]))
-                samples = metadata["config"]["args"]["samples"]
+                metadata = catalog.get_run_config(RunRequest(run_id=row["id"]))["config"]
+                boundary = {"protocol": row["protocol"], "source_commit": metadata.get("source_commit"),
+                            "wall_timing": metadata.get("timer"), "wall_script_sha256": metadata.get("script_sha256")}
+                if column == "wall_ms" and not has_synchronized_wall(boundary):
+                    raise ValueError("A labeled wall timing condition lacks a registered sample boundary")
+                samples = metadata["args"]["samples"]
                 source, raw = catalog._read(row["files"]["raw.csv"])
-                values = process_percentiles(raw, samples, percentiles)
+                values = process_percentiles(raw, samples, percentiles, column)
                 entries.append({"source_id": source.id, "sha256": source.sha256, "samples": samples,
                                 **{f"{name}_ms": value for name, value in values.items()}})
             inputs[mode] = entries
@@ -71,7 +77,7 @@ def audit(catalog, labels):
     corrections = []
     for label in labels:
         for target in label.numbers:
-            key = (target.cohort, target.case, target.warmup)
+            key = (target.cohort, target.case, target.warmup, timing_basis(target.basis))
             computed = audited[key]
             value = f"{computed[target.field]:.15f}"
             baseline = "baseline_p95" if "p95" in target.field else "baseline_p50"
@@ -81,7 +87,8 @@ def audit(catalog, labels):
                                     "previous_value": target.value, "verified_value": value,
                                     "previous_denominator_ms": target.denominator_ms, "verified_denominator_ms": denom})
                 target.value, target.denominator_ms = value, denom
-    return corrections, [{"cohort": key[0], "case": key[1], "warmup": key[2], **value}
+    return corrections, [{"cohort": key[0], "case": key[1], "warmup": key[2],
+                          **({"basis": key[3]} if key[3] == SYNCHRONIZED_WALL else {}), **value}
                          for key, value in audited.items()]
 
 

@@ -2,7 +2,7 @@
 
 import re
 
-from .claim_verification import CONTROLLED, LEGACY, ProposedAnswer, legacy_signals, official_facts
+from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, ProposedAnswer, legacy_signals, official_facts
 
 REQUIRED = {"experiment", "code", "official_docs"}
 GRAPH_QUERY = "Why CUDA Graphs cudaGraphLaunch CPU overhead"
@@ -146,7 +146,7 @@ def supplemental_calls(comparison, verifier, trace, slots):
     return [planned_call(name, args) for name, args in calls[:max(0, slots)]]
 
 
-def timing_claim(comparison, percentiles=("p50",)):
+def timing_claim(comparison, percentiles, basis):
     data, ids = comparison["result"]["data"], comparison["reference_ids"]
     condition = data["condition"]
     midpoint = len(data["baseline"]["processes"])
@@ -156,7 +156,13 @@ def timing_claim(comparison, percentiles=("p50",)):
                  "citations": [ids[0], ids[midpoint]]}
         if percentiles != ("p50",):
             claim["percentiles"] = list(percentiles)
+        if basis != GPU_EVENT:
+            claim["basis"] = basis
         return claim
+
+
+def timing_claims(comparison, requests):
+    return [claim for basis, percentiles in requests if (claim := timing_claim(comparison, percentiles, basis))]
 
 
 def protocol_claim(cohort, code, configs, legacy_timing):
@@ -178,12 +184,12 @@ def verified_options(claims, verifier):
     return checked if not issues else []
 
 
-def checked_options(comparison, verifier, percentiles=("p50",)):
+def checked_options(comparison, verifier, requests=((GPU_EVENT, ("p50",)),)):
     code, configs, graph_docs = proof_parts(comparison, verifier)
-    timing = timing_claim(comparison, percentiles)
+    timing = timing_claims(comparison, requests)
     cohort = comparison["result"]["data"]["condition"]["cohort"]
     sequence = protocol_claim(cohort, code, configs, comparison["reference_ids"][:1])
     if not graph_docs or not timing or not sequence:
         return []
-    return verified_options([timing, sequence, {"kind": "documentation", "fact": "cuda_graph_launch",
+    return verified_options([*timing, sequence, {"kind": "documentation", "fact": "cuda_graph_launch",
                                                "version": "2.7", "citations": graph_docs[:1]}], verifier)

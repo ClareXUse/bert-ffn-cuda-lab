@@ -17,3 +17,4 @@ class TimingLabelTests(unittest.TestCase):
         rows = "".join(f"{trial},{20-trial},{100+trial}\n" for trial in range(20))
         raw = ("trial,gpu_ms,wall_ms\n" + rows).encode()
         self.assertEqual(process_percentiles(raw, 20, (50, 95)), {"p50": 10.0, "p95": 19.0})
+        self.assertEqual(process_percentiles(raw, 20, (50, 95), "wall_ms"), {"p50": 109.0, "p95": 118.0})

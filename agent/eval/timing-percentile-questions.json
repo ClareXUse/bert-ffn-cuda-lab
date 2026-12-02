@@ -44,8 +44,8 @@
     ]
   },
   {
-    "id": "timing-wall-p95-unsupported",
-    "question": "For cohort 3090-p00-20261202-02, compare wall-clock P95 for encoder B1/S128 FP16 eager and Graph at warmup 100.",
+    "id": "timing-request-p95-unsupported",
+    "question": "For cohort 3090-p00-20261202-02, compare end-to-end request P95 for encoder B1/S128 FP16 eager and Graph at warmup 100.",
     "leakage_groups": [
       "template:timing-percentile",
       "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"

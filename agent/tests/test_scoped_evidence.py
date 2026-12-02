@@ -3,10 +3,18 @@ import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
-from agent.scoped_evidence import named_timing_cohort, profile_trace, scoped_experiment
+from agent.scoped_evidence import named_timing_cohort, profile_trace, scoped_experiment, timing_basis_requests
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_mixed_clock_phrasing_preserves_requested_percentile_per_clock(self):
+        question = "Compare eager and Graph GPU Event P50 and synchronized wall P95 for encoder B1/S128 FP16 at warmup 100."
+        plan = scoped_experiment(question, CONTROLLED, {"experiment"}, 8, set(TOOLS))
+        self.assertEqual(plan.basis_requests, (("gpu_event", ("p50",)), ("synchronized_wall", ("p95",))))
+        self.assertEqual(timing_basis_requests("Compare both CUDA Event and wall-clock P95.", ("p95",)),
+                         (("gpu_event", ("p95",)), ("synchronized_wall", ("p95",))))
+        self.assertIsNone(scoped_experiment(question + " Include end-to-end P95.", CONTROLLED, {"experiment"}, 8, set(TOOLS)))
+
     def test_named_timing_scope_distinguishes_context_and_multi_cohort_requests(self):
         self.assertEqual(named_timing_cohort(f"For cohort {CONTROLLED}, compare eager and Graph P50."), CONTROLLED)
         self.assertEqual(named_timing_cohort(f"在批次 {LEGACY} 中比较 P50，排除预热时间。"), LEGACY)

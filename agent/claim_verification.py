@@ -11,6 +11,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .evidence import has_synchronized_wall
+
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
 GRAPH_DOC = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
@@ -23,6 +25,9 @@ TRACE_METRICS = {
 }
 TRACE_ARTIFACTS = ("gaps.json", "kernels.json", "metadata.json")
 TIMING_PERCENTILES = ("p50", "p95")
+GPU_EVENT = "gpu_event"
+SYNCHRONIZED_WALL = "synchronized_wall"
+TimingBasis = Literal["gpu_event", "synchronized_wall"]
 TimingPercentile = Literal["p50", "p95"]
 TimingField = Literal["baseline_p50", "treatment_p50", "relative_change_percent",
                       "baseline_p95", "treatment_p95", "relative_p95_change_percent"]
@@ -34,6 +39,8 @@ For relative_change_percent use unit "%" and set denominator_ms to the eager bas
 a decimal string. For each measurement use decimal strings rounded to 2-6 places.
 For relative_p95_change_percent use the eager process P95 median as denominator. GPU Event percentiles
 are medians across per-process percentiles. They cannot establish end-to-end or host latency.
+Set "basis":"synchronized_wall" for the verified wall_ms sample clock. Use the same clock and percentile
+for both modes and the denominator. Omit basis for GPU Event. Neither clock measures end-to-end requests.
 Choose one option when the examples use "or" or "|". Those are not literal option values.
 For an eager/Graph comparison that asks for medians and relative difference, prefer this one shape:
 {"kind":"timing_summary","receipt":"T3","cohort":"exact cohort","case":"case from condition","warmup":100,"citations":["E1","E4"]}
@@ -82,6 +89,7 @@ class Measurement(ScopedClaim):
     display: Rounded
     denominator_ms: Rounded | None = None
     reading: Literal["observed_only", "causal_gain"] = "observed_only"
+    basis: TimingBasis | None = None
 
 
 class TimingSummary(ScopedClaim):
@@ -91,6 +99,7 @@ class TimingSummary(ScopedClaim):
     case: str = Field(min_length=1, max_length=80)
     warmup: int = Field(ge=1)
     percentiles: list[TimingPercentile] | None = Field(default=None, min_length=1, max_length=2)
+    basis: TimingBasis | None = None
 
 
 class Official(ScopedClaim):
@@ -167,8 +176,15 @@ def legacy_signals(excerpt):
         ["interleaved_csv_and_check"] if "writer.writerow" in excerpt and "assert_close" in excerpt else [])
 
 
-def process_p95_median(group):
-    values = [row.get("gpu_p95_ms") for row in group["processes"]]
+def timing_basis(value):
+    return value or GPU_EVENT
+
+
+def process_percentile_median(group, basis, percentile):
+    if basis == GPU_EVENT and percentile == "p50":
+        return group["process_p50_median"]
+    column = f"{'wall' if basis == SYNCHRONIZED_WALL else 'gpu'}_{percentile}_ms"
+    values = [row.get(column) for row in group["processes"]]
     if values and all(type(value) in {int, float} and math.isfinite(value) and value > 0 for value in values):
         return median(values)
     return None
@@ -182,13 +198,21 @@ def compact_receipt(name, data, refs):
         for key, items in (("baseline", refs[:base]), ("treatment", refs[base:])):
             groups[key] = {k: data[key][k] for k in ("mode", "process_p50_median")}
             groups[key]["citation_ids"] = [item["id"] for item in items]
-            if (tail := process_p95_median(data[key])) is not None:
+            if (tail := process_percentile_median(data[key], GPU_EVENT, "p95")) is not None:
                 groups[key]["process_p95_median"] = tail
+            if has_synchronized_wall(data["condition"]):
+                groups[key][SYNCHRONIZED_WALL] = {metric: value for metric in TIMING_PERCENTILES
+                    if (value := process_percentile_median(data[key], SYNCHRONIZED_WALL, metric)) is not None}
         compact = {k: data[k] for k in ("unit", "condition", "denominator_ms", "relative_change_percent",
                                       "protocol_limit")} | groups
         baseline, treatment = (group.get("process_p95_median") for group in groups.values())
         if baseline is not None and treatment is not None:
             compact.update(p95_denominator_ms=baseline, relative_p95_change_percent=100 * (treatment - baseline) / baseline)
+        if has_synchronized_wall(data["condition"]):
+            wall = [group[SYNCHRONIZED_WALL] for group in groups.values()]
+            compact[SYNCHRONIZED_WALL] = {metric: {"denominator_ms": wall[0][metric],
+                "relative_change_percent": 100 * (wall[1][metric] - wall[0][metric]) / wall[0][metric]}
+                for metric in TIMING_PERCENTILES if all(metric in side for side in wall)}
         return compact
     if name in {"search_docs", "search_code"}:
         compact = []
@@ -273,45 +297,52 @@ class VerifyClaims:
         labels = receipt["reference_ids"]
         left = labels[:len(groups[0]["processes"])]
         right = labels[len(left):]
-        is_tail = "p95" in claim.field
+        basis = timing_basis(claim.basis)
+        wall = basis == SYNCHRONIZED_WALL
+        if wall:
+            require(has_synchronized_wall(condition), "timing_basis_unavailable", "No registered synchronized wall sample boundary")
+        selected_percentile = "p95" if "p95" in claim.field else "p50"
+        detailed = wall or selected_percentile == "p95"
         relative = claim.field.endswith("_percent")
         right_mode = claim.field.startswith("treatment_")
         allowed = labels if relative else right if right_mode else left
         require(set(refs).issubset(allowed), "irrelevant_citation",
                 f"For {claim.field}, cite only these CSV IDs: {', '.join(allowed)}")
-        percentile = "P95" if is_tail else "P50"
-        if is_tail or relative:
+        percentile = selected_percentile.upper()
+        clock = "同步墙钟" if wall else "GPU Event"
+        if detailed or relative:
             require(groups[0]["mode"] == "eager" and groups[1]["mode"] == "graph", "comparison_direction_conflict",
                     "Use eager as baseline and Graph as treatment")
-        if is_tail:
+        if detailed:
             run_ids = [row.get("id") for group in groups for row in group["processes"]]
             require(all(run_ids) and len(run_ids) == len(set(run_ids)) == len(labels)
                     and [self.evidence[label]["source_id"] for label in labels if label in self.evidence]
                     == [f"{run_id}/raw.csv" for run_id in run_ids], "timing_percentile_unavailable",
-                    "P95 requires a registered CSV for each process")
+                    "Each contributing process needs its registered timing CSV")
         if relative:
             require(set(refs).intersection(left) and set(refs).intersection(right), "missing_comparison_citation",
                     f"Relative change needs at least one baseline ID ({', '.join(left)}) "
                     f"and one treatment ID ({', '.join(right)})")
             require(claim.unit == "%", "measurement_unit_conflict", "Relative change uses %")
-            if is_tail:
-                baseline, treatment = (process_p95_median(group) for group in groups)
+            if detailed:
+                baseline, treatment = (process_percentile_median(group, basis, selected_percentile) for group in groups)
                 require(baseline is not None and treatment is not None, "timing_percentile_unavailable",
-                        "A process lacks a measured GPU Event P95")
+                        "A process lacks the requested clock and percentile")
                 denominator, value = baseline, 100 * (treatment - baseline) / baseline
             else:
                 denominator, value = data["denominator_ms"], data["relative_change_percent"]
             require(claim.denominator_ms and rounded(denominator, claim.denominator_ms),
                     "denominator_conflict", "The denominator must be the receipt's baseline median in ms")
-            description = f"{percentile} 相对变化 {claim.display}%，分母为 eager 的进程 {percentile} 中位数 {claim.denominator_ms} ms"
+            description = (f"{clock} {percentile} 相对变化 {claim.display}%，"
+                           f"分母为 eager 同口径的进程中位数 {claim.denominator_ms} ms")
         else:
-            require(claim.unit == "ms", "measurement_unit_conflict", "GPU Event latency uses ms")
+            require(claim.unit == "ms", "measurement_unit_conflict", "Timing latency uses ms")
             require(claim.denominator_ms is None, "unexpected_denominator", "Absolute latency needs no denominator")
             group = groups[right_mode]
-            value = process_p95_median(group) if is_tail else group["process_p50_median"]
-            require(value is not None, "timing_percentile_unavailable", "A process lacks a measured GPU Event percentile")
+            value = process_percentile_median(group, basis, selected_percentile)
+            require(value is not None, "timing_percentile_unavailable", "A process lacks the requested clock and percentile")
             denominator = None
-            description = f"{group['mode']} 的进程 GPU Event {percentile} 中位数为 {claim.display} ms"
+            description = f"{group['mode']} 的进程 {clock} {percentile} 中位数为 {claim.display} ms"
         require(rounded(value, claim.display), "measurement_value_conflict", "The displayed number differs from the receipt")
         return {"text": description + "。", "citations": list(allowed),
                 "comparison_condition": condition, "protocol_limit": data["protocol_limit"],
@@ -322,6 +353,10 @@ class VerifyClaims:
         require(receipt and receipt["name"] == "compare_runs", "measurement_receipt_missing",
                 "Use a successful compare_runs receipt")
         data = receipt["result"]["data"]
+        basis = timing_basis(claim.basis)
+        wall = basis == SYNCHRONIZED_WALL
+        if wall:
+            require(has_synchronized_wall(data["condition"]), "timing_basis_unavailable", "No registered synchronized wall sample boundary")
         require(data["baseline"]["mode"] == "eager" and data["treatment"]["mode"] == "graph",
                 "comparison_direction_conflict", "Compare with eager as baseline and Graph as treatment")
         split = len(data["baseline"]["processes"])
@@ -334,14 +369,11 @@ class VerifyClaims:
         for percentile in TIMING_PERCENTILES:
             if percentile not in percentiles:
                 continue
-            if percentile == "p95":
-                base, treatment = (process_p95_median(data[key]) for key in ("baseline", "treatment"))
-                require(base is not None and treatment is not None, "timing_percentile_unavailable",
-                        "A process lacks a measured GPU Event P95")
-                ratio_field, ratio = "relative_p95_change_percent", 100 * (treatment - base) / base
-            else:
-                base, treatment = (data[key]["process_p50_median"] for key in ("baseline", "treatment"))
-                ratio_field, ratio = "relative_change_percent", data["relative_change_percent"]
+            base, treatment = (process_percentile_median(data[key], basis, percentile) for key in ("baseline", "treatment"))
+            require(base is not None and treatment is not None, "timing_percentile_unavailable",
+                    "A process lacks the requested clock and percentile")
+            ratio_field = "relative_p95_change_percent" if percentile == "p95" else "relative_change_percent"
+            ratio = 100 * (treatment - base) / base if wall or percentile == "p95" else data["relative_change_percent"]
             fields.extend(((f"baseline_{percentile}", base, None, left),
                            (f"treatment_{percentile}", treatment, None, right),
                            (ratio_field, ratio, base, [*left, *right])))
@@ -360,10 +392,12 @@ class VerifyClaims:
             part = Measurement(kind="measurement", receipt=claim.receipt, cohort=claim.cohort, case=claim.case,
                                warmup=claim.warmup, field=field, unit="%" if denominator is not None else "ms",
                                display=display(value), denominator_ms=display(denominator) if denominator is not None else None,
-                               citations=selected)
+                               citations=selected, basis=claim.basis)
             checked = self.measurement(part, {label: refs[label] for label in selected})
-            values.append(part.model_dump())
+            values.append(part.model_dump(exclude={"basis"} if part.basis is None else None))
             text.append(checked["text"])
+        if wall:
+            text.append("墙钟从记录起始 CUDA Event 前开始，到结束 Event 同步返回为止，覆盖一次基准调用。")
         text.append("旧协议的 Graph 另有 replay 预热，采样间穿插检查和写入。差异用于探索。" if claim.cohort == LEGACY
                     else "两种模式的准备和执行路径不同。该差异是计时观察结果。")
         return {"text": "".join(text), "citations": [*left, *right], "measurements": values,
@@ -502,7 +536,8 @@ class VerifyClaims:
                     output = {"text": text, "citations": list(refs)}
                 state = "deterministic_checks_passed" if claim.kind in {
                     "measurement", "timing_summary", "trace_summary", "documentation", "protocol"} else "proposal_only"
-                claim_data = claim.model_dump(exclude_none=isinstance(claim, TimingSummary))
+                claim_data = claim.model_dump(exclude_none=isinstance(claim, TimingSummary),
+                    exclude={"basis"} if isinstance(claim, Measurement) and claim.basis is None else None)
                 claims.append({"claim": claim_data, "check_status": state, **output,
                                "semantic_review": "pending_human_review"})
             except ClaimError as error:

@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import CONTROLLED, LEGACY, TIMING_PERCENTILES, TRACE_ARTIFACTS, render
+from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, TRACE_ARTIFACTS, render
 from .joint_evidence import (
-    arguments, pair_proofs, protocol_claim, protocol_queries, timing_claim, verified_options,
+    arguments, pair_proofs, protocol_claim, protocol_queries, timing_claims, verified_options,
 )
 
 ORIGIN = "scoped_experiment"
@@ -13,8 +13,11 @@ PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float1
 RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
 COHORT_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9]{1,16}-(?:round\d{2}|p\d{2})-\d{8}-\d{2})"
                        r"(?![a-z0-9_/-]|\.[a-z0-9])", re.ASCII)
-OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|wall[ -]?(?:clock|time)|wall_ms|"
-                                r"end[ -]to[ -]end|e2e|ttft|cpu latency|host latency)\b|微秒|纳秒|吞吐|墙钟|端到端|主机延迟", re.ASCII)
+GPU_BASIS = re.compile(r"\b(?:(?:gpu|cuda)[ -]event|gpu_ms)\b", re.ASCII | re.IGNORECASE)
+WALL_BASIS = re.compile(r"\b(?:wall[ -]?(?:clock|time)|wall_ms|synchronized wall)\b|墙钟", re.ASCII | re.IGNORECASE)
+OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|end[ -]to[ -]end|e2e|ttft|"
+                                r"(?:cpu|host|request|service|http)[ -]latency)\b|微秒|纳秒|吞吐|端到端|主机延迟|请求延迟",
+                                re.ASCII | re.IGNORECASE)
 
 
 def explicit_percentiles(text):
@@ -25,13 +28,32 @@ def explicit_percentiles(text):
 def timing_request_percentiles(question):
     text = question.casefold()
     modes = requested_timing_modes(text)
-    if len(modes) == 2 or (modes and (re.search(r"\b(?:gpu|cuda)[ -]event\b", text) or OTHER_TIMING_BASIS.search(text))):
+    if len(modes) == 2 or (modes and (GPU_BASIS.search(text) or WALL_BASIS.search(text) or OTHER_TIMING_BASIS.search(text))):
         return explicit_percentiles(text)
     return ()
 
 
 def requested_timing_modes(text):
     return tuple(mode for mode in ("eager", "graph") if re.search(rf"\b{mode}\b", text, re.ASCII | re.IGNORECASE))
+
+
+def timing_basis_requests(question, percentiles):
+    patterns = ((GPU_EVENT, GPU_BASIS), (SYNCHRONIZED_WALL, WALL_BASIS))
+    present = [(basis, pattern) for basis, pattern in patterns if pattern.search(question)]
+    if not present:
+        return ((GPU_EVENT, percentiles),)
+    if len(present) == 1 or len(percentiles) == 1:
+        return tuple((basis, percentiles) for basis, _ in present)
+    # Recognize clauses such as "GPU Event P50 and synchronized wall P95".
+    clauses = re.split(r"\band\b|以及|和|与|[,，、;；]", question, flags=re.ASCII | re.IGNORECASE)
+    paired = {basis: set() for basis, _ in present}
+    for clause in clauses:
+        matches = [basis for basis, pattern in present if pattern.search(clause)]
+        if len(matches) == 1:
+            paired[matches[0]].update(explicit_percentiles(clause))
+    if all(paired.values()) and set.union(*paired.values()) == set(percentiles):
+        return tuple((basis, tuple(sorted(paired[basis]))) for basis, _ in present)
+    return tuple((basis, percentiles) for basis, _ in present)
 
 
 def named_timing_cohort(question):
@@ -69,6 +91,7 @@ class ScopedExperiment:
     warmup: int | None
     protocol_only: bool
     percentiles: tuple[str, ...] = ("p50",)
+    basis_requests: tuple = ()
 
     def start(self):
         shape = f"{self.scope}-b{self.batch}-s{self.sequence}"
@@ -129,9 +152,9 @@ class ScopedExperiment:
                     and (condition["cohort"], condition["case"], condition["protocol"])
                     == (self.cohort, eager["case"], eager["protocol"])
                     and self.matches(condition, eager["warmup"])):
-                    claim = timing_claim(row, self.percentiles)
-                    if claim:
-                        return verified_options([claim], verifier)
+                    requests = self.basis_requests or ((GPU_EVENT, self.percentiles),)
+                    if claims := timing_claims(row, requests):
+                        return verified_options(claims, verifier)
             return []
         wanted = {eager["id"], graph["id"]}
         configs = {}
@@ -234,6 +257,7 @@ class ExactComparison:
     baseline_id: str
     treatment_id: str
     percentiles: tuple[str, ...] = ("p50",)
+    basis_requests: tuple = ()
 
     @property
     def pair(self):
@@ -244,8 +268,9 @@ class ExactComparison:
 
     def options(self, trace, verifier):
         for _, row in self.receipts(trace):
-            if row["result"]["status"] == "ok" and (claim := timing_claim(row, self.percentiles)):
-                return verified_options([claim], verifier)
+            requests = self.basis_requests or ((GPU_EVENT, self.percentiles),)
+            if row["result"]["status"] == "ok" and (claims := timing_claims(row, requests)):
+                return verified_options(claims, verifier)
         return []
 
     def receipts(self, trace):
@@ -294,7 +319,8 @@ def exact_comparison(question, cohort, sources, allowed):
         if len(found) != 1 or found[0] in roles or (cohort and match[0].split("/", 1)[0] != cohort):
             return None
         roles[found[0]] = match[0]
-    return ExactComparison(**roles, percentiles=percentiles or ("p50",))
+    percentiles = percentiles or ("p50",)
+    return ExactComparison(**roles, percentiles=percentiles, basis_requests=timing_basis_requests(text, percentiles))
 
 
 @dataclass(frozen=True)
@@ -361,5 +387,5 @@ def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False
         return None
     shape = experiment_shape(text)
     if shape and (protocol_only or shape[-1] is not None):
-        return ScopedExperiment(cohort, *shape, protocol_only=protocol_only,
-                                percentiles=("p50",) if protocol_only else percentiles)
+        return ScopedExperiment(cohort, *shape, protocol_only=protocol_only, percentiles=("p50",) if protocol_only else percentiles,
+                                basis_requests=() if protocol_only else timing_basis_requests(text, percentiles))

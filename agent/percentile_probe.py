@@ -22,7 +22,7 @@ def verify(root):
     labels = TypeAdapter(list[Label]).validate_json((directory / "timing-percentile-labels.json").read_bytes())
     discrepancies, recomputed = audit(catalog, labels)
     assert not discrepancies
-    controls = {"timing-p99-unsupported", "timing-wall-p95-unsupported"}
+    controls = {"timing-p99-unsupported", "timing-request-p95-unsupported"}
     outcomes = []
     for case, label in zip(questions, labels, strict=True):
         assert case.id == label.id

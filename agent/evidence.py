@@ -62,6 +62,20 @@ class CompareRequest(BaseModel):
     unit: Literal["ms"] = "ms"
 
 
+WALL_TIMING_PROTOCOLS = {
+    "round02-legacy": ("abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+                       "77d4227f6db14c01cc620630b4b36b3875689708c8178c3c4867e1269a8041ab"),
+    "p00-controlled-v1": ("8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+                          "9fe7fc783c05a2aee9b179c515bf7b4916dd4ccac26ecd308b3a3b89b530309b"),
+}
+WALL_SAMPLE_TIMER = "CUDA event stream interval and synchronized wall; profiler excluded"
+
+
+def has_synchronized_wall(condition):
+    actual = (condition.get("source_commit"), condition.get("wall_script_sha256"))
+    return WALL_TIMING_PROTOCOLS.get(condition.get("protocol")) == actual and condition.get("wall_timing") == WALL_SAMPLE_TIMER
+
+
 class EvidenceRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     evidence_id: str
@@ -253,6 +267,9 @@ class EvidenceCatalog:
         fingerprint = groups[0]["fingerprint"]
         condition = {key: fingerprint[key] for key in
                      ("scope", "batch", "sequence", "dtype", "warmup", "protocol", "source_commit", "model")}
+        pinned = [group.pop("wall_pinned") for group in groups]
+        if all(pinned):
+            condition.update(wall_timing=WALL_SAMPLE_TIMER, wall_script_sha256=WALL_TIMING_PROTOCOLS[condition["protocol"]][1])
         condition["cohort"] = inputs[0].cohort if inputs[0].cohort == inputs[1].cohort else None
         condition["case"] = inputs[0].case if inputs[0].case == inputs[1].case else None
         for group in groups:
@@ -268,6 +285,7 @@ class EvidenceCatalog:
         key = (exemplar.cohort, exemplar.case, exemplar.mode, exemplar.warmup)
         processes = []
         fingerprint = None
+        wall_pinned = True
         for row in self.list_runs():
             run = Run.model_validate(row)
             if (run.cohort, run.case, run.mode, run.warmup) != key:
@@ -285,6 +303,8 @@ class EvidenceCatalog:
             if fingerprint is not None and fingerprint != config:
                 raise EvidenceError("config_conflict", "Process configurations differ within a condition")
             fingerprint = config
+            wall_pinned &= has_synchronized_wall({"protocol": run.protocol, "source_commit": meta["source_commit"],
+                "wall_timing": meta["timer"], "wall_script_sha256": meta.get("script_sha256")})
             raw_ref, raw = self._read(run.files["raw.csv"])
             stats = from_csv(raw, args["samples"])
             processes.append({"id": run.id, **stats,
@@ -292,6 +312,6 @@ class EvidenceCatalog:
         if not processes:
             raise EvidenceError("unknown_run", "No timing processes in selected condition")
         values = [row["gpu_p50_ms"] for row in processes]
-        return {"fingerprint": fingerprint, "processes": processes, "mode": exemplar.mode,
+        return {"fingerprint": fingerprint, "processes": processes, "mode": exemplar.mode, "wall_pinned": wall_pinned,
                 "process_p50_median": median(values), "process_p50_ms_range": [min(values), max(values)],
                 "p50_range_over_median": (max(values) - min(values)) / median(values)}
