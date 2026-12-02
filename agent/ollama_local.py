@@ -152,11 +152,13 @@ class Ollama:
                 "confirmed_unloaded": self.model not in names,
                 "wall_seconds": time.perf_counter() - started}
 
-    def chat(self, messages, tools, timeout):
+    def chat(self, messages, tools, timeout, *, response_schema=None):
         started = time.perf_counter()
-        reply = self.request("/api/chat",
-                             {"model": self.model, "messages": messages, "tools": tools, "stream": False,
-                              "think": False, "keep_alive": "60s", "options": self.options}, timeout=timeout)
+        payload = {"model": self.model, "messages": messages, "tools": tools, "stream": False,
+                   "think": False, "keep_alive": "60s", "options": self.options}
+        if response_schema is not None:
+            payload["format"] = response_schema
+        reply = self.request("/api/chat", payload, timeout=timeout)
         reply = object_response(reply)
         message = reply.get("message")
         if not isinstance(message, dict) or message.get("role") != "assistant":

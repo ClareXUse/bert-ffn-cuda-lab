@@ -1,0 +1,56 @@
+{
+  "cells": [
+    {
+      "case_id": "bound-comparison-precision-input",
+      "local_cell_sha256": "b737eca4dd89833b12a27e833e672fccab294b57cc57328908b34f5f8efd08c8",
+      "request_errors": [
+        {
+          "code": "model_unavailable",
+          "seconds": 0.09860699999262579
+        },
+        {
+          "code": "model_unavailable",
+          "seconds": 20.679608499995084
+        }
+      ],
+      "stop_reason": "model_unavailable"
+    },
+    {
+      "case_id": "bound-comparison-profile-input",
+      "local_cell_sha256": "194724dd6f53794660cb787c49c9591374c863c5b95973db4355f7f88c13f94e",
+      "request_errors": [
+        {
+          "code": "model_unavailable",
+          "seconds": 0.17673049999575596
+        },
+        {
+          "code": "model_timeout",
+          "seconds": 40.2795608999877
+        }
+      ],
+      "stop_reason": "model_timeout"
+    }
+  ],
+  "included_in_study": false,
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "schema": "ProposedAnswer.model_json_schema()"
+}

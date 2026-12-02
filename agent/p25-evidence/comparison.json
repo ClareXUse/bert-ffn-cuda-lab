@@ -1,0 +1,182 @@
+{
+  "arms": {
+    "workflow_registered": {
+      "failed_cases": {
+        "p00-sequence": "other_failure",
+        "protocol-p00-ffn-b8-s512": "claim_verification",
+        "protocol-round2-encoder-b8-s32": "claim_verification",
+        "protocol-round2-ffn-b1-s128": "claim_verification"
+      },
+      "gate": {
+        "passed": 56,
+        "total": 60
+      },
+      "new_failures": [],
+      "new_passes": [],
+      "valid_candidate_selections": 0
+    },
+    "workflow_registered_candidates": {
+      "failed_cases": {},
+      "gate": {
+        "passed": 60,
+        "total": 60
+      },
+      "new_failures": [],
+      "new_passes": [
+        "p00-sequence",
+        "protocol-p00-ffn-b8-s512",
+        "protocol-round2-encoder-b8-s32",
+        "protocol-round2-ffn-b1-s128"
+      ],
+      "valid_candidate_selections": 38
+    },
+    "workflow_registered_schema": {
+      "failed_cases": {
+        "p00-sequence": "claim_verification",
+        "protocol-p00-ffn-b8-s512": "claim_verification",
+        "protocol-round2-ffn-b1-s128": "claim_verification"
+      },
+      "gate": {
+        "passed": 57,
+        "total": 60
+      },
+      "new_failures": [],
+      "new_passes": [
+        "protocol-round2-encoder-b8-s32"
+      ],
+      "valid_candidate_selections": 0
+    }
+  },
+  "bundle": {
+    "count": 60,
+    "group_count": 32,
+    "labels_sha256": "ac0851aa0e4b588ec880df9afbad600d4aef22a7800eeb924e78fb9406a3056e",
+    "questions_sha256": "e3a616a71e0da4039d84032770b861c23250b7ed337e3b775d699c6ccb9d5cfc"
+  },
+  "original_fixed_workflow": {
+    "gate": {
+      "passed": 53,
+      "total": 60
+    },
+    "new_failures_on_replay": [
+      "protocol-round2-encoder-b8-s32"
+    ],
+    "new_passes_on_replay": [
+      "docs-profiler-shapes-cost",
+      "joint-p00-encoder-b1-s128-fp16",
+      "protocol-round2-ffn-b8-s512",
+      "timing-round2-encoder-b8-s32"
+    ],
+    "same_first_model_message_on_replay": {
+      "passed": 54,
+      "total": 60
+    }
+  },
+  "receipt_replay": {
+    "arm": "workflow_registered",
+    "result_manifest_sha256": "082ea6cbcee1e013f6f9d881205a68d8cc5d41a640a96fbdb4e8015c127a17ba",
+    "source_snapshot": "7c9a3ba561538b0c53cce1979990a6792d48fc58af33a71216c127d5a7ab192c"
+  },
+  "receipts_per_arm": 134,
+  "source_audit": {
+    "workflow_registered": {
+      "all_labeled_evidence_groups": {
+        "passed": 40,
+        "total": 40
+      },
+      "all_required_source_kinds": {
+        "passed": 40,
+        "total": 40
+      },
+      "deterministic_gate_given_labeled_evidence": {
+        "passed": 36,
+        "total": 40
+      },
+      "replayed_cells": 60,
+      "stop_reasons_given_labeled_evidence": {
+        "answered": 36,
+        "claim_verification_failed": 3,
+        "invalid_final_response": 1
+      },
+      "tool_calls_before_first_model": 134,
+      "tools": {
+        "compare_runs": 21,
+        "get_run_config": 18,
+        "list_runs": 28,
+        "search_code": 24,
+        "search_docs": 23,
+        "summarize_trace": 20
+      },
+      "verification_issues_in_failed_cases_given_labeled_evidence": {
+        "citation_unregistered": 1,
+        "irrelevant_citation": 2,
+        "protocol_evidence_missing": 2,
+        "trace_receipt_mismatch": 3
+      }
+    },
+    "workflow_registered_candidates": {
+      "all_labeled_evidence_groups": {
+        "passed": 40,
+        "total": 40
+      },
+      "all_required_source_kinds": {
+        "passed": 40,
+        "total": 40
+      },
+      "deterministic_gate_given_labeled_evidence": {
+        "passed": 40,
+        "total": 40
+      },
+      "replayed_cells": 60,
+      "stop_reasons_given_labeled_evidence": {
+        "answered": 40
+      },
+      "tool_calls_before_first_model": 134,
+      "tools": {
+        "compare_runs": 21,
+        "get_run_config": 18,
+        "list_runs": 28,
+        "search_code": 24,
+        "search_docs": 23,
+        "summarize_trace": 20
+      },
+      "verification_issues_in_failed_cases_given_labeled_evidence": {}
+    },
+    "workflow_registered_schema": {
+      "all_labeled_evidence_groups": {
+        "passed": 40,
+        "total": 40
+      },
+      "all_required_source_kinds": {
+        "passed": 40,
+        "total": 40
+      },
+      "deterministic_gate_given_labeled_evidence": {
+        "passed": 37,
+        "total": 40
+      },
+      "replayed_cells": 60,
+      "stop_reasons_given_labeled_evidence": {
+        "answered": 37,
+        "claim_verification_failed": 3
+      },
+      "tool_calls_before_first_model": 134,
+      "tools": {
+        "compare_runs": 21,
+        "get_run_config": 18,
+        "list_runs": 28,
+        "search_code": 24,
+        "search_docs": 23,
+        "summarize_trace": 20
+      },
+      "verification_issues_in_failed_cases_given_labeled_evidence": {
+        "citation_unregistered": 1,
+        "irrelevant_citation": 1,
+        "measurement_receipt_missing": 1,
+        "protocol_evidence_missing": 2,
+        "trace_receipt_mismatch": 2
+      }
+    }
+  },
+  "verified_cells": 180
+}

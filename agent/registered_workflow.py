@@ -3,10 +3,15 @@
 import re
 
 from .claim_verification import CONTROLLED
-from .joint_evidence import GRAPH_QUERY, protocol_queries, starting_call
+from .joint_evidence import (
+    GRAPH_QUERY, checked_options, comparison_in, protocol_queries, starting_call, verified_options,
+)
 from .runtime_tools import TOOLS
-from .scoped_evidence import ORIGIN, ScopedExperiment, cross_comparison, exact_comparison, profile_trace, scoped_experiment
-from .trace_documents import profile_documentation
+from .scoped_evidence import (
+    ORIGIN, CrossComparison, ExactComparison, ProfileTrace, ScopedExperiment,
+    cross_comparison, exact_comparison, profile_trace, scoped_experiment,
+)
+from .trace_documents import REQUESTS, ProfileDocumentation, profile_documentation
 
 
 def fixed_workflow(case, with_experiment):
@@ -63,27 +68,56 @@ def tool_call(plan):
     return fn["name"], fn["arguments"]
 
 
+def scoped_route(case, max_tools):
+    question, cohort, version = case.question, case.cohort, case.docs_version
+    sources, allowed = set(case.required_sources), set(TOOLS)
+    return (profile_documentation(question, cohort, version, sources, max_tools, allowed)
+            or exact_comparison(question, cohort, sources, allowed)
+            or profile_trace(question, cohort, sources, allowed)
+            or cross_comparison(question, cohort, sources, max_tools, allowed)
+            or scoped_experiment(question, cohort, sources, max_tools, allowed))
+
+
+def registered_candidates(case, max_tools):
+    """Prepare checked claims using the same scoped routes as the fixed prefetch."""
+    route = scoped_route(case, max_tools)
+    sources = set(case.required_sources)
+    facts = [fact for pattern, fact, _ in REQUESTS if re.search(pattern, case.question.casefold())]
+
+    def candidates(trace, verifier):
+        tool_events = [event for event in trace if event["event"] == "tool"]
+        if isinstance(route, (ExactComparison, ProfileTrace, ScopedExperiment)):
+            return route.options([{**event, "origin": ORIGIN} for event in tool_events], verifier)
+        comparison = comparison_in(tool_events, case.cohort, case.docs_version, sources, case.question)
+        if comparison:
+            return checked_options(comparison, verifier)
+        if sources == {"official_docs"} and len(facts) == 1 and case.docs_version:
+            for ref, evidence in verifier.evidence.items():
+                if evidence["kind"] == "official_docs":
+                    checked = verified_options([{"kind": "documentation", "fact": facts[0],
+                                                "version": case.docs_version, "citations": [ref]}], verifier)
+                    if checked:
+                        return checked
+        return []
+
+    return candidates
+
+
 def registered_workflow(case, max_tools):
     """Collect registered receipts using case scope and explicit IDs before any model invocation."""
     question, cohort, version = case.question, case.cohort, case.docs_version
-    sources, allowed = set(case.required_sources), set(TOOLS)
-    trace_docs = profile_documentation(question, cohort, version, sources, max_tools, allowed)
-    if trace_docs:
-        trace = yield tool_call(trace_docs.start())
-        for step in trace_docs.followups(trace):
+    sources = set(case.required_sources)
+    route = scoped_route(case, max_tools)
+    if isinstance(route, ProfileDocumentation):
+        trace = yield tool_call(route.start())
+        for step in route.followups(trace):
             yield tool_call(step)
         return
-    exact = exact_comparison(question, cohort, sources, allowed)
-    if exact:
-        yield tool_call(exact.start())
+    if isinstance(route, (ExactComparison, ProfileTrace)):
+        yield tool_call(route.start())
         return
-    trace = profile_trace(question, cohort, sources, allowed)
-    if trace:
-        yield tool_call(trace.start())
-        return
-    cross = cross_comparison(question, cohort, sources, max_tools, allowed)
-    if cross:
-        step = cross.start()
+    if isinstance(route, CrossComparison):
+        step = route.start()
         receipts = []
         while step:
             name, args = tool_call(step)
@@ -92,7 +126,7 @@ def registered_workflow(case, max_tools):
                 break
             result = output.model_dump(mode="json")
             receipts.append({"origin": ORIGIN, "name": name, "arguments": args, "result": result})
-            step = next(iter(cross.followups(result, receipts)), None)
+            step = next(iter(route.followups(result, receipts)), None)
         return
     joint = starting_call(question, cohort, version, sources, max_tools)
     if joint:
@@ -109,10 +143,9 @@ def registered_workflow(case, max_tools):
                     for run_id in (eager, graph):
                         yield "get_run_config", {"run_id": run_id}
         return
-    scoped = scoped_experiment(question, cohort, sources, max_tools, allowed)
-    if scoped:
-        listing = yield tool_call(scoped.start())
-        for step in scoped.followups(listing.model_dump(mode="json")):
+    if isinstance(route, ScopedExperiment):
+        listing = yield tool_call(route.start())
+        for step in route.followups(listing.model_dump(mode="json")):
             yield tool_call(step)
         return
     yield from fixed_workflow(case, True)

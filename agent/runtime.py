@@ -50,6 +50,17 @@ Describe only operations or rationale supported by retrieved sources; do not inf
 PLAIN_ANSWER = """Return only JSON with status ("answered" or "insufficient_evidence"), answer (in the
 user's language), and citations (only evidence IDs assigned by tools, such as ["E1"])."""
 
+# Keep the serving grammar shallow. ProposedAnswer and VerifyClaims validate each claim after decoding.
+DECLARATION_ENVELOPE = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["status", "claims"],
+    "properties": {
+        "status": {"enum": ["answered", "insufficient_evidence"]},
+        "claims": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": True}},
+    },
+}
+
 
 class Answer(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -207,7 +218,8 @@ def apply_cohort(name, arguments, cohort):
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
         guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,
-        recover_docs=False, bind_explicit_runs=False, bind_trace_docs=False):
+        recover_docs=False, bind_explicit_runs=False, bind_trace_docs=False,
+        fixed_candidates=None, constrain_declarations=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -220,6 +232,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     if guided and workflow is None:
         raise ValueError("Guided evaluation requires a prefetch workflow")
     fixed = workflow is not None and not guided
+    if (fixed_candidates is not None or constrain_declarations) and not (fixed and verify_claims):
+        raise ValueError("Fixed synthesis requires a verified fixed workflow")
+    response_schema = DECLARATION_ENVELOPE if constrain_declarations else None
     definition = [] if fixed else [item for item in schemas() if item["function"]["name"] in allowed]
     if cohort and not re.fullmatch(r"[a-z0-9-]{1,80}", cohort):
         raise ValueError("Invalid run cohort")
@@ -291,6 +306,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 else:
                     answer["answer"] = "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
                 return stop("insufficient_evidence", trace, answer)
+        elif fixed_candidates is not None:
+            verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+            options = fixed_candidates(trace, verifier)
         elif complete_sources and verify_claims and not fixed:
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
             if comparison:
@@ -313,6 +331,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 'Verified candidate claims. Check which answer the question, then return only '
                 + selection + ' with the selected distinct IDs, '
                 'or {"status":"insufficient_evidence","selected":[]}. Candidate data: ' + json_text(menu)}]
+        request_options = {"response_schema": response_schema} if response_schema is not None and not options else {}
         context_bytes = len(json_text([request_messages, request_tools]).encode())
         if context_bytes > budget.context_bytes:
             return stop("context_budget_exhausted", trace)
@@ -325,7 +344,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             try:
                 with phase("model.chat", {"attempt": attempt + 1, "context_bytes": context_bytes}) as metrics:
                     try:
-                        event = adapter.chat(request_messages, request_tools, min(remaining(), budget.model_timeout))
+                        event = adapter.chat(request_messages, request_tools, min(remaining(), budget.model_timeout),
+                                             **request_options)
                     except ModelFailure as exc:
                         metrics["error"] = exc.code
                         raise
@@ -347,7 +367,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         message = event["message"]
         messages = [*state["messages"], message]
         pending = message.get("tool_calls", [])
-        if pending and not options:
+        if pending and (fixed or not options):
             if fixed:
                 trace.append({"event": "answer_check", "code": "workflow_model_tool_request"})
                 return stop("workflow_model_tool_request", trace)
@@ -356,7 +376,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if options:
                 answer = select_checked(message.get("content", ""), options)
                 trace.append({"event": "answer_check",
-                              "code": "scoped_candidate_selection" if scoped else "joint_candidate_selection",
+                              "code": ("fixed_candidate_selection" if fixed_candidates is not None else
+                                       "scoped_candidate_selection" if scoped else "joint_candidate_selection"),
                               "kinds": [row["claim"]["kind"] for row in answer["claims"]]})
             elif verify_claims:
                 proposal = ProposedAnswer.model_validate_json(unfence(message.get("content", "")))
