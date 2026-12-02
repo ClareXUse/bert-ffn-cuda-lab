@@ -38,9 +38,9 @@ python -m agent.assemble_development \
 
 完成留出评测并封存原始结果后，由审查端使用盲评工具生成评审包。评分人使用随机条目编号填写评分，审查端再将评分绑定到原记录。原始题目、标签、结果和映射密钥继续由审查端保管。[盲评与回填](P32_BLIND_REVIEW.md)
 
-P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题，并把历史墙钟缺证题改为端到端请求缺证题。P45 新增 5 道 Trace 问法对照，复用已有证据族。当前有 98 道公开题，可供筛查题目、模板和证据族重合。留出候选沿用 RAG、固定登记证据流程和 Agent 三种对照策略。评测器 v13 在 13 道 Trace 应答题核对完整字段范围，并继续将 16 道公开缺证题绑定到指定运行、缺失字段与原始 Trace 哈希。P26 的历史标签仍可用于复算当时的结果。[留出候选配置](p46-evidence/evaluation-config.json) · [Trace 应答字段范围](P46_EXACT_TRACE_ANSWER.md) · [缺证回执评分](P44_TRACE_REFUSAL_GATE.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
+P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题。P45 加入 5 道 Trace 问法对照。P47 新增两道混合 Trace 题，复用已有证据族。当前有 100 道公开题，可供筛查题目、模板和证据族重合。留出候选沿用 RAG、固定登记证据流程和 Agent 三种对照策略。评测器 v14 确认 13 道完整应答和 4 道部分应答的字段范围，绑定 18 个缺证目标。历史标签可用于复算当时的结果。[留出候选配置](p47-evidence/evaluation-config.json) · [混合 Trace 请求](P47_PARTIAL_TRACE_ANSWER.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
 
-当前交付用一次预检生成 98 道公开题、候选配置和评分口径的可冻结副本。历史分步命令仍可用于重放对应版本。[预检与留出运行](../deliveries/profiler-agent/REPRODUCE.md#生成并核对公开评测包)
+当前交付用一次预检生成 100 道公开题、候选配置和评分口径的可冻结副本。历史分步命令仍可用于重放对应版本。[预检与留出运行](../deliveries/profiler-agent/REPRODUCE.md#生成并核对公开评测包)
 
 ```bash
 python -m agent.assemble_development \
