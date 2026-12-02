@@ -5,7 +5,7 @@ Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)�
 ## Linux Compose
 
 1. 准备只读证据目录，其中包括 `reports/`、已构建的 `evidence.sqlite` 与 `corpus.sqlite`。按[数据工具说明](../agent/README.md)生成快照，停写后再用于部署。
-2. 准备已有 Ollama 模型目录及本地数据库密码文件。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
+2. 准备已有 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
 3. 从仓库根启动下列命令。数据库、模型端点和 API 都会做启动检查。Ollama 的检查只确认端点可达，具体任务仍会验证模型名称和 digest。
 
 ```bash

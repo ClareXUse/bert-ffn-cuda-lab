@@ -34,7 +34,7 @@ jobs:
       - name: Prepare local test mounts
         run: |
           set -euo pipefail
-          mkdir -p tmp/compose-ci/evidence tmp/compose-ci/models
+          mkdir -p tmp/compose-ci/evidence tmp/compose-ci/models/blobs tmp/compose-ci/models/manifests
           python - <<'PY'
           from contextlib import closing
           from pathlib import Path
@@ -69,7 +69,9 @@ jobs:
           docker compose -f deploy/compose.yaml exec -T database psql -X -U profiler -d profiler -Atqc 'select extversion from pg_extension where extname = $q$vector$q$' | grep -qx '0.8.7'
       - name: Show service startup errors
         if: failure()
-        run: docker compose -f deploy/compose.yaml ps --all
+        run: |
+          docker compose -f deploy/compose.yaml ps --all
+          docker compose -f deploy/compose.yaml logs --no-color --tail 50
       - name: Remove disposable CI containers and volumes
         if: always()
         run: docker compose -f deploy/compose.yaml down --volumes
