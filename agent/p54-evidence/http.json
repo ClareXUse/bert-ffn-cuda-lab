@@ -1,0 +1,66 @@
+{
+  "gpu-p99": {
+    "answer": {
+      "answer": "指定 eager/Graph 对照未登记 GPU Event P99。这份回执提供 GPU Event P50/P95、同步墙钟 P50/P95。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "refusal_evidence": {
+        "available_metrics": {
+          "gpu_event": [
+            "p50",
+            "p95"
+          ],
+          "synchronized_wall": [
+            "p50",
+            "p95"
+          ]
+        },
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "code": "requested_comparison_metric_unavailable",
+        "requested_basis": "gpu_event",
+        "requested_percentile": "p99",
+        "tool": "compare_runs",
+        "trace_index": 1,
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "status": "insufficient_evidence"
+    },
+    "model_calls": 0,
+    "status": "insufficient_evidence",
+    "terminal": "finished",
+    "tool_calls": 2
+  },
+  "request-p95": {
+    "answer": {
+      "answer": "指定 eager/Graph 对照未登记 端到端请求延迟 P95。这份回执提供 GPU Event P50/P95、同步墙钟 P50/P95。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "refusal_evidence": {
+        "available_metrics": {
+          "gpu_event": [
+            "p50",
+            "p95"
+          ],
+          "synchronized_wall": [
+            "p50",
+            "p95"
+          ]
+        },
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "code": "requested_comparison_metric_unavailable",
+        "requested_basis": "request_latency",
+        "requested_percentile": "p95",
+        "tool": "compare_runs",
+        "trace_index": 1,
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "status": "insufficient_evidence"
+    },
+    "model_calls": 0,
+    "status": "insufficient_evidence",
+    "terminal": "finished",
+    "tool_calls": 2
+  }
+}
