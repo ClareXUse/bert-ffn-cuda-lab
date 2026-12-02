@@ -20,7 +20,7 @@ curl -fsS http://127.0.0.1:11434/api/version
 
 能够由已核验回执直接完成的任务可在 Ollama 离线时结束。首次生成前失败会保留任务为 `queued`，任务查询中的 `result` 带有 `stop_reason` 和 `retryable: true`。`model_unavailable` 对应连接失败，`model_not_installed` 表示服务已连接但模型清单中缺少所需模型。模型恢复且原任务预算仍有剩余时，使用同一任务 ID 调用 `POST /v1/tasks/{task_id}/resume`，继续使用已保存的工具回执。[真实模型故障复现](../agent/P27_MODEL_OUTAGE.md)
 
-本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证和跨协议拒答请求。两槽共享队列容量，模型任务沿用 FIFO。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md)
+本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量，模型任务沿用 FIFO。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
 
 Linux Compose 对照覆盖了 16 个队列位置全部占用、取消后重新接纳，以及模型返回错误后的续跑。开启独立证据槽后，模型阻塞期间有 2/2 个已知缺证任务完成。全部任务结束后重建服务容器，任务结果和 SSE 历史仍可核对。[满队列与容器重建实测](P30_COMPOSE_EVIDENCE_WORKER.md)
 

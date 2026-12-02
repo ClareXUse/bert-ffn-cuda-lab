@@ -8,6 +8,7 @@ from agent.comparison_refusals import CODE, comparison_gap
 from agent.eval_freeze import Case
 from agent.evaluate_answers import run_case
 from agent.observability import ReplayError, replay
+from agent.runtime import Budget, evidence_worker_candidate
 from agent.runtime_tools import TOOLS, ToolResult
 from agent.tests.test_runtime import RecordTools, ScriptedModel
 
@@ -66,3 +67,13 @@ class ComparisonRefusalTests(TestCase):
             with self.subTest(metric=metric):
                 self.assertIsNone(comparison_gap(f"{prefix}, {metric}.", "3090-p00-20261202-02",
                                                  {"experiment"}, 8, set(TOOLS)))
+
+    def test_worker_admission_uses_the_same_named_scope_and_tool_budget(self):
+        question = ("For cohort 3090-p00-20261202-02, compare GPU Event P99 "
+                    "for encoder B1/S128 FP16 eager and Graph at warmup 100.")
+        self.assertTrue(evidence_worker_candidate(question, None, None, [], Budget(max_tools=2)))
+        self.assertTrue(evidence_worker_candidate(question, None, None, ["experiment"], Budget(max_tools=2)))
+        self.assertFalse(evidence_worker_candidate(question, None, None, [], Budget(max_tools=1)))
+        self.assertFalse(evidence_worker_candidate(question, "3090-round02-20261201-01", None, [], Budget()))
+        self.assertFalse(evidence_worker_candidate(question, None, None, ["experiment", "official_docs"], Budget()))
+        self.assertFalse(evidence_worker_candidate(question.replace("P99", "P95"), None, None, [], Budget()))

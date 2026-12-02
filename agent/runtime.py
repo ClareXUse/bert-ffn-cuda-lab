@@ -235,9 +235,13 @@ def timing_claims_cover(answer, requests, modes):
 
 
 def evidence_worker_candidate(question, cohort, docs_version, required_sources, budget):
-    """Select bounded trace and protocol checks that can finish without model generation."""
+    """Select bounded evidence checks that can finish without model generation."""
     sources, allowed = set(required_sources), set(TOOLS)
     if cross_comparison(question, cohort, sources, budget.max_tools, allowed):
+        return True
+    named = named_timing_cohort(question)
+    if (not (cohort and named and cohort != named)
+        and comparison_gap(question, cohort or named, sources, budget.max_tools, allowed)):
         return True
     requested_trace = trace_request(question, cohort, sources, allowed)
     if not requested_trace or not requested_trace.unavailable:
