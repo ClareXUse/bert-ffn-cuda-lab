@@ -260,16 +260,21 @@ class ProfileTrace:
         return planned("summarize_trace", {"run_id": self.run_id})
 
     def options(self, trace, verifier):
-        wanted = {f"{self.run_id}/{filename}" for filename in TRACE_ARTIFACTS}
         for event in trace:
-            if (event.get("origin") != ORIGIN or event["name"] != "summarize_trace"
-                or "receipt" not in event or arguments(event)["run_id"] != self.run_id):
-                continue
-            refs = [ref for ref in event["reference_ids"] if verifier.evidence[ref]["source_id"] in wanted]
-            if len(refs) == len(wanted):
-                return verified_options([{"kind": "trace_summary", "run_id": self.run_id,
-                                          "receipt": event["receipt"], "citations": refs}], verifier)
+            if event.get("origin") == ORIGIN and (checked := self.checked_receipt(event, verifier)):
+                return checked
         return []
+
+    def checked_receipt(self, event, verifier):
+        if (event.get("name") != "summarize_trace" or "receipt" not in event
+            or arguments(event)["run_id"] != self.run_id):
+            return []
+        wanted = {f"{self.run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+        refs = [ref for ref in event["reference_ids"] if verifier.evidence[ref]["source_id"] in wanted]
+        if len(refs) != len(wanted):
+            return []
+        return verified_options([{"kind": "trace_summary", "run_id": self.run_id,
+                                  "receipt": event["receipt"], "citations": refs}], verifier)
 
 
 def profile_trace(question, cohort, sources, allowed):

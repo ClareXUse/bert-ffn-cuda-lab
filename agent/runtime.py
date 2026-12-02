@@ -28,6 +28,7 @@ from .scoped_evidence import (
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
+from .trace_requests import trace_request
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -243,6 +244,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
+    requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
     scoped = None
     if verify_claims and workflow is None:
         if bind_trace_docs:
@@ -254,6 +256,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                       or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments:
             scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed)
+        if scoped is None and grounded_diagnostics and requested_trace and not required_sources:
+            scoped = requested_trace.scope
     started_utc = durability.started_utc if durability else datetime.now(timezone.utc).isoformat()
 
     def remaining():
@@ -291,6 +295,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if isinstance(scoped, ProfileDocumentation) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "trace_document_refusal"})
             return stop("insufficient_evidence", trace, answer)
+        if requested_trace:
+            verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+            if answer := requested_trace.refusal(trace, verifier):
+                trace.append({"event": "answer_check", "code": "requested_trace_measurement_unavailable",
+                              "missing_metrics": answer["refusal_evidence"]["missing_metrics"]})
+                return stop("insufficient_evidence", trace, answer)
         if scoped:
             verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
             options = scoped.options(trace, verifier)
@@ -427,6 +437,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             return {"messages": [*history, {"role": "user", "content": hint}],
                     "format_repairs": 1, "pending": [], "trace": trace}
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
+        if reason == "answered" and requested_trace:
+            trace.append({"event": "answer_check", "code": "requested_trace_measurement_unverified"})
+            return stop("insufficient_evidence", trace)
         if reason == "answered":
             coverage_ids = answer["citations"] if not verify_claims else [
                 key for row in answer["claims"] if row["check_status"] == "deterministic_checks_passed"

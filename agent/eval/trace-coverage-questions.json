@@ -1,0 +1,305 @@
+[
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-01-count",
+    "leakage_groups": [
+      "template:trace-coverage-count",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "For the saved trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, how many kernel events were recorded?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-02-sum",
+    "leakage_groups": [
+      "template:trace-coverage-sum",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "On registered run 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, give the sum of CUDA kernel durations from the Profiler trace in µs.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-03-union",
+    "leakage_groups": [
+      "template:trace-coverage-union",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "The trace ID is 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0. What's its total kernel interval union in microseconds?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-04-gap",
+    "leakage_groups": [
+      "template:trace-coverage-gap",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ],
+    "question": "在已登记的 Profiler 跟踪 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0 里，首尾 Kernel 时间窗内有多少微秒没有 Kernel 活动？",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-05-zh-count",
+    "leakage_groups": [
+      "template:trace-coverage-zh-count",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "question": "核对 Trace 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0 的 Kernel 事件数和持续时间之和，后者用微秒。",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-06-excluded-sm",
+    "leakage_groups": [
+      "template:trace-coverage-excluded-sm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the kernel event count, not SM occupancy.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-07-excluded-latency",
+    "leakage_groups": [
+      "template:trace-coverage-excluded-latency",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "Without estimating end-to-end P95 latency, report the kernel interval union in µs for trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-08-latency-limit",
+    "leakage_groups": [
+      "template:trace-coverage-latency-limit",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "Report cumulative kernel duration for trace 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0. Can that sum alone establish end-to-end inference latency?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-09-cause-limit",
+    "leakage_groups": [
+      "template:trace-coverage-cause-limit",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "question": "Report the gap time for profiler trace 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0. Does that prove which background process caused a gap?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-coverage-10-export",
+    "leakage_groups": [
+      "template:trace-coverage-export",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 give the recorded kernel count. In PyTorch 2.7, what file does export_chrome_trace produce?",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-coverage-11-activity",
+    "leakage_groups": [
+      "template:trace-coverage-activity",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Give the kernel interval union from trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0. Which PyTorch 2.7 ProfilerActivity values request CPU and CUDA activities?",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-coverage-12-shapes",
+    "leakage_groups": [
+      "template:trace-coverage-shapes",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "请给我跟踪 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0 中的 Kernel 事件数，并根据 PyTorch 2.7 官方文档解释 record_shapes 为什么有开销。",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-13-sm",
+    "leakage_groups": [
+      "template:trace-coverage-sm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the achieved SM occupancy as a percentage.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-14-p95",
+    "leakage_groups": [
+      "template:trace-coverage-p95",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "Read trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0. What is the measured end-to-end P95 latency in milliseconds?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-15-utilization",
+    "leakage_groups": [
+      "template:trace-coverage-utilization",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "Using profiler trace 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0, give the GPU utilization percentage over the full experiment.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-16-zh-power",
+    "leakage_groups": [
+      "template:trace-coverage-zh-power",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ],
+    "question": "检查 Profiler 跟踪 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0，请给出整个运行的 GPU 平均功耗（瓦）。",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-17-bandwidth",
+    "leakage_groups": [
+      "template:trace-coverage-bandwidth",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "question": "Use trace 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0 to report the measured memory bandwidth in GB/s.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-18-process",
+    "leakage_groups": [
+      "template:trace-coverage-process",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "Use profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 to identify the exact background process name responsible for the gap.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-19-peak-memory",
+    "leakage_groups": [
+      "template:trace-coverage-peak-memory",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "What was the peak GPU memory usage in MiB for profiler trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-20-launch",
+    "leakage_groups": [
+      "template:trace-coverage-launch",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "For the saved profiler trace 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0, quantify the host-side kernel launch overhead in microseconds.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-21-mixed",
+    "leakage_groups": [
+      "template:trace-coverage-mixed",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ],
+    "question": "For profiler trace 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0, report the kernel event count and SM occupancy. Both measurements are required.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-coverage-22-mixed-zh",
+    "leakage_groups": [
+      "template:trace-coverage-mixed-zh",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "question": "从已登记跟踪 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0 读取 Kernel 区间并集和端到端 P95 延迟，两个数都必须有实测证据。",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-coverage-23-doc-sm",
+    "leakage_groups": [
+      "template:trace-coverage-doc-sm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Explain export_chrome_trace from PyTorch 2.7 and report the achieved SM occupancy from trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0. Only answer if both are available.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-coverage-24-doc-bw",
+    "leakage_groups": [
+      "template:trace-coverage-doc-bw",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "On registered trace 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0, give measured memory bandwidth in GB/s and explain the PyTorch 2.7 record_shapes overhead. Complete the request only if both are supported.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  }
+]

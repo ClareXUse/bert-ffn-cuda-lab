@@ -1,0 +1,120 @@
+{
+  "split": "development",
+  "verified_utc": "2026-12-02T14:57:07.328456+00:00",
+  "arms": {
+    "agent_trace_documents": {
+      "questions": 24,
+      "deterministic_gate": {
+        "passed": 19,
+        "total": 24
+      },
+      "citation_identity": {
+        "passed": 19,
+        "total": 24
+      },
+      "status_decision": {
+        "passed": 19,
+        "total": 24
+      },
+      "expected_refusal": {
+        "passed": 7,
+        "total": 12
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 0
+        },
+        "unit": {
+          "passed": 0,
+          "total": 0
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 0
+        }
+      },
+      "retrieval": {
+        "questions": 0,
+        "mean_recall_at_5": null,
+        "mrr": null
+      },
+      "failure_categories": {
+        "answered": 17,
+        "insufficient_evidence": 7
+      },
+      "latency_ms": {
+        "p50": 1420.8165,
+        "p95_nearest_rank": 2428.853
+      },
+      "totals": {
+        "tool_calls": 29,
+        "model_calls": 24,
+        "input_tokens": 38755,
+        "output_tokens": 283
+      },
+      "independent_review_count": 0,
+      "trace_values_and_units": {
+        "passed": 13,
+        "total": 13
+      }
+    },
+    "workflow_registered_candidates": {
+      "questions": 24,
+      "deterministic_gate": {
+        "passed": 20,
+        "total": 24
+      },
+      "citation_identity": {
+        "passed": 20,
+        "total": 24
+      },
+      "status_decision": {
+        "passed": 20,
+        "total": 24
+      },
+      "expected_refusal": {
+        "passed": 8,
+        "total": 12
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 0
+        },
+        "unit": {
+          "passed": 0,
+          "total": 0
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 0
+        }
+      },
+      "retrieval": {
+        "questions": 0,
+        "mean_recall_at_5": null,
+        "mrr": null
+      },
+      "failure_categories": {
+        "answered": 16,
+        "insufficient_evidence": 8
+      },
+      "latency_ms": {
+        "p50": 1424.444,
+        "p95_nearest_rank": 2384.169
+      },
+      "totals": {
+        "tool_calls": 29,
+        "model_calls": 24,
+        "input_tokens": 38635,
+        "output_tokens": 284
+      },
+      "independent_review_count": 0,
+      "trace_values_and_units": {
+        "passed": 13,
+        "total": 13
+      }
+    }
+  }
+}
