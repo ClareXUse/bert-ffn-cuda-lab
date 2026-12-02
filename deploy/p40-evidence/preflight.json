@@ -1,0 +1,127 @@
+{
+  "development_bundle": {
+    "count": 93,
+    "group_count": 57,
+    "labels_sha256": "1705ee91429498c89285cad1e0d710db3570a9cb4e1e2765bca71801baf75688",
+    "questions_sha256": "544b4e1431c190c014aaa6349bee7441f02b7574efd4ed467f3d61e9663ba359"
+  },
+  "evaluation_config_sha256": "fcc563563f7acd0dd250972ff147206dce27aec346c60ac6c6d5d7d077255319",
+  "evaluator_version": 11,
+  "live_model_config_verified": true,
+  "portable_source_snapshot": "2d4656063a3e7c4f9ceaf83ba92fff5315597f10256131c301ed62a2ee9f926f",
+  "rubric_sha256": "5209b0d87622dbecb926b79c3c25b7f021a44af6c3234a2e070353f4ec6061aa",
+  "service_verified": false,
+  "timing_targets_verified": 75,
+  "tool_receipts": [
+    {
+      "arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "shape": "encoder-b1-s128",
+        "warmup": 100
+      },
+      "error": null,
+      "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+      "status": "ok",
+      "tool": "list_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": null,
+      "sha256": "9eb772069469b2ebd9be845633dbe9b7a33fb428f72e8a3f1ec21aa1b613c7dd",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "b7eb02e3f744f2f83eae8b3c542b43ca616801cdb31432fcc05408cd61225a51",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+      "status": "ok",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": "config_conflict",
+      "sha256": "09989a899c1b719691a51a3ad7dd82ae1c89cde1d8cde8076f1924f47033c931",
+      "status": "error",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      },
+      "error": null,
+      "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+      "status": "ok",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": "evidence_unavailable",
+      "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+      "status": "error",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "evidence_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json"
+      },
+      "error": null,
+      "sha256": "b15b36846ba58fd2f5f8a86242442c75cb8bc2cd3489b5d8912f802f778cc93b",
+      "status": "ok",
+      "tool": "get_evidence"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.7"
+      },
+      "error": null,
+      "sha256": "9cdf9327a7aadd4f54d42f912fb7b416d6d1c1ca30d5a9bb69f97c1ce0896940",
+      "status": "ok",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.5"
+      },
+      "error": "source_version_missing",
+      "sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627",
+      "status": "error",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "file": "scripts/timing_protocol.py",
+        "query": "formal_warmup sampling",
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+      "status": "ok",
+      "tool": "search_code"
+    }
+  ],
+  "trace_targets_verified": 43
+}
