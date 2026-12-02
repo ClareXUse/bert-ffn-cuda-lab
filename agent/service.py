@@ -223,8 +223,10 @@ class EventStream(StreamingResponse):
             await super().__call__(scope, receive, send)
 
 
-def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False):
+def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
+               run_evidence_task=None):
     workers = {}
+    lanes = {}
     dispatch_lock = asyncio.Lock()
     queue_changed = asyncio.Event()
     stopping = False
@@ -324,12 +326,12 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         queue_changed.set()
         return result
 
-    async def run_worker(token, task_id):
-        with phase("agent.task", {"task.id": task_id}) as metrics:
+    async def run_worker(token, task_id, lane, runner):
+        with phase("agent.task", {"task.id": task_id, "lane": lane}) as metrics:
             try:
                 for attempt in range(2):
                     try:
-                        completed = await anyio.to_thread.run_sync(run_task, token, task_id)
+                        completed = await anyio.to_thread.run_sync(runner, token, task_id)
                         break
                     except TaskError as exc:
                         if exc.code != "store_busy" or attempt:
@@ -359,23 +361,36 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 await anyio.to_thread.run_sync(store.worker_error, token, task_id, "worker_failed")
             finally:
                 workers.pop(task_id, None)
+                lanes.pop(lane, None)
                 queue_changed.set()
+
+    def start_worker(token, task_id, lane, runner):
+        lanes[lane] = task_id
+        workers[task_id] = asyncio.create_task(run_worker(token, task_id, lane, runner))
+
+    async def pending_worker(select):
+        try:
+            item = await anyio.to_thread.run_sync(select)
+        except TaskError as exc:
+            if exc.code != "store_busy":
+                raise
+            return None
+        if item and not stopping:
+            owner, task_id, lease_until = item
+            if task_id not in workers and (lease_until is None or lease_until <= store.clock()):
+                return owner, task_id
 
     async def dispatch_queue():
         while not stopping:
             queue_changed.clear()
             async with dispatch_lock:
-                if not workers and not stopping:
-                    try:
-                        pending = await anyio.to_thread.run_sync(store.pending_dispatch)
-                    except TaskError as exc:
-                        if exc.code != "store_busy":
-                            raise
-                        pending = None
-                    if pending is not None:
-                        owner, task_id, lease_until = pending
-                        if not stopping and (lease_until is None or lease_until <= store.clock()):
-                            workers[task_id] = asyncio.create_task(run_worker(owner, task_id))
+                if "model" not in lanes and not stopping:
+                    if pending := await pending_worker(store.pending_dispatch):
+                        start_worker(*pending, "model", run_task)
+                if run_evidence_task is not None and "model" in lanes and "evidence" not in lanes and not stopping:
+                    pending = await pending_worker(partial(store.pending_evidence, lanes["model"]))
+                    if pending and "model" in lanes:
+                        start_worker(*pending, "evidence", run_evidence_task)
             with anyio.move_on_after(.5):
                 await queue_changed.wait()
 
@@ -387,14 +402,16 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             if task_id in workers:
                 return {"task_id": task_id, "status": current["status"], "scheduled": True}
             if queued and current["status"] not in TERMINAL:
-                status, scheduled = await anyio.to_thread.run_sync(store.enqueue, token, task_id, QUEUE_LIMIT)
+                enqueue = partial(store.enqueue, token, task_id, QUEUE_LIMIT,
+                                  evidence_worker=run_evidence_task is not None)
+                status, scheduled = await anyio.to_thread.run_sync(enqueue)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
             if current["status"] in {"failed", "cancelled"}:
                 return {"task_id": task_id, "status": current["status"], "scheduled": False}
             if workers or await anyio.to_thread.run_sync(store.pending_dispatch) is not None:
                 raise TaskError("worker_busy", "The model worker is busy; retry shortly")
-            workers[task_id] = asyncio.create_task(run_worker(token, task_id))
+            start_worker(token, task_id, "model", run_task)
             return {"task_id": task_id, "status": current["status"], "scheduled": True}
 
     @app.get("/v1/tasks/{task_id}/events", response_class=StreamingResponse,
@@ -455,6 +472,8 @@ def main():
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
     parser.add_argument("--reuse-tool-workers", action="store_true",
                         help="Reuse bounded subprocesses for direct HTTP and MCP tools")
+    parser.add_argument("--separate-evidence-worker", action="store_true",
+                        help="Allow one bounded evidence worker alongside the FIFO model worker")
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
@@ -462,8 +481,10 @@ def main():
         parser.error("The operator must provide an existing evidence root and both indexes")
     store = TaskStore(args.store)
     locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
-    app = create_app(store, ToolTransport(**locations), partial(run_local, store, **locations),
-                     reuse_tool_workers=args.reuse_tool_workers)
+    runner = partial(run_local, store, **locations)
+    evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
+    app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
+                     run_evidence_task=evidence)
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)

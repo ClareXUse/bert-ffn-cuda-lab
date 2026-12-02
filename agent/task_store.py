@@ -15,7 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .ollama_local import ModelFailure, remaining_time
-from .runtime import Budget, run
+from .runtime import Budget, evidence_worker_candidate, run
 from .runtime_tools import TOOLS
 from .telemetry import phase
 
@@ -32,6 +32,10 @@ class TaskError(Exception):
 
 class DeferredModel(TaskError):
     """A model admission failure before generation. The task can resume."""
+
+
+class ModelSlotRequired(Exception):
+    """The evidence worker reached the model boundary."""
 
 
 def contention(exc):
@@ -102,11 +106,14 @@ def model_fingerprint(adapter, timeout):
 
 
 class LeaseModel:
-    def __init__(self, adapter, lease):
+    def __init__(self, adapter, lease, *, evidence_only=False):
         self.adapter, self.lease = adapter, lease
         self.admitted = False
+        self.evidence_only = evidence_only
 
     def chat(self, messages, tools, timeout, **options):
+        if self.evidence_only:
+            raise ModelSlotRequired
         deadline = time.perf_counter() + timeout
         if not self.admitted:
             with phase("model.admission") as metrics:
@@ -152,6 +159,9 @@ class TaskStore:
                 );
                 CREATE TABLE IF NOT EXISTS task_models(
                     task TEXT PRIMARY KEY REFERENCES tasks(id), fingerprint TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS task_evidence_queue(
+                    task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE
                 );
             """)
 
@@ -257,7 +267,7 @@ class TaskStore:
                                           "ORDER BY seq LIMIT 128", (task_id, after))]
             return row["status"], events
 
-    def enqueue(self, bearer, task_id, limit):
+    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False):
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             if row["status"] in TERMINAL:
@@ -266,16 +276,29 @@ class TaskStore:
                 if db.execute("SELECT COUNT(*) FROM task_queue").fetchone()[0] >= limit:
                     raise TaskError("queue_full", "The task queue is full; retry shortly")
                 db.execute("INSERT INTO task_queue(task) VALUES (?)", (task_id,))
+                if evidence_worker:
+                    spec = TaskSpec.model_validate_json(row["request"])
+                    if spec.verify_claims and evidence_worker_candidate(
+                        spec.question, spec.cohort, spec.docs_version, spec.required_sources, spec.budget
+                    ):
+                        db.execute("INSERT INTO task_evidence_queue(task) VALUES (?)", (task_id,))
                 self._event(db, task_id, "dispatch_requested")
             return row["status"], True
 
     def pending_dispatch(self):
+        return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
+                             "ORDER BY q.seq LIMIT 1")
+
+    def pending_evidence(self, model_task):
+        return self._pending(
+            "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN task_evidence_queue e ON e.task=q.task "
+            "JOIN tasks t ON t.id=q.task WHERE q.task<>? AND (t.lease_until IS NULL OR t.lease_until<=?) "
+            "ORDER BY q.seq LIMIT 1", (model_task, self.clock()))
+
+    def _pending(self, query, parameters=()):
         try:
             with closing(self._connect()) as db:
-                row = db.execute(
-                    "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
-                    "ORDER BY q.seq LIMIT 1"
-                ).fetchone()
+                row = db.execute(query, parameters).fetchone()
         except sqlite3.OperationalError as exc:
             if contention(exc):
                 raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
@@ -402,6 +425,16 @@ class TaskStore:
             self._event(db, row["id"], "worker_error", {"code": code})
             return self._view(self._task(db, row["owner"], row["id"]))
 
+    def wait_for_model(self, lease):
+        with self._write() as db:
+            row = self._leased(db, lease)
+            if row["cancelled"]:
+                return self._stop(db, row, "cancelled", "cancelled")
+            db.execute("UPDATE tasks SET status='queued',lease=NULL,lease_until=NULL WHERE id=?", (row["id"],))
+            db.execute("DELETE FROM task_evidence_queue WHERE task=?", (row["id"],))
+            self._event(db, row["id"], "waiting_for_model_slot")
+            return self._view(self._task(db, row["owner"], row["id"]))
+
     def finish(self, lease, result, snapshot):
         with self._write() as db:
             row = self._leased(db, lease)
@@ -419,11 +452,13 @@ class TaskStore:
             return self._view(self._task(db, lease.owner, lease.task_id))
 
 
-def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=False):
+def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=False, evidence_only=False):
     def reuse(status):
         reusable = status in {"answered", "insufficient_evidence"}
         if reusable and bind_model:
             fingerprint = store.model_identity(bearer, task_id)
+            if fingerprint and evidence_only:
+                return store.acquire(bearer, task_id, snapshot(), record_reuse=False)
             if fingerprint and fingerprint != model_fingerprint(adapter, 8):
                 raise TaskError("source_changed", "Saved result is historical; its model environment has changed")
         return store.acquire(bearer, task_id, snapshot() if reusable else None)
@@ -440,8 +475,8 @@ def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=
         return acquired
     spec = acquired.spec
     try:
-        if bind_model:
-            adapter = LeaseModel(adapter, acquired)
+        if bind_model or evidence_only:
+            adapter = LeaseModel(adapter, acquired, evidence_only=evidence_only)
         result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
                      cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
                      durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
@@ -449,6 +484,8 @@ def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=
         return store.finish(acquired, result, snapshot())
     except DeferredModel as exc:
         return store.defer_model(acquired, exc.code)
+    except ModelSlotRequired:
+        return store.wait_for_model(acquired)
     except Exception:
         store.release_after_error(acquired)
         raise

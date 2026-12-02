@@ -20,6 +20,8 @@ curl -fsS http://127.0.0.1:11434/api/version
 
 能够由已核验回执直接完成的任务可在 Ollama 离线时结束。首次生成前失败会保留任务为 `queued`，任务查询中的 `result` 带有 `stop_reason` 和 `retryable: true`。`model_unavailable` 对应连接失败，`model_not_installed` 表示服务已连接但模型清单中缺少所需模型。模型恢复且原任务预算仍有剩余时，使用同一任务 ID 调用 `POST /v1/tasks/{task_id}/resume`，继续使用已保存的工具回执。[真实模型故障复现](../agent/P27_MODEL_OUTAGE.md)
 
+本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。主槽忙时，该槽可以处理已识别的 Trace 缺证和跨协议拒答请求。模型任务沿用 FIFO，默认部署配置保持单槽模式。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。

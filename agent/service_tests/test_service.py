@@ -12,6 +12,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from agent.corpus import digest, update
+from agent.model_outage_probe import RUN
 from agent.ollama_local import ModelFailure
 from agent.runtime import ToolTransport
 from agent.service import MAX_BODY, create_app
@@ -26,9 +27,9 @@ class ServiceTests(unittest.TestCase):
         self.path = Path(directory.name)
         self.store = TaskStore(self.path / "tasks.sqlite")
 
-    def client(self, *, transport=None, worker=None, rate=120, stream_seconds=.05, reuse=False):
+    def client(self, *, transport=None, worker=None, rate=120, stream_seconds=.05, reuse=False, evidence_worker=None):
         app = create_app(self.store, transport, worker, request_limit=rate, stream_seconds=stream_seconds,
-                         reuse_tool_workers=reuse)
+                         reuse_tool_workers=reuse, run_evidence_task=evidence_worker)
         return TestClient(app, base_url="http://127.0.0.1:8765")
 
     def auth(self, client):
@@ -102,6 +103,47 @@ class ServiceTests(unittest.TestCase):
             first_events = self.events(client.get(f"/v1/tasks/{first}/events", headers=a))
             self.assertEqual(sum(event["kind"] == "dispatch_requested" for event in first_events), 1)
             self.assertIsNone(self.store.pending_dispatch())
+
+    def test_separate_evidence_worker_bypasses_busy_slot_but_model_tasks_wait_in_order(self):
+        started, unblocked, evidence_finished = threading.Event(), threading.Event(), threading.Event()
+        second_finished = threading.Event()
+        calls, evidence_calls = [], []
+
+        def worker(owner, task_id):
+            calls.append(task_id)
+            started.set()
+            if not unblocked.wait(5):
+                raise RuntimeError("Test did not release the main slot")
+            result = self.store.cancel(owner, task_id)
+            if len(calls) == 2:
+                second_finished.set()
+            return result
+
+        def evidence_worker(owner, task_id):
+            evidence_calls.append(task_id)
+            result = self.store.cancel(owner, task_id)
+            evidence_finished.set()
+            return result
+
+        with self.client(worker=worker, evidence_worker=evidence_worker) as client:
+            owner = self.auth(client)
+            active, queued = (self.new_task(client, owner, name) for name in ("active", "queued"))
+            spec = {"question": f"For trace {RUN}, report the measured SM occupancy."}
+            evidence = client.post("/v1/tasks", headers=owner, json={"request_id": "evidence", "spec": spec})
+            evidence_id = evidence.raise_for_status().json()["task_id"]
+            try:
+                client.post(f"/v1/tasks/{active}/resume", headers=owner).raise_for_status()
+                self.assertTrue(started.wait(2))
+                client.post(f"/v1/tasks/{queued}/resume", headers=owner).raise_for_status()
+                client.post(f"/v1/tasks/{evidence_id}/resume", headers=owner).raise_for_status()
+                self.assertTrue(evidence_finished.wait(2))
+                self.assertEqual(calls, [active])
+                self.assertEqual(evidence_calls, [evidence_id])
+                self.assertEqual(client.get(f"/v1/tasks/{queued}", headers=owner).json()["status"], "queued")
+            finally:
+                unblocked.set()
+            self.assertTrue(second_finished.wait(2))
+        self.assertEqual(calls, [active, queued])
 
     def test_fifo_recovers_after_transient_queue_read_contention(self):
         token = self.store.new_session()
