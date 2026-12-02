@@ -13,7 +13,8 @@ from statistics import fmean, median
 from pydantic import TypeAdapter
 
 from .claim_verification import CONTROLLED, LEGACY, rounded
-from .eval_freeze import Case, Label, hash_bytes, read_bundle
+from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
+from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
 from .observability import replay
 from .ollama_local import Ollama
 from .review_cases import DEFAULT_CASES, CaseLibrary
@@ -28,7 +29,7 @@ LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", 
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 3
+EVAL_VERSION = 4
 
 
 def dump(path, value):
@@ -47,7 +48,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
-        "evaluation_snapshot.py")]
+        "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
               "source_snapshot_scheme": "portable-index/1",
@@ -250,18 +251,22 @@ def evaluate(args, model, config, retrieval):
     byte_snapshot = source_snapshot(*workspace_args)
     if source_snapshot(*workspace_args, portable=True) != config["source_snapshot"]:
         raise ValueError("Evidence differs from the evaluation configuration")
-    split, *_ = read_bundle(args.questions, args.labels, args.split)
+    inputs = {path: path.read_bytes() for path in (args.questions, args.labels)}
+    held_bundle = parse_bundle(inputs[args.questions], inputs[args.labels], args.split)
+    split = held_bundle[0]
     config_bytes = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if args.split == "holdout":
-        if args.manifest is None or args.rubric is None:
-            raise ValueError("A frozen manifest and rubric are required for a holdout run")
-        frozen = json.loads(args.manifest.read_bytes())
-        if (frozen.get("format") != "profiler-agent-evaluation-freeze/1" or not frozen.get("frozen_utc")
-            or frozen.get("holdout") != split or frozen.get("configuration_sha256") != hash_bytes(config_bytes)
-            or frozen.get("rubric_sha256") != hash_bytes(args.rubric.read_bytes())):
-            raise ValueError("Holdout input or current configuration does not match the frozen commitment")
-    cases = TypeAdapter(list[Case]).validate_json(args.questions.read_bytes())
-    labels = {item.id: item for item in TypeAdapter(list[Label]).validate_json(args.labels.read_bytes())}
+        required = (args.manifest, args.rubric, args.dev_questions, args.dev_labels)
+        if any(path is None for path in required):
+            raise ValueError("A frozen manifest, rubric and both public development files are required for a holdout run")
+        inputs.update({path: path.read_bytes() for path in required})
+        development = parse_bundle(inputs[args.dev_questions], inputs[args.dev_labels], "development")
+        expected = build_commitment(development, held_bundle, config_bytes, inputs[args.rubric])
+        verify_commitment(inputs[args.manifest], expected)
+    elif args.manifest:
+        inputs[args.manifest] = args.manifest.read_bytes()
+    cases = TypeAdapter(list[Case]).validate_json(inputs[args.questions])
+    labels = {item.id: item for item in TypeAdapter(list[Label]).validate_json(inputs[args.labels])}
     catalog = EvidenceCatalog(args.root, args.db)
     discrepancies, _ = audit(catalog, labels.values())
     if discrepancies:
@@ -270,9 +275,10 @@ def evaluate(args, model, config, retrieval):
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):
         raise ValueError("Each arm may be selected once")
-    identity = {"split": args.split, "bundle": split, "arms": list(arms), "configuration": config}
+    identity = {"split": args.split, "bundle": split, "arms": list(arms), "configuration": config,
+                "result_manifest_required": True}
     if args.manifest:
-        identity["freeze_sha256"] = hash_bytes(args.manifest.read_bytes())
+        identity["freeze_sha256"] = hash_bytes(inputs[args.manifest])
     args.output.mkdir(parents=True, exist_ok=True)
     index = args.output / "run.json"
     if index.exists():
@@ -282,41 +288,57 @@ def evaluate(args, model, config, retrieval):
         if any(args.output.iterdir()):
             raise ValueError("Use a fresh output directory for a new evaluation")
         dump(index, identity)
+    index_bytes = index.read_bytes()
+    manifest = args.output / RESULT_MANIFEST
+    if manifest.exists():
+        verify_results(args.output, index_bytes)
+        return
     library = CaseLibrary.read(DEFAULT_CASES)
     transport = ToolTransport(args.root, args.db, args.corpus)
     transports = {arm: HybridTransport(transport, retrieval, HYBRID_METHOD[arm]) if arm in HYBRID_METHOD
                   else transport for arm in arms}
     summaries = {arm: [] for arm in arms}
+    cells = {}
     for position, case in enumerate(cases):
         # Rotate the execution order so one arm does not always have the cold first request.
         offset = position % len(arms)
         for arm in arms[offset:] + arms[:offset]:
             out = args.output / f"{case.id}.{arm}.json"
-            if out.exists():
-                cached = json.loads(out.read_bytes())
-                if cached["case_id"] != case.id or cached["arm"] != arm:
-                    raise ValueError("Saved evaluation cell does not match its case and arm")
-                result = cached["result"]
-            else:
-                result = run_case(case, arm, model, transports[arm], library)
+            previous = out.read_bytes() if out.exists() else None
+            cached = json.loads(previous) if previous is not None else None
+            result = cached["result"] if cached is not None else run_case(case, arm, model, transports[arm], library)
             metric = score(labels[case.id], result)
-            if not out.exists():
-                dump(out, {"case_id": case.id, "arm": arm, "score": metric, "result": result})
-                print(case.id, arm, result["stop_reason"], flush=True)
+            cell = {"case_id": case.id, "arm": arm, "score": metric, "result": result}
+            if cached is not None:
+                if cached != cell or result["question"] != case.question:
+                    raise ValueError("Saved evaluation cell does not match the verified case and score")
+                raw = previous
+            else:
+                dump(out, cell)
+                raw = out.read_bytes()
+                if args.split == "development":
+                    print(case.id, arm, result["stop_reason"], flush=True)
+            cells[(case.id, arm)] = hash_bytes(raw)
             summaries[arm].append(metric)
+        if args.split == "holdout" and ((position + 1) % 10 == 0 or position + 1 == len(cases)):
+            print(f"Completed {position + 1}/{len(cases)} planned cases.", flush=True)
     if (model.describe() != config["model"] or source_snapshot(*workspace_args) != byte_snapshot
         or source_snapshot(*workspace_args, portable=True) != config["source_snapshot"]):
         raise ValueError("Model or evidence changed while the evaluation ran")
+    if any(path.read_bytes() != raw for path, raw in inputs.items()) or index.read_bytes() != index_bytes:
+        raise ValueError("Evaluation input or run identity changed during execution")
     results = {arm: summarize(scores) for arm, scores in summaries.items()}
-    dump(args.output / "summary.json", {"split": args.split, "verified_utc": datetime.now(timezone.utc).isoformat(),
-                                       "arms": results})
+    summary = args.output / "summary.json"
+    dump(summary, {"split": args.split, "verified_utc": datetime.now(timezone.utc).isoformat(), "arms": results})
+    dump(manifest, result_manifest(index_bytes, summary.read_bytes(), cells))
+    verify_results(args.output, index_bytes)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "db", "corpus"):
         parser.add_argument("--" + name, type=Path, required=True)
-    for name in ("questions", "labels", "output", "manifest", "rubric", "write-config"):
+    for name in ("questions", "labels", "output", "manifest", "rubric", "write-config", "dev-questions", "dev-labels"):
         parser.add_argument("--" + name, type=Path)
     parser.add_argument("--retrieval-command", type=Path, help="Operator-owned JSON argv for the hybrid worker")
     parser.add_argument("--vector-db", type=Path)
@@ -340,7 +362,10 @@ def main():
     if args.write_config:
         dump(args.write_config, config)
     else:
-        evaluate(args, model, config, retrieval)
+        try:
+            evaluate(args, model, config, retrieval)
+        except FreezeError as exc:
+            parser.exit(2, f"{exc}\n")
 
 
 if __name__ == "__main__":

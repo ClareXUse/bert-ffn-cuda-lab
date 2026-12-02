@@ -125,7 +125,10 @@ def normalized_question(question):
 
 
 def read_bundle(questions, labels, split):
-    question_data, label_data = questions.read_bytes(), labels.read_bytes()
+    return parse_bundle(questions.read_bytes(), labels.read_bytes(), split)
+
+
+def parse_bundle(question_data, label_data, split):
     try:
         cases = TypeAdapter(list[Case]).validate_json(question_data)
         gold = TypeAdapter(list[Label]).validate_json(label_data)
@@ -145,15 +148,31 @@ def read_bundle(questions, labels, split):
 
 
 def commitment(dev_questions, dev_labels, holdout_questions, holdout_labels, config, rubric):
-    development, dev_ids, dev_groups, dev_text = read_bundle(dev_questions, dev_labels, "development")
-    holdout, held_ids, held_groups, held_text = read_bundle(holdout_questions, holdout_labels, "holdout")
+    return build_commitment(read_bundle(dev_questions, dev_labels, "development"),
+                            read_bundle(holdout_questions, holdout_labels, "holdout"),
+                            config.read_bytes(), rubric.read_bytes())
+
+
+def build_commitment(development_bundle, held_bundle, config_bytes, rubric_bytes):
+    development, dev_ids, dev_groups, dev_text = development_bundle
+    holdout, held_ids, held_groups, held_text = held_bundle
     if dev_ids & held_ids or dev_groups & held_groups or dev_text & held_text:
         raise FreezeError("Development and holdout share a case ID, leakage group or exact normalized question")
-    config_bytes, rubric_bytes = config.read_bytes(), rubric.read_bytes()
     if not config_bytes.strip() or not rubric_bytes.strip():
         raise FreezeError("Model configuration and rubric must be nonempty")
     return {"format": "profiler-agent-evaluation-freeze/1", "configuration_sha256": hash_bytes(config_bytes),
             "rubric_sha256": hash_bytes(rubric_bytes), "development": development, "holdout": holdout}
+
+
+def verify_commitment(raw, expected):
+    saved = json.loads(raw)
+    timestamp = saved.pop("frozen_utc", None) if isinstance(saved, dict) else None
+    try:
+        frozen = datetime.fromisoformat(timestamp) if isinstance(timestamp, str) else None
+    except ValueError:
+        frozen = None
+    if frozen is None or frozen.tzinfo is None or saved != expected:
+        raise FreezeError("Saved commitment does not match the current files")
 
 
 def main():
@@ -171,9 +190,7 @@ def main():
                 json.dump(payload, output, indent=2)
                 output.write("\n")
         else:
-            stored = json.loads(args.manifest.read_bytes())
-            if not isinstance(stored, dict) or not isinstance(stored.pop("frozen_utc", None), str) or stored != payload:
-                raise FreezeError("Saved commitment does not match the current files")
+            verify_commitment(args.manifest.read_bytes(), payload)
     except FreezeError as exc:
         parser.exit(2, f"{exc}\n")
     except (OSError, ValueError):
