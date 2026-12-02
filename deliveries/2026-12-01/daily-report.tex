@@ -7,21 +7,45 @@
 \linespread{1.08}
 \ctexset{section={format=\large\bfseries,beforeskip=8pt,afterskip=4pt}}
 \begin{document}
-\begin{center}{\Large\bfseries BERT-base FFN 推理实验进展}\end{center}
+\begin{center}{\Large\bfseries CPU 基线与 BERT-base FFN 实验进展}\end{center}
 
 徐宗豪　2026 年 12 月 1 日
 
-\section*{已完成的工作}
+\section*{CPU 基础任务}
 
-按之前的安排，CPU 上的 Bias + ReLU 分步实现已完成，四种形状做了两轮计时，共 400 条采样，输出最大绝对误差为 0。今天继续在 RTX 3090 上测试 BERT-base 的 FFN，重点检查首轮结果中的延迟波动。
+按之前的安排，复现了导师提供的 Bias + ReLU CPU 基线。输入 x 的形状为 T×H，偏置 b 为 H；先把相加结果写入中间张量，再遍历执行 ReLU。计时只覆盖这两步，不含分配、初始化和误差检查。
+
+这组实验此前已在 AMD Ryzen 9 8945HS、Ubuntu/WSL2 上完成，使用 GCC 13.3.0，编译参数为 -O2 -std=c++17。每种形状预热 10 次、采样 50 次，完整运行两轮，共 400 条。今天整理并复核已有数据，没有重跑 CPU。
+
+表 1 中 P50/P95 使用最近秩分位数，吞吐按 T×10\textsuperscript{6}/P50（µs）计算，表内取整数。轮次从 1 开始显示，对应原始汇总文件中的 round=0/1。
+
+\begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{llrrrr}\toprule
+场景 & T / H & 轮次 & P50 / µs & P95 / µs & 吞吐 / token/s \\
+\midrule
+decode & 1 / 768 & 1 & 1.364 & 1.393 & 733138 \\
+decode & 1 / 768 & 2 & 1.373 & 1.442 & 728332 \\
+prefill & 64 / 768 & 1 & 88.242 & 108.786 & 725278 \\
+prefill & 64 / 768 & 2 & 88.588 & 110.969 & 722445 \\
+long & 256 / 1024 & 1 & 518.721 & 661.480 & 493522 \\
+long & 256 / 1024 & 2 & 476.458 & 566.192 & 537298 \\
+tail & 7 / 769 & 1 & 9.545 & 10.080 & 733368 \\
+tail & 7 / 769 & 2 & 9.634 & 14.140 & 726593 \\
+\bottomrule\end{tabular}\end{center}
+
+两轮输出最大绝对误差均为 0，满足 10\textsuperscript{-}\textsuperscript{6} 的检查要求。long 的第二轮 P50 比第一轮低约 8.15\%，其余三种形状的变化约为 0.39\%–0.93\%。当时没有锁频或隔离桌面后台负载，也没有逐样本温度、频率记录，还不能确定波动原因。这里交付的是分步实现的基线，没有融合版本的加速结果。
+
+基础任务的代码、两轮 CSV、汇总表和复现命令已单独整理，见提交页中的“CPU 基础任务”。
+
+\newpage
+\section*{BERT-base GPU 后续实验}
+
+后续按沟通确定的 BERT-base 方向，在 RTX 3090 上测试编码器 FFN。今天重点检查首轮结果中的延迟波动。
 
 Windows 下采集不到 GPU 事件的问题，在转到 Ubuntu/WSL2 后已解决。FP32/FP16 基线和五组跨精度比较都已跑完，PyTorch Profiler 的记录也已对应到 12 层 FFN。目前还在分析原生 PyTorch 的执行情况，CUDA 算子还没有开始写。
 
-\section*{今天的实验结果}
-
 这轮固定模型和输入，比较 eager 预热 10 次、100 次，以及预热 100 次后的 CUDA Graph replay。五种配置，每个条件用三个独立进程重复，每进程采样 200 次，共 9,000 条。各进程依次运行，profiling 单独采集。
 
-表 1 取三个进程各自 GPU 前向 P50 的中位数，单位 ms。B/S 表示 batch size/序列长度。除标注 FP16 外均用 FP32，关闭 TF32。计时不含加载、分词、H2D 和任务 head；FFN 包括两层 Linear、GELU、残差相加和 LayerNorm。
+表 2 取三个进程各自 GPU 前向 P50 的中位数，单位 ms，使用 CUDA Event 计时。B/S 表示 batch size/序列长度。除标注 FP16 外均用 FP32，关闭 TF32。计时不含加载、分词、H2D 和任务 head；FFN 包括两层 Linear、GELU、残差相加和 LayerNorm。
 
 \begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{llrrr}\toprule
 对象 & B / S & eager，预热 10 & eager，预热 100 & Graph，预热 100 \\
@@ -33,9 +57,9 @@ Windows 下采集不到 GPU 事件的问题，在转到 Ubuntu/WSL2 后已解决
 单层 FFN & 8 / 512 & 2.21696 & 2.19936 & 2.23949 \\
 \bottomrule\end{tabular}\end{center}
 
-从表 1 看，增加预热次数并没有让各配置的延迟都下降。Graph replay 对 FP16 编码器的影响较明显，大 FFN 则略高。两种路径的差异还不能直接解释成 CPU 开销，本轮也没有改动算子实现。
+从表 2 看，增加预热次数并没有让各配置的延迟都下降。Graph replay 对 FP16 编码器的影响较明显，大 FFN 则略高。两种路径的差异还不能直接解释成 CPU 开销，本轮也没有改动算子实现。
 
-表 2 列出预热 100 次后，三个进程各自 P95/P50 的范围。小 FFN 已比较稳定，大 FFN 即使用 replay，仍有一部分调用明显偏慢，后续还要同时看 P50 和尾延迟。
+表 3 列出预热 100 次后，三个进程各自 P95/P50 的范围。小 FFN 已比较稳定，大 FFN 即使用 replay，仍有一部分调用明显偏慢，后续还要同时看 P50 和尾延迟。
 
 \begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{llrr}\toprule
 对象，精度 & B / S & eager 的 P95/P50 & Graph 的 P95/P50 \\
@@ -55,5 +79,5 @@ Windows 下采集不到 GPU 事件的问题，在转到 Ubuntu/WSL2 后已解决
 
 明天先补齐 CUDA 编译工具链，检查 PyTorch 中残差相加和 LayerNorm 是怎样执行的，再尝试写 Add + LayerNorm 融合版本。先用较稳定的 B1/S128 与原生 PyTorch 核对输出，正确后接入 FFN 比较延迟。之后补做 torch.compile 对照和其他输入形状，检查有没有变慢的情况。大配置继续记录尾延迟。
 
-相关代码、原始计时、各进程统计和 profiling 摘要放在附件中，附有复现命令。
+代码、原始数据和复现说明见\href{https://github.com/ClareXUse/bert-ffn-cuda-lab/tree/main/deliveries/2026-12-01}{提交页}，其中 CPU 基础任务和 GPU 后续实验分别列出，附件也分开打包。
 \end{document}

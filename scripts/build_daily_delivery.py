@@ -29,7 +29,19 @@ def csv_bytes(rows):
 def latex(text):
     return ''.join({'\\':r'\textbackslash{}','&':r'\&','%':r'\%',
                     '$':r'\$','#':r'\#','_':r'\_','{':r'\{','}':r'\}',
-                    '~':r'\textasciitilde{}','^':r'\textasciicircum{}'}.get(c,c) for c in text)
+                    '~':r'\textasciitilde{}','^':r'\textasciicircum{}',
+                    '⁻':r'\textsuperscript{-}','⁶':r'\textsuperscript{6}'}.get(c,c) for c in text)
+
+
+def paragraph(text):
+    parts = []
+    start = 0
+    for match in re.finditer(r'\[([^\]]+)\]\((https://[^)]+)\)',text):
+        parts.append(latex(text[start:match.start()]))
+        parts.append(r'\href{'+match[2]+'}{'+latex(match[1])+'}')
+        start = match.end()
+    parts.append(latex(text[start:]))
+    return ''.join(parts)
 
 
 def build_tex():
@@ -54,11 +66,11 @@ def build_tex():
         if line.startswith('# '):
             body.append(r'\begin{center}{\Large\bfseries '+latex(line[2:])+r'}\end{center}')
         elif line.startswith('## '):
-            if line == '## 输出检查与性能分析':
+            if line == '## BERT-base GPU 后续实验':
                 body.append(r'\newpage')
             body.append(r'\section*{'+latex(line[3:])+'}')
         else:
-            body.append(latex(line))
+            body.append(paragraph(line))
     header = r'''\documentclass[UTF8,a4paper,zihao=5,fontset=windows]{ctexart}
 \usepackage[left=19mm,right=19mm,top=16mm,bottom=18mm]{geometry}
 \usepackage{booktabs,amsmath}
@@ -80,6 +92,69 @@ def build_tex():
     if result.returncode:
         raise RuntimeError(result.stdout[-5000:])
     shutil.copyfile(temp/'daily-report.pdf',OUT/'daily-report.pdf')
+
+
+def build_cpu_package():
+    paths = {
+        **{'coursework/工具/'+name:'coursework/工具/'+name
+           for name in ['bench.cpp','candidate.hpp','element.cuh','lab.py']},
+        'coursework/输入/形状.csv':'coursework/输入/形状.csv',
+        **{'scripts/'+name:'scripts/'+name for name in ['summarize_coursework.py','summarize.py']},
+        **{'tests/'+name:'tests/'+name for name in ['test_coursework_summary.py','test_summary.py']},
+        **{'reports/week01-cpu-8945hs-wsl/'+name:'data/'+name
+           for name in ['base1.csv','base2.csv','summary.csv']},
+    }
+    contents = {}
+    origins = []
+    for source,target in paths.items():
+        data = (ROOT/source).read_bytes()
+        contents[target] = data
+        origins.append({'file':target,'source':source,'bytes':len(data),'sha256':digest(data)})
+    contents['source-records.json'] = (json.dumps(origins,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+    contents['README.md'] = '''# CPU Bias + ReLU 基础任务附件
+
+C++ 基线和 lab.py 来自导师提供的工具。本次交付为 base 路径复现、正确性检查、两轮计时和统计。
+candidate.hpp、element.cuh 是编译依赖，不表示本次有融合性能结果或 GPU 实现。
+
+已保存数据来自 AMD Ryzen 9 8945HS、Ubuntu/WSL2、GCC 13.3.0，编译参数 -O2 -std=c++17。
+每种形状预热 10 次、采样 50 次，四种形状、两轮共 400 条。最大绝对误差为 0。
+P50/P95 使用最近秩，单位 µs；吞吐为 tokens × 10^6 / P50(µs)。summary.csv 保留 round=0/1。
+
+## 复算原始数据（Python 标准库，不需要 GPU）
+
+从解压后的根目录执行：
+
+```bash
+python scripts/summarize_coursework.py data/base1.csv data/base2.csv --out summary-recomputed.csv
+python -m unittest discover -s tests -v
+```
+
+summary-recomputed.csv 应与 data/summary.csv 的全部统计一致。
+source-records.json 记录原文件位置及 SHA256；manifest.json 记录本包文件哈希。
+
+## 重新测量（Linux / WSL + GCC）
+
+使用新目录，不覆盖原数据：
+
+```bash
+mkdir -p results/new-cpu-run
+g++ -O2 -std=c++17 coursework/工具/bench.cpp -o results/new-cpu-run/bench
+python coursework/工具/lab.py bench results/new-cpu-run/bench base results/new-cpu-run/base1.csv
+python coursework/工具/lab.py bench results/new-cpu-run/bench base results/new-cpu-run/base2.csv
+python scripts/summarize_coursework.py results/new-cpu-run/base1.csv results/new-cpu-run/base2.csv --out results/new-cpu-run/summary.csv
+```
+
+历史测量未锁频、未隔离桌面负载；long 两轮 P50 相差约 8.15%，不能解读为优化收益。
+该包不包含模型、GPU 测量或 CUDA 占位文件。
+'''.encode('utf-8')
+    manifest = [{'file':name,'bytes':len(data),'sha256':digest(data)} for name,data in sorted(contents.items())]
+    contents['manifest.json'] = (json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+    with zipfile.ZipFile(OUT/'cpu-code-and-data.zip','w',zipfile.ZIP_DEFLATED) as archive:
+        for name,data in sorted(contents.items()):
+            info = zipfile.ZipInfo(name,date_time=(2026,12,1,0,0,0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info,data)
+    print(f'CPU attachment: {len(contents)} files, {(OUT/"cpu-code-and-data.zip").stat().st_size} bytes')
 
 
 def main():
@@ -200,6 +275,7 @@ python scripts/analyze_round2.py results/new-run --out results/new-run/analysis.
             info = zipfile.ZipInfo(name,date_time=(2026,12,1,0,0,0))
             info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info,data)
+    build_cpu_package()
     build_tex()
     package_manifest = [{'file':p.name,'bytes':p.stat().st_size,'sha256':digest(p.read_bytes())}
                         for p in sorted(OUT.iterdir()) if p.is_file() and p.name != 'artifact-manifest.json']
