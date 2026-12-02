@@ -20,6 +20,35 @@ def recovered_metric(result):
     assert metrics == [{"field": "kernel_events", "unit": "count", "value": COUNT}]
 
 
+def verify_live_heartbeat():
+    owner = http(API + "/v1/sessions", post=True, expected=201)["token"]
+    reached, release = threading.Event(), threading.Event()
+
+    def chat(_):
+        reached.set()
+        assert release.wait(21), "Healthy model test timed out"
+        return selection_response(), 200
+
+    task = create(owner, "long-model", f"For profiler trace {RUN}, give the recorded kernel event count.",
+                  required_sources=["experiment"],
+                  budget={"total_seconds": 35, "model_timeout": 24, "model_retries": 0})
+    with protocol_fixture(chat) as routes:
+        try:
+            resume(task, owner)
+            assert reached.wait(8)
+            time.sleep(13)
+            assert http(task, owner)["status"] == "running"
+        finally:
+            release.set()
+        result = wait_result(task, owner, "answered")
+        assert routes.count("/api/chat") == 1
+    events = history(task, owner)
+    assert not any(row["kind"] == "resumed" for row in events)
+    assert result["elapsed_seconds"] >= 13
+    recovered_metric(result)
+    return {"model_requests": 1, "result": result, "events": events}
+
+
 def scenario(kill, restart, *, total_seconds, expires=False):
     owner = http(API + "/v1/sessions", post=True, expected=201)["token"]
     other = http(API + "/v1/sessions", post=True, expected=201)["token"]
@@ -91,6 +120,7 @@ def scenario(kill, restart, *, total_seconds, expires=False):
 def verify():
     require_down(MODEL + "/api/version")
     original = state(DEPLOY, "profiler")["StartedAt"]
+    live = verify_live_heartbeat()
 
     def kill():
         command(*DEPLOY, "kill", "-s", "SIGKILL", "profiler")
@@ -110,7 +140,7 @@ def verify():
     assert original == remaining["forced_exit"]["started_at"]
     assert original != remaining["restart"]["started_at"] == expired["forced_exit"]["started_at"]
     assert expired["forced_exit"]["started_at"] != expired["restart"]["started_at"]
-    return {"budget_remaining": remaining, "budget_expired": expired,
+    return {"live_heartbeat": live, "budget_remaining": remaining, "budget_expired": expired,
             "compose_version": command("docker", "compose", "version", "--short").stdout.strip()}
 
 
