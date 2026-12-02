@@ -1,0 +1,15 @@
+[
+  {"id":"event-sync","query":"How should asynchronous CUDA execution be synchronized when measuring elapsed time with CUDA events?","source":"pytorch-cuda","anchor":"asynchronous-execution"},
+  {"id":"graph-reason","query":"为什么 CUDA Graph replay 可以减少 kernel 提交的开销？","source":"pytorch-cuda","anchor":"why-cuda-graphs"},
+  {"id":"tf32","query":"Ampere 上怎样用 allow_tf32 设置矩阵乘法精度？","source":"pytorch-cuda","anchor":"tensorfloat-32-tf32-on-ampere-and-later-devices"},
+  {"id":"benchmark-timer","query":"torch.utils.benchmark.Timer warmups and accelerator synchronization","source":"pytorch-benchmark","anchor":"torch.utils.benchmark.Timer"},
+  {"id":"blocked","query":"torch.utils.benchmark.Timer.blocked_autorange","source":"pytorch-benchmark","anchor":"torch.utils.benchmark.Timer.blocked_autorange"},
+  {"id":"trace","query":"torch.profiler export_chrome_trace JSON Chrome trace","source":"pytorch-profiler","anchor":"torch.profiler._KinetoProfile.export_chrome_trace"},
+  {"id":"profiler-schedule","query":"torch.profiler.schedule 的 wait、warmup、active 和 repeat 是做什么的？","source":"pytorch-profiler","anchor":"torch.profiler.schedule"},
+  {"id":"fp16-reduction","query":"What can change numerical accuracy in reduced precision reductions for FP16 and BF16 GEMMs?","source":"pytorch-numerical","anchor":"reduced-precision-reduction-for-fp16-and-bf16-gemms"},
+  {"id":"extreme","query":"浮点张量都有限时，torch.norm 是否仍会因为中间值 overflow？","source":"pytorch-numerical","anchor":"extremal-values"},
+  {"id":"streams-cn","query":"在两条设备执行流上操作同一份张量，跨流依赖该如何等待？","source":"pytorch-cuda","anchor":"cuda-streams"},
+  {"id":"pinned-cn","query":"要把主机数据异步拷贝到显卡，为什么要将主机缓冲区放在页锁定内存？","source":"pytorch-cuda","anchor":"use-pinned-memory-buffers"},
+  {"id":"batched-cn","query":"同一组矩阵一次做批量乘法和把每组分别切出来计算，浮点答案应该逐位相同吗？","source":"pytorch-numerical","anchor":"batched-computations-or-slice-computations"},
+  {"id":"linalg-cn","query":"线性代数函数收到无穷值或非数值，有没有保证抛出异常？","source":"pytorch-numerical","anchor":"non-finite-values"}
+]
