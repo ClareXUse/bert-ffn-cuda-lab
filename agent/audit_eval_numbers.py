@@ -14,6 +14,8 @@ from .claim_verification import SYNCHRONIZED_WALL, timing_basis
 from .eval_freeze import Label, hash_bytes
 from .evaluate_answers import dump
 from .evidence import EvidenceCatalog, RunRequest, has_synchronized_wall
+from .runtime_tools import dispatch
+from .trace_requests import trace_missing_scope
 
 
 def process_percentiles(raw, expected_count, percentiles, column="gpu_ms"):
@@ -115,6 +117,21 @@ def audit_traces(catalog, labels):
     return rows
 
 
+def audit_trace_refusals(catalog, labels):
+    receipts, rows = {}, []
+    for label in labels:
+        target = label.trace_refusal
+        if target is None:
+            continue
+        if target.run_id not in receipts:
+            receipts[target.run_id] = dispatch(catalog, None, "summarize_trace", {"run_id": target.run_id}).model_dump(mode="json")
+        scope = trace_missing_scope(receipts[target.run_id], target.run_id, target.missing_metrics)
+        if scope is None or scope["original_trace_sha256"] != target.original_trace_sha256:
+            raise ValueError("A trace refusal target disagrees with the registered profiler summary")
+        rows.append({"case_id": label.id, **scope})
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "db", "labels", "report"):
@@ -126,6 +143,7 @@ def main():
     catalog = EvidenceCatalog(args.root, args.db)
     changes, conditions = audit(catalog, labels)
     traces = audit_traces(catalog, labels)
+    refusals = audit_trace_refusals(catalog, labels)
     if args.write_labels:
         if args.write_labels.resolve() == args.labels.resolve():
             parser.error("Keep the original labels and use a separate corrected output")
@@ -134,6 +152,8 @@ def main():
               "conditions": conditions, "corrections": changes}
     if traces:
         report["profiler_summary_targets"] = traces
+    if refusals:
+        report["profiler_refusal_targets"] = refusals
     dump(args.report, report)
     if changes and not args.write_labels:
         parser.exit(2)

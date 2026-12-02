@@ -11,6 +11,7 @@ import unicodedata
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
 from .claim_verification import TimingBasis, TimingField
+from .trace_requests import MEASUREMENTS
 
 CaseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
 Group = Annotated[str, StringConstraints(pattern=r"^(template|experiment|document):[a-z0-9][a-z0-9._-]{0,79}$")]
@@ -88,6 +89,20 @@ class RefusalReceipt(BaseModel):
         return self
 
 
+class TraceRefusalTarget(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    run_id: str = Field(min_length=1, max_length=160)
+    missing_metrics: list[str] = Field(min_length=1, max_length=len(MEASUREMENTS))
+    original_trace_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+    @model_validator(mode="after")
+    def known_fields(self):
+        fields = set(self.missing_metrics)
+        if len(fields) != len(self.missing_metrics) or not fields <= MEASUREMENTS.keys():
+            raise ValueError("Use distinct registered missing trace measurement fields")
+        return self
+
+
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
@@ -97,6 +112,7 @@ class Label(BaseModel):
     retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
     numbers: list[NumberTarget] = Field(default_factory=list, max_length=12)
     trace_numbers: list[TraceTarget] = Field(default_factory=list, max_length=8)
+    trace_refusal: TraceRefusalTarget | None = None
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
     facts: list[str] = Field(default_factory=list, max_length=6)
     reviewer_checks: list[str] = Field(min_length=1, max_length=12)
@@ -109,7 +125,7 @@ class Label(BaseModel):
             raise ValueError("Evidence IDs and reviewer checks must contain text")
         if any(not group or not set(group).issubset(self.source_ids) for group in self.evidence_groups):
             raise ValueError("Evidence groups must be nonempty and use acceptable source IDs")
-        if (self.outcome == "answered" and self.refusal_receipts
+        if (self.outcome == "answered" and (self.refusal_receipts or self.trace_refusal is not None)
             or self.outcome == "insufficient_evidence" and self.trace_numbers):
             raise ValueError("Receipt and trace targets must match the expected decision")
         return self

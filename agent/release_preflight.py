@@ -10,7 +10,7 @@ from httpx import HTTPError
 from pydantic import TypeAdapter
 
 from .assemble_development import assemble, write_json
-from .audit_eval_numbers import audit as audit_numbers, audit_traces
+from .audit_eval_numbers import audit as audit_numbers, audit_trace_refusals, audit_traces
 from .audit_evidence_rebuild import PROBES
 from .eval_freeze import FreezeError, Label, hash_bytes
 from .evaluate_answers import model_and_config
@@ -92,10 +92,12 @@ def verify_release(root, output, *, check_model=False, service_url=None):
     labels = TypeAdapter(list[Label]).validate_json((output / "development/labels.json").read_bytes())
     differences, _ = audit_numbers(catalog, labels)
     trace_targets = audit_traces(catalog, labels)
+    trace_refusals = audit_trace_refusals(catalog, labels)
     if differences:
         raise FreezeError(f"{len(differences)} public timing targets differ from the rebuilt evidence")
     report = {"development_bundle": bundle, "timing_targets_verified": sum(len(label.numbers) for label in labels),
-              "trace_targets_verified": len(trace_targets), "tool_receipts": receipts,
+              "trace_targets_verified": len(trace_targets), "trace_refusal_targets_verified": len(trace_refusals),
+              "tool_receipts": receipts,
               "evaluation_config_sha256": hash_bytes(config_raw), "rubric_sha256": hash_bytes(rubric),
               "portable_source_snapshot": config["source_snapshot"], "evaluator_version": config["evaluator_version"],
               "live_model_config_verified": check_model, "service_verified": service_url is not None}

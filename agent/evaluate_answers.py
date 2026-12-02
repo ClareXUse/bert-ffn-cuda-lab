@@ -23,6 +23,7 @@ from .registered_workflow import fixed_workflow, registered_candidates, register
 from .runtime import Budget, ToolTransport, run
 from .runtime_tools import TOOLS
 from .tasks import source_snapshot
+from .trace_requests import checked_trace_refusal
 
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
@@ -32,7 +33,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 11
+EVAL_VERSION = 12
 
 
 def dump(path, value):
@@ -153,6 +154,9 @@ def score(label, result):
         for claim in checked for item in claim.get("trace_metrics", ())
     )} for target in label.trace_numbers]
     refusal = any(matches_refusal(target, result["trace"]) for target in label.refusal_receipts)
+    trace_refusal = (checked_trace_refusal(result, target.run_id, target.missing_metrics,
+                                           original_trace_sha256=target.original_trace_sha256)
+                     if (target := label.trace_refusal) is not None else None)
     facts = set(label.facts).issubset({item.get("fact") for item in checks})
     ranking = list(dict.fromkeys(source["source_id"] for event in result["trace"]
                                   if event["event"] == "tool" and event["name"] == "search_docs"
@@ -175,6 +179,9 @@ def score(label, result):
     if label.refusal_receipts:
         result["refusal_evidence"] = refusal
         result["deterministic_gate"] &= refusal
+    if trace_refusal is not None:
+        result["trace_refusal_evidence"] = trace_refusal
+        result["deterministic_gate"] &= trace_refusal
     return result
 
 
@@ -202,15 +209,18 @@ def summarize(rows):
             "independent_review_count": 0}
     trace_checks = [item["passed"] for row in rows for item in row.get("trace_checks", ())]
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
+    trace_refusals = [row["trace_refusal_evidence"] for row in rows if "trace_refusal_evidence" in row]
     if trace_checks:
         result["trace_values_and_units"] = fraction(trace_checks)
     if refusals:
         result["refusal_evidence"] = fraction(refusals)
+    if trace_refusals:
+        result["trace_refusal_evidence"] = fraction(trace_refusals)
     return result
 
 
 def evaluate(args, model, config, retrieval):
-    from .audit_eval_numbers import audit, audit_traces
+    from .audit_eval_numbers import audit, audit_trace_refusals, audit_traces
     from .evidence import EvidenceCatalog
 
     workspace_args = (args.root, args.db, args.corpus)
@@ -238,6 +248,7 @@ def evaluate(args, model, config, retrieval):
     if discrepancies:
         raise ValueError("Numeric targets disagree with registered raw timing data. Audit the labels before running.")
     audit_traces(catalog, labels.values())
+    audit_trace_refusals(catalog, labels.values())
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):
         raise ValueError("Each arm may be selected once")

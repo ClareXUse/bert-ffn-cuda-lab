@@ -1,7 +1,10 @@
 import json
 import unittest
+from copy import deepcopy
 
 from agent.claim_verification import LEGACY, TRACE_ARTIFACTS
+from agent.eval_freeze import Label
+from agent.evaluate_answers import score
 from agent.runtime import run
 from agent.runtime_tools import ToolResult
 from agent.trace_requests import requested_measurements
@@ -76,3 +79,20 @@ class TraceRequestTests(unittest.TestCase):
         self.assertEqual(result["answer"]["status"], "insufficient_evidence")
         self.assertNotIn("refusal_evidence", result["answer"])
         self.assertEqual(result["trace"][-1]["code"], "requested_trace_measurement_unverified")
+
+    def test_typed_refusal_requires_the_evidenced_missing_metric(self):
+        result = run(QUESTION, UnexpectedModel(), TraceTransport(), required_sources={"experiment"}, cohort=LEGACY,
+                     verify_claims=True, grounded_diagnostics=True)
+        label = Label(id="test", outcome="insufficient_evidence", reviewer_checks=["Match the registered measurement scope."],
+                      trace_refusal={"run_id": RUN, "missing_metrics": ["sm_occupancy"], "original_trace_sha256": "a" * 64})
+        self.assertTrue(score(label, result)["trace_refusal_evidence"])
+        changed = deepcopy(result)
+        changed["answer"]["refusal_evidence"]["missing_metrics"] = ["memory_bandwidth"]
+        self.assertFalse(score(label, changed)["deterministic_gate"])
+        changed = deepcopy(result)
+        changed["trace"][0]["result"]["data"]["sm_occupancy"] = .3
+        self.assertFalse(score(label, changed)["deterministic_gate"])
+        changed = deepcopy(result)
+        changed["answer"]["refusal_evidence"]["original_trace_sha256"] = "c" * 64
+        changed["trace"][0]["result"]["data"]["original_trace_sha256"] = "c" * 64
+        self.assertFalse(score(label, changed)["deterministic_gate"])
