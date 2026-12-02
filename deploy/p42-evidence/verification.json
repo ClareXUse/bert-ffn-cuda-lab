@@ -1,0 +1,52 @@
+{
+  "baseline_head": "e72c92e098212f09cd86f441cd0bc1f517579b9c",
+  "tested_head": "125c9750483731a93faf1afeab3b751dbcd8412d",
+  "tests": {
+    "windows": {
+      "tests": 29,
+      "agent/tests": 109,
+      "agent/service_tests": 22
+    },
+    "wsl": {
+      "tests": 29,
+      "agent/tests": 109,
+      "agent/service_tests": 22
+    }
+  },
+  "observations": {
+    "windows-live": {
+      "terminal_reasons": {
+        "answered": 2,
+        "cancelled": 1,
+        "model_timeout": 1,
+        "queue_wait_timeout": 1
+      },
+      "timing_samples": [
+        3,
+        1,
+        3,
+        5
+      ],
+      "runtime_recovery": "local_ollama"
+    },
+    "wsl-fixture": {
+      "terminal_reasons": {
+        "answered": 2,
+        "cancelled": 1,
+        "model_timeout": 1,
+        "queue_wait_timeout": 1
+      },
+      "timing_samples": [
+        3,
+        1,
+        3,
+        5
+      ],
+      "runtime_recovery": "loopback_model_fixture"
+    }
+  },
+  "preflight_agreed_on_windows_and_wsl": true,
+  "configuration_sha256": "85ddd9bf245d367a528b94ec50694da18fba55ffb81bb1d1f029f72f8ace4bbf",
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}
