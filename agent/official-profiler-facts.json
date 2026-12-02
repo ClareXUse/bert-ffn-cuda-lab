@@ -1,0 +1,53 @@
+{
+  "profiler_export_trace": {
+    "description": "export_chrome_trace(path), Chrome-format trace and Kineto cycle scope",
+    "version": "2.7",
+    "text": "PyTorch 2.7 提供 export_chrome_trace(path)，其中 path 是输出路径。它将采集的 trace 导出为 Chrome JSON。启用 Kineto 时只导出计划中的最后一个周期。",
+    "proofs": [
+      {
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.export_chrome_trace",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "excerpt_sha256": "b56ed266720901e12fd7689ef549e53d9ae28576219f5028e5b50c6c3b5053f1"
+      }
+    ]
+  },
+  "profiler_record_shapes_overhead": {
+    "description": "record_shapes tensor references and profiling overhead",
+    "version": "2.7",
+    "text": "PyTorch 2.7 文档指出，采集形状与调用栈会增加开销。record_shapes=True 会暂时持有张量引用，可能影响依赖引用计数的优化或引入额外复制。",
+    "proofs": [
+      {
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "excerpt_sha256": "a875c767cb53664c3989a468e6ad2af3384a2b1fa9449a60667e9ed0eb1e2b39"
+      },
+      {
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "excerpt_sha256": "364887a12270ef49ffabb12dc3407f89d66a8ed630c0766aa4d42834b4799400"
+      }
+    ]
+  },
+  "profiler_activity_selection": {
+    "description": "selecting CPU and CUDA profiler activity groups",
+    "version": "2.7",
+    "text": "PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。",
+    "proofs": [
+      {
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "excerpt_sha256": "2dd5f1d41c8a7d66aecd6f52d7809640b617e7eb5f89d8ffcc4ee2f578f46ea8"
+      },
+      {
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "excerpt_sha256": "8c30be322d62ac7ac105fe2e7d94d525f0baa00bdb8de43f6fc042f98da1dc9f"
+      }
+    ]
+  }
+}

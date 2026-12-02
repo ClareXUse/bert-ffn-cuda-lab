@@ -17,7 +17,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing_extensions import TypedDict
 
-from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, render
+from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, document_prompt, render
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
@@ -87,14 +87,14 @@ class ToolTransport:
     @staticmethod
     def _execute(command, request, timeout):
         try:
-            response = subprocess.run(command, input=json.dumps(request, ensure_ascii=False), text=True,
-                                      encoding="utf-8", capture_output=True, timeout=timeout, check=False,
+            response = subprocess.run(command, input=json.dumps(request, ensure_ascii=False).encode("utf-8"),
+                                      capture_output=True, timeout=timeout, check=False,
                                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
             if response.returncode:
                 return failure("tool_failed", "Local tool worker failed; try another evidence source.")
             result = ToolResult.model_validate_json(response.stdout, strict=True)
             if active():
-                for line in response.stderr.splitlines():
+                for line in response.stderr.decode("utf-8", errors="replace").splitlines():
                     if line.startswith("PROFILER_STAGES "):
                         accept_worker_stages(line.removeprefix("PROFILER_STAGES "))
             return result
@@ -251,7 +251,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     trace.append({"event": "answer_check", "code": "claim_verification_failed", "issues": issues})
                     if state["coverage_repairs"] >= 2:
                         return stop("claim_verification_failed", trace)
-                    hint = "Correct the rejected claims using existing evidence where possible: " + json_text(issues)
+                    hint = ("Correct rejected claims using evidence. Remove optional claims without support. "
+                            "Do not invent reference IDs. Issues: ") + json_text(issues)
                     return {"messages": [*state["messages"], {"role": "user", "content": hint}],
                             "coverage_repairs": state["coverage_repairs"] + 1, "pending": [], "trace": trace}
                 answer = render(proposal.status, claims)
@@ -392,7 +393,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     graph.add_conditional_edges("tools", next_node, routes)
     system_prompt = PROMPT
     if verify_claims:
-        system_prompt = PROMPT.split("When finished,", 1)[0] + SCHEMA
+        system_prompt = PROMPT.split("When finished,", 1)[0] + SCHEMA + document_prompt()
     if case_hints:
         system_prompt += "\nReviewed case search hints only; claims must cite tools:\n" + json_text(case_hints)
     if cohort:

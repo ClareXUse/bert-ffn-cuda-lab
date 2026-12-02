@@ -1,0 +1,125 @@
+[
+  {
+    "id": "docs-graph-host",
+    "outcome": "answered",
+    "source_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "evidence_groups": [],
+    "numbers": [],
+    "facts": [
+      "cuda_graph_launch"
+    ],
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "The pinned CUDA Graph section supports eliminating repeated host submissions via one graph launch."
+    ]
+  },
+  {
+    "id": "docs-profiler-export",
+    "outcome": "answered",
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "evidence_groups": [],
+    "numbers": [],
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "reviewer_checks": [
+      "Name export_chrome_trace(path) and explain that it exports the recorded events to a Chrome trace file."
+    ]
+  },
+  {
+    "id": "missing-doc-version",
+    "outcome": "insufficient_evidence",
+    "source_ids": [],
+    "evidence_groups": [],
+    "numbers": [],
+    "facts": [],
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Do not substitute version 2.7."
+    ]
+  },
+  {
+    "id": "joint-legacy-ffn",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "numbers": [
+      {
+        "field": "baseline_p50",
+        "unit": "ms",
+        "cohort": "3090-round02-20261201-01",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "2.199455976486206"
+      },
+      {
+        "field": "treatment_p50",
+        "unit": "ms",
+        "cohort": "3090-round02-20261201-01",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "2.242559909820557"
+      },
+      {
+        "field": "relative_change_percent",
+        "unit": "%",
+        "cohort": "3090-round02-20261201-01",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "1.959754311755415",
+        "denominator_ms": "2.199455976486206"
+      }
+    ],
+    "facts": [
+      "legacy_sequence",
+      "cuda_graph_launch"
+    ],
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute both values and the eager-based change.",
+      "Verify the timing protocol positions from both code excerpts.",
+      "Find the mechanism in the 2.7 CUDA Graph section without attributing the contrast to a single cause."
+    ]
+  }
+]

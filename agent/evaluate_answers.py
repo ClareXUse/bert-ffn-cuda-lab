@@ -22,7 +22,8 @@ from .runtime_tools import TOOLS
 from .tasks import source_snapshot
 
 BASE_ARMS = ("rag", "workflow", "agent")
-LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory")
+HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
+LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
 EVAL_VERSION = 1
@@ -35,17 +36,22 @@ def dump(path, value):
     pending.replace(path)
 
 
-def model_and_config(root, db, corpus, arms):
+def model_and_config(root, db, corpus, arms, retrieval=None):
     model = Ollama(output_tokens=850)
     if any(name != model.model for name in model.resident()):
         raise RuntimeError("Another local model is resident")
     details = model.describe()
     files = [SOURCE_ROOT / name for name in (
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
-        "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock")]
+        "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
+        "hybrid_documents.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus),
               "implementation": {path.name: hash_bytes(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}}
+    if retrieval:
+        command, fingerprints = retrieval
+        config["hybrid"] = {"launcher_sha256": hash_bytes(json.dumps(command, ensure_ascii=True).encode()),
+                            "corpus": fingerprints[0], "vectors": fingerprints[1], "models_manifest": fingerprints[2]}
     return model, config
 
 
@@ -110,6 +116,18 @@ def run_case(case, arm, model, transport, library):
                workflow=workflow)
 
 
+class HybridTransport:
+    def __init__(self, transport, retrieval, method):
+        self.local = transport
+        argv, fingerprints = retrieval
+        self.command = [*argv, "--method", method, "--fingerprints", ",".join(fingerprints)]
+
+    def invoke(self, name, arguments, timeout):
+        if name != "search_docs":
+            return self.local.invoke(name, arguments, timeout)
+        return ToolTransport._execute(self.command, {"name": name, "arguments": arguments}, timeout)
+
+
 def matched_number(target, items):
     for item in items:
         if all(item[key] == getattr(target, key) for key in ("field", "cohort", "case", "warmup")):
@@ -128,10 +146,11 @@ def score(label, result):
     required_answer = label.outcome == "answered"
     cited = (bool(refs) and refs.issubset(label.source_ids) and
              all(refs.intersection(group) for group in label.evidence_groups)) if required_answer else not refs
-    checks = [item["claim"] for item in answer.get("claims", ())
-              if item["check_status"] == "deterministic_checks_passed"]
-    numbers = [matched_number(target, [claim for claim in checks if claim["kind"] == "measurement"])
-               for target in label.numbers]
+    checked = [item for item in answer.get("claims", ()) if item["check_status"] == "deterministic_checks_passed"]
+    checks = [item["claim"] for item in checked]
+    measurements = [item for item in checks if item["kind"] == "measurement"]
+    measurements.extend(row for item in checked for row in item.get("measurements", ()))
+    numbers = [matched_number(target, measurements) for target in label.numbers]
     facts = set(label.facts).issubset({item.get("fact") for item in checks})
     ranking = list(dict.fromkeys(source["source_id"] for event in result["trace"]
                                   if event["event"] == "tool" and event["name"] == "search_docs"
@@ -174,7 +193,7 @@ def summarize(rows):
             "independent_review_count": 0}
 
 
-def evaluate(args, model, config):
+def evaluate(args, model, config, retrieval):
     split, *_ = read_bundle(args.questions, args.labels, args.split)
     config_bytes = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if args.split == "holdout":
@@ -204,6 +223,8 @@ def evaluate(args, model, config):
         dump(index, identity)
     library = CaseLibrary.read(DEFAULT_CASES)
     transport = ToolTransport(args.root, args.db, args.corpus)
+    transports = {arm: HybridTransport(transport, retrieval, HYBRID_METHOD[arm]) if arm in HYBRID_METHOD
+                  else transport for arm in arms}
     summaries = {arm: [] for arm in arms}
     for position, case in enumerate(cases):
         # Rotate the execution order so one arm does not always have the cold first request.
@@ -216,7 +237,7 @@ def evaluate(args, model, config):
                     raise ValueError("Saved evaluation cell does not match its case and arm")
                 result = cached["result"]
             else:
-                result = run_case(case, arm, model, transport, library)
+                result = run_case(case, arm, model, transports[arm], library)
             metric = score(labels[case.id], result)
             if not out.exists():
                 dump(out, {"case_id": case.id, "arm": arm, "score": metric, "result": result})
@@ -235,16 +256,29 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     for name in ("questions", "labels", "output", "manifest", "rubric", "write-config"):
         parser.add_argument("--" + name, type=Path)
+    parser.add_argument("--retrieval-command", type=Path, help="Operator-owned JSON argv for the hybrid worker")
+    parser.add_argument("--vector-db", type=Path)
+    parser.add_argument("--retrieval-models", type=Path)
     parser.add_argument("--arms", choices=LOCAL_ARMS, nargs="+", default=list(BASE_ARMS))
     parser.add_argument("--split", choices=("development", "holdout"), default="development")
     args = parser.parse_args()
     if args.write_config is None and not (args.questions and args.labels and args.output):
         parser.error("--questions, --labels and --output are required when running an evaluation")
-    model, config = model_and_config(args.root, args.db, args.corpus, args.arms)
+    retrieval = None
+    if any(arm in HYBRID_METHOD for arm in args.arms):
+        if not (args.retrieval_command and args.vector_db and args.retrieval_models):
+            parser.error("Hybrid arms require --retrieval-command, --vector-db, and --retrieval-models")
+        argv = json.loads(args.retrieval_command.read_bytes())
+        if not isinstance(argv, list) or not argv or any(not isinstance(item, str) or not item for item in argv):
+            parser.error("Expected a nonempty array of argument strings for the hybrid launcher")
+        fingerprints = tuple(hash_bytes(path.read_bytes()) for path in (
+            args.corpus, args.vector_db, args.retrieval_models / "manifest.json"))
+        retrieval = argv, fingerprints
+    model, config = model_and_config(args.root, args.db, args.corpus, args.arms, retrieval)
     if args.write_config:
         dump(args.write_config, config)
     else:
-        evaluate(args, model, config)
+        evaluate(args, model, config, retrieval)
 
 
 if __name__ == "__main__":

@@ -80,6 +80,36 @@ class ClaimTests(unittest.TestCase):
         _, issues = verify(claim, {"E1": source}, trace, docs_version="2.7")
         self.assertEqual(issues[0]["code"], "mechanism_evidence_missing")
 
+    def test_summary_reconstructs_numbers_and_requires_evidence_from_both_modes(self):
+        trace = json.loads((ROOT / "p06-traces/p06-live-06/legacy_joint.json").read_bytes())["trace"]
+        evidence = trace_evidence(trace)
+        comparison = next(event for event in trace if event.get("name") == "compare_runs")
+        comparison["receipt"] = "T2"
+        comparison["result"]["data"]["condition"] = {"cohort": LEGACY, "case": "encoder-b1-s128-fp16",
+                                                     "warmup": 100}
+        labels = comparison["reference_ids"]
+        claim = {"kind": "timing_summary", "receipt": "T2", "cohort": LEGACY, "case": "encoder-b1-s128-fp16",
+                 "warmup": 100, "citations": [labels[0], labels[3]]}
+        output, issues = verify(claim, evidence, trace)
+        self.assertEqual(issues, [])
+        measurements = output[0]["measurements"]
+        self.assertTrue(measurements[-1]["display"].startswith("-54.91"))
+        self.assertEqual(measurements[-1]["denominator_ms"], measurements[0]["display"])
+        self.assertEqual(measurements[0]["unit"], "ms")
+        for patch, code in (({"citations": [labels[0]]}, "missing_comparison_citation"),
+                            ({"warmup": 10}, "comparison_scope_conflict")):
+            _, issues = verify({**claim, **patch}, evidence, trace)
+            self.assertEqual(issues[0]["code"], code)
+
+    def test_unknown_documentation_fact_is_rejected_after_citation_validation(self):
+        row = json.loads((ROOT / "official-claim-proofs.json").read_bytes())[0]
+        source = {"source_id": row["id"], "sha256": row["source_digest"], "url": row["url"], "kind": "official_docs"}
+        event = {"event": "tool", "name": "search_docs", "arguments": {"version": "2.7"}, "reference_ids": ["E1"],
+                 "result": {"status": "ok", "sources": [source], "data": [{"excerpt": "Plausible text"}]}}
+        claim = {"kind": "documentation", "fact": "unregistered_fact", "version": "2.7", "citations": ["E1"]}
+        _, issues = verify(claim, {"E1": source}, [event])
+        self.assertEqual(issues[0]["code"], "unsupported_document_fact")
+
     def test_prior_protocol_is_not_applied_to_new_cohort(self):
         trace = json.loads((ROOT / "p06-traces/p06-live-06/controlled.json").read_bytes())["trace"]
         evidence = trace_evidence(trace)

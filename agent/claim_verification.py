@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
 GRAPH_DOC = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
+GRAPH_TEXT = "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。"
 SCHEMA = """Return only compact JSON {"status":"answered","claims":[...]}, or
 {"status":"insufficient_evidence","claims":[]}. Never put prose or URLs in the JSON.
 Use these claim shapes, each with citations of relevant E IDs only:
@@ -19,8 +20,13 @@ Use these claim shapes, each with citations of relevant E IDs only:
 For relative_change_percent use unit "%" and set denominator_ms to the eager baseline median as
 a decimal string. For each measurement use decimal strings rounded to 2-6 places.
 Choose one option when the examples use "or" or "|". Those are not literal option values.
+For an eager/Graph comparison that asks for medians and relative difference, prefer this one shape:
+{"kind":"timing_summary","receipt":"T3","cohort":"exact cohort","case":"case from condition","warmup":100,"citations":["E1","E4"]}
+Cite at least one CSV from each mode. The controller fills the numbers, denominator and protocol limit.
+Do not add a protocol claim just to state the comparison limit. A protocol claim requires separate
+code and run evidence for a question about preparation or sampling order.
 {"kind":"documentation","fact":"cuda_graph_launch","version":"2.7","citations":["E1"]}
-For the mechanism only cite the official Why CUDA Graphs anchor.
+Use a registered documentation fact ID. Cite the source that directly states that fact, not related examples.
 {"kind":"protocol","fact":"legacy_sequence or controlled_sequence","cohort":"exact cohort","citations":["E1","E2"]}
 For legacy_sequence cite the code containing extra replay warmup, the code containing interleaved
 CSV/output checks, and a legacy timing CSV or metadata. For controlled_sequence cite both modes'
@@ -59,9 +65,17 @@ class Measurement(ScopedClaim):
     reading: Literal["observed_only", "causal_gain"] = "observed_only"
 
 
+class TimingSummary(ScopedClaim):
+    kind: Literal["timing_summary"]
+    receipt: str = Field(pattern=r"^T[1-8]$")
+    cohort: str = Field(min_length=1, max_length=80)
+    case: str = Field(min_length=1, max_length=80)
+    warmup: int = Field(ge=1)
+
+
 class Official(ScopedClaim):
     kind: Literal["documentation"]
-    fact: Literal["cuda_graph_launch"]
+    fact: str = Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")
     version: str = Field(min_length=1, max_length=25)
 
 
@@ -81,7 +95,8 @@ class NextExperiment(ScopedClaim):
     topic: Literal["matched_warmup", "capture_timing_followup"]
 
 
-Claim = Annotated[Measurement | Official | Protocol | Hypothesis | NextExperiment, Field(discriminator="kind")]
+Claim = Annotated[Measurement | TimingSummary | Official | Protocol | Hypothesis | NextExperiment,
+                  Field(discriminator="kind")]
 
 
 class ProposedAnswer(BaseModel):
@@ -104,6 +119,21 @@ def rounded(value, display):
 def snapshot_digests():
     documents = json.loads(Path(__file__).with_name("corpus-observed.json").read_bytes())["documents"]
     return {d["url"]: (d["version"], d["source_digest"]) for d in documents if d["active"]}
+
+
+def official_facts():
+    base = Path(__file__).parent
+    graphs = {"description": "single cudaGraphLaunch and repeated host submissions (Why CUDA Graphs)",
+              "version": "2.7", "text": GRAPH_TEXT,
+              "proofs": json.loads((base / "official-claim-proofs.json").read_bytes())}
+    profilers = json.loads((base / "official-profiler-facts.json").read_bytes())
+    return {"cuda_graph_launch": graphs, **profilers}
+
+
+def document_prompt():
+    return "\nRegistered documentation facts (exact ID and evidence scope):\n" + "\n".join(
+        f"- {key} ({item['version']}): {item['description']}" for key, item in official_facts().items()
+    )
 
 
 def legacy_signals(excerpt):
@@ -228,24 +258,57 @@ class VerifyClaims:
                 "comparison_condition": condition, "protocol_limit": data["protocol_limit"],
                 "raw_value": value, "raw_denominator_ms": data["denominator_ms"] if claim.denominator_ms else None}
 
+    def timing_summary(self, claim, refs):
+        receipt = self.receipts.get(claim.receipt)
+        require(receipt and receipt["name"] == "compare_runs", "measurement_receipt_missing",
+                "Use a successful compare_runs receipt")
+        data = receipt["result"]["data"]
+        require(data["baseline"]["mode"] == "eager" and data["treatment"]["mode"] == "graph",
+                "comparison_direction_conflict", "Compare with eager as baseline and Graph as treatment")
+        split = len(data["baseline"]["processes"])
+        left, right = receipt["reference_ids"][:split], receipt["reference_ids"][split:]
+        require(set(refs).issubset([*left, *right]) and set(refs).intersection(left) and set(refs).intersection(right),
+                "missing_comparison_citation", "Cite only the comparison CSVs and include both modes")
+        fields = (("baseline_p50", data["baseline"]["process_p50_median"], "ms", left),
+                  ("treatment_p50", data["treatment"]["process_p50_median"], "ms", right),
+                  ("relative_change_percent", data["relative_change_percent"], "%", [*left, *right]))
+
+        def display(number):
+            return format(Decimal(str(number)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP), "f")
+
+        values, text = [], []
+        for field, value, unit, allowed in fields:
+            selected = [label for label in allowed if label in refs]
+            part = Measurement(kind="measurement", receipt=claim.receipt, cohort=claim.cohort, case=claim.case,
+                               warmup=claim.warmup, field=field, unit=unit, display=display(value),
+                               denominator_ms=display(data["denominator_ms"]) if unit == "%" else None,
+                               citations=selected)
+            checked = self.measurement(part, {label: refs[label] for label in selected})
+            values.append(part.model_dump())
+            text.append(checked["text"])
+        text.append("旧协议的 Graph 另有 replay 预热，采样间穿插检查和写入。差异用于探索。" if claim.cohort == LEGACY
+                    else "两种模式的准备和执行路径不同。该差异是计时观察结果。")
+        return {"text": "".join(text), "citations": [*left, *right], "measurements": values,
+                "comparison_condition": data["condition"], "protocol_limit": data["protocol_limit"]}
+
     def documentation(self, claim, refs):
-        require(claim.version == "2.7" and (not self.docs_version or self.docs_version == claim.version),
-                "document_version_conflict", "The registered CUDA Graph mechanism card is PyTorch 2.7")
-        for label, ref in refs.items():
-            require(ref["kind"] == "official_docs" and ref["url"] == GRAPH_DOC + "#why-cuda-graphs",
-                    "irrelevant_citation", f"{label} is not the Why CUDA Graphs section")
-        proofs = {row["id"]: row for row in json.loads(
-            Path(__file__).with_name("official-claim-proofs.json").read_bytes())}
+        fact = official_facts().get(claim.fact)
+        require(fact is not None, "unsupported_document_fact", "Use a registered documentation fact ID")
+        require(claim.version == fact["version"] and (not self.docs_version or self.docs_version == claim.version),
+                "document_version_conflict", "The fact is registered for a different document version")
+        proofs = {row["id"]: row for row in fact["proofs"]}
+        anchors = {row["url"] for row in fact["proofs"]}
         for label, source in refs.items():
+            require(source["kind"] == "official_docs" and source["url"] in anchors,
+                    "irrelevant_citation", f"{label} is outside the section registered for this documentation fact")
             expected = proofs.get(source["source_id"])
             excerpts = [e["result"]["data"][i]["excerpt"] for e, i in self.proofs[label]
                         if e["name"] == "search_docs"]
             require(expected and source["sha256"] == expected["source_digest"]
                     and any(hashlib.sha256(text.encode()).hexdigest() == expected["excerpt_sha256"]
                             for text in excerpts),
-                    "mechanism_evidence_missing", f"{label} is outside the pinned mechanism paragraph")
-        return {"text": "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。",
-                "citations": list(refs)}
+                    "mechanism_evidence_missing", f"{label} is outside the pinned fact paragraph")
+        return {"text": fact["text"], "citations": list(refs)}
 
     def protocol(self, claim, refs):
         expected = LEGACY if claim.fact == "legacy_sequence" else CONTROLLED
@@ -315,6 +378,8 @@ class VerifyClaims:
                 refs = self.sources(claim.citations)
                 if isinstance(claim, Measurement):
                     output = self.measurement(claim, refs)
+                elif isinstance(claim, TimingSummary):
+                    output = self.timing_summary(claim, refs)
                 elif isinstance(claim, Official):
                     output = self.documentation(claim, refs)
                 elif isinstance(claim, Protocol):
@@ -327,7 +392,8 @@ class VerifyClaims:
                         "capture_timing_followup": "将启动事件、GPU kernel 区间与更细粒度的设备状态对应，再验证假设。",
                     }[claim.topic]
                     output = {"text": text, "citations": list(refs)}
-                state = "deterministic_checks_passed" if claim.kind in {"measurement", "documentation", "protocol"} else "proposal_only"
+                state = "deterministic_checks_passed" if claim.kind in {
+                    "measurement", "timing_summary", "documentation", "protocol"} else "proposal_only"
                 claims.append({"claim": claim.model_dump(), "check_status": state, **output,
                                "semantic_review": "pending_human_review"})
             except ClaimError as error:
@@ -336,7 +402,7 @@ class VerifyClaims:
 
 
 def render(status, claims):
-    labels = {"measurement": "测量事实", "documentation": "文档事实", "protocol": "协议事实",
+    labels = {"measurement": "测量事实", "timing_summary": "测量事实", "documentation": "文档事实", "protocol": "协议事实",
               "hypothesis": "假设", "next_experiment": "建议实验"}
     text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)
     if not text:

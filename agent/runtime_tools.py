@@ -90,6 +90,18 @@ def failure(code, message):
     return ToolResult(status="error", error=ToolError(code=code, message=message))
 
 
+def project_docs(result):
+    if not result["hits"]:
+        return failure(result["status"], "No matching evidence in the requested version and scope.")
+    sources, data = [], []
+    for hit in result["hits"][:3]:
+        source = hit["source"]
+        sources.append(Source(source_id=hit["id"], url=hit["url"], title=hit["section"][:240],
+                              sha256=source["source_digest"], kind=source["kind"]))
+        data.append({"version": source["version"], "excerpt": hit["body"][:1200]})
+    return ToolResult(status="ok", data=data, sources=sources)
+
+
 def validate_call(name: str, arguments: Any):
     if name not in TOOLS:
         return failure("unknown_tool", "Use one of the registered read-only tools.")
@@ -124,7 +136,7 @@ def dispatch(catalog, corpus, name, argument):
         return request
     try:
         if name == "search_docs":
-            result = search_docs(corpus, None, None, SearchRequest(**request.model_dump(), method="bm25"))
+            return project_docs(search_docs(corpus, None, None, SearchRequest(**request.model_dump(), method="bm25")))
         elif name == "search_code":
             with phase("retrieval.code") as metrics:
                 result = search_code(catalog.db_path, catalog, request)
@@ -138,22 +150,16 @@ def dispatch(catalog, corpus, name, argument):
             return ToolResult(status="ok", data={"matches": len(matching), "runs": rows})
         else:
             result = getattr(catalog, name)(request)
-        if name in {"search_docs", "search_code"}:
+        if name == "search_code":
             if not result["hits"]:
                 return failure(result["status"], "No matching evidence in the requested version and scope.")
             refs = []
             data = []
             for hit in result["hits"][:3]:
-                if name == "search_docs":
-                    doc = hit["source"]
-                    refs.append(Source(source_id=hit["id"], url=hit["url"], title=hit["section"][:240],
-                                       sha256=doc["source_digest"], kind=doc["kind"]))
-                    data.append({"version": doc["version"], "excerpt": hit["body"][:1200]})
-                else:
-                    refs.append(Source(source_id=hit["id"], url=hit["url"], title=hit["file"] + ":" + hit["symbol"],
-                                       sha256=hit["content_sha256"], kind="code"))
-                    data.append({"commit": hit["commit"], "line_start": hit["line_start"],
-                                 "line_end": hit["line_end"], "excerpt": hit["context"][:2300]})
+                refs.append(Source(source_id=hit["id"], url=hit["url"], title=hit["file"] + ":" + hit["symbol"],
+                                   sha256=hit["content_sha256"], kind="code"))
+                data.append({"commit": hit["commit"], "line_start": hit["line_start"],
+                             "line_end": hit["line_end"], "excerpt": hit["context"][:2300]})
         elif name == "compare_runs":
             data, refs = comparison(result)
         elif name == "get_run_config":
