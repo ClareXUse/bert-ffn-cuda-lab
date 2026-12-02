@@ -18,4 +18,4 @@ Linux GitHub Actions 使用 Docker Compose 5.1.3 运行以下检查。对照只�
 
 ## 复现
 
-用[部署说明](README.md)中的分步命令启动服务。完整故障演练由 [GitHub Actions](../.github/workflows/profiler.yml) 使用专用 Compose 项目执行。它从已发布的迹线摘要构建只读夹具，校验三份输入的大小和 SHA-256，并仅在测试项目内启动、替换和清理容器。Windows 和 WSL 各通过 129 项回归，本地核对了夹具和回执，实际容器演练在 Linux CI 运行。[探针](compose_recovery_smoke.py) · [发布文件清单](p28-evidence/artifact-manifest.json)
+用[部署说明](README.md)中的分步命令启动服务。完整故障演练由 [GitHub Actions](../.github/workflows/profiler.yml) 使用专用 Compose 项目执行。它从已发布的迹线摘要构建只读夹具，校验三份输入的大小和 SHA-256，并仅在测试项目内启动、替换和清理容器。Windows 和 WSL 各通过 129 项回归，本地核对了夹具和回执，实际容器演练在 Linux CI 运行。文件清单以 Git 发布的文件字节为准。[探针](compose_recovery_smoke.py) · [发布文件清单](p28-evidence/artifact-manifest.json)
