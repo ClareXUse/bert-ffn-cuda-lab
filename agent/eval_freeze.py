@@ -231,6 +231,13 @@ def verify_commitment(raw, expected):
         raise FreezeError("Saved commitment does not match the current files")
 
 
+def write_commitment(path, payload):
+    record = {**payload, "frozen_utc": datetime.now(timezone.utc).isoformat()}
+    with path.open("x", encoding="utf-8", newline="\n") as output:
+        json.dump(record, output, indent=2)
+        output.write("\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("freeze", "verify"))
@@ -241,10 +248,7 @@ def main():
         payload = commitment(args.dev_questions, args.dev_labels, args.holdout_questions, args.holdout_labels,
                              args.config, args.rubric)
         if args.action == "freeze":
-            with args.manifest.open("x", encoding="utf-8", newline="\n") as output:
-                payload["frozen_utc"] = datetime.now(timezone.utc).isoformat()
-                json.dump(payload, output, indent=2)
-                output.write("\n")
+            write_commitment(args.manifest, payload)
         else:
             verify_commitment(args.manifest.read_bytes(), payload)
     except FreezeError as exc:

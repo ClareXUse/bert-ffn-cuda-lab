@@ -15,8 +15,10 @@ def grams(text):
 
 
 def inspect(dev_questions, dev_labels, held_questions, held_labels):
-    dev_q, dev_l, held_q, held_l = (path.read_bytes()
-                                    for path in (dev_questions, dev_labels, held_questions, held_labels))
+    return inspect_bytes(*(path.read_bytes() for path in (dev_questions, dev_labels, held_questions, held_labels)))
+
+
+def inspect_bytes(dev_q, dev_l, held_q, held_l):
     development, _, _, _, dev_evidence = parse_bundle(dev_q, dev_l, "development")
     holdout, _, _, _, held_evidence = parse_bundle(held_q, held_l, "reviewer")
     dev, held = ([(row["id"], normalized_question(row["question"]), set(row["leakage_groups"]))

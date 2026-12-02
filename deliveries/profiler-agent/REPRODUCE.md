@@ -41,13 +41,14 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。审查端先检查 `overlap.json` 的 `freeze_blockers`，复核措辞及未类型化来源的重叠，再冻结。冻结和正式运行都拒绝跨集复用登记证据。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
+以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。第一条预检命令生成私有报告，复核 `case_checks`、措辞相似和未类型化来源重叠后，再用第二条命令冻结。任何硬性检查失败都会阻止生成冻结文件。若命令退出码非零，先处理报告中列出的项目再继续。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
 
 ```powershell
 $preflight = 'tmp/release-preflight'
 $private = 'D:\review-private'
-& $py -m agent.inspect_eval_overlap --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --reviewer-questions "$private/questions.json" --reviewer-labels "$private/labels.json" --output "$private/overlap.json"
-& $py -m agent.eval_freeze freeze --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --holdout-questions "$private/questions.json" --holdout-labels "$private/labels.json" --config "$preflight/evaluation-config.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json"
+& $py -m agent.reviewer_preflight --root tmp/release-data --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --report "$private/intake.json"
+# 完成人工核对后生成冻结承诺。
+& $py -m agent.reviewer_preflight --root tmp/release-data --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --report "$private/intake-final.json" --freeze "$private/freeze.json"
 & $py -m agent.evaluate_answers --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --split holdout --questions "$private/questions.json" --labels "$private/labels.json" --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json" --output "$private/run" --arms rag workflow_registered agent_trace_documents
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-a --origin independent_human --output "$private/blind-a"
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-b --origin independent_human --output "$private/blind-b"

@@ -4,7 +4,7 @@ runtime_smokes.json 和 M1 的 dev_retrieval.json 都是开发集。只读索引
 
 P11 进入评测前，由独立审查端标注和保管留出题，先按题型、实验族和近重复划分，再记录题目与规则的 SHA256 以及冻结时间。模型版本、提示词、检索配置、预算和评分规则随评测提交锁定。开发端在交付固定配置之前保持留出题和答案不可见。现阶段独立留出集仍待标注和冻结。
 
-审查端可使用 `python -m agent.eval_freeze freeze`，传入 `--dev-questions`、`--dev-labels`、`--holdout-questions`、`--holdout-labels`、`--config`、`--rubric` 和 `--manifest`。同一命令将 `freeze` 换成 `verify` 即可核验。题目和标签为 JSON 数组，使用相同 ID。每道题填写 template 和 document 或 experiment 的泄漏分组，标注记录应回答还是拒答、可接受的来源 ID 和独立人工检查项。评审模板见[冻结评测口径](eval/RUBRIC.md)。
+审查端使用 `python -m agent.reviewer_preflight` 在本地检查留出标注。可先省略 `--freeze` 生成私有报告，核对近重复、未类型化来源重叠和人工检查项，再换一个报告路径执行冻结。题目和标签为 JSON 数组，使用相同 ID。每道题填写 template 和 document 或 experiment 的泄漏分组。标注记录预期决策、可接受的来源 ID 和独立人工检查项。[运行命令](../deliveries/profiler-agent/REPRODUCE.md) · [冻结评测口径](eval/RUBRIC.md)
 
 冻结前可将开发过程中实际使用的题目合成一个清单。每个 `--member` 后依次给出一套公开题目及对应标签。组装时合并完全相同的题目和标签，并报告 ID 冲突、重复题面及成员文件摘要。审查端冻结合并后的 `questions.json` 与 `labels.json`，从 `assembly.json` 核对纳入的文件和各自哈希。
 
@@ -38,7 +38,7 @@ python -m agent.assemble_development \
 
 完成留出评测并封存原始结果后，由审查端使用盲评工具生成评审包。评分人使用随机条目编号填写评分，审查端再将评分绑定到原记录。原始题目、标签、结果和映射密钥继续由审查端保管。[盲评与回填](P32_BLIND_REVIEW.md)
 
-P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题。P45 加入 5 道 Trace 问法对照。P47 新增两道混合 Trace 题，复用已有证据族。100 道公开题沿用原标注。留出候选保留 RAG、固定登记证据流程和 Agent 三种对照策略。P48 在冻结和运行前检查登记证据是否跨集复用。P49 接入两个未进入公开开发题的实验族。P50 增加 RTX 3090 原生基线，并按平台精度文件与 Profiler 发布隔离开发和留出。历史标签可用于复算当时的结果。[留出候选配置](p50-evidence/evaluation-config.json) · [原生基线](P50_NATIVE_BASELINE_EVIDENCE.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
+P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题。P45 加入 5 道 Trace 问法对照。P47 新增两道混合 Trace 题，复用已有证据族。100 道公开题沿用原标注。留出候选保留 RAG、固定登记证据流程和 Agent 三种对照策略。P48 在冻结和运行前检查登记证据是否跨集复用。P49 接入两个未进入公开开发题的实验族。P50 增加 RTX 3090 原生基线，并按平台精度文件与 Profiler 发布隔离开发和留出。P51 在冻结前复算标注数值、校验证据来源、重放拒答回执，并在执行前重复检查。历史标签可用于复算当时的结果。[留出候选配置](p51-evidence/evaluation-config.json) · [原生基线](P50_NATIVE_BASELINE_EVIDENCE.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
 
 当前交付用一次预检生成 100 道公开题、候选配置和评分口径的可冻结副本。历史分步命令仍可用于重放对应版本。[预检与留出运行](../deliveries/profiler-agent/REPRODUCE.md#生成并核对公开评测包)
 
