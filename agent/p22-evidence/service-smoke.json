@@ -1,0 +1,1589 @@
+{
+  "cross_session_404": 5,
+  "tasks": [
+    {
+      "case": "trace-fp16-encoder-attribution-limit-activity",
+      "events": [
+        {
+          "at": 1796217960.8698912,
+          "detail": {},
+          "id": 1,
+          "kind": "created"
+        },
+        {
+          "at": 1796217960.9769971,
+          "detail": {},
+          "id": 2,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796217961.61647,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 5,
+          "kind": "started"
+        },
+        {
+          "at": 1796217962.0861645,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 9,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217962.0861645,
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 1
+          },
+          "id": 10,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217962.5575063,
+          "detail": {
+            "attempt": 2,
+            "error_code": null,
+            "name": "search_docs",
+            "status": "ok"
+          },
+          "id": 14,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217962.5575063,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 2
+          },
+          "id": 15,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217964.5054405,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 2
+          },
+          "id": 16,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217965.891218,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 17,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "Profiler 记录：Kernel 事件数为 675 个。Kernel 持续时间之和为 3741.683 us。Kernel 区间并集为 3741.688 us。首尾 Kernel 时间窗内的空档为 17057.930 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。\n文档事实：PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。",
+          "citations": [
+            "E1",
+            "E2",
+            "E4",
+            "E6"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "claim": {
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E4"
+                ],
+                "kind": "trace_summary",
+                "receipt": "T1",
+                "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+              },
+              "original_trace_sha256": "c743226f230fab83d0120f6929dc85b4ab23c8d01ab4566c41d7a4b3d0898f6a",
+              "semantic_review": "pending_human_review",
+              "text": "Kernel 事件数为 675 个。Kernel 持续时间之和为 3741.683 us。Kernel 区间并集为 3741.688 us。首尾 Kernel 时间窗内的空档为 17057.930 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+              "trace_metrics": [
+                {
+                  "field": "kernel_events",
+                  "unit": "count",
+                  "value": 675
+                },
+                {
+                  "field": "kernel_duration_sum_us",
+                  "unit": "us",
+                  "value": 3741.683
+                },
+                {
+                  "field": "kernel_union_us",
+                  "unit": "us",
+                  "value": 3741.6875
+                },
+                {
+                  "field": "gaps_within_kernel_span_us",
+                  "unit": "us",
+                  "value": 17057.9296875
+                }
+              ]
+            },
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E6"
+              ],
+              "claim": {
+                "citations": [
+                  "E6"
+                ],
+                "fact": "profiler_activity_selection",
+                "kind": "documentation",
+                "version": "2.7"
+              },
+              "semantic_review": "pending_human_review",
+              "text": "PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "0671db0e6dd09aedd37f2b1af0d0c0a9105a930dc09c908107ae1779974d0612",
+              "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json",
+              "title": "gaps.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "ad096d31ca37ba8d50afb10116df035a13b5c07f9f7943aee77082e01bda1fc2",
+              "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json",
+              "title": "kernels.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json"
+            },
+            {
+              "id": "E4",
+              "kind": "experiment",
+              "sha256": "c22a4269ffcbb27f10867f38a2be4264d1cdf32a51ca78524b3a07fdad6f54e9",
+              "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json"
+            },
+            {
+              "id": "E6",
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40.0,
+          "tool_timeout": 12.0,
+          "total_seconds": 85.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": "2.7",
+        "elapsed_seconds": 4.100908300009905,
+        "langgraph": "1.2.24",
+        "question": "Read the registered profiler Trace for 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0 and give the union of kernel execution intervals in microseconds and uncovered time inside the kernel span in microseconds. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Cite the measurements and the official explanation separately.",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ],
+        "started_utc": "2026-12-02T13:26:01.616470+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 2037,
+          "output": 14
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.2900198999996064,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 17057.9296875,
+                "kernel_duration_sum_us": 3741.683,
+                "kernel_events": 675,
+                "kernel_union_us": 3741.6875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "c743226f230fab83d0120f6929dc85b4ab23c8d01ab4566c41d7a4b3d0898f6a",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "0671db0e6dd09aedd37f2b1af0d0c0a9105a930dc09c908107ae1779974d0612",
+                  "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "ad096d31ca37ba8d50afb10116df035a13b5c07f9f7943aee77082e01bda1fc2",
+                  "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "6decf22b4a00a4fe48fb02663900bc6adff24073c98377ab324057b38aed9558",
+                  "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "c22a4269ffcbb27f10867f38a2be4264d1cdf32a51ca78524b3a07fdad6f54e9",
+                  "source_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "kind": "official_docs",
+              "limit": 3,
+              "query": "ProfilerActivity activities CPU CUDA",
+              "version": "2.7"
+            },
+            "elapsed_seconds": 0.2934384999971371,
+            "event": "tool",
+            "name": "search_docs",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E5",
+              "E6",
+              "E7"
+            ],
+            "result": {
+              "data": [
+                {
+                  "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))",
+                  "version": "2.7"
+                },
+                {
+                  "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups (CPU, CUDA) to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA, torch.profiler.ProfilerActivity.XPU. Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.\n\nrecord_shapes (bool) – save information about operator’s input shapes.\n\nprofile_memory (bool) – track tensor memory allocation/deallocation (see export_memory_timeline for more details).\n\nwith_stack (bool) – record source information (file and line number) for the ops.\n\nwith_flops (bool) – use formula to estimate the FLOPS of specific operators (matrix multiplication and 2D convolution).\n\nwith_modules (bool) – record module hierarchy (including function names) corresponding to the callstack of the op. e.g. If module A’s forward call’s module B’s forward which contains an aten::add op, then aten::add’s module hierarchy is A.B Note that this support exist, at the moment, only for TorchScript models and not eager mode models.\n\nexperimental_config (_ExperimentalConfig) – A set of experimental options used by profiler libraries like Kineto. Note, b",
+                  "version": "2.7"
+                },
+                {
+                  "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups (CPU, CUDA) to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA, torch.profiler.ProfilerActivity.XPU. Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.\n\nschedule (Callable) – callable that takes step (int) as a single parameter and returns ProfilerAction value that specifies the profiler action to perform at each step.\n\non_trace_ready (Callable) – callable that is called at each step when schedule returns ProfilerAction.RECORD_AND_SAVE during the profiling.\n\nrecord_shapes (bool) – save information about operator’s input shapes.\n\nprofile_memory (bool) – track tensor memory allocation/deallocation.\n\nwith_stack (bool) – record source information (file and line number) for the ops.\n\nwith_flops (bool) – use formula to estimate the FLOPs (floating point operations) of specific operators (matrix multiplication and 2D convolution).\n\nwith_modules (bool) – record module hierarchy (including function names) corresponding to the callstack of the op. e.g. If module A’s forward call’s module B’s forward whi",
+                  "version": "2.7"
+                }
+              ],
+              "error": null,
+              "sources": [
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+                  "title": "Parameters",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+                },
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+                  "title": "Parameters",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+                },
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+                  "title": "Parameters",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 9091,
+            "done_reason": "stop",
+            "eval_count": 14,
+            "eval_duration": 497630900,
+            "event": "model",
+            "load_duration": 52060000,
+            "message": {
+              "content": "{\"status\":\"answered\",\"selected\":[\"C1\",\"C2\"]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2037,
+            "prompt_eval_duration": 1293340800,
+            "total_duration": 1847132900,
+            "wall_seconds": 1.848384699987946
+          },
+          {
+            "code": "scoped_candidate_selection",
+            "event": "answer_check",
+            "kinds": [
+              "trace_summary",
+              "documentation"
+            ]
+          }
+        ]
+      },
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18"
+          ]
+        },
+        "duration_ms": 4100.908,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2037,
+        "model_calls": 1,
+        "model_ms": 1848.385,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 14,
+        "tool_calls": 2,
+        "tool_ms": 583.458,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "case": "trace-large-encoder-cumulative-export",
+      "events": [
+        {
+          "at": 1796217961.0886593,
+          "detail": {},
+          "id": 3,
+          "kind": "created"
+        },
+        {
+          "at": 1796217961.202915,
+          "detail": {},
+          "id": 4,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796217966.1661286,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 18,
+          "kind": "started"
+        },
+        {
+          "at": 1796217966.5548234,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 19,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217966.5548234,
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 1
+          },
+          "id": 20,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217966.9467275,
+          "detail": {
+            "attempt": 2,
+            "error_code": null,
+            "name": "search_docs",
+            "status": "ok"
+          },
+          "id": 21,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217966.9467275,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 2
+          },
+          "id": 22,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217968.924806,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 2
+          },
+          "id": 23,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217969.0905297,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 24,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "Profiler 记录：Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。\n文档事实：PyTorch 2.7 提供 export_chrome_trace(path)，其中 path 是输出路径。它将采集的 trace 导出为 Chrome JSON。启用 Kineto 时只导出计划中的最后一个周期。",
+          "citations": [
+            "E1",
+            "E2",
+            "E4",
+            "E5"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "claim": {
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E4"
+                ],
+                "kind": "trace_summary",
+                "receipt": "T1",
+                "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+              },
+              "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+              "semantic_review": "pending_human_review",
+              "text": "Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+              "trace_metrics": [
+                {
+                  "field": "kernel_events",
+                  "unit": "count",
+                  "value": 639
+                },
+                {
+                  "field": "kernel_duration_sum_us",
+                  "unit": "us",
+                  "value": 26333.239999999983
+                },
+                {
+                  "field": "kernel_union_us",
+                  "unit": "us",
+                  "value": 26333.232421875
+                },
+                {
+                  "field": "gaps_within_kernel_span_us",
+                  "unit": "us",
+                  "value": 4189.9130859375
+                }
+              ]
+            },
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E5"
+              ],
+              "claim": {
+                "citations": [
+                  "E5"
+                ],
+                "fact": "profiler_export_trace",
+                "kind": "documentation",
+                "version": "2.7"
+              },
+              "semantic_review": "pending_human_review",
+              "text": "PyTorch 2.7 提供 export_chrome_trace(path)，其中 path 是输出路径。它将采集的 trace 导出为 Chrome JSON。启用 Kineto 时只导出计划中的最后一个周期。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+              "title": "gaps.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+              "title": "kernels.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+            },
+            {
+              "id": "E4",
+              "kind": "experiment",
+              "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+            },
+            {
+              "id": "E5",
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+              "title": "export_chrome_trace(path)[source][source]",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.export_chrome_trace"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40.0,
+          "tool_timeout": 12.0,
+          "total_seconds": 85.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": "2.7",
+        "elapsed_seconds": 2.757696599990595,
+        "langgraph": "1.2.24",
+        "question": "Read the registered profiler Trace for 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and give the kernel event count and sum of kernel durations in microseconds. What does PyTorch 2.7 say export_chrome_trace writes, and what is the export scope when Kineto is enabled? Cite the measurements and the official explanation separately.",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ],
+        "started_utc": "2026-12-02T13:26:06.166129+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 1964,
+          "output": 14
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.29155149999132846,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "kind": "official_docs",
+              "limit": 3,
+              "query": "export_chrome_trace path Kineto profiler trace export",
+              "version": "2.7"
+            },
+            "elapsed_seconds": 0.3020163000037428,
+            "event": "tool",
+            "name": "search_docs",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E5",
+              "E6",
+              "E7"
+            ],
+            "result": {
+              "data": [
+                {
+                  "excerpt": "export_chrome_trace(path)[source][source]\n\nExports the collected trace in Chrome JSON format. If kineto is enabled, only last cycle in schedule is exported.",
+                  "version": "2.7"
+                },
+                {
+                  "excerpt": "export_stacks(path, metric='self_cpu_time_total')[source][source]\n\nSave stack traces to a file",
+                  "version": "2.7"
+                },
+                {
+                  "excerpt": "# Non-default profiler schedule allows user to turn profiler on and off\n# on different iterations of the training loop;\n# trace_handler is called every time a new trace becomes available\ndef trace_handler(prof):\n    print(prof.key_averages().table(\n        sort_by=\"self_cuda_time_total\", row_limit=-1))\n    # prof.export_chrome_trace(\"/tmp/test_trace_\" + str(prof.step_num) + \".json\")\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ],\n\n    # In this example with wait=1, warmup=1, active=2, repeat=1,\n    # profiler will skip the first step/iteration,\n    # start warming up on the second, record\n    # the third and the forth iterations,\n    # after which the trace will become available\n    # and on_trace_ready (when set) is called;\n    # the cycle repeats starting with the next step\n\n    schedule=torch.profiler.schedule(\n        wait=1,\n        warmup=1,\n        active=2,\n        repeat=1),\n    on_trace_ready=trace_handler\n    # on_trace_ready=torch.profiler.tensorboard_trace_handler('./log')\n    # used when outputting for tensorboard\n    ) as p:\n        for iter in range(N):\n            code_",
+                  "version": "2.7"
+                }
+              ],
+              "error": null,
+              "sources": [
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+                  "title": "export_chrome_trace(path)[source][source]",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.export_chrome_trace"
+                },
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:11",
+                  "title": "export_stacks(path, metric='self_cpu_time_total')[source][source]",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.export_stacks"
+                },
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+                  "title": "Parameters",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 8630,
+            "done_reason": "stop",
+            "eval_count": 14,
+            "eval_duration": 447009500,
+            "event": "model",
+            "load_duration": 53377900,
+            "message": {
+              "content": "{\"status\":\"answered\",\"selected\":[\"C1\",\"C2\"]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 1964,
+            "prompt_eval_duration": 1071715400,
+            "total_duration": 1575628500,
+            "wall_seconds": 1.5768811000016285
+          },
+          {
+            "code": "scoped_candidate_selection",
+            "event": "answer_check",
+            "kinds": [
+              "trace_summary",
+              "documentation"
+            ]
+          }
+        ]
+      },
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:11",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21"
+          ]
+        },
+        "duration_ms": 2757.697,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1964,
+        "model_calls": 1,
+        "model_ms": 1576.881,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 14,
+        "tool_calls": 2,
+        "tool_ms": 593.567,
+        "trace_checks": [
+          {
+            "field": "kernel_events",
+            "passed": true
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "case": "trace-wide-short-coverage-shapes",
+      "events": [
+        {
+          "at": 1796217961.720229,
+          "detail": {},
+          "id": 6,
+          "kind": "created"
+        },
+        {
+          "at": 1796217961.8582592,
+          "detail": {},
+          "id": 7,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796217969.334176,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 25,
+          "kind": "started"
+        },
+        {
+          "at": 1796217969.719771,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 26,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217969.719771,
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 1
+          },
+          "id": 27,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217971.0941412,
+          "detail": {
+            "attempt": 2,
+            "error_code": null,
+            "name": "search_docs",
+            "status": "ok"
+          },
+          "id": 28,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217971.0941412,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 2
+          },
+          "id": 29,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217973.046579,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 2
+          },
+          "id": 30,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217973.4906135,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 31,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "Profiler 记录：Kernel 事件数为 750 个。Kernel 持续时间之和为 13515.164 us。Kernel 区间并集为 13515.170 us。首尾 Kernel 时间窗内的空档为 5279.557 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。\n文档事实：PyTorch 2.7 文档指出，采集形状与调用栈会增加开销。record_shapes=True 会暂时持有张量引用，可能影响依赖引用计数的优化或引入额外复制。",
+          "citations": [
+            "E1",
+            "E2",
+            "E4",
+            "E5"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "claim": {
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E4"
+                ],
+                "kind": "trace_summary",
+                "receipt": "T1",
+                "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+              },
+              "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+              "semantic_review": "pending_human_review",
+              "text": "Kernel 事件数为 750 个。Kernel 持续时间之和为 13515.164 us。Kernel 区间并集为 13515.170 us。首尾 Kernel 时间窗内的空档为 5279.557 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+              "trace_metrics": [
+                {
+                  "field": "kernel_events",
+                  "unit": "count",
+                  "value": 750
+                },
+                {
+                  "field": "kernel_duration_sum_us",
+                  "unit": "us",
+                  "value": 13515.164000000002
+                },
+                {
+                  "field": "kernel_union_us",
+                  "unit": "us",
+                  "value": 13515.169921875
+                },
+                {
+                  "field": "gaps_within_kernel_span_us",
+                  "unit": "us",
+                  "value": 5279.556640625
+                }
+              ]
+            },
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E5"
+              ],
+              "claim": {
+                "citations": [
+                  "E5"
+                ],
+                "fact": "profiler_record_shapes_overhead",
+                "kind": "documentation",
+                "version": "2.7"
+              },
+              "semantic_review": "pending_human_review",
+              "text": "PyTorch 2.7 文档指出，采集形状与调用栈会增加开销。record_shapes=True 会暂时持有张量引用，可能影响依赖引用计数的优化或引入额外复制。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "c5f1a2eb12ae7ad7ac66c19cecfb41a588c9ee2b266dcb0b486e72ba68fdcf98",
+              "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+              "title": "gaps.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "e911690c1154a21f29181c602dbe71885f933decf68a3c8ea16d990b3019a4de",
+              "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+              "title": "kernels.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+            },
+            {
+              "id": "E4",
+              "kind": "experiment",
+              "sha256": "d37d87a55ca0c42fbed5a8a8392324562889a4c70640478a2f61ed310c7f154e",
+              "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+            },
+            {
+              "id": "E5",
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40.0,
+          "tool_timeout": 12.0,
+          "total_seconds": 85.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": "2.7",
+        "elapsed_seconds": 3.9967032999993535,
+        "langgraph": "1.2.24",
+        "question": "Read the registered profiler Trace for 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0 and give the union of kernel execution intervals in microseconds and uncovered time inside the kernel span in microseconds. Use the PyTorch 2.7 record_shapes documentation to explain its overhead and effect on tensor references. Keep the explanation separate from attributing this run's observed time. Cite the measurements and the official explanation separately.",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ],
+        "started_utc": "2026-12-02T13:26:09.334176+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 2091,
+          "output": 14
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.2916678000037791,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 5279.556640625,
+                "kernel_duration_sum_us": 13515.164000000002,
+                "kernel_events": 750,
+                "kernel_union_us": 13515.169921875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "c5f1a2eb12ae7ad7ac66c19cecfb41a588c9ee2b266dcb0b486e72ba68fdcf98",
+                  "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "e911690c1154a21f29181c602dbe71885f933decf68a3c8ea16d990b3019a4de",
+                  "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "86d95c418c20125596547ae67d9e039d54811557c11cf330834d0bc098df3b37",
+                  "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d37d87a55ca0c42fbed5a8a8392324562889a4c70640478a2f61ed310c7f154e",
+                  "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "kind": "official_docs",
+              "limit": 3,
+              "query": "record_shapes additional overhead",
+              "version": "2.7"
+            },
+            "elapsed_seconds": 0.29643319999740925,
+            "event": "tool",
+            "name": "search_docs",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E5",
+              "E6",
+              "E7"
+            ],
+            "result": {
+              "data": [
+                {
+                  "excerpt": "to see the results in TensorBoard. For more information, see PyTorch Profiler TensorBoard Plugin\n\nNote\n\nEnabling shape and stack tracing results in additional overhead. When record_shapes=True is specified, profiler will temporarily hold references to the tensors; that may further prevent certain optimizations that depend on the reference count and introduce extra tensor copies.\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))\n\nUsing the profiler’s schedule, on_trace_ready and step functions:",
+                  "version": "2.7"
+                },
+                {
+                  "excerpt": "execution_trace_observer (ExecutionTraceObserver) – A PyTorch Execution Trace Observer object. PyTorch Execution Traces offer a graph based representation of AI/ML workloads and enable replay benchmarks, simulators, and emulators. When this argument is included the observer start() and stop() will be called for the same time window as PyTorch profiler.\n\nacc_events (bool) – Enable the accumulation of FunctionEvents across multiple profiling cycles\n\nNote\n\nThis API is experimental and subject to change in the future.\n\nEnabling shape and stack tracing results in additional overhead. When record_shapes=True is specified, profiler will temporarily hold references to the tensors; that may further prevent certain optimizations that depend on the reference count and introduce extra tensor copies.",
+                  "version": "2.7"
+                },
+                {
+                  "excerpt": "class torch.profiler._KinetoProfile(*, activities=None, record_shapes=False, profile_memory=False, with_stack=False, with_flops=False, with_modules=False, experimental_config=None, execution_trace_observer=None, acc_events=False, custom_trace_id_callback=None)[source][source]\n\nLow-level profiler wrap the autograd profile",
+                  "version": "2.7"
+                }
+              ],
+              "error": null,
+              "sources": [
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+                  "title": "Parameters",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+                },
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5",
+                  "title": "Parameters",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+                },
+                {
+                  "kind": "official_docs",
+                  "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                  "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:3",
+                  "title": "class torch.profiler._KinetoProfile(*, activities=None, record_shapes=False, profile_memory=False, with_stack=False, with_flops=False, with_modules=False, experimental_config=None, execution_trace_observer=None, acc_events=False, custom_tra",
+                  "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 9541,
+            "done_reason": "stop",
+            "eval_count": 14,
+            "eval_duration": 536755000,
+            "event": "model",
+            "load_duration": 52759900,
+            "message": {
+              "content": "{\"status\":\"answered\",\"selected\":[\"C1\",\"C2\"]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2091,
+            "prompt_eval_duration": 1236699800,
+            "total_duration": 1832025900,
+            "wall_seconds": 1.8510090999916429
+          },
+          {
+            "code": "scoped_candidate_selection",
+            "event": "answer_check",
+            "kinds": [
+              "trace_summary",
+              "documentation"
+            ]
+          }
+        ]
+      },
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:3"
+          ]
+        },
+        "duration_ms": 3996.703,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2091,
+        "model_calls": 1,
+        "model_ms": 1851.009,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 14,
+        "tool_calls": 2,
+        "tool_ms": 588.101,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "case": "joint-trace-exact-doc-version-missing",
+      "events": [
+        {
+          "at": 1796217961.9940543,
+          "detail": {},
+          "id": 8,
+          "kind": "created"
+        },
+        {
+          "at": 1796217962.1965623,
+          "detail": {},
+          "id": 11,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796217973.7597165,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 32,
+          "kind": "started"
+        },
+        {
+          "at": 1796217974.1674125,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 33,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217974.1674125,
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 1
+          },
+          "id": 34,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217974.543191,
+          "detail": {
+            "attempt": 2,
+            "error_code": "source_version_missing",
+            "name": "search_docs",
+            "status": "error"
+          },
+          "id": 35,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217974.543191,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 2
+          },
+          "id": 36,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217974.6518579,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 2
+          },
+          "id": 37,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217974.8214996,
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 38,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "未找到指定版本的官方文档，无法完成所请求的联合核验。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "refusal_evidence": {
+            "code": "source_version_missing",
+            "kind": "official_docs",
+            "tool": "search_docs",
+            "trace_index": 1,
+            "version": "2.5"
+          },
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40.0,
+          "tool_timeout": 12.0,
+          "total_seconds": 85.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": "2.5",
+        "elapsed_seconds": 0.8710565000073984,
+        "langgraph": "1.2.24",
+        "question": "Use the registered profiler Trace for 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 to report the kernel event count and explain the export_chrome_trace behavior only from PyTorch 2.5 official documentation. If the exact version is unavailable, report the missing part.",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ],
+        "started_utc": "2026-12-02T13:26:13.759717+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.2887690999923507,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "kind": "official_docs",
+              "limit": 3,
+              "query": "export_chrome_trace path Kineto profiler trace export",
+              "version": "2.5"
+            },
+            "elapsed_seconds": 0.2878079000074649,
+            "event": "tool",
+            "name": "search_docs",
+            "origin": "scoped_experiment",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "source_version_missing",
+                "message": "No matching evidence in the requested version and scope."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "code": "trace_document_refusal",
+            "event": "answer_check"
+          }
+        ]
+      },
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 871.057,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 2,
+        "tool_ms": 576.577
+      }
+    },
+    {
+      "case": "joint-trace-ordinary-eager-no-summary",
+      "events": [
+        {
+          "at": 1796217962.3379598,
+          "detail": {},
+          "id": 12,
+          "kind": "created"
+        },
+        {
+          "at": 1796217962.454496,
+          "detail": {},
+          "id": 13,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796217975.0904853,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 39,
+          "kind": "started"
+        },
+        {
+          "at": 1796217975.4915652,
+          "detail": {
+            "attempt": 1,
+            "error_code": "evidence_unavailable",
+            "name": "summarize_trace",
+            "status": "error"
+          },
+          "id": 40,
+          "kind": "tool"
+        },
+        {
+          "at": 1796217975.4915652,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 41,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217975.5985103,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 42,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796217975.7662332,
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 43,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "所指定的运行缺少已登记的 Profiler 摘要，无法完成所请求的联合核验。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "refusal_evidence": {
+            "code": "evidence_unavailable",
+            "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0",
+            "tool": "summarize_trace",
+            "trace_index": 0
+          },
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40.0,
+          "tool_timeout": 12.0,
+          "total_seconds": 85.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": "2.7",
+        "elapsed_seconds": 0.49865049999789335,
+        "langgraph": "1.2.24",
+        "question": "Use the registered profiler Trace for 3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0 to give the kernel event count. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Provide a complete answer only if both pieces are available.",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ],
+        "started_utc": "2026-12-02T13:26:15.090485+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+            },
+            "elapsed_seconds": 0.29036489999271,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "evidence_unavailable",
+                "message": "No registered trace summary"
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "code": "trace_document_refusal",
+            "event": "answer_check"
+          }
+        ]
+      },
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 498.65,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 290.365
+      }
+    }
+  ]
+}
