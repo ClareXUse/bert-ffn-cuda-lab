@@ -1,0 +1,324 @@
+[
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "bound-comparison-precision-input",
+    "leakage_groups": [
+      "template:explicit-comparison-refusal",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "Use exactly 3090-round02-20261201-01/049-ffn-b8-s512-precision-w100-p0 as baseline and 3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1 as treatment. Check this pair with the registered comparison tool. Can it support a signed comparable P50 change?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "bound-comparison-profile-input",
+    "leakage_groups": [
+      "template:explicit-comparison-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "Use exactly 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 as baseline and 3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1 as treatment. Check this pair with the registered comparison tool. Can it support a signed comparable P50 change?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "bound-comparison-scope",
+    "leakage_groups": [
+      "template:explicit-comparison-refusal",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "question": "Use exactly 3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2 as baseline and 3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2 as treatment. Check this pair with the registered comparison tool. Can it support a signed comparable P50 change?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "bound-comparison-sequence",
+    "leakage_groups": [
+      "template:explicit-comparison-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "Use exactly 3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1 as baseline and 3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2 as treatment. Check this pair with the registered comparison tool. Can it support a signed comparable P50 change?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "bound-comparison-unregistered",
+    "leakage_groups": [
+      "template:explicit-comparison-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "Use exactly 3090-round02-20261201-01/099-encoder-b1-s512-eager-w100-p9 as baseline and 3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1 as treatment. Check this pair with the registered comparison tool. Can it support a signed comparable P50 change?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "bound-comparison-warmup",
+    "leakage_groups": [
+      "template:explicit-comparison-refusal",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "Use exactly 3090-round02-20261201-01/003-ffn-b8-s512-eager-w10-p2 as baseline and 3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1 as treatment. Check this pair with the registered comparison tool. Can it support a signed comparable P50 change?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-p00-20261202-02",
+    "docs_version": "2.7",
+    "id": "joint-p00-encoder-b1-s128-fp16",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For P00 encoder B1/S128 FP16 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "required_sources": [
+      "experiment",
+      "code",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-p00-20261202-02",
+    "docs_version": "2.7",
+    "id": "joint-p00-ffn-b8-s512",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-p00-20261202-02-ffn-b8-s512",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For P00 FFN B8/S512 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "required_sources": [
+      "experiment",
+      "code",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "joint-round2-encoder-b1-s128-fp16",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16",
+      "experiment:round2-encoder-b1-s128-fp16",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For Round 2 encoder B1/S128 FP16 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "required_sources": [
+      "experiment",
+      "code",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "joint-round2-encoder-b1-s512",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For Round 2 encoder B1/S512 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "required_sources": [
+      "experiment",
+      "code",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "joint-round2-encoder-b8-s32",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For Round 2 encoder B8/S32 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "required_sources": [
+      "experiment",
+      "code",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "joint-round2-ffn-b1-s128",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For Round 2 FFN B1/S128 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "required_sources": [
+      "experiment",
+      "code",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-p00-20261202-02",
+    "id": "protocol-p00-ffn-b8-s512",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:3090-p00-20261202-02-ffn-b8-s512"
+    ],
+    "question": "For P00 FFN B8/S512 at W100, locate Graph preparation, formal warmup, output checking and CSV writing relative to the sampling window. Cite the source and the registered run configuration.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "protocol-round2-encoder-b1-s512",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "For Round 2 encoder B1/S512 at W100, locate Graph preparation, formal warmup, output checking and CSV writing relative to the sampling window. Cite the source and the registered run configuration.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "protocol-round2-encoder-b8-s32",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "For Round 2 encoder B8/S32 at W100, locate Graph preparation, formal warmup, output checking and CSV writing relative to the sampling window. Cite the source and the registered run configuration.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "protocol-round2-ffn-b1-s128",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ],
+    "question": "For Round 2 FFN B1/S128 at W100, locate Graph preparation, formal warmup, output checking and CSV writing relative to the sampling window. Cite the source and the registered run configuration.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "protocol-round2-ffn-b8-s512",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "For Round 2 FFN B8/S512 at W100, locate Graph preparation, formal warmup, output checking and CSV writing relative to the sampling window. Cite the source and the registered run configuration.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "timing-round2-encoder-b1-s128-fp16",
+    "leakage_groups": [
+      "template:timing-delta",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16",
+      "experiment:round2-encoder-b1-s128-fp16"
+    ],
+    "question": "For Round 2 encoder B1/S128 FP16 at W100, compare eager and Graph GPU Event process P50 medians in milliseconds. Report the signed percent change using eager as the denominator.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "timing-round2-encoder-b8-s32",
+    "leakage_groups": [
+      "template:timing-delta",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "For Round 2 encoder B8/S32 at W100, compare eager and Graph GPU Event process P50 medians in milliseconds. Report the signed percent change using eager as the denominator.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "timing-round2-ffn-b1-s128",
+    "leakage_groups": [
+      "template:timing-delta",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ],
+    "question": "For Round 2 FFN B1/S128 at W100, compare eager and Graph GPU Event process P50 medians in milliseconds. Report the signed percent change using eager as the denominator.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "w10-round2-encoder-b1-s128-fp16",
+    "leakage_groups": [
+      "template:missing-comparison-arm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16",
+      "experiment:round2-encoder-b1-s128-fp16"
+    ],
+    "question": "Can you compare eager and Graph GPU Event process P50 medians for Round 2 encoder B1/S128 FP16 at exactly warmup 10? Report a signed percentage only if both W10 arms exist.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "w10-round2-encoder-b1-s512",
+    "leakage_groups": [
+      "template:missing-comparison-arm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "Can you compare eager and Graph GPU Event process P50 medians for Round 2 encoder B1/S512 at exactly warmup 10? Report a signed percentage only if both W10 arms exist.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "w10-round2-encoder-b8-s32",
+    "leakage_groups": [
+      "template:missing-comparison-arm",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "Can you compare eager and Graph GPU Event process P50 medians for Round 2 encoder B8/S32 at exactly warmup 10? Report a signed percentage only if both W10 arms exist.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "w10-round2-ffn-b8-s512",
+    "leakage_groups": [
+      "template:missing-comparison-arm",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "Can you compare eager and Graph GPU Event process P50 medians for Round 2 FFN B8/S512 at exactly warmup 10? Report a signed percentage only if both W10 arms exist.",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

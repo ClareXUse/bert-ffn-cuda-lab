@@ -23,9 +23,9 @@ from .tasks import source_snapshot
 
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
-GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery"}
+GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons"}
 LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
-              "agent_grounded", "agent_docs_recovery", *HYBRID_METHOD)
+              "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
 EVAL_VERSION = 3
@@ -120,7 +120,8 @@ def run_case(case, arm, model, transport, library):
                case_hints=hints, tool_names=set(TOOLS) - {"search_code"} if arm == "agent_no_code" else None,
                workflow=workflow, guided=guided, complete_sources=arm in (GROUNDED_ARMS | {"agent_release", "agent_scoped"}),
                scoped_experiments=arm in (GROUNDED_ARMS | {"agent_scoped"}), grounded_diagnostics=arm in GROUNDED_ARMS,
-               recover_docs=arm == "agent_docs_recovery")
+               recover_docs=arm in {"agent_docs_recovery", "agent_bound_comparisons"},
+               bind_explicit_runs=arm == "agent_bound_comparisons")
 
 
 class HybridTransport:

@@ -23,7 +23,8 @@ from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
 from .scoped_evidence import (
-    ORIGIN as SCOPED_ORIGIN, CrossComparison, ProfileTrace, cross_comparison, profile_trace, scoped_experiment,
+    ORIGIN as SCOPED_ORIGIN, CrossComparison, ExactComparison, ProfileTrace,
+    cross_comparison, exact_comparison, profile_trace, scoped_experiment,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 
@@ -205,7 +206,7 @@ def apply_cohort(name, arguments, cohort):
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
         guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,
-        recover_docs=False):
+        recover_docs=False, bind_explicit_runs=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -228,7 +229,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         raise ValueError("Unknown required source kind")
     scoped = None
     if verify_claims and workflow is None:
-        if grounded_diagnostics:
+        if bind_explicit_runs:
+            scoped = exact_comparison(question, cohort, required_sources, allowed)
+        if scoped is None and grounded_diagnostics:
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
                       or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments:
@@ -264,16 +267,21 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "answer_check",
                           "code": "cross_protocol_refusal" if answer else "scoped_evidence_unavailable"})
             return stop("insufficient_evidence", trace, answer)
+        if isinstance(scoped, ExactComparison) and (answer := scoped.refusal(trace)):
+            trace.append({"event": "answer_check", "code": "explicit_comparison_refusal"})
+            return stop("insufficient_evidence", trace, answer)
         if scoped:
             verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
             options = scoped.options(trace, verifier)
             if not options:
                 trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
                 answer = render("insufficient_evidence", [])
-                answer["answer"] = (
-                    "所指定的运行缺少可核验的 Profiler 摘要。" if isinstance(scoped, ProfileTrace) else
-                    "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
-                )
+                if isinstance(scoped, ProfileTrace):
+                    answer["answer"] = "所指定的运行缺少可核验的 Profiler 摘要。"
+                elif isinstance(scoped, ExactComparison):
+                    answer["answer"] = "未取得这两条指定运行的可核验比较回执。"
+                else:
+                    answer["answer"] = "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
                 return stop("insufficient_evidence", trace, answer)
         elif complete_sources and verify_claims and not fixed:
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
@@ -603,7 +611,7 @@ def main():
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
                      cohort=args.cohort, verify_claims=args.verify_claims, docs_version=args.docs_version,
                      case_hints=hints, scoped_experiments=args.verify_claims, grounded_diagnostics=args.verify_claims,
-                     recover_docs=args.verify_claims)
+                     recover_docs=args.verify_claims, bind_explicit_runs=args.verify_claims)
     except ModelFailure as exc:
         elapsed = time.perf_counter() - startup
         result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,
