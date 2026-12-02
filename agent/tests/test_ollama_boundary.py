@@ -20,6 +20,13 @@ class NoTools:
 
 
 class OllamaBoundaryTests(unittest.TestCase):
+    def test_reachable_service_distinguishes_missing_model_from_connection_failure(self):
+        with patch.object(Ollama, "request", side_effect=[{"version": "0.23.0"}, {"models": []}]) as request:
+            with self.assertRaises(ModelFailure) as missing:
+                Ollama().describe()
+        self.assertEqual(missing.exception.code, "model_not_installed")
+        self.assertEqual([item.args[0] for item in request.call_args_list], ["/api/version", "/api/tags"])
+
     def test_model_admission_shares_one_deadline_across_metadata_requests(self):
         clock, seen = [0.0], []
 

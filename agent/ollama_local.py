@@ -125,7 +125,7 @@ class Ollama:
         shape(isinstance(version, str), "Invalid Ollama service version")
         entry = next((row for row in model_names(read("/api/tags")) if row["name"] == self.model), None)
         if entry is None:
-            raise ModelFailure("model_unavailable", "Configured Ollama model is absent from the local registry")
+            raise ModelFailure("model_not_installed", "Configured Ollama model is absent from the local registry")
         digest = entry.get("digest")
         details = entry.get("details")
         shape(isinstance(digest, str) and isinstance(details, dict) and
