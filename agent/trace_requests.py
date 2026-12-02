@@ -4,35 +4,36 @@ from dataclasses import dataclass
 import re
 
 from .claim_verification import ClaimError, TRACE_ARTIFACTS, render, trace_measurements
-from .scoped_evidence import ProfileTrace, profile_trace
+from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
 
 
 MEASUREMENTS = {
     "sm_occupancy": (r"\bsm occupancy\b|\b(?:achieved|warp) occupancy\b|SM\s*占用率", "SM 占用率"),
     "end_to_end_latency": (
         r"\b(?:end[- ]to[- ]end|e2e|wall[- ]clock)(?: [a-z0-9-]+){0,4} (?:latency|time)\b"
-        r"|\bp(?:90|95|99) (?:(?:inference|request) )?latency\b|端到端[^，。；！？]{0,10}(?:延迟|时延|耗时)",
+        r"|\bp(?:90|95|99) (?:(?:inference|request) )?latency\b"
+        r"|端到端\s*(?:推理|请求)?\s*(?:P(?:90|95|99)\s*)?(?:延迟|时延|耗时)",
         "端到端延迟"),
     "gpu_utilization": (r"\bgpu utili[sz]ation\b|GPU\s*利用率", "GPU 利用率"),
     "gpu_power": (r"\b(?:gpu )?(?:power draw|power consumption|power in watts)\b|\bwatts\b|(?:GPU\s*)?(?:平均|峰值)?功耗",
                   "GPU 功耗"),
-    "memory_bandwidth": (r"\b(?:gpu |device |dram |hbm )?memory bandwidth\b|\b(?:hbm|dram) bandwidth\b|显存带宽",
+    "memory_bandwidth": (r"\b(?:gpu |device |dram |hbm )?memory bandwidth\b|\b(?:hbm|dram) (?:bandwidth|throughput)\b|显存带宽",
                          "显存带宽"),
     "process_attribution": (r"\b(?:background|other) (?:gpu )?process(?:es)?\b|后台\s*(?:GPU\s*)?进程",
                             "导致空档的后台进程"),
-    "peak_gpu_memory": (r"\b(?:peak|maximum) (?:gpu |device |cuda )?memory\b|(?:峰值|最大)显存|显存峰值",
+    "peak_gpu_memory": (r"\b(?:peak|maximum) (?:gpu |device |cuda )?memory\b|(?:(?:峰值|最大)显存|显存峰值)(?:用量)?",
                         "峰值显存用量"),
     "host_launch_overhead": (r"\b(?:host[- ]side )?(?:kernel |cuda )?launch overhead\b|主机侧[^，。；！？]{0,10}启动开销",
                              "主机侧 kernel 启动开销"),
 }
-PATTERNS = {key: re.compile(pattern, re.IGNORECASE) for key, (pattern, _) in MEASUREMENTS.items()}
+PATTERNS = {key: re.compile(pattern, re.IGNORECASE | re.ASCII) for key, (pattern, _) in MEASUREMENTS.items()}
 REQUEST = re.compile(
     r"\b(?:report|give|provide|quantify|calculate|measure|estimate|list|identify|name|tell me|"
-    r"what (?:is|was|were)|how (?:much|many))\b|(?:给出|报告|量化|测出|估算|列出|识别|找出|读取|告诉我)",
+    r"what (?:is|was|were)|what['’]s|how (?:much|many))\b|(?:给出|报告|量化|测出|估算|列出|识别|找出|读取|告诉我)",
     re.IGNORECASE,
 )
 EXCLUSION = re.compile(
-    r"\b(?:no|not|don't|never|without|except|excluding|rather than|instead of)\b|"
+    r"\b(?:no|not|don['’]t|never|without|except|exclude|excluding|rather than|instead of)\b|"
     r"(?:不要|不必|无需|不用|不计|排除|而非|而不是)",
     re.IGNORECASE,
 )
@@ -41,8 +42,19 @@ LIMIT = re.compile(
     r"|^\s*(?:能否|是否|这些(?:数据|指标|区间)|该摘要能|该\s*Trace\s*能)",
     re.IGNORECASE,
 )
-CLAUSE = re.compile(r"[;!?。；！？\n]+|\.(?!\d)")
+CLAUSE = re.compile(r"([;!?。；！？\n]+|\.(?!\d))")
 TAIL = re.compile(r"^\s*(?:值)?(?:是多少|有多少|是什么|为多少)")
+METHOD = re.compile(r"(?:\bhow to|如何|怎样)\s*$", re.IGNORECASE)
+DEFINITION = re.compile(r"\b(?:definition|meaning) of\b|定义|含义", re.IGNORECASE)
+DEFINITION_TAIL = re.compile(r"^\s*(?:mean(?:s)?\b|is defined\b|的(?:定义|含义))", re.IGNORECASE)
+SHORTHAND_SCOPE = re.compile(
+    rf"(?:(?:for|in|from)\s+|针对\s*)?(?:the\s+)?(?:(?:saved|registered|profiler)\s+)?"
+    rf"(?:trace|run|跟踪)\s*`?{RUN_ID.pattern}`?(?:\s*的)?",
+    re.IGNORECASE | re.ASCII,
+)
+_METRIC = "(?:" + "|".join(pattern for pattern, _ in MEASUREMENTS.values()) + ")"
+_METRIC_SEPARATOR = r"\s*(?:[,，、/]|\band\b|\bor\b|和|与|及)(?:\s*\b(?:and|or)\b)?\s*"
+SHORTHAND = re.compile(rf"{_METRIC}(?:{_METRIC_SEPARATOR}{_METRIC})*", re.IGNORECASE | re.ASCII)
 TRACE_REFUSAL_CODE = "requested_trace_measurement_unavailable"
 
 
@@ -87,18 +99,27 @@ def checked_trace_refusal(result, run_id, missing_metrics, *, original_trace_sha
 def requested_measurements(question):
     """Recognize explicit quantitative requests and leave explanatory caveats alone."""
     fields = set()
-    for clause in CLAUSE.split(question):
+    pieces = CLAUSE.split(question)
+    for clause, punctuation in zip(pieces[::2], [*pieces[1::2], ""]):
         if LIMIT.search(clause):
             continue
+        if ("?" in punctuation or "？" in punctuation) and len(RUN_ID.findall(clause.casefold())) <= 1:
+            shorthand = SHORTHAND_SCOPE.sub("", clause).strip(" \t:：,，")
+            if SHORTHAND.fullmatch(shorthand):
+                fields.update(field for field, pattern in PATTERNS.items() if pattern.search(shorthand))
+                continue
         for field, pattern in PATTERNS.items():
             for match in pattern.finditer(clause):
                 prefix = clause[:match.start()]
+                suffix = clause[match.end():]
                 cues = list(REQUEST.finditer(prefix))
-                if not cues and not TAIL.search(clause[match.end():]):
+                if DEFINITION_TAIL.search(suffix) or (not cues and not TAIL.search(suffix)):
                     continue
                 phrase = prefix
                 if cues:
                     cue = cues[-1]
+                    if METHOD.search(prefix[:cue.start()]) or DEFINITION.search(prefix[cue.end():]):
+                        continue
                     before = re.split(r"[,，]", prefix[:cue.start()])[-1].rstrip()
                     phrase = before[-16:] + prefix[cue.end():]
                 if not EXCLUSION.search(phrase):

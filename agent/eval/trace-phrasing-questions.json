@@ -1,0 +1,62 @@
+[
+  {
+    "id": "trace-phrasing-contraction",
+    "question": "What’s the measured SM occupancy for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0?",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-sm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ]
+  },
+  {
+    "id": "trace-phrasing-dram",
+    "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0: DRAM throughput?",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-bandwidth",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ]
+  },
+  {
+    "id": "trace-phrasing-exclude",
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report kernel events, not SM occupancy.",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-count",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ]
+  },
+  {
+    "id": "trace-phrasing-short-mixed",
+    "question": "Trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0：端到端 P95 延迟和峰值显存用量？",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-p95",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ]
+  },
+  {
+    "id": "trace-phrasing-short-zh",
+    "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，SM 占用率？",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-sm",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ]
+  }
+]

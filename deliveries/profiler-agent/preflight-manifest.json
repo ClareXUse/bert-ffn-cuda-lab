@@ -1,17 +1,17 @@
 {
   "evaluation_config": {
-    "path": "agent/p44-evidence/evaluation-config.json",
-    "sha256": "8ac900d845a49cc78d6b5e97628c88a6b41ae10ba1e3b9edddfb25ed57f7b487"
+    "path": "agent/p45-evidence/evaluation-config.json",
+    "sha256": "c28bf8bc6767094d6f419bb229212d43daa4697569843d1e1841e4ee5aa8a95e"
   },
   "rubric": {
     "path": "agent/eval/RUBRIC.md",
     "sha256": "2cf9deb936dd5ef29d3e061258e045d94667a785e06f723756b24a07d8db3ac5"
   },
   "development_bundle": {
-    "count": 93,
+    "count": 98,
     "group_count": 57,
-    "questions_sha256": "544b4e1431c190c014aaa6349bee7441f02b7574efd4ed467f3d61e9663ba359",
-    "labels_sha256": "202fe31517a770f07d44e09fb0ccec0b454438e3f7caa095ef82c7c1fb1d1901"
+    "questions_sha256": "78a0b7f445d193c75e1c5d82a4168bf2967b1836ff3d13e656ce9a910e0ada7c",
+    "labels_sha256": "58340aba0ce52e931564aaeff4c3cf4de21e968ddf102c238e56f051b4eccff1"
   },
   "development_members": [
     [
@@ -57,6 +57,10 @@
     [
       "agent/eval/wall-timing-questions.json",
       "agent/eval/wall-timing-labels.json"
+    ],
+    [
+      "agent/eval/trace-phrasing-questions.json",
+      "agent/eval/trace-phrasing-labels.json"
     ]
   ]
 }
