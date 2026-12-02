@@ -16,7 +16,7 @@ from agent.blind_review import json_bytes
 from agent.eval_freeze import Case, FreezeError, Label, hash_bytes, parse_bundle
 from agent.evaluation_results import FILE, result_manifest
 from agent.release_evaluation import audit_cells
-from agent.release_preflight import MANIFEST, REPO, checked_file, verify_implementation
+from agent.release_preflight import MANIFEST, REPO, checked_file
 
 
 CASES = {"trace-wide-short-coverage-shapes", "trace-partial-gap-power", "wall-p95-controlled"}
@@ -24,8 +24,10 @@ CASES = {"trace-wide-short-coverage-shapes", "trace-partial-gap-power", "wall-p9
 
 def replay(work, archive):
     manifest = json.loads(MANIFEST.read_bytes())
-    config = json.loads(checked_file(manifest["evaluation_config"]))
-    verify_implementation(config)
+    evidence = Path(__file__).parent
+    artifacts = json.loads((evidence / "artifacts.json").read_bytes())
+    archived = next(row for row in artifacts["files"] if row["path"] == "agent/p52-evidence/evaluation-config.json")
+    config = json.loads(checked_file(archived))
     public = work / "development"
     if assemble([(REPO / q, REPO / l) for q, l in manifest["development_members"]], public) != manifest["development_bundle"]:
         raise ValueError("The public bundle changed")

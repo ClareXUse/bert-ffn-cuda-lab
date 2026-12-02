@@ -26,6 +26,7 @@ from .tasks import source_snapshot
 from .trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
 
 BASE_ARMS = ("rag", "workflow", "agent")
+HOLDOUT_ARMS = ("rag", "workflow_registered_candidates", "agent_trace_documents")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
 GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"}
 REGISTERED_ARMS = ("workflow_registered", "workflow_registered_schema", "workflow_registered_candidates")
@@ -33,7 +34,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 19
+EVAL_VERSION = 20
 
 
 def dump(path, value):
@@ -381,9 +382,12 @@ def main():
     parser.add_argument("--vector-db", type=Path)
     parser.add_argument("--replay-receipts", type=Path, help="Sealed public development run for fixed tool replay")
     parser.add_argument("--retrieval-models", type=Path)
-    parser.add_argument("--arms", choices=LOCAL_ARMS, nargs="+", default=list(BASE_ARMS))
+    parser.add_argument("--arms", choices=LOCAL_ARMS, nargs="+",
+                        help="Select comparison arms. Defaults depend on the evaluation split.")
     parser.add_argument("--split", choices=("development", "holdout"), default="development")
     args = parser.parse_args()
+    if args.arms is None:
+        args.arms = list(HOLDOUT_ARMS if args.split == "holdout" else BASE_ARMS)
     if args.write_config is None and not (args.questions and args.labels and args.output):
         parser.error("--questions, --labels and --output are required when running an evaluation")
     if args.replay_receipts and args.write_config:
