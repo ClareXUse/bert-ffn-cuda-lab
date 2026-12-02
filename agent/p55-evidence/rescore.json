@@ -1,0 +1,248 @@
+{
+  "current": {
+    "arms": {
+      "agent_trace_documents": {
+        "deterministic_gate": {
+          "passed": 2,
+          "total": 2
+        },
+        "expected_refusal": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "workflow_registered_candidates": {
+        "deterministic_gate": {
+          "passed": 2,
+          "total": 2
+        },
+        "expected_refusal": {
+          "passed": 2,
+          "total": 2
+        }
+      }
+    },
+    "cases": 2,
+    "verified_cells": 4
+  },
+  "development_cells_replayed": 100,
+  "human_ratings": 0,
+  "independent_cases": 0,
+  "new_model_generations": 0,
+  "original_passes_withdrawn_by_terminal": {
+    "invalid_final_response": 2
+  },
+  "runs": {
+    "p52-evidence/public-comparison": {
+      "arms": {
+        "agent_trace_documents": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 3,
+              "total": 3
+            },
+            "strict": {
+              "passed": 3,
+              "total": 3
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 0,
+              "total": 0
+            },
+            "strict": {
+              "passed": 0,
+              "total": 0
+            }
+          }
+        },
+        "rag": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 0,
+              "total": 3
+            },
+            "strict": {
+              "passed": 0,
+              "total": 3
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 0,
+              "total": 0
+            },
+            "strict": {
+              "passed": 0,
+              "total": 0
+            }
+          }
+        },
+        "workflow_registered": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 1,
+              "total": 3
+            },
+            "strict": {
+              "passed": 1,
+              "total": 3
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 0,
+              "total": 0
+            },
+            "strict": {
+              "passed": 0,
+              "total": 0
+            }
+          }
+        }
+      },
+      "cells": 9,
+      "withdrawn_passes": []
+    },
+    "p53-evidence/p52-same-receipts": {
+      "arms": {
+        "workflow_registered_candidates": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 3,
+              "total": 3
+            },
+            "strict": {
+              "passed": 3,
+              "total": 3
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 0,
+              "total": 0
+            },
+            "strict": {
+              "passed": 0,
+              "total": 0
+            }
+          }
+        }
+      },
+      "cells": 3,
+      "withdrawn_passes": []
+    },
+    "p53-evidence/public-extension": {
+      "arms": {
+        "workflow_registered": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 32,
+              "total": 40
+            },
+            "strict": {
+              "passed": 31,
+              "total": 40
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 16,
+              "total": 16
+            },
+            "strict": {
+              "passed": 15,
+              "total": 16
+            }
+          }
+        },
+        "workflow_registered_candidates": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 40,
+              "total": 40
+            },
+            "strict": {
+              "passed": 39,
+              "total": 40
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 16,
+              "total": 16
+            },
+            "strict": {
+              "passed": 15,
+              "total": 16
+            }
+          }
+        }
+      },
+      "cells": 80,
+      "withdrawn_passes": [
+        {
+          "arm": "workflow_registered",
+          "case": "timing-p99-unsupported",
+          "terminal": "invalid_final_response"
+        },
+        {
+          "arm": "workflow_registered_candidates",
+          "case": "timing-p99-unsupported",
+          "terminal": "invalid_final_response"
+        }
+      ]
+    },
+    "p54-evidence/development": {
+      "arms": {
+        "agent_trace_documents": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 4,
+              "total": 4
+            },
+            "strict": {
+              "passed": 4,
+              "total": 4
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 2,
+              "total": 2
+            },
+            "strict": {
+              "passed": 2,
+              "total": 2
+            }
+          }
+        },
+        "workflow_registered_candidates": {
+          "deterministic_gate": {
+            "previous": {
+              "passed": 4,
+              "total": 4
+            },
+            "strict": {
+              "passed": 4,
+              "total": 4
+            }
+          },
+          "expected_refusal": {
+            "previous": {
+              "passed": 2,
+              "total": 2
+            },
+            "strict": {
+              "passed": 2,
+              "total": 2
+            }
+          }
+        }
+      },
+      "cells": 8,
+      "withdrawn_passes": []
+    }
+  }
+}
