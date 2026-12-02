@@ -1,0 +1,1017 @@
+{
+  "executed_utc": "2026-12-02T10:48:06.133895+00:00",
+  "method": "HTTP loopback document tool",
+  "fixture": {
+    "query": "cudaGraphLaunch Why CUDA Graphs CPU overhead",
+    "version": "2.7",
+    "kind": "official_docs",
+    "limit": 2
+  },
+  "sources_checked": [
+    "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+    "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+  ],
+  "aggregate": {
+    "1": {
+      "accepted": {
+        "count": 5,
+        "p50_ms": 286.008,
+        "p95_nearest_rank_ms": 292.28
+      },
+      "busy": {
+        "count": 0
+      },
+      "max_health_ms": 2.966
+    },
+    "4": {
+      "accepted": {
+        "count": 20,
+        "p50_ms": 322.049,
+        "p95_nearest_rank_ms": 1553.746
+      },
+      "busy": {
+        "count": 0
+      },
+      "max_health_ms": 3.697
+    },
+    "16": {
+      "accepted": {
+        "count": 20,
+        "p50_ms": 324.24,
+        "p95_nearest_rank_ms": 332.411
+      },
+      "busy": {
+        "count": 60,
+        "p50_ms": 19.967,
+        "p95_nearest_rank_ms": 31.905
+      },
+      "max_health_ms": 15.298
+    }
+  },
+  "warmup": {
+    "status": 200,
+    "latency_ms": 290.914,
+    "error": null,
+    "sources": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+    ]
+  },
+  "recovery": {
+    "status": 200,
+    "latency_ms": 281.965,
+    "error": null,
+    "sources": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+    ]
+  },
+  "waves": [
+    {
+      "concurrency": 1,
+      "trial": 1,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 282.662,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 2.966,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 1,
+      "trial": 2,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 288.667,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 1.277,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 1,
+      "trial": 3,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 292.28,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 1.567,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 1,
+      "trial": 4,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 280.934,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 1.27,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 1,
+      "trial": 5,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 286.008,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 1.182,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 4,
+      "trial": 1,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 326.24,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 330.503,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 330.269,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 320.535,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 3.697,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 4,
+      "trial": 2,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 309.691,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 309.344,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 309.61,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 234.675,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 1.918,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 4,
+      "trial": 3,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 1553.746,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 1459.177,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 1553.27,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 1560.999,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 2.042,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 4,
+      "trial": 4,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 323.125,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 322.613,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 322.655,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 321.486,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 1.892,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 4,
+      "trial": 5,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 235.533,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 310.599,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 310.741,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 310.482,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 2.012,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 16,
+      "trial": 1,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 321.087,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 327.087,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.132,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 10.952,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 332.55,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 27.416,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.9,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 332.411,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 22.046,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.036,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 19.425,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.252,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 18.958,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 19.24,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.714,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.857,
+          "error": "tool_busy",
+          "sources": []
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 15.298,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 16,
+      "trial": 2,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 321.087,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 323.788,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.488,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 14.769,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 244.135,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 34.139,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 16.198,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 322.051,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 18.011,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.34,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.271,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 16.126,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 12.406,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 15.02,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 18.064,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 31.728,
+          "error": "tool_busy",
+          "sources": []
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 12.514,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 16,
+      "trial": 3,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 331.298,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 331.115,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.536,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 14.263,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 331.219,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 19.898,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 17.396,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 330.219,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.71,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 37.877,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 37.476,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 15.52,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 13.154,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 17.11,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.454,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 19.585,
+          "error": "tool_busy",
+          "sources": []
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 13.074,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 16,
+      "trial": 4,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 321.041,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 325.379,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 24.629,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.393,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 326.595,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 17.956,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 13.968,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 324.691,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 23.54,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 23.472,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 22.929,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 16.674,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 10.846,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 14.584,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 18.517,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.144,
+          "error": "tool_busy",
+          "sources": []
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 12.215,
+        "error": null,
+        "sources": []
+      }
+    },
+    {
+      "concurrency": 16,
+      "trial": 5,
+      "requests": [
+        {
+          "status": 200,
+          "latency_ms": 317.864,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 200,
+          "latency_ms": 317.783,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 24.275,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 17.16,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 245.522,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 19.619,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 16.849,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 200,
+          "latency_ms": 316.557,
+          "error": null,
+          "sources": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        {
+          "status": 503,
+          "latency_ms": 22.023,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 21.423,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 31.905,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 17.782,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 14.729,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 16.443,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 30.745,
+          "error": "tool_busy",
+          "sources": []
+        },
+        {
+          "status": 503,
+          "latency_ms": 20.476,
+          "error": "tool_busy",
+          "sources": []
+        }
+      ],
+      "health": {
+        "status": 200,
+        "latency_ms": 11.599,
+        "error": null,
+        "sources": []
+      }
+    }
+  ],
+  "violations": []
+}

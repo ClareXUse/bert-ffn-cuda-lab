@@ -86,6 +86,7 @@ def proof_parts(comparison, verifier):
     cohort = comparison["result"]["data"]["condition"]["cohort"]
     wanted_ids = {eager_id, graph_id}
     code, configs, graph_docs = {}, {}, []
+    complete_warmup = False
     proof_ids = {item["id"] for item in official_facts()["cuda_graph_launch"]["proofs"]}
     for label, ref in verifier.evidence.items():
         if ref["kind"] == "official_docs" and ref["source_id"] in proof_ids:
@@ -98,7 +99,11 @@ def proof_parts(comparison, verifier):
             excerpt = event["result"]["data"][index]["excerpt"]
             if cohort == LEGACY and ref["title"] == "scripts/round2_probe.py:run":
                 for signal in legacy_signals(excerpt):
-                    code[signal] = label
+                    shows_common_warmup = (signal == "extra_replay_warmup"
+                                           and "for _ in range(a.warmup):fn()" in excerpt)
+                    if signal not in code or (shows_common_warmup and not complete_warmup):
+                        code[signal] = label
+                    complete_warmup |= shows_common_warmup
             if (cohort == CONTROLLED and ref["title"] == "scripts/timing_protocol.py:measure" and all(
                 signal in excerpt for signal in ("formal_warmup", "sampling", "post_measurement_check", "write_csv")
             )):
