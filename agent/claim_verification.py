@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidence import has_synchronized_wall
+from .evidence import LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, has_synchronized_wall
 
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
@@ -449,13 +449,20 @@ class VerifyClaims:
         require({ref["source_id"] for ref in refs.values()} == expected
                 and set(refs) <= set(receipt["reference_ids"]) and all(ref["kind"] == "experiment" for ref in refs.values()),
                 "trace_citation_mismatch", "Cite the registered gaps, kernels and metadata from this trace receipt")
-        metrics, trace_hash = trace_measurements(receipt["result"]["data"])
+        data = receipt["result"]["data"]
+        metrics, trace_hash = trace_measurements(data)
         if self.trace_projection:
             run_id, fields = self.trace_projection
             require(claim.run_id == run_id, "trace_projection_run_mismatch", "Use the exact run requested for these trace metrics")
             metrics = [row for row in metrics if row["field"] in fields]
-        return {"text": trace_summary_text(metrics), "citations": list(refs), "trace_metrics": metrics,
-                "original_trace_sha256": trace_hash}
+        verified = {"text": trace_summary_text(metrics), "citations": list(refs), "trace_metrics": metrics,
+                    "original_trace_sha256": trace_hash}
+        if claim.run_id.startswith(LAPTOP_COHORT + "/"):
+            study = {"device": LAPTOP_DEVICE, "protocol": LAPTOP_PROTOCOL, "protocol_limit": LAPTOP_LIMIT}
+            require(data.get("study_context") == study, "trace_identity_missing",
+                    "The diagnostic trace needs the pinned device and study limits")
+            verified["study_context"] = study
+        return verified
 
     def documentation(self, claim, refs):
         fact = official_facts().get(claim.fact)
@@ -576,6 +583,9 @@ def render(status, claims):
               "documentation": "文档事实", "protocol": "协议事实",
               "hypothesis": "假设", "next_experiment": "建议实验"}
     text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)
+    if any(row.get("study_context", {}).get("protocol") == LAPTOP_PROTOCOL
+           or row.get("comparison_condition", {}).get("protocol") == LAPTOP_PROTOCOL for row in claims):
+        text += "\nRTX 4070 Laptop 诊断记录存在背景负载和进程间波动。这些数值只描述这批观测，不能据此认定优化收益或波动原因。"
     if not text:
         text = "本次证据不足，无法给出可核对的结论。"
     return {"status": status, "answer": text, "claims": claims,

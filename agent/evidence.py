@@ -1,6 +1,7 @@
 """Read-only experiment tools over an operator-built SQLite catalog."""
 
 import csv
+from collections.abc import Sequence
 from contextlib import closing
 import hashlib
 import io
@@ -17,6 +18,19 @@ from pydantic import BaseModel, ConfigDict, Field
 from scripts.round2_analysis import timing_summary
 
 
+LAPTOP_COHORT = "4070-round02-20261201-01"
+LAPTOP_PROTOCOL = "round02-laptop-diagnostic-v1"
+LAPTOP_DEVICE = "NVIDIA GeForce RTX 4070 Laptop GPU"
+LAPTOP_FFN_COMMIT = "ee443447754bfa837323134e2106ee0aa6f78445"
+LAPTOP_ENCODER_COMMIT = "c488b1c95f7bad575b8ec38a58b8be29e5c919f0"
+LAPTOP_ENCODER_CAPTURE = "6d2898063c335251ecd013c6e339e8370c4ae382"
+LAPTOP_TIMING_COMMITS = {LAPTOP_FFN_COMMIT, LAPTOP_ENCODER_COMMIT}
+LAPTOP_CAPTURE_COMMITS = {LAPTOP_ENCODER_COMMIT, LAPTOP_ENCODER_CAPTURE}
+LAPTOP_SCRIPT = "e7ecf2cf3bf02659a2dbf6800d0cb1ca13dabf4485cbd9434f9b789f6382de0e"
+LAPTOP_LIMIT = ("RTX 4070 Laptop diagnostic with background GPU activity and process-to-process variation. "
+                "Treat timing as an observation; it cannot establish optimization gains or attribute the variation.")
+
+
 class EvidenceError(Exception):
     def __init__(self, code: str, message: str):
         super().__init__(message)
@@ -29,6 +43,7 @@ class Publication(BaseModel):
     cohort: str = Field(pattern=r"^[a-z0-9-]+$")
     # Subdirectory within the artifact manifest, used for P00's two cohorts.
     prefix: str = ""
+    protocol_override: Literal[LAPTOP_PROTOCOL] | None = None
 
 
 class Artifact(BaseModel):
@@ -72,8 +87,12 @@ WALL_SAMPLE_TIMER = "CUDA event stream interval and synchronized wall; profiler 
 
 
 def has_synchronized_wall(condition):
+    if condition.get("wall_timing") != WALL_SAMPLE_TIMER:
+        return False
     actual = (condition.get("source_commit"), condition.get("wall_script_sha256"))
-    return WALL_TIMING_PROTOCOLS.get(condition.get("protocol")) == actual and condition.get("wall_timing") == WALL_SAMPLE_TIMER
+    if condition.get("protocol") == LAPTOP_PROTOCOL:
+        return actual[0] in LAPTOP_TIMING_COMMITS and actual[1] == LAPTOP_SCRIPT
+    return WALL_TIMING_PROTOCOLS.get(condition.get("protocol")) == actual
 
 
 class EvidenceRequest(BaseModel):
@@ -90,6 +109,7 @@ LEGACY_LIMIT = (
     "Round 2 Graph had additional replay warmup and the sampling loop interleaved "
     "output checks and CSV writes. Treat the comparison as exploratory."
 )
+PROTOCOL_LIMITS = {"round02-legacy": LEGACY_LIMIT, LAPTOP_PROTOCOL: LAPTOP_LIMIT}
 GITHUB = "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob"
 PROBE_DIRECTORY = re.compile(r"^[0-9]+-[a-z0-9-]+$")
 PROBE_FILES = {"metadata.json", "raw.csv", "summary.json", "gaps.json", "kernels.json",
@@ -117,7 +137,17 @@ def verify(root: Path, ref: Artifact) -> bytes:
     return raw
 
 
-def index(root: Path, db_path: Path, publications: list[Publication]) -> dict:
+def verify_laptop_metadata(meta):
+    env = meta["environment_before"]["nvidia_smi"]
+    name = env["stdout"].partition(",")[0]
+    allowed = LAPTOP_CAPTURE_COMMITS if meta["args"]["mode"] in {"profile", "precision"} else LAPTOP_TIMING_COMMITS
+    if (env["returncode"] != 0 or name != LAPTOP_DEVICE or meta["source_commit"] not in allowed
+        or meta.get("script_sha256") != LAPTOP_SCRIPT or type(meta.get("source_dirty")) is not bool):
+        raise EvidenceError("integrity_error", "Laptop release does not match its registered device and source")
+    return name
+
+
+def index(root: Path, db_path: Path, publications: Sequence[Publication]) -> dict:
     """Build atomically; only verified artifact references are written."""
     root = root.resolve()
     counts = {"runs": 0, "timing_processes": 0, "timing_samples": 0}
@@ -147,7 +177,8 @@ def index(root: Path, db_path: Path, publications: list[Publication]) -> dict:
                 refs[relative] = ref
 
             plan = json.loads(verify(root, refs["plan.json"]))
-            protocol = plan.get("timing_protocol", "round02-legacy")
+            source_protocol = plan.get("timing_protocol", "round02-legacy")
+            protocol = publication.protocol_override or source_protocol
             for job in plan["jobs"]:
                 if job.get("returncode") != 0:
                     continue
@@ -157,11 +188,17 @@ def index(root: Path, db_path: Path, publications: list[Publication]) -> dict:
                 files = {name: refs[f"{directory}/{name}"] for name in PROBE_FILES
                          if f"{directory}/{name}" in refs}
                 metadata = json.loads(verify(root, files["metadata.json"]))
-                if metadata["status"] != "completed" or metadata["source_commit"] != plan["source_commit"]:
+                actual_commit = metadata["source_commit"]
+                # These two capture stages were republished with their own pinned source snapshots.
+                laptop_capture = (protocol == LAPTOP_PROTOCOL and job["mode"] in {"profile", "precision"}
+                                  and plan["source_commit"] in LAPTOP_TIMING_COMMITS and actual_commit in LAPTOP_CAPTURE_COMMITS)
+                if metadata["status"] != "completed" or (actual_commit != plan["source_commit"] and not laptop_capture):
                     raise EvidenceError("integrity_error", "Plan and probe metadata differ")
                 probe_protocol = metadata.get("timing_protocol", "round02-legacy")
-                if probe_protocol != protocol or metadata["args"]["mode"] != job["mode"]:
+                if probe_protocol != source_protocol or metadata["args"]["mode"] != job["mode"]:
                     raise EvidenceError("integrity_error", "Plan and probe configuration differ")
+                if protocol == LAPTOP_PROTOCOL:
+                    verify_laptop_metadata(metadata)
                 if job["mode"] in ("eager", "graph"):
                     summary = from_csv(verify(root, files["raw.csv"]), metadata["args"]["samples"])
                     if summary != json.loads(verify(root, files["summary.json"])) or summary != job["summary"]:
@@ -232,8 +269,11 @@ class EvidenceCatalog:
     def get_run_config(self, request: RunRequest) -> dict:
         run = self._run(request.run_id)
         ref, meta = self._json(run, "metadata.json")
-        return {"run": run.model_dump(), "config": meta, "source": ref.model_dump(),
-                "protocol_limit": LEGACY_LIMIT if run.protocol == "round02-legacy" else None}
+        result = {"run": run.model_dump(), "config": meta, "source": ref.model_dump(),
+                  "protocol_limit": PROTOCOL_LIMITS.get(run.protocol)}
+        if run.protocol == LAPTOP_PROTOCOL:
+            result["device"] = verify_laptop_metadata(meta)
+        return result
 
     def get_evidence(self, request: EvidenceRequest) -> dict:
         ref, raw = self._read(request.evidence_id)
@@ -252,13 +292,19 @@ class EvidenceCatalog:
             raise EvidenceError("evidence_unavailable", "No registered trace summary")
         ref, meta = self._json(run, "metadata.json")
         refs["metadata.json"] = ref.model_dump()
-        return {"status": "summary_only", "unit": "microseconds", "summaries": summaries,
-                "original_trace_sha256": meta.get("trace_sha256"), "sources": refs}
+        result = {"status": "summary_only", "unit": "microseconds", "summaries": summaries,
+                  "original_trace_sha256": meta.get("trace_sha256"), "sources": refs}
+        if run.protocol == LAPTOP_PROTOCOL:
+            result["study_context"] = {"device": verify_laptop_metadata(meta), "protocol": LAPTOP_PROTOCOL,
+                                       "protocol_limit": LAPTOP_LIMIT}
+        return result
 
     def compare_runs(self, request: CompareRequest) -> dict:
         inputs = [self._run(request.baseline_id), self._run(request.treatment_id)]
         if any(run.mode not in ("eager", "graph") for run in inputs):
             raise EvidenceError("config_conflict", "Comparison requires two timing run IDs")
+        if any(run.protocol == LAPTOP_PROTOCOL for run in inputs) and inputs[0].cohort != inputs[1].cohort:
+            raise EvidenceError("config_conflict", "Laptop diagnostics cannot be compared across registered cohorts")
         groups = [self._cohort(exemplar) for exemplar in inputs]
         if groups[0]["fingerprint"] != groups[1]["fingerprint"]:
             expected, actual = (group["fingerprint"] for group in groups)
@@ -267,9 +313,12 @@ class EvidenceCatalog:
         fingerprint = groups[0]["fingerprint"]
         condition = {key: fingerprint[key] for key in
                      ("scope", "batch", "sequence", "dtype", "warmup", "protocol", "source_commit", "model")}
+        if fingerprint["protocol"] == LAPTOP_PROTOCOL:
+            condition["device"] = fingerprint["device"].partition(",")[0]
         pinned = [group.pop("wall_pinned") for group in groups]
         if all(pinned):
-            condition.update(wall_timing=WALL_SAMPLE_TIMER, wall_script_sha256=WALL_TIMING_PROTOCOLS[condition["protocol"]][1])
+            script = LAPTOP_SCRIPT if condition["protocol"] == LAPTOP_PROTOCOL else WALL_TIMING_PROTOCOLS[condition["protocol"]][1]
+            condition.update(wall_timing=WALL_SAMPLE_TIMER, wall_script_sha256=script)
         condition["cohort"] = inputs[0].cohort if inputs[0].cohort == inputs[1].cohort else None
         condition["case"] = inputs[0].case if inputs[0].case == inputs[1].case else None
         for group in groups:
@@ -278,8 +327,8 @@ class EvidenceCatalog:
         return {"unit": request.unit, "condition": condition,
                 "relative_change_percent": 100 * (treatment - baseline) / baseline,
                 "denominator_ms": baseline, "baseline": groups[0], "treatment": groups[1],
-                "protocol_limit": LEGACY_LIMIT if inputs[0].protocol == "round02-legacy" else
-                "Mode setup and execution paths differ. Interpret this as an observed timing contrast."}
+                "protocol_limit": PROTOCOL_LIMITS.get(inputs[0].protocol,
+                    "Mode setup and execution paths differ. Interpret this as an observed timing contrast.")}
 
     def _cohort(self, exemplar: Run) -> dict:
         key = (exemplar.cohort, exemplar.case, exemplar.mode, exemplar.warmup)
@@ -293,13 +342,18 @@ class EvidenceCatalog:
             meta_ref, meta = self._json(run, "metadata.json")
             args = meta["args"]
             env = meta["environment_before"]
+            if run.protocol == LAPTOP_PROTOCOL:
+                verify_laptop_metadata(meta)
+                if meta["source_dirty"]:
+                    raise EvidenceError("config_conflict", "The registered timing group includes a modified worktree")
+            threads = meta.get("torch_threads") if run.protocol == LAPTOP_PROTOCOL else meta["torch_threads"]
             config = {name: args[name] for name in ("scope", "batch", "sequence", "dtype", "seed", "samples")}
             config.update(protocol=run.protocol, warmup=run.warmup, timer=meta["timer"],
                           source_commit=meta["source_commit"], source_dirty=meta["source_dirty"],
                           model=meta["model_commit"], weights=meta.get("weight_sha256"),
                           platform=env["platform"], python=env["python"], packages=env["packages"],
                           cuda=env["torch_cuda_build"], device=env["nvidia_smi"]["stdout"],
-                          torch_threads=meta["torch_threads"])
+                          torch_threads=threads)
             if fingerprint is not None and fingerprint != config:
                 raise EvidenceError("config_conflict", "Process configurations differ within a condition")
             fingerprint = config

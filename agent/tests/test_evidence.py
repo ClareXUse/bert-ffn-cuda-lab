@@ -6,8 +6,11 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from agent.evidence import Artifact, CompareRequest, EvidenceCatalog, EvidenceError
+from agent.audit_laptop_evidence import DIRTY, EAGER, FFN_GRAPH, GRAPH, OLD_GPU, TRACES
+from agent.evidence import Artifact, CompareRequest, EvidenceCatalog, EvidenceError, LAPTOP_DEVICE, LAPTOP_LIMIT
 from agent.evidence import EvidenceRequest, ROUND_TWO, RunRequest, from_csv, index, verify
+from agent.prepare_demo import LAPTOP
+from agent.runtime_tools import dispatch
 
 
 class EvidenceTests(unittest.TestCase):
@@ -82,3 +85,44 @@ class EvidenceTests(unittest.TestCase):
                 with self.assertRaises(EvidenceError) as failure:
                     verify(self.root.resolve(), updated)
                 self.assertEqual(failure.exception.code, expected)
+
+
+class LaptopEvidenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        workspace = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(workspace.cleanup)
+        cls.root = Path(workspace.name)
+        repo = Path(__file__).resolve().parents[2]
+        for path in (ROUND_TWO.root, LAPTOP[0].root):
+            shutil.copytree(repo / path, cls.root / path)
+        database = cls.root / "evidence.sqlite"
+        cls.counts = index(cls.root, database, [ROUND_TWO, *LAPTOP])
+        cls.catalog = EvidenceCatalog(cls.root, database)
+
+    def test_pinned_diagnostic_clocks_and_trace_identity(self):
+        self.assertEqual(self.counts, {"runs": 77, "timing_processes": 63, "timing_samples": 10800})
+        result = dispatch(self.catalog, None, "compare_runs", {"baseline_id": EAGER, "treatment_id": GRAPH})
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.data["condition"]["device"], LAPTOP_DEVICE)
+        self.assertEqual(result.data["protocol_limit"], LAPTOP_LIMIT)
+        self.assertEqual(len(result.data["baseline"]["processes"]), 3)
+        row = result.data["baseline"]["processes"][0]
+        self.assertNotEqual(row["gpu_p95_ms"], row["wall_p95_ms"])
+        for run_id in TRACES:
+            with self.subTest(run_id=run_id):
+                trace = dispatch(self.catalog, None, "summarize_trace", {"run_id": run_id})
+                self.assertEqual(trace.status, "ok")
+                self.assertEqual(trace.data["study_context"]["device"], LAPTOP_DEVICE)
+                self.assertGreater(trace.data["kernel_events"], 0)
+
+    def test_worktree_and_cross_cohort_are_not_pooled(self):
+        config = dispatch(self.catalog, None, "get_run_config", {"run_id": DIRTY})
+        self.assertTrue(config.data["source_dirty"])
+        for baseline, candidate, restriction in ((DIRTY, FFN_GRAPH, "modified worktree"),
+                                                  (OLD_GPU, GRAPH, "across registered cohorts")):
+            with self.subTest(restriction=restriction):
+                result = dispatch(self.catalog, None, "compare_runs", {"baseline_id": baseline, "treatment_id": candidate})
+                self.assertEqual(result.error.code, "config_conflict")
+                self.assertIn(restriction, result.error.message)
+                self.assertEqual(result.sources, [])
