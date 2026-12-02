@@ -1,0 +1,330 @@
+{
+  "split": "development",
+  "scoring_label_sha256": "35e5955ee905b94ba75c010cabb2e3ec9f35a817184fc1215d7e9f9178c27b10",
+  "initial_summary": {
+    "rag": {
+      "questions": 5,
+      "deterministic_gate": {
+        "passed": 2,
+        "total": 5
+      },
+      "citation_identity": {
+        "passed": 2,
+        "total": 5
+      },
+      "status_decision": {
+        "passed": 2,
+        "total": 5
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 9
+        },
+        "unit": {
+          "passed": 0,
+          "total": 9
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 9
+        }
+      },
+      "retrieval": {
+        "questions": 2,
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "failure_categories": {
+        "answered": 2,
+        "insufficient_evidence": 3
+      },
+      "latency_ms": {
+        "p50": 3024.895,
+        "p95_nearest_rank": 4494.386
+      },
+      "totals": {
+        "tool_calls": 5,
+        "model_calls": 5,
+        "input_tokens": 6781,
+        "output_tokens": 205
+      },
+      "independent_review_count": 0
+    },
+    "workflow": {
+      "questions": 5,
+      "deterministic_gate": {
+        "passed": 3,
+        "total": 5
+      },
+      "citation_identity": {
+        "passed": 4,
+        "total": 5
+      },
+      "status_decision": {
+        "passed": 4,
+        "total": 5
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "numbers": {
+        "value": {
+          "passed": 3,
+          "total": 9
+        },
+        "unit": {
+          "passed": 6,
+          "total": 9
+        },
+        "denominator": {
+          "passed": 5,
+          "total": 9
+        }
+      },
+      "retrieval": {
+        "questions": 2,
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "failure_categories": {
+        "answered": 4,
+        "other_failure": 1
+      },
+      "latency_ms": {
+        "p50": 5468.235,
+        "p95_nearest_rank": 40060.971
+      },
+      "totals": {
+        "tool_calls": 8,
+        "model_calls": 6,
+        "input_tokens": 9726,
+        "output_tokens": 1371
+      },
+      "independent_review_count": 0
+    },
+    "agent": {
+      "questions": 5,
+      "deterministic_gate": {
+        "passed": 1,
+        "total": 5
+      },
+      "citation_identity": {
+        "passed": 1,
+        "total": 5
+      },
+      "status_decision": {
+        "passed": 1,
+        "total": 5
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 9
+        },
+        "unit": {
+          "passed": 0,
+          "total": 9
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 9
+        }
+      },
+      "retrieval": {
+        "questions": 2,
+        "mean_recall_at_5": 0.5,
+        "mrr": 0.25
+      },
+      "failure_categories": {
+        "answered": 1,
+        "insufficient_evidence": 2,
+        "other_failure": 1,
+        "claim_verification": 1
+      },
+      "latency_ms": {
+        "p50": 17887.233,
+        "p95_nearest_rank": 55476.83
+      },
+      "totals": {
+        "tool_calls": 10,
+        "model_calls": 21,
+        "input_tokens": 46053,
+        "output_tokens": 3108
+      },
+      "independent_review_count": 0
+    }
+  },
+  "rescored": {
+    "rag": {
+      "questions": 5,
+      "deterministic_gate": {
+        "passed": 2,
+        "total": 5
+      },
+      "citation_identity": {
+        "passed": 2,
+        "total": 5
+      },
+      "status_decision": {
+        "passed": 2,
+        "total": 5
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 9
+        },
+        "unit": {
+          "passed": 0,
+          "total": 9
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 9
+        }
+      },
+      "retrieval": {
+        "questions": 2,
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "failure_categories": {
+        "answered": 2,
+        "insufficient_evidence": 3
+      },
+      "latency_ms": {
+        "p50": 3024.895,
+        "p95_nearest_rank": 4494.386
+      },
+      "totals": {
+        "tool_calls": 5,
+        "model_calls": 5,
+        "input_tokens": 6781,
+        "output_tokens": 205
+      },
+      "independent_review_count": 0
+    },
+    "workflow": {
+      "questions": 5,
+      "deterministic_gate": {
+        "passed": 4,
+        "total": 5
+      },
+      "citation_identity": {
+        "passed": 4,
+        "total": 5
+      },
+      "status_decision": {
+        "passed": 4,
+        "total": 5
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "numbers": {
+        "value": {
+          "passed": 6,
+          "total": 9
+        },
+        "unit": {
+          "passed": 6,
+          "total": 9
+        },
+        "denominator": {
+          "passed": 6,
+          "total": 9
+        }
+      },
+      "retrieval": {
+        "questions": 2,
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "failure_categories": {
+        "answered": 4,
+        "other_failure": 1
+      },
+      "latency_ms": {
+        "p50": 5468.235,
+        "p95_nearest_rank": 40060.971
+      },
+      "totals": {
+        "tool_calls": 8,
+        "model_calls": 6,
+        "input_tokens": 9726,
+        "output_tokens": 1371
+      },
+      "independent_review_count": 0
+    },
+    "agent": {
+      "questions": 5,
+      "deterministic_gate": {
+        "passed": 1,
+        "total": 5
+      },
+      "citation_identity": {
+        "passed": 1,
+        "total": 5
+      },
+      "status_decision": {
+        "passed": 1,
+        "total": 5
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 9
+        },
+        "unit": {
+          "passed": 0,
+          "total": 9
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 9
+        }
+      },
+      "retrieval": {
+        "questions": 2,
+        "mean_recall_at_5": 0.5,
+        "mrr": 0.25
+      },
+      "failure_categories": {
+        "answered": 1,
+        "insufficient_evidence": 2,
+        "other_failure": 1,
+        "claim_verification": 1
+      },
+      "latency_ms": {
+        "p50": 17887.233,
+        "p95_nearest_rank": 55476.83
+      },
+      "totals": {
+        "tool_calls": 10,
+        "model_calls": 21,
+        "input_tokens": 46053,
+        "output_tokens": 3108
+      },
+      "independent_review_count": 0
+    }
+  }
+}

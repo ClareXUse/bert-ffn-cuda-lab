@@ -1,0 +1,148 @@
+"""Create or verify a public commitment to a reviewer-held evaluation split."""
+
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+from typing import Annotated, Literal
+import unicodedata
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
+
+CaseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
+Group = Annotated[str, StringConstraints(pattern=r"^(template|experiment|document):[a-z0-9][a-z0-9._-]{0,79}$")]
+SOURCE_KIND = Literal["official_docs", "experiment", "experiment_report", "code", "review_case"]
+
+
+class Case(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    id: CaseId
+    question: str = Field(min_length=1, max_length=1500, pattern=r"\S")
+    leakage_groups: list[Group] = Field(min_length=2, max_length=8)
+    cohort: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,80}$")
+    docs_version: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$", max_length=24)
+    required_sources: list[SOURCE_KIND] = Field(default_factory=list, max_length=5)
+
+    @model_validator(mode="after")
+    def group_types(self):
+        types = {group.split(":", 1)[0] for group in self.leakage_groups}
+        if "template" not in types or not types & {"experiment", "document"}:
+            raise ValueError("Every case needs a template group and a document or experiment group")
+        if len(set(self.leakage_groups)) != len(self.leakage_groups):
+            raise ValueError("Leakage groups must be unique within a case")
+        return self
+
+
+class NumberTarget(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    field: Literal["baseline_p50", "treatment_p50", "relative_change_percent"]
+    cohort: str
+    case: str
+    warmup: int = Field(ge=1)
+    value: str = Field(pattern=r"^-?[0-9]+\.[0-9]{6,16}$")
+    unit: Literal["ms", "%"]
+    denominator_ms: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]{6,16}$")
+
+    @model_validator(mode="after")
+    def measured_units(self):
+        if self.field == "relative_change_percent":
+            if self.unit != "%" or self.denominator_ms is None:
+                raise ValueError("Relative change needs percent and the baseline denominator")
+        elif self.unit != "ms" or self.denominator_ms is not None:
+            raise ValueError("A latency target needs milliseconds")
+        return self
+
+
+class Label(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    id: CaseId
+    outcome: Literal["answered", "insufficient_evidence"]
+    source_ids: list[str] = Field(default_factory=list, max_length=30)
+    evidence_groups: list[list[str]] = Field(default_factory=list, max_length=12)
+    retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
+    numbers: list[NumberTarget] = Field(default_factory=list, max_length=6)
+    facts: list[str] = Field(default_factory=list, max_length=6)
+    reviewer_checks: list[str] = Field(min_length=1, max_length=12)
+
+    @model_validator(mode="after")
+    def required_evidence(self):
+        if self.outcome == "answered" and not self.source_ids:
+            raise ValueError("Answered cases require acceptable evidence IDs")
+        if any(not entry.strip() for entry in [*self.source_ids, *self.retrieval_ids, *self.facts, *self.reviewer_checks]):
+            raise ValueError("Evidence IDs and reviewer checks must contain text")
+        if any(not group or not set(group).issubset(self.source_ids) for group in self.evidence_groups):
+            raise ValueError("Evidence groups must be nonempty and use acceptable source IDs")
+        return self
+
+
+class FreezeError(ValueError):
+    pass
+
+
+def hash_bytes(raw):
+    return sha256(raw).hexdigest()
+
+
+def normalized_question(question):
+    return "".join(char for char in unicodedata.normalize("NFKC", question).casefold() if char.isalnum())
+
+
+def read_bundle(questions, labels, split):
+    question_data, label_data = questions.read_bytes(), labels.read_bytes()
+    try:
+        cases = TypeAdapter(list[Case]).validate_json(question_data)
+        gold = TypeAdapter(list[Label]).validate_json(label_data)
+    except ValidationError:
+        # Leave the reviewer-held question and answer contents out of logs.
+        raise FreezeError(f"Invalid question or label schema in {split} split") from None
+    ids = {item.id for item in cases}
+    if not ids or len(ids) != len(cases) or len(ids) != len(gold) or ids != {item.id for item in gold}:
+        raise FreezeError(f"Question and label IDs must be nonempty, unique and matching in {split} split")
+    groups = {group for item in cases for group in item.leakage_groups}
+    normalized = [normalized_question(item.question) for item in cases]
+    if any(not value for value in normalized) or len(set(normalized)) != len(normalized):
+        raise FreezeError(f"Empty or exact normalized duplicate questions in {split} split")
+    summary = {"count": len(ids), "group_count": len(groups), "questions_sha256": hash_bytes(question_data),
+               "labels_sha256": hash_bytes(label_data)}
+    return summary, ids, groups, set(normalized)
+
+
+def commitment(dev_questions, dev_labels, holdout_questions, holdout_labels, config, rubric):
+    development, dev_ids, dev_groups, dev_text = read_bundle(dev_questions, dev_labels, "development")
+    holdout, held_ids, held_groups, held_text = read_bundle(holdout_questions, holdout_labels, "holdout")
+    if dev_ids & held_ids or dev_groups & held_groups or dev_text & held_text:
+        raise FreezeError("Development and holdout share a case ID, leakage group or exact normalized question")
+    config_bytes, rubric_bytes = config.read_bytes(), rubric.read_bytes()
+    if not config_bytes.strip() or not rubric_bytes.strip():
+        raise FreezeError("Model configuration and rubric must be nonempty")
+    return {"format": "profiler-agent-evaluation-freeze/1", "configuration_sha256": hash_bytes(config_bytes),
+            "rubric_sha256": hash_bytes(rubric_bytes), "development": development, "holdout": holdout}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("freeze", "verify"))
+    for name in ("dev-questions", "dev-labels", "holdout-questions", "holdout-labels", "config", "rubric", "manifest"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        payload = commitment(args.dev_questions, args.dev_labels, args.holdout_questions, args.holdout_labels,
+                             args.config, args.rubric)
+        if args.action == "freeze":
+            with args.manifest.open("x", encoding="utf-8", newline="\n") as output:
+                payload["frozen_utc"] = datetime.now(timezone.utc).isoformat()
+                json.dump(payload, output, indent=2)
+                output.write("\n")
+        else:
+            stored = json.loads(args.manifest.read_bytes())
+            if not isinstance(stored, dict) or not isinstance(stored.pop("frozen_utc", None), str) or stored != payload:
+                raise FreezeError("Saved commitment does not match the current files")
+    except FreezeError as exc:
+        parser.exit(2, f"{exc}\n")
+    except (OSError, ValueError):
+        parser.exit(2, "Unable to read the evaluation files or create the manifest\n")
+
+
+if __name__ == "__main__":
+    main()

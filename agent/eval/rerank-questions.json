@@ -1,0 +1,54 @@
+[
+  {
+    "id": "docs-graph-host",
+    "question": "Why can CUDA Graph replay reduce CPU launch work even when the kernels do the same work? Use PyTorch 2.7 official documentation.",
+    "leakage_groups": [
+      "template:mechanism-explanation",
+      "document:cuda-graph-host-launch"
+    ],
+    "required_sources": [
+      "official_docs"
+    ],
+    "docs_version": "2.7"
+  },
+  {
+    "id": "docs-profiler-export",
+    "question": "Which PyTorch 2.7 profiler API exports recorded events to a Chrome trace JSON, and what is the path argument?",
+    "leakage_groups": [
+      "template:api-identification",
+      "document:profiler-chrome-export"
+    ],
+    "required_sources": [
+      "official_docs"
+    ],
+    "docs_version": "2.7"
+  },
+  {
+    "id": "missing-doc-version",
+    "question": "Use only PyTorch 2.6 official docs to explain how Graph replay reduces CPU scheduling overhead. If the exact version is unavailable, say so.",
+    "leakage_groups": [
+      "template:version-refusal",
+      "document:cuda-graph-host-launch"
+    ],
+    "required_sources": [
+      "official_docs"
+    ],
+    "docs_version": "2.6"
+  },
+  {
+    "id": "joint-legacy-ffn",
+    "question": "For Round 2 FFN B8/S512 at warmup 100, compare the eager and Graph process P50 medians and the relative change in ms and percent. What does the old probe do before and between samples? Use PyTorch 2.7 docs to explain how Graph replay can change host submission overhead.",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:cuda-graph-host-launch"
+    ],
+    "required_sources": [
+      "experiment",
+      "official_docs",
+      "code"
+    ],
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7"
+  }
+]

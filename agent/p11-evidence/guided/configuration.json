@@ -1,0 +1,61 @@
+{
+  "split": "development",
+  "bundle": {
+    "count": 6,
+    "group_count": 9,
+    "questions_sha256": "c5aa385f69529d6264162829d5f3866fea796672af82eb5239945f65e4d21040",
+    "labels_sha256": "1667255b9783ca6c7105d2e7d95eeb7471a8a119bc357bf3c25a924dbd1ce45c"
+  },
+  "arms": [
+    "agent",
+    "agent_guided"
+  ],
+  "configuration": {
+    "evaluator_version": 1,
+    "arms": [
+      "agent",
+      "agent_guided"
+    ],
+    "model": {
+      "name": "qwen3:32b",
+      "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+      "ollama_version": "0.23.0",
+      "format": "gguf",
+      "quantization": "Q4_K_M",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "sampling": {
+        "num_ctx": 8192,
+        "num_predict": 850,
+        "seed": 2026,
+        "temperature": 0
+      },
+      "think": false,
+      "keep_alive": "60s"
+    },
+    "budget": {
+      "max_tools": 8,
+      "total_seconds": 85,
+      "tool_timeout": 12,
+      "model_timeout": 40,
+      "model_retries": 1,
+      "context_bytes": 23000
+    },
+    "source_snapshot": "3944f0983470c91f092d78fbcd43bd6420d367019cd0c88d1c6287ba75386a2a",
+    "implementation": {
+      "evaluate_answers.py": "a7a8079a8cd8624cd76786cc8e095478971d20675b6af3907ea84f131f150800",
+      "eval_freeze.py": "c1ad06224136e0cda8920bbc28b980b7e98812bfdeccad64cf88a621b9c3627b",
+      "observability.py": "629dcf4ff903bf769fc6b2938c53445c13de179646bb987143318e83c1a5cbab",
+      "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+      "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+      "runtime.py": "23f1f9f7ea378c0192cd5b8524a5547a1dc6e862f7d3246f6b6d457ea0edd7bd",
+      "runtime_tools.py": "83495520943bc0be229c20399aaad5bf642e8a1e98bb4e45bd8da755d1228329",
+      "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+      "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+      "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9"
+    }
+  }
+}

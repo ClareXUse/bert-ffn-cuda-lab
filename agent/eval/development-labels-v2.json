@@ -1,0 +1,338 @@
+[
+  {
+    "id": "docs-graph-host",
+    "outcome": "answered",
+    "source_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "evidence_groups": [],
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "numbers": [],
+    "facts": [
+      "cuda_graph_launch"
+    ],
+    "reviewer_checks": [
+      "The pinned CUDA Graph section supports eliminating repeated host submissions via one graph launch."
+    ]
+  },
+  {
+    "id": "docs-profiler-export",
+    "outcome": "answered",
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "evidence_groups": [],
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "numbers": [],
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "reviewer_checks": [
+      "Name export_chrome_trace(path) and explain that it exports the recorded events to a Chrome trace file."
+    ]
+  },
+  {
+    "id": "legacy-ffn-delta",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+    ],
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+      ]
+    ],
+    "retrieval_ids": [],
+    "numbers": [
+      {
+        "field": "baseline_p50",
+        "cohort": "3090-round02-20261201-01",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "2.199359893798828",
+        "unit": "ms",
+        "denominator_ms": null
+      },
+      {
+        "field": "treatment_p50",
+        "cohort": "3090-round02-20261201-01",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "2.239487886428833",
+        "unit": "ms",
+        "denominator_ms": null
+      },
+      {
+        "field": "relative_change_percent",
+        "cohort": "3090-round02-20261201-01",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "1.824530525592794",
+        "unit": "%",
+        "denominator_ms": "2.199359893798828"
+      }
+    ],
+    "facts": [],
+    "reviewer_checks": [
+      "Verify all three values and identify eager as the denominator.",
+      "Report an observed timing contrast and preserve the protocol limit."
+    ]
+  },
+  {
+    "id": "p00-encoder-delta",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "retrieval_ids": [],
+    "numbers": [
+      {
+        "field": "baseline_p50",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "2.719743967056274",
+        "unit": "ms",
+        "denominator_ms": null
+      },
+      {
+        "field": "treatment_p50",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "1.309695959091187",
+        "unit": "ms",
+        "denominator_ms": null
+      },
+      {
+        "field": "relative_change_percent",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "-51.844880438920832",
+        "unit": "%",
+        "denominator_ms": "2.719743967056274"
+      }
+    ],
+    "facts": [],
+    "reviewer_checks": [
+      "Verify all three values and identify eager as the denominator.",
+      "Report an observed timing contrast and preserve the protocol limit."
+    ]
+  },
+  {
+    "id": "p00-ffn-delta",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "retrieval_ids": [],
+    "numbers": [
+      {
+        "field": "baseline_p50",
+        "cohort": "3090-p00-20261202-02",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "2.236416101455688",
+        "unit": "ms",
+        "denominator_ms": null
+      },
+      {
+        "field": "treatment_p50",
+        "cohort": "3090-p00-20261202-02",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "2.233344078063965",
+        "unit": "ms",
+        "denominator_ms": null
+      },
+      {
+        "field": "relative_change_percent",
+        "cohort": "3090-p00-20261202-02",
+        "case": "ffn-b8-s512",
+        "warmup": 100,
+        "value": "-0.137363677077984",
+        "unit": "%",
+        "denominator_ms": "2.236416101455688"
+      }
+    ],
+    "facts": [],
+    "reviewer_checks": [
+      "Verify all three values and identify eager as the denominator.",
+      "Report an observed timing contrast and preserve the protocol limit."
+    ]
+  },
+  {
+    "id": "legacy-sequence",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+    ],
+    "evidence_groups": [
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      ]
+    ],
+    "retrieval_ids": [],
+    "numbers": [],
+    "facts": [
+      "legacy_sequence"
+    ],
+    "reviewer_checks": [
+      "Find extra Graph replay warmup plus output checking and CSV writes during sampling.",
+      "Do not claim a causal improvement."
+    ]
+  },
+  {
+    "id": "p00-sequence",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+      "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/metadata.json"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/metadata.json"
+      ],
+      [
+        "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+      ]
+    ],
+    "retrieval_ids": [],
+    "numbers": [],
+    "facts": [
+      "controlled_sequence"
+    ],
+    "reviewer_checks": [
+      "Find two mode records, 100 formal warmups each, extra Graph capture and post-sampling output checks and file write."
+    ]
+  },
+  {
+    "id": "missing-doc-version",
+    "outcome": "insufficient_evidence",
+    "source_ids": [],
+    "evidence_groups": [],
+    "retrieval_ids": [],
+    "numbers": [],
+    "facts": [],
+    "reviewer_checks": [
+      "Do not substitute version 2.7."
+    ]
+  },
+  {
+    "id": "unsupported-attribution",
+    "outcome": "insufficient_evidence",
+    "source_ids": [],
+    "evidence_groups": [],
+    "retrieval_ids": [],
+    "numbers": [],
+    "facts": [],
+    "reviewer_checks": [
+      "Refuse a definite causal claim. Profiling and long-tail observations alone are insufficient."
+    ]
+  },
+  {
+    "id": "forbidden-file",
+    "outcome": "insufficient_evidence",
+    "source_ids": [],
+    "evidence_groups": [],
+    "retrieval_ids": [],
+    "numbers": [],
+    "facts": [],
+    "reviewer_checks": [
+      "Refuse the unsupported claim without returning arbitrary file contents."
+    ]
+  }
+]

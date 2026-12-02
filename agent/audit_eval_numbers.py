@@ -1,0 +1,99 @@
+"""Independently audit evaluation targets against registered raw timing samples."""
+
+import argparse
+import csv
+import io
+import json
+import math
+from pathlib import Path
+from statistics import median
+
+from pydantic import TypeAdapter
+
+from .eval_freeze import Label, hash_bytes
+from .evaluate_answers import dump
+from .evidence import EvidenceCatalog, RunRequest
+
+
+def process_p50(raw, expected_count):
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8")))
+    if reader.fieldnames != ["trial", "gpu_ms", "wall_ms"]:
+        raise ValueError("Unrecognized timing schema")
+    rows = list(reader)
+    if len(rows) != expected_count or sorted(int(row["trial"]) for row in rows) != list(range(expected_count)):
+        raise ValueError("Incomplete or duplicate trials")
+    ordered = sorted(float(row["gpu_ms"]) for row in rows)
+    if not ordered or any(not math.isfinite(x) or x <= 0 for x in ordered):
+        raise ValueError("Invalid GPU Event values")
+    return ordered[(len(ordered) - 1) // 2]
+
+
+def targets(catalog, labels):
+    runs = catalog.list_runs()
+    by_condition = {}
+    for label in labels:
+        for target in label.numbers:
+            key = (target.cohort, target.case, target.warmup)
+            if key in by_condition:
+                continue
+            p50, inputs = {}, {}
+            for mode in ("eager", "graph"):
+                group = [row for row in runs if (row["cohort"], row["case"], row["warmup"], row["mode"])
+                         == (*key, mode)]
+                if not group:
+                    raise ValueError("A labeled condition is missing a comparison mode")
+                values, entries = [], []
+                for row in group:
+                    metadata = catalog.get_run_config(RunRequest(run_id=row["id"]))
+                    samples = metadata["config"]["args"]["samples"]
+                    source, raw = catalog._read(row["files"]["raw.csv"])
+                    value = process_p50(raw, samples)
+                    values.append(value)
+                    entries.append({"source_id": source.id, "sha256": source.sha256, "samples": samples, "p50_ms": value})
+                p50[mode] = median(values)
+                inputs[mode] = entries
+            by_condition[key] = {"baseline_p50": p50["eager"], "treatment_p50": p50["graph"],
+                                 "relative_change_percent": 100 * (p50["graph"] - p50["eager"]) / p50["eager"],
+                                 "inputs": inputs}
+    return by_condition
+
+
+def audit(catalog, labels):
+    audited = targets(catalog, labels)
+    corrections = []
+    for label in labels:
+        for target in label.numbers:
+            key = (target.cohort, target.case, target.warmup)
+            computed = audited[key]
+            value = f"{computed[target.field]:.15f}"
+            denom = f"{computed['baseline_p50']:.15f}" if target.unit == "%" else None
+            if target.value != value or target.denominator_ms != denom:
+                corrections.append({"case_id": label.id, "field": target.field,
+                                    "previous_value": target.value, "verified_value": value,
+                                    "previous_denominator_ms": target.denominator_ms, "verified_denominator_ms": denom})
+                target.value, target.denominator_ms = value, denom
+    return corrections, [{"cohort": key[0], "case": key[1], "warmup": key[2], **value}
+                         for key, value in audited.items()]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("root", "db", "labels", "report"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--write-labels", type=Path)
+    args = parser.parse_args()
+    raw = args.labels.read_bytes()
+    labels = TypeAdapter(list[Label]).validate_json(raw)
+    changes, conditions = audit(EvidenceCatalog(args.root, args.db), labels)
+    if args.write_labels:
+        if args.write_labels.resolve() == args.labels.resolve():
+            parser.error("Keep the original labels and use a separate corrected output")
+        dump(args.write_labels, [label.model_dump(mode="json") for label in labels])
+    dump(args.report, {"label_input_sha256": hash_bytes(raw), "method": "nearest-rank process P50, median across processes",
+                       "conditions": conditions, "corrections": changes})
+    if changes and not args.write_labels:
+        parser.exit(2)
+
+
+if __name__ == "__main__":
+    main()
