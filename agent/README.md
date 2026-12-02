@@ -22,3 +22,24 @@ mkdir -p tmp
 ```
 
 联合导入在执行端复算得到 67 个任务、57 个计时进程和 11400 条采样。旧协议 FP16 编码器 replay 相对 eager 的 P50 中位数约低 54.91%，工具同时返回额外 Graph 预热和采样间检查、写入的限制。P00 对照约低 51.84%，返回模式准备仍不同的限制；两种协议的数据分别比较。
+
+## 官方文档与项目语料
+
+```bash
+.venv/bin/python -m agent.corpus --db tmp/corpus.sqlite --cache tmp/docs --manifest tmp/corpus.json
+```
+
+抓取只访问配置中的 PyTorch 2.7 官方文档。网络受限时可在能访问官方站点的本机环境完成抓取，之后传入 `--offline` 从同一缓存重新构建。各缓存文件名是配置 URL 的 SHA256 加 `.html`。已观察的内容哈希、抓取时间、章节数和许可来源见 [语料清单](corpus-observed.json)，官方正文与二进制索引留本地。语料依来源分为官方文档、实验报告和导师复核案例。第一次导入新增 6 份，重跑 6 份均未重复。每个文档版本与章节块有稳定 ID。文档变更或下线后旧块仍可按 ID 展开，当前检索只用活跃版本。
+
+## 源码检索
+
+```bash
+.venv/bin/python -m agent --db tmp/evidence.sqlite index_code
+.venv/bin/python -m agent --db tmp/evidence.sqlite search_code '{"run_id":"3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2","file":"scripts/round2_probe.py","query":"graph replay warmup capture"}'
+```
+
+索引从运行 metadata 读取实际源码提交，再从 Git 对象读取白名单内的文件。联合索引二轮与 P00 得到两个提交和 66 个语法块。若 Git 对象尚未抓取到本地，可先 fetch 对应 P00 分支。执行端联合查询用三个定位点复核了导师案例：
+
+- 二轮 Graph 的额外 replay 预热位于旧探针的 `run`，与公共预热在同一片段里。[旧预热源码](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L117-L148)
+- 二轮采样间有 CSV 写入和 GPU 数值检查，工具将两部分标记为旧协议限制。[旧采样源码](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L143-L174)
+- P00 对应新版 `measure` 函数，实际阶段次数由同一运行的 metadata 提供。[修正后源码](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46)
