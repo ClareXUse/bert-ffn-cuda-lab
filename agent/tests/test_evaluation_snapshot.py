@@ -42,6 +42,26 @@ def build(root, stamp, reverse):
 
 
 class EvaluationSnapshotTests(unittest.TestCase):
+    def test_download_hash_drift_is_ignored_only_for_pinned_articles(self):
+        with TemporaryDirectory() as path:
+            catalog, corpus = build(Path(path) / "fixture", "stamp", False)
+            pinned = {"kind": "official_docs", "source_digest": "a" * 64, "article_sha256": "b" * 64}
+
+            def set_metadata(value):
+                with closing(sqlite3.connect(corpus)) as db, db:
+                    db.execute("UPDATE documents SET metadata=?", (json.dumps(value),))
+
+            set_metadata({**pinned, "observed_source_digest": "c" * 64})
+            original = portable_indexes(catalog, corpus)
+            set_metadata({**pinned, "observed_source_digest": "d" * 64})
+            self.assertEqual(original, portable_indexes(catalog, corpus))
+            set_metadata({**pinned, "article_sha256": "e" * 64, "observed_source_digest": "d" * 64})
+            self.assertNotEqual(original, portable_indexes(catalog, corpus))
+            set_metadata({"kind": "official_docs", "observed_source_digest": "c" * 64})
+            unpinned = portable_indexes(catalog, corpus)
+            set_metadata({"kind": "official_docs", "observed_source_digest": "d" * 64})
+            self.assertNotEqual(unpinned, portable_indexes(catalog, corpus))
+
     def test_canonicalizes_physical_insert_order_and_provenance_timestamp(self):
         with TemporaryDirectory() as path:
             root = Path(path)

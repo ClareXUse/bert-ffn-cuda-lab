@@ -11,7 +11,7 @@ import sqlite3
 from pydantic import ValidationError
 
 from .evidence import Artifact, inside, verify
-from .evaluation_snapshot import portable_indexes
+from .evaluation_snapshot import PORTABLE_INDEX_SCHEME, portable_indexes
 from .ollama_local import ModelFailure, Ollama
 from .runtime import ToolTransport
 from .task_store import TaskError, TaskSpec, TaskStore, execute
@@ -28,7 +28,7 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         digest.update(b"\x01" + sha256(data).digest())
 
     if portable:
-        digest.update(b"profiler-portable-index/1\0")
+        digest.update(f"profiler-{PORTABLE_INDEX_SCHEME}\0".encode())
         for data in portable_indexes(catalog, corpus):
             update(data)
         for row in artifacts:
