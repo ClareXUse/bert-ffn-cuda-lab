@@ -1,0 +1,368 @@
+{
+  "fixture_model_timeout_seconds": 6,
+  "runs": {
+    "windows": {
+      "baseline": {
+        "finished_before_model_timeout": 0,
+        "foreign_statuses": [
+          404,
+          404,
+          404,
+          404,
+          404
+        ],
+        "model_calls": [
+          "stalled",
+          "model-first",
+          "model-second"
+        ],
+        "runtime_sha256": "457afac0b36c4b20f253427625b99f236b61b232abdac69c65b9a184d887cc5b",
+        "separate_worker": true,
+        "timing_tasks": {
+          "gpu-p99": {
+            "finished_before_model_timeout": false,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "gpu_event",
+              "requested_percentile": "p99",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 7734.209,
+            "tool_calls": 2
+          },
+          "request-p95": {
+            "finished_before_model_timeout": false,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "request_latency",
+              "requested_percentile": "p95",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 9273.445,
+            "tool_calls": 2
+          }
+        }
+      },
+      "disabled": {
+        "finished_before_model_timeout": 0,
+        "foreign_statuses": [
+          404,
+          404,
+          404,
+          404,
+          404
+        ],
+        "model_calls": [
+          "stalled",
+          "model-first",
+          "model-second"
+        ],
+        "runtime_sha256": "d4007f3b4fdb4ac55aedae71fc1dfbae7fe6760335df7718bcbde6de3651d877",
+        "separate_worker": false,
+        "timing_tasks": {
+          "gpu-p99": {
+            "finished_before_model_timeout": false,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "gpu_event",
+              "requested_percentile": "p99",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 7745.024,
+            "tool_calls": 2
+          },
+          "request-p95": {
+            "finished_before_model_timeout": false,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "request_latency",
+              "requested_percentile": "p95",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 9311.276,
+            "tool_calls": 2
+          }
+        }
+      },
+      "enabled": {
+        "finished_before_model_timeout": 2,
+        "foreign_statuses": [
+          404,
+          404,
+          404,
+          404,
+          404
+        ],
+        "model_calls": [
+          "stalled",
+          "model-first",
+          "model-second"
+        ],
+        "runtime_sha256": "d4007f3b4fdb4ac55aedae71fc1dfbae7fe6760335df7718bcbde6de3651d877",
+        "separate_worker": true,
+        "timing_tasks": {
+          "gpu-p99": {
+            "finished_before_model_timeout": true,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "gpu_event",
+              "requested_percentile": "p99",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 970.029,
+            "tool_calls": 2
+          },
+          "request-p95": {
+            "finished_before_model_timeout": true,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "request_latency",
+              "requested_percentile": "p95",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 1876.285,
+            "tool_calls": 2
+          }
+        }
+      }
+    },
+    "wsl": {
+      "disabled": {
+        "finished_before_model_timeout": 0,
+        "foreign_statuses": [
+          404,
+          404,
+          404,
+          404,
+          404
+        ],
+        "model_calls": [
+          "stalled",
+          "model-first",
+          "model-second"
+        ],
+        "runtime_sha256": "d4007f3b4fdb4ac55aedae71fc1dfbae7fe6760335df7718bcbde6de3651d877",
+        "separate_worker": false,
+        "timing_tasks": {
+          "gpu-p99": {
+            "finished_before_model_timeout": false,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "gpu_event",
+              "requested_percentile": "p99",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 6396.383,
+            "tool_calls": 2
+          },
+          "request-p95": {
+            "finished_before_model_timeout": false,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "request_latency",
+              "requested_percentile": "p95",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 6784.794,
+            "tool_calls": 2
+          }
+        }
+      },
+      "enabled": {
+        "finished_before_model_timeout": 2,
+        "foreign_statuses": [
+          404,
+          404,
+          404,
+          404,
+          404
+        ],
+        "model_calls": [
+          "stalled",
+          "model-first",
+          "model-second"
+        ],
+        "runtime_sha256": "d4007f3b4fdb4ac55aedae71fc1dfbae7fe6760335df7718bcbde6de3651d877",
+        "separate_worker": true,
+        "timing_tasks": {
+          "gpu-p99": {
+            "finished_before_model_timeout": true,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "gpu_event",
+              "requested_percentile": "p99",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 259.458,
+            "tool_calls": 2
+          },
+          "request-p95": {
+            "finished_before_model_timeout": true,
+            "model_calls": 0,
+            "proof": {
+              "available_metrics": {
+                "gpu_event": [
+                  "p50",
+                  "p95"
+                ],
+                "synchronized_wall": [
+                  "p50",
+                  "p95"
+                ]
+              },
+              "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "code": "requested_comparison_metric_unavailable",
+              "requested_basis": "request_latency",
+              "requested_percentile": "p95",
+              "tool": "compare_runs",
+              "trace_index": 1,
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "queue_to_finish_ms": 499.984,
+            "tool_calls": 2
+          }
+        }
+      }
+    }
+  },
+  "windows_existing_lane_control": {
+    "evidence_finished_before_timeout": 3,
+    "evidence_latency_ms": {
+      "evidence-cross": 2474.148,
+      "evidence-p95": 1260.016,
+      "evidence-sm": 671.093
+    },
+    "model_order": [
+      "stalled",
+      "model-first",
+      "model-second"
+    ],
+    "model_worker_overlap": false
+  }
+}

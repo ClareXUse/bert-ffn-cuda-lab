@@ -12,7 +12,7 @@
 
 Windows 新版两道计时请求的入队到完成时间，在关闭证据槽时分别为 7.75 秒、9.31 秒，开启时分别为 0.97 秒、1.88 秒。每种条件只有一次受控运行。这些测量针对有固定模型阻塞的队列，支持机制核验。两个普通任务在各条件下均按提交顺序执行，其他会话访问五个任务均收到 404。[逐项记录](../agent/p57-evidence/dispatch.json)
 
-Windows 和 WSL 各通过 197 项测试。留出候选配置已绑定此版本。独立留出评测仍待完成。[跨平台核验](../agent/p57-evidence/verification.json)
+Windows 和 WSL 各通过 197 项测试。在 Windows 另跑既有的 Trace 与跨协议对照，三道旧证据任务也都在模型超时前完成。留出候选配置已绑定此版本。独立留出评测仍待完成。[跨平台核验](../agent/p57-evidence/verification.json)
 
 ```powershell
 python agent/p57-evidence/probe.py --workdir . --root tmp/release-data --separate --expect-early 2 --output tmp/p57-enabled.json
