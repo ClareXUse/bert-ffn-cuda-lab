@@ -67,6 +67,21 @@ class Ollama:
     def release(self):
         return self.request("/api/generate", {"model": self.model, "keep_alive": 0})
 
+    def release_and_confirm(self):
+        started = time.monotonic()
+        result = self.release().get("done_reason")
+        deadline = time.monotonic() + 8
+        names = []
+        while True:
+            timeout = max(.001, min(3, deadline - time.monotonic()))
+            names = [row["name"] for row in self.request("/api/ps", timeout=timeout)["models"]]
+            if self.model not in names or time.monotonic() >= deadline:
+                break
+            time.sleep(min(.25, max(0, deadline - time.monotonic())))
+        return {"done_reason": result, "resident_after": names,
+                "confirmed_unloaded": self.model not in names,
+                "wall_seconds": time.monotonic() - started}
+
     def chat(self, messages, tools, timeout):
         started = time.perf_counter()
         reply = self.request("/api/chat",

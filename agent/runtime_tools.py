@@ -159,8 +159,12 @@ def dispatch(catalog, corpus, name, argument):
             data["protocol"] = result["run"]["protocol"]
             data["protocol_limit"] = result["protocol_limit"]
             data["args"] = {k: config["args"][k] for k in ("mode", "scope", "batch", "sequence", "dtype", "warmup", "samples")}
-            data["stages"] = [{k: v for k, v in stage.items() if not k.endswith("_unix")}
+            data["stages"] = [{k: v for k, v in stage.items() if k not in
+                               {"started_unix", "finished_unix", "elapsed_seconds"}}
                               for stage in config.get("stages", ())]
+            if config.get("stages"):
+                data["output_checks"] = {key: config[key] for key in
+                                         ("pre_measurement_check", "post_measurement_check") if key in config}
             data["evidence_ids"] = list(result["run"]["files"].values())
             refs = [artifact(result["source"])]
         elif name == "get_evidence":

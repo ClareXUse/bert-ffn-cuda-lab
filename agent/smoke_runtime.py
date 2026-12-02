@@ -78,9 +78,9 @@ def main():
     finally:
         if not before:
             try:
-                released = model.release().get("done_reason")
+                released = model.release_and_confirm()
             except ModelFailure as exc:
-                released = exc.code
+                released = {"error": exc.code, "confirmed_unloaded": False}
         write(args.out / "session.json", {"model": details, "resident_before": before,
                                           "release_result": released, "resident_after": model.resident(),
                                           "source_commit": commit, "source_dirty": dirty,

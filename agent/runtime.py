@@ -35,7 +35,8 @@ Use a concise answer, normally one short paragraph or a few short points.
 Do not put URLs in the answer. Before finalizing a combined question, obtain and cite each requested
 kind of source. A protocol note returned with a timing statistic does not replace inspecting code.
 Report timing differences as observations with the measured units and protocol limitations. Do not
-claim statistical significance, an optimization gain or a causal result from replay comparisons."""
+claim statistical significance, an optimization gain or a causal result from replay comparisons.
+Describe only operations or rationale supported by retrieved sources; do not infer the author's intent."""
 
 
 class Answer(BaseModel):
@@ -315,6 +316,7 @@ def main():
     resident = model.resident()
     if any(name != model.model for name in resident):
         parser.error("Another local model is resident; choose a separate run window")
+    release = None
     try:
         result = run(args.question, model, ToolTransport(args.root, args.db, args.corpus),
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
@@ -323,11 +325,12 @@ def main():
     finally:
         if not resident:
             try:
-                model.release()
-            except ModelFailure:
-                print("Local model release request could not be confirmed.", file=sys.stderr)
+                release = model.release_and_confirm()
+            except ModelFailure as exc:
+                release = {"error": exc.code, "confirmed_unloaded": False}
     result["model"] = details
     result["resident_before"] = resident
+    result["release"] = release
     with args.out.open("x", encoding="utf-8") as path:
         path.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json_text({"stop_reason": result["stop_reason"], **result["answer"]}))
