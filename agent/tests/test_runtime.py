@@ -38,6 +38,23 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_p95_question_cannot_be_completed_by_p50_or_a_different_latency_basis(self):
+        raw = (Path(__file__).resolve().parents[1] / "p33-evidence/qwen.json").read_bytes()
+        saved = json.loads(raw)
+        event = next(row for row in saved["trace"] if row.get("name") == "compare_runs")
+        summary = saved["answer"]["claims"][0]["claim"]
+        call = invoke("compare_runs", event["arguments"])
+        for question, proposed in (("Compare eager and Graph GPU Event P95.", summary),
+                                   ("What is eager GPU Event P95?", summary),
+                                   ("Compare eager and Graph wall-clock P95.", {**summary, "percentiles": ["p95"]}),
+                                   ("Compare eager and Graph P50 and P95.", {**summary, "percentiles": ["p95"]})):
+            with self.subTest(question=question):
+                model = ScriptedModel(call, {"content": json.dumps({"status": "answered", "claims": [
+                    {**proposed, "receipt": "T1"}]})})
+                result = run(question, model, RecordTools(ToolResult.model_validate(event["result"])), verify_claims=True)
+                self.assertEqual(result["stop_reason"], "insufficient_evidence")
+                self.assertEqual(result["trace"][-1]["code"], "timing_percentiles_unverified")
+
     def test_natural_language_cohort_guards_unstructured_requests_and_declared_conflicts(self):
         question = f"What is the recorded P50 in cohort {CONTROLLED}?"
         wrong = invoke("compare_runs", {"baseline_id": LEGACY + "/old-a", "treatment_id": LEGACY + "/old-b"})
@@ -119,7 +136,8 @@ class RuntimeTests(unittest.TestCase):
         self.assertIsNotNone(exact_comparison(request, None, **options))
         self.assertIsNone(exact_comparison(request, LEGACY, **options))
         self.assertIsNone(exact_comparison(f"Compare P50 for {a} and {b}.", None, **options))
-        self.assertIsNone(exact_comparison(request + " Also compare P95.", None, **options))
+        self.assertEqual(exact_comparison(request + " Also compare P95.", None, **options).percentiles, ("p50", "p95"))
+        self.assertIsNone(exact_comparison(request + " Also compare P99.", None, **options))
 
     def test_rejected_documentation_citation_checks_one_more_rank(self):
         root = Path(__file__).resolve().parents[1] / "p19-evidence"

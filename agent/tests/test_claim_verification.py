@@ -20,6 +20,27 @@ def trace_evidence(trace):
 
 
 class ClaimTests(unittest.TestCase):
+    def test_p95_is_bound_to_all_registered_processes_and_its_own_denominator(self):
+        live = json.loads((ROOT / "p33-evidence/qwen.json").read_bytes())
+        trace = live["trace"]
+        event = next(row for row in trace if row.get("name") == "compare_runs")
+        base = live["answer"]["claims"][0]["claim"]
+        tail = {**base, "percentiles": ["p95"]}
+        claims, issues = verify(tail, trace_evidence(trace), trace, cohort=CONTROLLED)
+        self.assertEqual(issues, [])
+        measurements = {row["field"]: row for row in claims[0]["measurements"]}
+        self.assertEqual(measurements["baseline_p95"]["display"], "3.9793")
+        self.assertEqual(measurements["treatment_p95"]["display"], "2.1658")
+        relative = measurements["relative_p95_change_percent"]
+        self.assertEqual(relative["denominator_ms"], "3.9793")
+        _, issues = verify({**relative, "denominator_ms": "2.7197"}, trace_evidence(trace), trace)
+        self.assertEqual(issues[0]["code"], "denominator_conflict")
+        process = event["result"]["data"]["baseline"]["processes"][1]
+        process.pop("gpu_p95_ms")
+        _, issues = verify(tail, trace_evidence(trace), trace)
+        self.assertEqual(issues[0]["code"], "timing_percentile_unavailable")
+        self.assertEqual(verify(base, trace_evidence(trace), trace)[1], [])
+
     def test_rounded_measurement_rejects_wrong_value_unit_denominator_or_cohort(self):
         trace = json.loads((ROOT / "p06-traces/p06-live-06/legacy_joint.json").read_bytes())["trace"]
         evidence = trace_evidence(trace)
