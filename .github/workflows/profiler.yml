@@ -41,6 +41,8 @@ jobs:
         run: python agent/p52-evidence/replay_public.py --output release-evaluation-audit.json
       - name: Recheck fixed-workflow synthesis against identical saved tool data
         run: python agent/p53-evidence/replay_comparator.py --output fixed-workflow-comparison.json
+      - name: Replay grounded refusals for unavailable benchmark metrics
+        run: python agent/p54-evidence/audit_development.py --output timing-refusal-audit.json
       - name: Check subscribed task events and bounded idle reads
         run: python -m agent.sse_notification_probe --workdir . --output sse-notification-audit.json
       - name: Check reported HTTP reasons against actual responses
