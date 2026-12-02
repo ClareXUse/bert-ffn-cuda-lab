@@ -1,0 +1,61 @@
+{
+  "baseline_head": "c74ea32f679197c4b7143a86281946bdb3195b70",
+  "tested_head": "745a3656b8eaa6ff519fcf95aac92f8e3057a689",
+  "tests": {
+    "windows": {
+      "tests": 29,
+      "agent/tests": 110,
+      "agent/service_tests": 22
+    },
+    "wsl": {
+      "tests": 29,
+      "agent/tests": 110,
+      "agent/service_tests": 22
+    }
+  },
+  "observations": {
+    "windows-baseline": {
+      "failure_codes": {
+        "unclassified": 17
+      },
+      "dated_request_spans": 0,
+      "request_spans": 31
+    },
+    "windows-candidate": {
+      "failure_codes": {
+        "not_found": 12,
+        "queue_full": 1,
+        "rate_limited": 1,
+        "session_queue_full": 1,
+        "unauthorized": 1,
+        "worker_busy": 1
+      },
+      "dated_request_spans": 31,
+      "request_spans": 31
+    },
+    "wsl-baseline": {
+      "failure_codes": {
+        "unclassified": 17
+      },
+      "dated_request_spans": 0,
+      "request_spans": 31
+    },
+    "wsl-candidate": {
+      "failure_codes": {
+        "not_found": 12,
+        "queue_full": 1,
+        "rate_limited": 1,
+        "session_queue_full": 1,
+        "unauthorized": 1,
+        "worker_busy": 1
+      },
+      "dated_request_spans": 31,
+      "request_spans": 31
+    }
+  },
+  "preflight_agreed_on_windows_and_wsl": true,
+  "configuration_sha256": "9f5f190a867df9ddd433a020fb23551f68baab6187e5a25e9548ae953c148bab",
+  "new_model_generations": 0,
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}

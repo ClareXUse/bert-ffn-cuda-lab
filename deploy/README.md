@@ -34,6 +34,8 @@ SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒�
 
 运维人员可从持久任务库生成只读汇总。本地运行 `python -m agent.task_health --store tmp/release-tasks.sqlite`。Compose 可执行 `docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T profiler python -m agent.task_health --store /state/tasks.sqlite`。默认查看最近一小时登记的任务，可通过 `--since` 指定带时区的起点。输出包含状态、终止原因和各段耗时的有效样本数。[运维汇总与恢复实测](P42_TASK_HEALTH.md)
 
+启用服务的 `--telemetry-file` 后，运行 `python -m agent.request_health --spans tmp/release-agent-spans.jsonl` 查看 HTTP 请求状态、拒绝原因和各路由耗时。Compose 中的追踪位于 `/state/agent-spans.jsonl`。`--since` 按请求 span 的结束时间过滤，默认读取整份文件的完整记录。旧版缺少结束时间的记录另行计数。[HTTP 拒绝原因实测](P43_REQUEST_HEALTH.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。

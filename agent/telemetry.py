@@ -13,11 +13,25 @@ _tracer = None
 _status = None
 WORKER_STAGES = {"retrieval.resolve_version", "retrieval.bm25", "retrieval.dense",
                  "retrieval.fusion", "retrieval.rerank", "retrieval.code"}
+REQUEST_ROUTES = {
+    "/v1/sessions", "/v1/tasks", "/v1/tasks/{id}", "/v1/tasks/{id}/events", "/v1/tasks/{id}/cancel",
+    "/v1/tasks/{id}/resume", "/v1/tools/{name}", "/v1/evidence", "/mcp", "/mcp/", "/health", "/openapi.json",
+}
+HTTP_FAILURE_CODES = {
+    "already_running", "body_timeout", "body_too_large", "forbidden_origin", "idempotency_conflict",
+    "invalid_arguments", "invalid_cursor", "invalid_request", "not_found", "queue_full", "rate_limited",
+    "session_queue_full", "store_busy", "tool_busy", "tool_failed", "tool_timeout", "unauthorized",
+    "unknown_evidence", "unknown_tool", "worker_busy",
+}
 HASH = re.compile(r"[a-f0-9]{64}")
 
 
 def active():
     return _tracer is not None
+
+
+def http_failure_code(value):
+    return value if isinstance(value, str) and value in HTTP_FAILURE_CODES else "other_failure"
 
 
 @contextmanager
@@ -42,6 +56,7 @@ def telemetry_file(path):
                         row = {"name": span.name, "trace_id": f"{span.context.trace_id:032x}",
                                "span_id": f"{span.context.span_id:016x}",
                                "parent_id": f"{span.parent.span_id:016x}" if span.parent else None,
+                               "ended_unix_ns": span.end_time,
                                "duration_ms": (span.end_time - span.start_time) / 1_000_000,
                                "status": span.status.status_code.name, "attributes": dict(span.attributes)}
                         output.write(json.dumps(row, ensure_ascii=True) + "\n")

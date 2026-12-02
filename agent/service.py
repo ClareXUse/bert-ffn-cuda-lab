@@ -35,7 +35,7 @@ from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import QUEUE_WAIT_TIMEOUT, TERMINAL, TaskError, TaskSpec, TaskStore
 from .tasks import run_local
-from .telemetry import active, phase, telemetry_file
+from .telemetry import REQUEST_ROUTES, active, http_failure_code, phase, telemetry_file
 from .tool_workers import ToolWorkers
 
 LOG = logging.getLogger(__name__)
@@ -59,13 +59,22 @@ ERROR_STATUS = {
 }
 
 
+class ErrorResponse(JSONResponse):
+    def __init__(self, code, message, *, status_code, headers):
+        super().__init__({"error": {"code": code, "message": message}}, status_code=status_code, headers=headers)
+        self.failure_code = http_failure_code(code)
+
+    async def __call__(self, scope, receive, send):
+        scope.setdefault("state", {})["failure_code"] = self.failure_code
+        await super().__call__(scope, receive, send)
+
+
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
     elif code in {"store_busy", "queue_full", "session_queue_full"}:
         headers = {"Retry-After": "1"}
-    return JSONResponse({"error": {"code": code, "message": message}},
-                        status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
+    return ErrorResponse(code, message, status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
 
 
 class RequestTelemetry:
@@ -82,7 +91,7 @@ class RequestTelemetry:
             route = "/v1/tasks/{id}" + ("/" + task_path[1] if task_path[1] else "")
         elif path.startswith("/v1/tools/"):
             route = "/v1/tools/{name}"
-        elif path in {SESSION, "/v1/tasks", "/mcp", "/mcp/", "/health", "/openapi.json", "/v1/evidence"}:
+        elif path in REQUEST_ROUTES:
             route = path
         else:
             route = "unmatched"
@@ -95,6 +104,8 @@ class RequestTelemetry:
                     metrics["http_status"] = status
                     if status >= 400:
                         metrics["error"] = "http_response"
+                        if code := scope.get("state", {}).get("failure_code"):
+                            metrics["failure_code"] = code
                 await send(message)
 
             await self.app(scope, receive, observe_response)
