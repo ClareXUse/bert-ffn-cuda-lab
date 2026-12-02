@@ -15,7 +15,7 @@ from agent.corpus import digest, update
 from agent.ollama_local import ModelFailure
 from agent.runtime import ToolTransport
 from agent.service import MAX_BODY, create_app
-from agent.task_store import TaskSpec, TaskStore, execute
+from agent.task_store import TaskError, TaskSpec, TaskStore, execute
 from agent.telemetry import telemetry_file
 
 
@@ -57,6 +57,29 @@ class ServiceTests(unittest.TestCase):
             self.assertGreater(int(limited.headers["Retry-After"]), 0)
             self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
 
+    def test_busy_task_registration_can_retry_same_request(self):
+        payload = {"request_id": "busy-retry", "spec": {"question": "Explain CUDA Graphs"}}
+        with self.client() as client:
+            auth = self.auth(client)
+            with closing(sqlite3.connect(self.store.path)) as competing:
+                competing.execute("BEGIN IMMEDIATE")
+                with patch("agent.task_store.BUSY_WAIT_SECONDS", .025):
+                    blocked = client.post("/v1/tasks", json=payload, headers=auth)
+                self.assertEqual(blocked.status_code, 503)
+                self.assertEqual(blocked.json()["error"]["code"], "store_busy")
+                self.assertEqual(blocked.headers["Retry-After"], "1")
+
+            task_id = self.new_task(client, auth, "unrelated")
+            admitted = client.post("/v1/tasks", json=payload, headers=auth)
+            repeated = client.post("/v1/tasks", json=payload, headers=auth)
+            self.assertEqual(admitted.status_code, 201)
+            self.assertEqual(repeated.status_code, 201)
+            saved = admitted.json()["task_id"]
+            self.assertNotEqual(saved, task_id)
+            self.assertEqual(repeated.json()["task_id"], saved)
+            events = self.events(client.get(f"/v1/tasks/{saved}/events", headers=auth))
+            self.assertEqual([event["kind"] for event in events], ["created", "duplicate_request"])
+
     def test_session_creation_is_rate_limited(self):
         with self.client() as client:
             for _ in range(12):
@@ -93,6 +116,35 @@ class ServiceTests(unittest.TestCase):
             response = client.post(path, json={"query": "graph", "path": "../outside"}, headers=auth)
             self.assertEqual(response.json()["error"]["code"], "invalid_arguments")
             self.assertEqual(client.post(path, json={"query": "graph", "limit": "1"}, headers=auth).status_code, 422)
+
+    def test_worker_retries_contention_once_for_queued_task(self):
+        for recovers in (True, False):
+            with self.subTest(recovers=recovers):
+                attempts = []
+
+                def run_when_ready(token, task_id):
+                    attempts.append(task_id)
+                    if len(attempts) == 1 or not recovers:
+                        raise TaskError("store_busy", "Writer unavailable")
+                    return self.store.cancel(token, task_id)
+
+                with self.client(worker=run_when_ready) as client:
+                    auth = self.auth(client)
+                    task_id = self.new_task(client, auth)
+                    url = f"/v1/tasks/{task_id}"
+                    self.assertEqual(client.post(url + "/resume", headers=auth).status_code, 202)
+                    deadline = time.monotonic() + 2
+                    terminal_event = "cancelled" if recovers else "worker_error"
+                    while time.monotonic() < deadline:
+                        rows = self.events(client.get(url + "/events", headers=auth))
+                        if rows[-1]["kind"] == terminal_event:
+                            break
+                    self.assertEqual(rows[-1]["kind"], terminal_event)
+                    self.assertEqual(attempts, [task_id, task_id])
+                    self.assertEqual(client.get(url, headers=auth).json()["status"],
+                                     "cancelled" if recovers else "queued")
+                    if not recovers:
+                        self.assertEqual(rows[-1]["detail"], {"code": "store_busy"})
 
     def test_failed_setup_emits_a_resumable_error(self):
         received = threading.Event()

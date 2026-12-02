@@ -197,7 +197,7 @@ def dispatch(catalog, corpus, name, argument):
             if config.get("stages"):
                 data["output_checks"] = {key: config[key] for key in
                                          ("pre_measurement_check", "post_measurement_check") if key in config}
-            data["evidence_ids"] = list(result["run"]["files"].values())
+            data["evidence_ids"] = sorted(result["run"]["files"].values())
             refs = [artifact(result["source"])]
         elif name == "get_evidence":
             ref = artifact(result["source"])

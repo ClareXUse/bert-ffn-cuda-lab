@@ -1,0 +1,6059 @@
+{
+  "admission_attempt_failures": {
+    "503": 460
+  },
+  "bundle": {
+    "count": 23,
+    "group_count": 26,
+    "labels_sha256": "44eaf9bc81c837cdc7be001c10164d3d0ae4053e2e79282197572a86394aced7",
+    "questions_sha256": "d0dc35896f1fed5c920a75067b83ffc79d72dce55b1120ca22a3292d60c7f0dc"
+  },
+  "completed": 97,
+  "elapsed_seconds": 480.0371438000002,
+  "end_to_end": {
+    "count": 97,
+    "max_ms": 67966.427,
+    "p50_ms": 8548.2,
+    "p95_ms": 45233.013
+  },
+  "evaluation": {
+    "citation_identity": {
+      "passed": 97,
+      "total": 97
+    },
+    "deterministic_gate": {
+      "passed": 97,
+      "total": 97
+    },
+    "expected_refusal": {
+      "passed": 32,
+      "total": 32
+    },
+    "failure_categories": {
+      "answered": 65,
+      "insufficient_evidence": 24,
+      "wrong_version": 8
+    },
+    "independent_review_count": 0,
+    "latency_ms": {
+      "p50": 3537.174,
+      "p95_nearest_rank": 7286.014
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 48,
+        "total": 48
+      },
+      "unit": {
+        "passed": 48,
+        "total": 48
+      },
+      "value": {
+        "passed": 48,
+        "total": 48
+      }
+    },
+    "questions": 97,
+    "refusal_evidence": {
+      "passed": 24,
+      "total": 24
+    },
+    "retrieval": {
+      "mean_recall_at_5": 0.84,
+      "mrr": 0.66,
+      "questions": 25
+    },
+    "status_decision": {
+      "passed": 97,
+      "total": 97
+    },
+    "totals": {
+      "input_tokens": 247279,
+      "model_calls": 114,
+      "output_tokens": 2768,
+      "tool_calls": 185
+    },
+    "trace_values_and_units": {
+      "passed": 16,
+      "total": 16
+    }
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_unchanged": true,
+  "offered": 98,
+  "queue_and_admission": {
+    "count": 97,
+    "max_ms": 62925.407,
+    "p50_ms": 4236.577,
+    "p95_ms": 43724.021
+  },
+  "rate_limit_probe": {
+    "first_requests": {
+      "404": 120
+    },
+    "limited_status": 429,
+    "other_session_status": 404,
+    "retry_after": "60"
+  },
+  "registration_attempt_failures": {
+    "503": 1
+  },
+  "schedule": {
+    "burst_every": 8,
+    "cases": [
+      "docs-graph-host",
+      "legacy-large-encoder-delta",
+      "p00-sequence",
+      "trace-wide-short-coverage",
+      "legacy-ffn-graph-w10-absent",
+      "encoder-cross-protocol-comparison",
+      "docs-profiler-activity-selection",
+      "p00-ffn-delta",
+      "legacy-sequence",
+      "trace-ordinary-eager-no-summary",
+      "missing-doc-version",
+      "docs-profiler-shapes-cost"
+    ],
+    "client_slots": 12,
+    "interval_seconds": 6,
+    "seconds": 480,
+    "sessions": 4
+  },
+  "tasks": [
+    {
+      "attempt_failures": [],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 0.0004,
+      "end_to_end_ms": 5443.518,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 0,
+      "queue_and_admission_ms": 126.876,
+      "raw_file": "001-docs-graph-host.json",
+      "raw_sha256": "a60ccb1f193cef5046ee5fdc18ec942ea318c6fc446a18c9afbef686f51afd1f",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4720.18,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 4103.047,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 297.015
+      },
+      "sequence": 1,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 6.0098,
+      "end_to_end_ms": 3620.995,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 6,
+      "queue_and_admission_ms": 115.566,
+      "raw_file": "002-legacy-large-encoder-delta.json",
+      "raw_sha256": "777309458f194c45ff1e223c2770275e82a07a33621e1a1270ab7d1f752956bf",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2963.15,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1969.079,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 585.337
+      },
+      "sequence": 2,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "p00-sequence",
+      "dispatched_seconds": 12.0063,
+      "end_to_end_ms": 5699.688,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 12,
+      "queue_and_admission_ms": 437.34,
+      "raw_file": "003-p00-sequence.json",
+      "raw_sha256": "b1a3623a543eafa7aa4337162dad841c83ed5ac54e73cb8233292819d059500d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4654.552,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2653.633,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1148.496
+      },
+      "sequence": 3,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 18.0155,
+      "end_to_end_ms": 2277.859,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 18,
+      "queue_and_admission_ms": 177.554,
+      "raw_file": "004-trace-wide-short-coverage.json",
+      "raw_sha256": "30c081ef2a7e0bb33b3b2be9a68d1925302e26ffc9d29385d6db53023bea2da3",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1597.182,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 1053.004,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 298.003,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 4,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 24.0049,
+      "end_to_end_ms": 2209.422,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 24,
+      "queue_and_admission_ms": 855.341,
+      "raw_file": "005-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "a990e0c6e3d8c75179eec81327cb1fb8788f01205451fe3dea043dad4ee36a9a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 882.554,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 298.365
+      },
+      "sequence": 5,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 30.006,
+      "end_to_end_ms": 2983.138,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 30,
+      "queue_and_admission_ms": 879.314,
+      "raw_file": "006-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "5ba5e3827a2ec549cf7e612c56a8d4a0c5f738e757d720b2ab907d0a91fa3f86",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1567.487,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 878.239
+      },
+      "sequence": 6,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 36.0128,
+      "end_to_end_ms": 9049.182,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 36,
+      "queue_and_admission_ms": 1215.654,
+      "raw_file": "007-docs-profiler-activity-selection.json",
+      "raw_sha256": "fa1f6dd8841f245ae198360d850dade9b3481c11efde3d5b5365f989a14aabd0",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 7286.014,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 5813.424,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 300.605
+      },
+      "sequence": 7,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 42.0124,
+      "end_to_end_ms": 7536.156,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 42,
+      "queue_and_admission_ms": 4278.412,
+      "raw_file": "008-p00-ffn-delta.json",
+      "raw_sha256": "a6731f41b39e2070563fde7c7d2894c9f297f368c2c72108e9413d3d5065d750",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2724.588,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1795.751,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 590.142
+      },
+      "sequence": 8,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 48.0011,
+      "end_to_end_ms": 10001.959,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 48,
+      "queue_and_admission_ms": 3210.219,
+      "raw_file": "009-legacy-sequence.json",
+      "raw_sha256": "522143a56ba5aa24c008834217e3aed423c4960482185e0f019e9d5d3a95dd2d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 6164.467,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3708.168,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1455.462
+      },
+      "sequence": 9,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 48.0014,
+      "end_to_end_ms": 2758.382,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 48,
+      "queue_and_admission_ms": 1691.143,
+      "raw_file": "010-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "70a7bb2b60188962776dc53f04ed50a9dd85ea9b4b702571d68de5d35ecca641",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 503.414,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 283.501
+      },
+      "sequence": 10,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 48.0017,
+      "end_to_end_ms": 26438.214,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 48,
+      "queue_and_admission_ms": 21886.204,
+      "raw_file": "011-missing-doc-version.json",
+      "raw_sha256": "385263ff74be780952749c340859dbf6c011e446a4b739d9092ce99dc677f75d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3932.147,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 3037.55,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 287.325
+      },
+      "sequence": 11,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 54.0012,
+      "end_to_end_ms": 10419.511,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 54,
+      "queue_and_admission_ms": 4236.577,
+      "raw_file": "012-docs-profiler-shapes-cost.json",
+      "raw_sha256": "da7e0d23476622b8ba051a7fd91a36da24889efaa2319fc72fa1c153e39b402a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 5352.004,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 4681.683,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 74,
+        "tool_calls": 1,
+        "tool_ms": 295.897
+      },
+      "sequence": 12,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 60.0029,
+      "end_to_end_ms": 9268.07,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 60,
+      "queue_and_admission_ms": 4591.242,
+      "raw_file": "013-docs-graph-host.json",
+      "raw_sha256": "e56d7e60d6a9b83b5be82f5cd35fc6b4f204972fcae5b583dcd7ae611f9bafc9",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4091.91,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 3154.606,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 291.355
+      },
+      "sequence": 13,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 66.0052,
+      "end_to_end_ms": 22288.884,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 66,
+      "queue_and_admission_ms": 17939.003,
+      "raw_file": "014-legacy-large-encoder-delta.json",
+      "raw_sha256": "5d57b7d0c3fe855db1be91370f3beddc13c8e9f334b7d5dd995e69df6a362ad4",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3328.773,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1927.906,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 584.219
+      },
+      "sequence": 14,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-sequence",
+      "dispatched_seconds": 72.0144,
+      "end_to_end_ms": 8548.2,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 72,
+      "queue_and_admission_ms": 3166.201,
+      "raw_file": "015-p00-sequence.json",
+      "raw_sha256": "5e68d9ad133d0c1bd7c9070aa7236b199381a95a93e2139db6c81820b7ff02c5",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4733.343,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2723.304,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1154.476
+      },
+      "sequence": 15,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 78.0057,
+      "end_to_end_ms": 4631.09,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 78,
+      "queue_and_admission_ms": 2554.149,
+      "raw_file": "016-trace-wide-short-coverage.json",
+      "raw_sha256": "7818741c657c687ea1fb2c5183ec0ea4d991bc5d759bb9dde598984ee4c03891",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1604.895,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 1089.883,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 287.674,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 16,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 84.0144,
+      "end_to_end_ms": 6259.828,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 84,
+      "queue_and_admission_ms": 4961.809,
+      "raw_file": "017-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "0989f3dbd19fbb54b71cebf3965140f773929a9abdf84be08c954f6f16f3ad8f",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 519.073,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 285.805
+      },
+      "sequence": 17,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 90.0066,
+      "end_to_end_ms": 3229.699,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 90,
+      "queue_and_admission_ms": 1391.222,
+      "raw_file": "018-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "a02da19dd14a473d5846d38de4b400657a4fa7f71d8ac81552a49809ebe537dc",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1311.814,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 894.03
+      },
+      "sequence": 18,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 96.0094,
+      "end_to_end_ms": 10435.943,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 96,
+      "queue_and_admission_ms": 551.24,
+      "raw_file": "019-docs-profiler-activity-selection.json",
+      "raw_sha256": "1f14ee3d5c89f7292eccb5346df8d8064c406a7a0c1f6c5b647299f0c48731f3",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 6998.997,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 5959.197,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 294.578
+      },
+      "sequence": 19,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 96.0096,
+      "end_to_end_ms": 15645.752,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 96,
+      "queue_and_admission_ms": 12105.517,
+      "raw_file": "020-p00-ffn-delta.json",
+      "raw_sha256": "a7691ef879a9eb85660e4612bcd6285d3f78e6e10c4a8309aa7d1174f189ef20",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2989.046,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1787.497,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 585.025
+      },
+      "sequence": 20,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 96.0097,
+      "end_to_end_ms": 23943.129,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 96,
+      "queue_and_admission_ms": 16824.94,
+      "raw_file": "021-legacy-sequence.json",
+      "raw_sha256": "5fcf8ac07da40237215cc83f05336b4a9b98b50c28681b6dcabd50cc72704951",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 6568.458,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3723.773,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1729.934
+      },
+      "sequence": 21,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 102.0042,
+      "end_to_end_ms": 5931.318,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 102,
+      "queue_and_admission_ms": 4864.91,
+      "raw_file": "022-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "9f5a897c52ab7206b393ae9bbeb0bb65b6cbc9e385547ec679e846f2547e481f",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 512.408,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 288.586
+      },
+      "sequence": 22,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 108.0025,
+      "end_to_end_ms": 50232.714,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 108,
+      "queue_and_admission_ms": 46292.561,
+      "raw_file": "023-missing-doc-version.json",
+      "raw_sha256": "9d25136f4f3930aa7c38e7410a924d5b6007a41bdbb933449c32fd66aa67d4b5",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3451.404,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2769.409,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 299.324
+      },
+      "sequence": 23,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 114.0145,
+      "end_to_end_ms": 12115.435,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 114,
+      "queue_and_admission_ms": 6333.688,
+      "raw_file": "024-docs-profiler-shapes-cost.json",
+      "raw_sha256": "cc24df37b9db8aebe65fc107b13f6d4656982739d25eecd17654c9b62c23524e",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 5145.353,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 4224.272,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 74,
+        "tool_calls": 1,
+        "tool_ms": 312.117
+      },
+      "sequence": 24,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 120.0138,
+      "end_to_end_ms": 67966.427,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 120,
+      "queue_and_admission_ms": 62925.407,
+      "raw_file": "025-docs-graph-host.json",
+      "raw_sha256": "bdf5b8d5a84699344fccd9eaf6d896c0408c1abef2c96bd16d83ee35b06ca110",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4527.09,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 3527.039,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 297.031
+      },
+      "sequence": 25,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 126.0138,
+      "end_to_end_ms": 4618.855,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 126,
+      "queue_and_admission_ms": 184.043,
+      "raw_file": "026-legacy-large-encoder-delta.json",
+      "raw_sha256": "67ec962ef8b35588041b96aa662dbba5a4f2bbf44fdbfc12b4d21d43e82d09ed",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3820.724,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1928.896,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 593.413
+      },
+      "sequence": 26,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "p00-sequence",
+      "dispatched_seconds": 132.0073,
+      "end_to_end_ms": 11787.497,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 132,
+      "queue_and_admission_ms": 421.192,
+      "raw_file": "027-p00-sequence.json",
+      "raw_sha256": "5d26f252fe3f784f0bacc80858907ae49ad02fb6dc214c455cafc9bc13c06c79",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5797.613,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2622.114,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1158.661
+      },
+      "sequence": 27,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 138.0022,
+      "end_to_end_ms": 16266.83,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 138,
+      "queue_and_admission_ms": 5763.059,
+      "raw_file": "028-trace-wide-short-coverage.json",
+      "raw_sha256": "4a9f2404e8391ed5a6a3b2719eb77985075b6ded7428204841e0a4f060ef8a47",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 9404.995,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 2245.516,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 291.297,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 28,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 144.0011,
+      "end_to_end_ms": 45233.013,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 144,
+      "queue_and_admission_ms": 44181.414,
+      "raw_file": "029-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "55ee904c4ce57bf03948cf264e78f77b2f01f3f233a0406574b67778730c53b1",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 516.875,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 287.019
+      },
+      "sequence": 29,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 144.0013,
+      "end_to_end_ms": 38526.801,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 144,
+      "queue_and_admission_ms": 36707.683,
+      "raw_file": "030-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "9104bef97e3d18a08cbe6a4816c07663d615b90c67d82232621800a3c720f2ed",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1283.763,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 865.385
+      },
+      "sequence": 30,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 144.0015,
+      "end_to_end_ms": 23544.556,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 144,
+      "queue_and_admission_ms": 14447.831,
+      "raw_file": "031-docs-profiler-activity-selection.json",
+      "raw_sha256": "d55e432343a47d0f059d1b8b50b9c606cd7d4f9bcb6549e3b8af8fe03772c17e",
+      "registration_failures": [
+        {
+          "code": "store_busy",
+          "status": 503
+        }
+      ],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 8211.149,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 6321.069,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 315.461
+      },
+      "sequence": 31,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 150.0115,
+      "error_type": "TimeoutError",
+      "foreign_status": 404,
+      "offered_seconds": 150,
+      "registration_failures": [],
+      "sequence": 32,
+      "session": 4,
+      "status": "client_failure"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 156.0141,
+      "end_to_end_ms": 19209.545,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 156,
+      "queue_and_admission_ms": 12005.136,
+      "raw_file": "033-legacy-sequence.json",
+      "raw_sha256": "62d7ca2bd8f70cdeacc5a4001f86a483b6da0135edf287082f807288802878e0",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 6544.918,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3791.647,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1460.505
+      },
+      "sequence": 33,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 162.0037,
+      "end_to_end_ms": 44219.427,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 162,
+      "queue_and_admission_ms": 42733.481,
+      "raw_file": "034-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "87d5cc37291f19411d75f3a68b5843c7b0d3a34acc6df0e59fca8b9afd647643",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1036.741,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 286.559
+      },
+      "sequence": 34,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 168.0135,
+      "end_to_end_ms": 60342.632,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 168,
+      "queue_and_admission_ms": 55778.43,
+      "raw_file": "035-missing-doc-version.json",
+      "raw_sha256": "9f8f77659f173f419872d7b5de5b7afa1242c76f2c86456573f6f478186124ac",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3887.262,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2950.888,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 282.554
+      },
+      "sequence": 35,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 174.0048,
+      "end_to_end_ms": 6719.89,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 174,
+      "queue_and_admission_ms": 1229.704,
+      "raw_file": "036-docs-profiler-shapes-cost.json",
+      "raw_sha256": "529f2c1b10124e27416e602878e72c7d7d2154ab21e08bce20289e342cb8ac61",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 5039.538,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 4305.341,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 74,
+        "tool_calls": 1,
+        "tool_ms": 297.14
+      },
+      "sequence": 36,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 180.0165,
+      "end_to_end_ms": 14316.313,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 180,
+      "queue_and_admission_ms": 9491.102,
+      "raw_file": "037-docs-graph-host.json",
+      "raw_sha256": "9f291c3edc16a05a54573fd53fcc9b22e004172215b43697509e5dfd6dba6226",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 3906.939,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 3265.528,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 297.799
+      },
+      "sequence": 37,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 186.0036,
+      "end_to_end_ms": 24594.475,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 186,
+      "queue_and_admission_ms": 20607.044,
+      "raw_file": "038-legacy-large-encoder-delta.json",
+      "raw_sha256": "cbe3404e496b8a4ce57bf8563361c68317f94ca4cc558f98d3227ccbf85be925",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3030.295,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 2001.143,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 584.934
+      },
+      "sequence": 38,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-sequence",
+      "dispatched_seconds": 192.0032,
+      "end_to_end_ms": 10708.384,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 192,
+      "queue_and_admission_ms": 5511.842,
+      "raw_file": "039-p00-sequence.json",
+      "raw_sha256": "85dfe333133977b3b43b090c5070a79664f191e9f561c44ebcc6321dfc980b2a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4722.448,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2897.228,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1164.959
+      },
+      "sequence": 39,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 192.0035,
+      "end_to_end_ms": 4969.962,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 192,
+      "queue_and_admission_ms": 2605.601,
+      "raw_file": "040-trace-wide-short-coverage.json",
+      "raw_sha256": "f9cefd301b1a5fc7dcd5b757b3d3170e80f04454752b2d8cf9aaf6aa62cc6b7b",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1846.498,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 1083.719,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 286.404,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 40,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 192.0037,
+      "end_to_end_ms": 45325.442,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 192,
+      "queue_and_admission_ms": 43724.021,
+      "raw_file": "041-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "e3cc290813ef20899ba7c1b6c9249d738cbfc05617872cfdf2c0ff64f8489f2d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 532.965,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 286.076
+      },
+      "sequence": 41,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 198.0041,
+      "end_to_end_ms": 6781.138,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 198,
+      "queue_and_admission_ms": 4881.354,
+      "raw_file": "042-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "1accef595598d787894e0bb2438b1bc213ad69210ea99bd2b447bc5289f98e43",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1266.336,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 871.541
+      },
+      "sequence": 42,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 204.0153,
+      "end_to_end_ms": 18216.507,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 204,
+      "queue_and_admission_ms": 10579.019,
+      "raw_file": "043-docs-profiler-activity-selection.json",
+      "raw_sha256": "f341d08e0583b11715a325e35ce9bfa91b148d2b7ae9ea6ca41be00189f86d18",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 7081.833,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 5968.457,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 298.145
+      },
+      "sequence": 43,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 210.0032,
+      "end_to_end_ms": 4469.424,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 210,
+      "queue_and_admission_ms": 1177.796,
+      "raw_file": "044-p00-ffn-delta.json",
+      "raw_sha256": "b1917b37f8066091aca5c1caa40e6f8c23f3d26d3447467b17370f09b164c291",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2754.742,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1830.748,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 582.432
+      },
+      "sequence": 44,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 216.0041,
+      "end_to_end_ms": 42110.592,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 216,
+      "queue_and_admission_ms": 35668.05,
+      "raw_file": "045-legacy-sequence.json",
+      "raw_sha256": "ac2288594512e83bae2577b72656cd412df155fbf554d8e441bb88dd5134d33d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5931.48,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3590.596,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1413.161
+      },
+      "sequence": 45,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 222.0066,
+      "end_to_end_ms": 1243.458,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 222,
+      "queue_and_admission_ms": 207.442,
+      "raw_file": "046-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "0628c1291dd6e2e7340f6e2b916eacb7dd1423efbe4e63b9102e4af7fd3c2100",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 491.166,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 293.756
+      },
+      "sequence": 46,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 228.0067,
+      "end_to_end_ms": 7527.165,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 228,
+      "queue_and_admission_ms": 1440.853,
+      "raw_file": "047-missing-doc-version.json",
+      "raw_sha256": "d03ca8bb2bf77b75c9d2699f007c4bcd807805c0014daf2ca16d5305f2b8e949",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5366.716,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2051.494,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 298.546
+      },
+      "sequence": 47,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 234.0086,
+      "end_to_end_ms": 9172.288,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 234,
+      "queue_and_admission_ms": 3707.028,
+      "raw_file": "048-docs-profiler-shapes-cost.json",
+      "raw_sha256": "201812dba941040cd6a93b794f0673204c5cdb8c3847982147727e31ccecb177",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 4915.455,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 3988.88,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 71,
+        "tool_calls": 1,
+        "tool_ms": 286.602
+      },
+      "sequence": 48,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 240.0138,
+      "end_to_end_ms": 7548.305,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 240,
+      "queue_and_admission_ms": 3008.589,
+      "raw_file": "049-docs-graph-host.json",
+      "raw_sha256": "c72da06990def1f4fe3565897fdd747ca46132796ec766c6f60d40713dc9396a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 3711.342,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 3079.788,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 290.367
+      },
+      "sequence": 49,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 240.0139,
+      "end_to_end_ms": 10904.798,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 240,
+      "queue_and_admission_ms": 7546.709,
+      "raw_file": "050-legacy-large-encoder-delta.json",
+      "raw_sha256": "b0bb9262f74aba20397f22956370f0f88978ef81c16f9c476aef5772c32ac297",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2704.312,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1754.193,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 571.809
+      },
+      "sequence": 50,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-sequence",
+      "dispatched_seconds": 240.014,
+      "end_to_end_ms": 43801.214,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 240,
+      "queue_and_admission_ms": 38650.106,
+      "raw_file": "051-p00-sequence.json",
+      "raw_sha256": "53c97da7dbaf0458e11b693c505dc471180b602533e048d524aa0df29fa4e848",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4497.767,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2747.801,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1149.813
+      },
+      "sequence": 51,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 246.0128,
+      "end_to_end_ms": 28622.483,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 246,
+      "queue_and_admission_ms": 26511.24,
+      "raw_file": "052-trace-wide-short-coverage.json",
+      "raw_sha256": "8c129ea1f936a92c07a19b2dc2c9bd5f5b8c6ab8b5386565b110e20ae2fa4531",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1595.802,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 1061.517,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 289.63,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 52,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 252.0008,
+      "end_to_end_ms": 10351.527,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 252,
+      "queue_and_admission_ms": 9358.616,
+      "raw_file": "053-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "4c7ee65d93a7c7b5c937c5e40642ca6f0772f912bc9e39a733e4ad432b542285",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 508.732,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 288.122
+      },
+      "sequence": 53,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 258.0094,
+      "end_to_end_ms": 2292.457,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 258,
+      "queue_and_admission_ms": 192.613,
+      "raw_file": "054-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "002a2e28d19c0390485995b96e4c54a70f9ffbb7a3ebe90b28771c2020b27199",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1268.488,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 850.069
+      },
+      "sequence": 54,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 264.002,
+      "end_to_end_ms": 8289.897,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 264,
+      "queue_and_admission_ms": 487.966,
+      "raw_file": "055-docs-profiler-activity-selection.json",
+      "raw_sha256": "db29151cc3cbab31a8efab08ab22b91afaf56c4a9437ca19fd2d2e4534b0c381",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 7291.279,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 5913.622,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 294.773
+      },
+      "sequence": 55,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 270.0049,
+      "end_to_end_ms": 8156.142,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 270,
+      "queue_and_admission_ms": 4619.371,
+      "raw_file": "056-p00-ffn-delta.json",
+      "raw_sha256": "b71dd5d3513e87d38a022493a53dcf06dd994f48b9345b474065ead046157172",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2973.903,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1713.612,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 573.895
+      },
+      "sequence": 56,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 276.0021,
+      "end_to_end_ms": 16119.586,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 276,
+      "queue_and_admission_ms": 9269.339,
+      "raw_file": "057-legacy-sequence.json",
+      "raw_sha256": "ccf178a0be59275ca353b5b264e0c02a2e6f6c43afe9acfd47870f7011241ddf",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5991.082,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3448.208,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1425.06
+      },
+      "sequence": 57,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 282.0101,
+      "end_to_end_ms": 2702.99,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 282,
+      "queue_and_admission_ms": 1666.046,
+      "raw_file": "058-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "6b379097ffa5b774beae6551e114323a90a1d8bff234ab8c6e860510cb90d38c",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 501.96,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 282.224
+      },
+      "sequence": 58,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 288.0141,
+      "end_to_end_ms": 14967.033,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 288,
+      "queue_and_admission_ms": 10433.293,
+      "raw_file": "059-missing-doc-version.json",
+      "raw_sha256": "25d3d0ad49d7718c862e4f64516946fc770d5bf928bb7f0d967d0379f88ce6e1",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3408.194,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2783.165,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 305.028
+      },
+      "sequence": 59,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 288.0143,
+      "end_to_end_ms": 9955.459,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 288,
+      "queue_and_admission_ms": 4332.305,
+      "raw_file": "060-docs-profiler-shapes-cost.json",
+      "raw_sha256": "6b266ae24b6922ba9f0602ebf58aa0d3a8e2233c42d1093f33b5c07d2ee22702",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 5027.15,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 4092.213,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 74,
+        "tool_calls": 1,
+        "tool_ms": 306.724
+      },
+      "sequence": 60,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 288.0143,
+      "end_to_end_ms": 33060.662,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 288,
+      "queue_and_admission_ms": 27628.55,
+      "raw_file": "061-docs-graph-host.json",
+      "raw_sha256": "0c6c7be7b473ecf84f7334ba12b579d280227d62af1d0b754c5dea16010399b1",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4786.315,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 3864.953,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 290.232
+      },
+      "sequence": 61,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 294.0011,
+      "end_to_end_ms": 21407.114,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 294,
+      "queue_and_admission_ms": 17858.621,
+      "raw_file": "062-legacy-large-encoder-delta.json",
+      "raw_sha256": "ff110bd9d8c34e26529158fbde8f3e1615040a3ace9a1db3a76e41d7e7bc5b0e",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2959.031,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1774.681,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 574.144
+      },
+      "sequence": 62,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-sequence",
+      "dispatched_seconds": 300.014,
+      "end_to_end_ms": 7835.74,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 300,
+      "queue_and_admission_ms": 3123.073,
+      "raw_file": "063-p00-sequence.json",
+      "raw_sha256": "d473d6f4d4b834dfebc053dab46e426295af150801f38e58e71cc41a252eb10c",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4237.662,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2566.144,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1127.029
+      },
+      "sequence": 63,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 306.0072,
+      "end_to_end_ms": 4910.168,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 306,
+      "queue_and_admission_ms": 2547.454,
+      "raw_file": "064-trace-wide-short-coverage.json",
+      "raw_sha256": "0463e3590a921e8d7865807369c6cb8ea74b732223ffa330f9084c6c43dff753",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1503.304,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 967.166,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 286.133,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 64,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 312.0051,
+      "end_to_end_ms": 13574.289,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 312,
+      "queue_and_admission_ms": 12089.619,
+      "raw_file": "065-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "bd28c68432f7dd6eca583b5f47efc198cbf92a08eff99bc1b596e790866c1f3a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 546.417,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 288.839
+      },
+      "sequence": 65,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 318.012,
+      "end_to_end_ms": 4773.174,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 318,
+      "queue_and_admission_ms": 2970.875,
+      "raw_file": "066-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "9456d5b698e1ea7b0533af2a3758567ef9f374541912b68644f3e798b57c715e",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1388.475,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 907.407
+      },
+      "sequence": 66,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 324.0087,
+      "end_to_end_ms": 8243.81,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 324,
+      "queue_and_admission_ms": 1826.821,
+      "raw_file": "067-docs-profiler-activity-selection.json",
+      "raw_sha256": "385525eb61f9cd032b278bd6f89251593038cc7b12a16f3fa50d97870467a2a8",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 5794.472,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 4747.538,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 300.15
+      },
+      "sequence": 67,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 330.0084,
+      "end_to_end_ms": 6147.633,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 330,
+      "queue_and_admission_ms": 2626.175,
+      "raw_file": "068-p00-ffn-delta.json",
+      "raw_sha256": "b189cce9562a3dc4c7b38037f2d19086e5fede92c01cb067596cf4ce23ff5c7d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2921.594,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1680.686,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 592.819
+      },
+      "sequence": 68,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 336.0107,
+      "end_to_end_ms": 8187.696,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 336,
+      "queue_and_admission_ms": 1453.992,
+      "raw_file": "069-legacy-sequence.json",
+      "raw_sha256": "20683ac9e1b22439d4b070b5373dfe533368f09deeedc19963d70eb2e9b1dafe",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 6126.155,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3398.276,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1443.645
+      },
+      "sequence": 69,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 336.0121,
+      "end_to_end_ms": 1217.814,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 336,
+      "queue_and_admission_ms": 138.252,
+      "raw_file": "070-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "78d56a9344f519c72873e4f7996161295689bce4848bc51067104f3ab3c03436",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 517.843,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 280.178
+      },
+      "sequence": 70,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 336.0124,
+      "end_to_end_ms": 22950.868,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 336,
+      "queue_and_admission_ms": 18749.565,
+      "raw_file": "071-missing-doc-version.json",
+      "raw_sha256": "313097ffd816e088c9a6cdd6c8d22c1ddf0f031ba546795cdb9560447fdd5b23",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3594.823,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2717.848,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 281.865
+      },
+      "sequence": 71,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 342.0132,
+      "end_to_end_ms": 8773.878,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 342,
+      "queue_and_admission_ms": 2577.447,
+      "raw_file": "072-docs-profiler-shapes-cost.json",
+      "raw_sha256": "6df7919d02e02d29d81e6527a4eddcbae12b791ecfe12e6e7b72e5c30f5fa27a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 5721.686,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 4178.588,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 74,
+        "tool_calls": 1,
+        "tool_ms": 296.117
+      },
+      "sequence": 72,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 348.0144,
+      "end_to_end_ms": 6751.958,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 348,
+      "queue_and_admission_ms": 2755.643,
+      "raw_file": "073-docs-graph-host.json",
+      "raw_sha256": "e4338520d77420c5a9f1f1906d0c489dd73b4bfaa359a0aa780daae229727691",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 3537.174,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 2920.15,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 299.96
+      },
+      "sequence": 73,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 354.0024,
+      "end_to_end_ms": 17391.297,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 354,
+      "queue_and_admission_ms": 4870.37,
+      "raw_file": "074-legacy-large-encoder-delta.json",
+      "raw_sha256": "dff8f7336ef07234f3643de7857a892f244ba556d9d26bef32672d3050041928",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 11346.002,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1803.201,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 585.904
+      },
+      "sequence": 74,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-sequence",
+      "dispatched_seconds": 360.0042,
+      "end_to_end_ms": 26441.628,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 360,
+      "queue_and_admission_ms": 21552.695,
+      "raw_file": "075-p00-sequence.json",
+      "raw_sha256": "151b9e2ed009902311232c892c3c74491eb4a4117912c17c66009880c5e66ae8",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4259.106,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2546.806,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1144.793
+      },
+      "sequence": 75,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 366.0117,
+      "end_to_end_ms": 8583.502,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 366,
+      "queue_and_admission_ms": 5878.777,
+      "raw_file": "076-trace-wide-short-coverage.json",
+      "raw_sha256": "c644b05912cf9ccb9e8e6dbc641eef5369c50cdc358eb17908760c5386d37736",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2078.707,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 1295.585,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 285.98,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 76,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 372.0054,
+      "end_to_end_ms": 3782.46,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 372,
+      "queue_and_admission_ms": 2748.016,
+      "raw_file": "077-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "a78c97bb7225a7160bad296e909955e1e757c4702fc28a4745b1fdbed0b15826",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 516.733,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 286.087
+      },
+      "sequence": 77,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 378.0051,
+      "end_to_end_ms": 2415.627,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 378,
+      "queue_and_admission_ms": 143.346,
+      "raw_file": "078-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "6cfbe821acc11e11d4a6167e7250294e4ebfddc2ea12c69f28153ddd637b7f46",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1355.156,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 867.864
+      },
+      "sequence": 78,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 384.0148,
+      "end_to_end_ms": 43257.37,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 384,
+      "queue_and_admission_ms": 35981.276,
+      "raw_file": "079-docs-profiler-activity-selection.json",
+      "raw_sha256": "522c9170e7c611e326195d592d7db5de0c6c960d2c569a19add25fcc8bc0afbd",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 6626.763,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 5625.997,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 298.746
+      },
+      "sequence": 79,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 384.015,
+      "end_to_end_ms": 6716.236,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 384,
+      "queue_and_admission_ms": 3053.489,
+      "raw_file": "080-p00-ffn-delta.json",
+      "raw_sha256": "ca1b6a31217d8e857efb1a3f801fc6b957488309b7e86878610159cddfab74e6",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3112.5,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1943.428,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 589.721
+      },
+      "sequence": 80,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 384.0151,
+      "end_to_end_ms": 13320.173,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 384,
+      "queue_and_admission_ms": 7061.153,
+      "raw_file": "081-legacy-sequence.json",
+      "raw_sha256": "e0b0b5c4794c742f1ac8fb42a694514d534f702ba11d0f12b7d2f66986276902",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5568.684,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3429.038,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1464.273
+      },
+      "sequence": 81,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 390.0065,
+      "end_to_end_ms": 8389.945,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 390,
+      "queue_and_admission_ms": 7351.498,
+      "raw_file": "082-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "a40f999774df7043fb11ee66d79486327349f0f8b855b7f634fa000f4599bf64",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 539.379,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 288.333
+      },
+      "sequence": 82,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 396.0061,
+      "end_to_end_ms": 7750.091,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 396,
+      "queue_and_admission_ms": 3396.875,
+      "raw_file": "083-missing-doc-version.json",
+      "raw_sha256": "9dd3b2124a4b4579c4ae33a139907eea486fb08110b4ac3eebb0bde08e0b1b83",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3739.841,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2829.048,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 294.896
+      },
+      "sequence": 83,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 402.0082,
+      "end_to_end_ms": 7919.577,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 402,
+      "queue_and_admission_ms": 2735.122,
+      "raw_file": "084-docs-profiler-shapes-cost.json",
+      "raw_sha256": "b2c5d1a4e942cbc86de27f53f4a086d2293340411f9c2fb0311e21ebc4bb800b",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 4722.124,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 3837.377,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 71,
+        "tool_calls": 1,
+        "tool_ms": 288.733
+      },
+      "sequence": 84,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 408.0132,
+      "end_to_end_ms": 7099.997,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 408,
+      "queue_and_admission_ms": 2744.868,
+      "raw_file": "085-docs-graph-host.json",
+      "raw_sha256": "38ae52a8d897a796476a7a1117dd1030ff905348d9b84bf3a9b6d398b51080ee",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 3799.24,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 2882.865,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 287.094
+      },
+      "sequence": 85,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 414.0043,
+      "end_to_end_ms": 4918.571,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 414,
+      "queue_and_admission_ms": 1364.508,
+      "raw_file": "086-legacy-large-encoder-delta.json",
+      "raw_sha256": "c7838f93d9b56400bf930dec9d37488dfc0484211f620aab18cc8caaeea1981c",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2952.528,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 1750.026,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 588.227
+      },
+      "sequence": 86,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "p00-sequence",
+      "dispatched_seconds": 420.0011,
+      "end_to_end_ms": 15587.728,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 420,
+      "queue_and_admission_ms": 10444.887,
+      "raw_file": "087-p00-sequence.json",
+      "raw_sha256": "266960b1ef7417da6491232627389d2eaed1cda6663e39f384e353c88691cd7b",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 4545.201,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2976,
+        "model_calls": 1,
+        "model_ms": 2415.345,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 4,
+        "tool_ms": 1139.231
+      },
+      "sequence": 87,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-wide-short-coverage",
+      "dispatched_seconds": 426.0128,
+      "end_to_end_ms": 3649.766,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 426,
+      "queue_and_admission_ms": 1153.179,
+      "raw_file": "088-trace-wide-short-coverage.json",
+      "raw_sha256": "652dc9124fba7144cb670c4434ae86e5e7ddc64fd0e377781ec4dfd4ab8a9f31",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1892.197,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1530,
+        "model_calls": 1,
+        "model_ms": 1028.378,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 290.909,
+        "trace_checks": [
+          {
+            "field": "kernel_union_us",
+            "passed": true
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 88,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "legacy-ffn-graph-w10-absent",
+      "dispatched_seconds": 432.0151,
+      "end_to_end_ms": 5846.838,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 432,
+      "queue_and_admission_ms": 4962.483,
+      "raw_file": "089-legacy-ffn-graph-w10-absent.json",
+      "raw_sha256": "99277e3df0d7e77d2c9c7145a18a44582c72713421ce8d114fe331105d60e42b",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 433.182,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 287.715
+      },
+      "sequence": 89,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 432.0153,
+      "end_to_end_ms": 12070.613,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 432,
+      "queue_and_admission_ms": 9932.089,
+      "raw_file": "090-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "fef0ecedf5e1bc8de9fbf0b0f141509b554d5ca05f27bd5252c0c03819cd4cbf",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1674.643,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 868.425
+      },
+      "sequence": 90,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-activity-selection",
+      "dispatched_seconds": 432.0154,
+      "end_to_end_ms": 25775.611,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 432,
+      "queue_and_admission_ms": 18683.836,
+      "raw_file": "091-docs-profiler-activity-selection.json",
+      "raw_sha256": "6b77f34831100dcfd675e7eeda0cdc064b34199ea0860d79550ac3c0713543bf",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 0.5,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+          ]
+        },
+        "duration_ms": 6461.387,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 6131,
+        "model_calls": 3,
+        "model_ms": 5414.521,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 99,
+        "tool_calls": 1,
+        "tool_ms": 311.733
+      },
+      "sequence": 91,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "p00-ffn-delta",
+      "dispatched_seconds": 438.007,
+      "end_to_end_ms": 3309.892,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 438,
+      "queue_and_admission_ms": 131.074,
+      "raw_file": "092-p00-ffn-delta.json",
+      "raw_sha256": "e6be81f4ef2d6735ae02477d5b813911d800b0dcff389389fcddc6c31a4809b2",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2731.881,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2162,
+        "model_calls": 1,
+        "model_ms": 1567.137,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 584.815
+      },
+      "sequence": 92,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "legacy-sequence",
+      "dispatched_seconds": 444.0013,
+      "end_to_end_ms": 6562.058,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 444,
+      "queue_and_admission_ms": 189.318,
+      "raw_file": "093-legacy-sequence.json",
+      "raw_sha256": "d36a70588308632b0cf9d4d4f64f5bc7d180e8e229e38b93f5f2e912e4accd19",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 5782.851,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3798,
+        "model_calls": 1,
+        "model_ms": 3385.411,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 5,
+        "tool_ms": 1436.132
+      },
+      "sequence": 93,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "trace-ordinary-eager-no-summary",
+      "dispatched_seconds": 450.0108,
+      "end_to_end_ms": 30004.396,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 450,
+      "queue_and_admission_ms": 28920.116,
+      "raw_file": "094-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "45c8c5d470b6df2f79c3852e63ef17e5a8179b9b58a4e426255bd1fe3c7ec13e",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 529.63,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 283.124
+      },
+      "sequence": 94,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        },
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "missing-doc-version",
+      "dispatched_seconds": 456.008,
+      "end_to_end_ms": 7330.105,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 456,
+      "queue_and_admission_ms": 3153.283,
+      "raw_file": "095-missing-doc-version.json",
+      "raw_sha256": "d255e5d576fbf9e6674ecabc21d3ad13fae5a64504cec4198da6211710d813ea",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3531.887,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "wrong_version",
+        "input_tokens": 3666,
+        "model_calls": 2,
+        "model_ms": 2662.656,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 46,
+        "tool_calls": 1,
+        "tool_ms": 284.763
+      },
+      "sequence": 95,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-profiler-shapes-cost",
+      "dispatched_seconds": 462.005,
+      "end_to_end_ms": 6652.178,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 462,
+      "queue_and_admission_ms": 1203.932,
+      "raw_file": "096-docs-profiler-shapes-cost.json",
+      "raw_sha256": "43d94298a0a078eb7f9b6b593a10813787b100973412db7466526c97a147beaa",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+          ]
+        },
+        "duration_ms": 4866.782,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3905,
+        "model_calls": 2,
+        "model_ms": 3966.3,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 71,
+        "tool_calls": 1,
+        "tool_ms": 292.725
+      },
+      "sequence": 96,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [
+        {
+          "code": "worker_busy",
+          "status": 503
+        }
+      ],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 468.0054,
+      "end_to_end_ms": 5707.881,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 468,
+      "queue_and_admission_ms": 1260.277,
+      "raw_file": "097-docs-graph-host.json",
+      "raw_sha256": "ba8fb52007d24352a5b8edd0d04d17fd4bfbe1ec6cef3a82e389ad8b3064f907",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 3823.398,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 2890.748,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 289.137
+      },
+      "sequence": 97,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "legacy-large-encoder-delta",
+      "dispatched_seconds": 474.0148,
+      "end_to_end_ms": 4073.857,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 474,
+      "queue_and_admission_ms": 164.48,
+      "raw_file": "098-legacy-large-encoder-delta.json",
+      "raw_sha256": "53d1f860e85a2f757abcf8c22617a7e1bdfc7a704cf32f5d1ce9cbf9fd0c1f6e",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 3278.431,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 2301,
+        "model_calls": 1,
+        "model_ms": 2100.756,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 11,
+        "tool_calls": 2,
+        "tool_ms": 576.692
+      },
+      "sequence": 98,
+      "session": 2,
+      "status": "answered"
+    }
+  ],
+  "verified_utc": "2026-12-02T12:34:27.231444+00:00"
+}
