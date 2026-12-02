@@ -93,6 +93,8 @@ def search_code(db_path: Path, catalog: EvidenceCatalog, request: CodeRequest):
             continue
         if request.symbol and request.symbol not in (source["symbol"], source["symbol"].rsplit(".", 1)[-1]):
             continue
+        if hashlib.sha256(source["context"].encode()).hexdigest() != source["content_sha256"]:
+            raise EvidenceError("integrity_error", "Source excerpt hash differs from its index record")
         candidates[source["id"]] = source
     ranking = bm25(request.query, {key: source["context"] for key, source in candidates.items()})
     hits = [{**candidates[key], "score": score} for key, score in ranking[:request.limit]]

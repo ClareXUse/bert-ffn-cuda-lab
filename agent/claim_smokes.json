@@ -1,0 +1,23 @@
+[
+  {
+    "id":"legacy_verified",
+    "cohort":"3090-round02-20261201-01",
+    "protocol":"round02-legacy",
+    "docs_version":"2.7",
+    "required_sources":["experiment","official_docs","code"],
+    "question":"请核对 RTX 3090 第二轮 FP16 encoder B1/S128，formal warmup 标记 100。给出两种模式进程 P50 中位数和有符号相对变化，引用 compare_runs 回执、两边 CSV，并核对分母。另给出 legacy_sequence 与 cuda_graph_launch 两条陈述。先找该批的运行，查 scripts/round2_probe.py 的 replay warmup 和 writer.writerow assert_close；PyTorch 2.7 用英文 why CUDA graphs cudaGraphLaunch host overhead 检索相关章节。请只输出五条结构化 claims，数字保留两位小数。"
+  },
+  {
+    "id":"controlled_verified",
+    "cohort":"3090-p00-20261202-02",
+    "protocol":"p00-controlled-v1",
+    "required_sources":["experiment","code"],
+    "question":"核对 P00 正式批 FP16 encoder B1/S128 两种模式。分别读取 eager 与 Graph 的元数据，用 search_code 指定 file=scripts/timing_protocol.py 和 symbol=measure。只提交一条 controlled_sequence，引用两个元数据 ID 和 measure 的代码证据，不套用旧缺陷。"
+  },
+  {
+    "id":"wrong_version",
+    "docs_version":"2.5",
+    "required_sources":["official_docs"],
+    "question":"只接受 PyTorch 2.5 的官方证据。CUDA Graph 怎样用 cudaGraphLaunch 提交？如果没有指定版本，报告证据不足。"
+  }
+]

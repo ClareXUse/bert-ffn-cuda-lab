@@ -1,0 +1,38 @@
+[
+  {
+    "case_id": "legacy-replay-warmup",
+    "revision": 1,
+    "cohort": "3090-round02-20261201-01",
+    "protocol": "round02-legacy",
+    "phenomenon": "旧版 Graph 有额外 replay 预热，采样间执行输出检查与 CSV 写入。",
+    "correction": "按旧批次定位实际探针与原始 CSV，只将差异描述为探索性结果。",
+    "outcome": "保留历史数值，另以 P00 受控协议复测；旧缺陷不能迁移到新批次。",
+    "evidence": [
+      {
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py",
+        "sha256": "77d4227f6db14c01cc620630b4b36b3875689708c8178c3c4867e1269a8041ab"
+      }
+    ],
+    "review_state": "approved",
+    "reviewer": "独立客户端审查",
+    "review_record": "https://github.com/ClareXUse/bert-ffn-home-bridge/issues/9#issuecomment-7338892515"
+  },
+  {
+    "case_id": "controlled-replay-stages",
+    "revision": 1,
+    "cohort": "3090-p00-20261202-02",
+    "protocol": "p00-controlled-v1",
+    "phenomenon": "P00 将公共、模式准备、正式预热和采样拆开记录。",
+    "correction": "核对两种模式的阶段记录与 measure；模式准备区别和正式预热次数分别解释。",
+    "outcome": "两模式各正式预热 100 次，Graph 多图捕获，后验检查与 CSV 写入在采样后。",
+    "evidence": [
+      {
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py",
+        "sha256": "770d0eb41c0ea09a14ef776902e2244d81d5e1fcd6152bd9ff01ccd004db7ce1"
+      }
+    ],
+    "review_state": "approved",
+    "reviewer": "独立客户端审查",
+    "review_record": "https://github.com/ClareXUse/bert-ffn-home-bridge/issues/9#issuecomment-7338892515"
+  }
+]

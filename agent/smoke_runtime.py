@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 from .ollama_local import ModelFailure, Ollama
+from .review_cases import CaseLibrary
 from .runtime import Budget, ToolTransport, run
 
 
@@ -40,8 +41,11 @@ def main():
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--case", action="append")
+    parser.add_argument("--suite", choices=["p06", "p07"], default="p06")
     args = parser.parse_args()
-    case_data = Path(__file__).with_name("runtime_smokes.json").read_bytes()
+    verified = args.suite == "p07"
+    case_data = Path(__file__).with_name("claim_smokes.json" if verified else "runtime_smokes.json").read_bytes()
+    cases_memory = CaseLibrary.read() if verified else None
     cases = json.loads(case_data)
     if args.case:
         cases = [case for case in cases if case["id"] in args.case]
@@ -49,7 +53,7 @@ def main():
             parser.error("Unknown smoke case")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
-    model = Ollama()
+    model = Ollama(output_tokens=850 if verified else 640)
     details = model.describe()
     before = model.resident()
     if any(name != model.model for name in before):
@@ -66,8 +70,10 @@ def main():
             elif case.get("fault") == "model_deadline":
                 budget = replace(budget, model_timeout=.001, model_retries=0)
             resident = model.resident()
+            hints = cases_memory.hints(case.get("cohort"), case.get("protocol")) if cases_memory else []
             result = run(case["question"], model, transport, budget=budget,
-                         required_sources=case.get("required_sources", []), cohort=case.get("cohort"))
+                         required_sources=case.get("required_sources", []), cohort=case.get("cohort"),
+                         verify_claims=verified, docs_version=case.get("docs_version"), case_hints=hints)
             result.update(case=case["id"], injected_fault=case.get("fault"), model=details,
                           resident_before=resident, source_commit=commit, source_dirty=dirty)
             write(args.out / (case["id"] + ".json"), result)
@@ -84,6 +90,7 @@ def main():
         write(args.out / "session.json", {"model": details, "resident_before": before,
                                           "release_result": released, "resident_after": model.resident(),
                                           "source_commit": commit, "source_dirty": dirty,
+                                          "suite": args.suite,
                                           "case_file_sha256": hashlib.sha256(case_data).hexdigest(),
                                           "cases": session})
 
