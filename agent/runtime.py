@@ -31,6 +31,7 @@ If an attempt fails, correct the parameters or search another relevant source. D
 for ordinary information requests. If evidence remains unavailable, explain what is missing.
 When finished, return only JSON with status ("answered" or "insufficient_evidence"), answer (in the
 user's language), and citations (a list of only evidence IDs assigned by tools, such as ["E1"]).
+Use a concise answer, normally one short paragraph or a few short points.
 Do not put URLs in the answer. Before finalizing a combined question, obtain and cite each requested
 kind of source. A protocol note returned with a timing statistic does not replace inspecting code.
 Report timing differences as observations with the measured units and protocol limitations. Do not
@@ -119,11 +120,27 @@ def parse_answer(text, evidence):
     return result.model_dump()
 
 
-def run(question, adapter, transport, *, budget=None, required_sources=()):
+def apply_cohort(name, arguments, cohort):
+    if not cohort:
+        return arguments
+    if name == "list_runs":
+        if arguments.get("cohort", cohort) == cohort:
+            return {**arguments, "cohort": cohort}
+    else:
+        ids = [s for key, s in arguments.items() if key in
+               {"run_id", "baseline_id", "treatment_id", "evidence_id"}]
+        if all(key.startswith(cohort + "/") for key in ids):
+            return arguments
+    return failure("cohort_mismatch", f"Use evidence from the requested run cohort: {cohort}.")
+
+
+def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None):
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
     budget = budget or Budget()
     definition = schemas()
+    if cohort and not re.fullmatch(r"[a-z0-9-]{1,80}", cohort):
+        raise ValueError("Invalid run cohort")
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
@@ -171,7 +188,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=()):
         except (ValueError, ValidationError):
             if state["format_repairs"]:
                 return stop("invalid_final_response", trace)
-            hint = "Return only the required JSON. Use current evidence IDs or report insufficient evidence."
+            hint = ("Return only valid JSON. Keep the answer under 180 Chinese characters or 100 English words. "
+                    "Use current evidence IDs or report insufficient evidence.")
             return {"messages": [*messages, {"role": "user", "content": hint}],
                     "format_repairs": 1, "pending": [], "trace": trace}
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
@@ -209,6 +227,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=()):
             arguments = fn.get("arguments")
             request = validate_call(name, arguments)
             canonical = request.model_dump(exclude_none=True) if not isinstance(request, ToolResult) else arguments
+            effective = apply_cohort(name, canonical, cohort) if not isinstance(request, ToolResult) else request
+            if not isinstance(effective, ToolResult):
+                canonical = effective
             key = (name, json.dumps(canonical, sort_keys=True, ensure_ascii=False))
             count += 1
             call_start = time.monotonic()
@@ -219,7 +240,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=()):
                 return {**stop("no_new_evidence", trace), "tool_calls": count, "evidence": evidence}
             seen.add(key)
             timeout = max(.001, min(budget.tool_timeout, remaining()))
-            result = request if isinstance(request, ToolResult) else transport.invoke(name, canonical, timeout)
+            result = effective if isinstance(effective, ToolResult) else transport.invoke(name, canonical, timeout)
             elapsed = time.monotonic() - call_start
             new_count = 0
             refs = []
@@ -235,6 +256,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=()):
                 view["references"] = refs
             trace.append({"event": "tool", "name": name, "arguments": arguments, "elapsed_seconds": elapsed,
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
+            if canonical != arguments and not isinstance(effective, ToolResult):
+                trace[-1]["effective_arguments"] = canonical
             message = {"role": "tool", "tool_name": name, "content": json_text(view)}
             if isinstance(pending, dict) and isinstance(pending.get("id"), str):
                 message["tool_call_id"] = pending["id"]
@@ -252,7 +275,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=()):
     graph.add_edge(START, "model")
     graph.add_conditional_edges("model", lambda s: END if "stop_reason" in s else ("tools" if s["pending"] else "model"))
     graph.add_conditional_edges("tools", lambda s: END if "stop_reason" in s else "model")
-    initial = {"messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": question}],
+    system_prompt = PROMPT
+    if cohort:
+        system_prompt += f"\nExperiment and code lookups for this task are scoped to cohort {cohort}."
+    initial = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": question}],
                "evidence": {}, "seen_calls": set(), "trace": [], "tool_calls": 0, "no_novel_searches": 0,
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
@@ -265,7 +291,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=()):
             tokens["output"] += event["eval_count"] or 0
     return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.monotonic() - started,
             "langgraph": version("langgraph"), "budget": vars(budget), "tokens": tokens,
-            "required_sources": sorted(required_sources),
+            "required_sources": sorted(required_sources), "cohort": cohort,
             "tool_calls": result["tool_calls"], "stop_reason": result["stop_reason"],
             "answer": reply, "trace": result["trace"]}
 
@@ -282,6 +308,7 @@ def main():
     parser.add_argument("--tool-timeout", default=8.0, type=float)
     parser.add_argument("--require-source", action="append", default=[],
                         choices=["official_docs", "experiment", "code", "review_case", "experiment_report"])
+    parser.add_argument("--cohort", help="Restrict experiment and code tools to one registered cohort")
     args = parser.parse_args()
     model = Ollama()
     details = model.describe()
@@ -291,7 +318,8 @@ def main():
     try:
         result = run(args.question, model, ToolTransport(args.root, args.db, args.corpus),
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
-                                   tool_timeout=args.tool_timeout), required_sources=args.require_source)
+                                   tool_timeout=args.tool_timeout), required_sources=args.require_source,
+                     cohort=args.cohort)
     finally:
         if not resident:
             try:

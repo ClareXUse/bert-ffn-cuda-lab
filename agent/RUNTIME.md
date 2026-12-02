@@ -6,6 +6,8 @@
 
 默认每题最多 8 次工具请求和 300 秒控制器预算。每次工具有 8 秒上限，模型单次默认 100 秒，可对暂时不可用重试一次。模型到达读超时时停止，由日志记录状态。上下文与结果长度均设上限，重复参数不会再执行，连续三次检索没有新增来源也会停止。命令行单任务原先没有驻留模型时会在结束后请求释放。批量检查在一组串行用例内复用模型，组末释放；Ollama 单次保活最多 60 秒。
 
+针对明确指定实验批次的题，--cohort 将实验数据与源码工具限制在该批次。查询其他批次会在工具运行前返回 cohort_mismatch。文档仍可独立按版本检索。
+
 ## Windows 复现
 
 使用独立的 Windows CPython 3.10 x64 虚拟环境。依赖锁对应 Windows Python 3.10；试验时使用 3.10.9、LangGraph 1.2.24、Ollama 0.23.0。Ollama 模型标签固定为 qwen3:32b，默认入口会核对实际摘要。可参考 [Ollama Chat API](https://docs.ollama.com/api/chat) 和 [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)。

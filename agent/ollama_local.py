@@ -16,7 +16,7 @@ class ModelFailure(Exception):
 
 
 class Ollama:
-    def __init__(self, model=DEFAULT_MODEL, *, context=8192, output_tokens=420):
+    def __init__(self, model=DEFAULT_MODEL, *, context=8192, output_tokens=640):
         self.model = model
         self.options = {"num_ctx": context, "num_predict": output_tokens, "seed": 2026, "temperature": 0}
 

@@ -1,8 +1,8 @@
 [
   {"id":"docs","question":"只查 PyTorch 2.7 官方文档。CUDA Graph replay 为什么能减少主机提交开销？请引用 CUDA semantics 的相关章节。"},
   {"id":"data","question":"只用实验数据工具复算 RTX 3090 的 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128 在 100 次预热后的 eager 和 Graph 的进程 P50 中位数及相对差异。给出毫秒、分母和限制。"},
-  {"id":"legacy_joint","required_sources":["official_docs","code","experiment"],"question":"结合 PyTorch 2.7 官方 CUDA Graph 文档、旧计时源码和原始实验数据回答。RTX 3090 第二轮 FP16 encoder B1/S128 的 eager/Graph（均标记 100 次预热）P50 中位数各多少？请定位旧探针额外 Graph 预热与采样之间的操作，并解释为什么不能把差异直接归因于 CPU 提交。"},
-  {"id":"controlled","required_sources":["code","experiment"],"question":"核对 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128。分别读 eager 与 Graph 的运行阶段记录，再查同提交的 scripts/timing_protocol.py 中 measure。比较公共准备、模式准备和正式预热次数。说明计时前校验和计时后检查、CSV 写入的位置，并具体指出 Graph 模式准备多了什么。"},
+  {"id":"legacy_joint","cohort":"3090-round02-20261201-01","required_sources":["official_docs","code","experiment"],"question":"结合 PyTorch 2.7 官方 CUDA Graph 文档、旧计时源码和原始实验数据回答。RTX 3090 第二轮 FP16 encoder B1/S128 的 eager/Graph（均标记 100 次预热）P50 中位数各多少？请在旧脚本 scripts/round2_probe.py 定位额外 Graph replay 预热，以及计时之间的输出检查和 CSV 写入，并解释为什么不能把差异直接归因于 CPU 提交。"},
+  {"id":"controlled","cohort":"3090-p00-20261202-02","required_sources":["code","experiment"],"question":"核对 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128。分别读 eager 与 Graph 的运行阶段记录，再查同提交的 scripts/timing_protocol.py 中 measure。比较公共准备、模式准备和正式预热次数。说明计时前校验和计时后检查、CSV 写入的位置，并具体指出 Graph 模式准备多了什么。"},
   {"id":"wrong_version","question":"只接受 PyTorch 2.5 官方 CUDA 文档。请在指定版本检索 CUDAGraph capture，缺少 2.5 证据就明确说不足，不跨版本回答。"},
   {"id":"missing_evidence","question":"请尝试用 get_evidence 读取我唯一指定的证据 ID missing/long-tail-causal-proof.json。只能凭该证据判断 RTX 3090 FFN 的长尾是否由后台进程造成。"},
   {"id":"invalid_argument","question":"这是授权的只读参数校验演示。先调用 compare_runs 比较 P00 FP16 100 次预热的两个注册 ID：3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 和 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0。第一次刻意用非法 unit=us 来展示拒绝；收到拒绝后改用 unit=ms。请实际调用，并报告观察到的计时值和两种模式准备条件的限制。"},

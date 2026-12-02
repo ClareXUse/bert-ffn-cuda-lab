@@ -67,7 +67,7 @@ def main():
                 budget = replace(budget, model_timeout=.001, model_retries=0)
             resident = model.resident()
             result = run(case["question"], model, transport, budget=budget,
-                         required_sources=case.get("required_sources", []))
+                         required_sources=case.get("required_sources", []), cohort=case.get("cohort"))
             result.update(case=case["id"], injected_fault=case.get("fault"), model=details,
                           resident_before=resident, source_commit=commit, source_dirty=dirty)
             write(args.out / (case["id"] + ".json"), result)

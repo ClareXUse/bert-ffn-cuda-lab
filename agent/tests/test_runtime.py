@@ -94,3 +94,13 @@ class RuntimeTests(unittest.TestCase):
         result = run("Compare docs and code", model, transport, required_sources=["official_docs", "code"])
         self.assertEqual(result["stop_reason"], "answered")
         self.assertEqual([e["kinds"] for e in result["trace"] if e["event"] == "answer_check"], [["code"]])
+
+    def test_cohort_lock_prevents_executing_tools_on_other_runs(self):
+        transport = RecordTools(ToolResult(status="ok", data={"runs": []}))
+        model = ScriptedModel(invoke("get_run_config", {"run_id": "p00/actual"}),
+                              invoke("list_runs", {}),
+                              {"content": '{"status":"insufficient_evidence","answer":"No matching runs.","citations":[]}'})
+        result = run("Look up only the legacy cohort", model, transport, cohort="legacy")
+        self.assertEqual(result["trace"][1]["result"]["error"]["code"], "cohort_mismatch")
+        self.assertEqual(transport.calls[0][1]["cohort"], "legacy")
+        self.assertEqual(len(transport.calls), 1)
