@@ -8,6 +8,8 @@
 
 针对明确指定实验批次的题，--cohort 将实验数据与源码工具限制在该批次。查询其他批次会在工具运行前返回 cohort_mismatch。文档仍可独立按版本检索。
 
+核验模式也能从计时题中识别明确选择的单一登记批次 ID。批次参数与题面冲突时，先提示确认范围。对明确指定形状、预热及 eager/Graph P50 的请求，服务先按该批次查找可比较记录。[批次和分母复核](P33_REQUESTED_COHORT.md)
+
 ## Windows 复现
 
 使用独立的 Windows CPython 3.10 x64 虚拟环境。依赖锁对应 Windows Python 3.10；试验时使用 3.10.9、LangGraph 1.2.24、Ollama 0.23.0。Ollama 模型标签固定为 qwen3:32b，默认入口会核对实际摘要。可参考 [Ollama Chat API](https://docs.ollama.com/api/chat) 和 [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)。

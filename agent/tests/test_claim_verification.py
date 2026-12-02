@@ -49,6 +49,14 @@ class ClaimTests(unittest.TestCase):
             with self.subTest(change=change):
                 _, issues = verify({**claim, **change}, evidence, trace, cohort=LEGACY)
                 self.assertEqual(issues[0]["code"], expected)
+        data = event["result"]["data"]
+        data["baseline"], data["treatment"] = data["treatment"], data["baseline"]
+        data["denominator_ms"] = data["baseline"]["process_p50_median"]
+        data["relative_change_percent"] = 100 * (data["treatment"]["process_p50_median"] - data["denominator_ms"]) / data["denominator_ms"]
+        reverse = {**claim, "display": f"{data['relative_change_percent']:.4f}",
+                   "denominator_ms": f"{data['denominator_ms']:.4f}"}
+        _, issues = verify(reverse, evidence, trace, cohort=LEGACY)
+        self.assertEqual(issues[0]["code"], "comparison_direction_conflict")
 
     def test_unrelated_ddp_wrong_version_and_document_hash_fail_independently(self):
         trace = json.loads((ROOT / "p06-traces/p06-live-06/legacy_joint.json").read_bytes())["trace"]

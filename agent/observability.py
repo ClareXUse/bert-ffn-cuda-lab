@@ -18,7 +18,8 @@ ATTEMPT_ERRORS = {
     "model_transport_error", "model_context_error", "model_integrity_error", "model_response_too_large",
     "unknown_tool", "invalid_arguments", "document_version_conflict", "source_version_missing",
     "tool_timeout", "tool_failed", "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
-    "unknown_run", "config_conflict", "evidence_unavailable", "cohort_conflict", "integrity_error",
+    "unknown_run", "config_conflict", "comparison_direction_conflict", "evidence_unavailable", "cohort_conflict",
+    "requested_cohort_conflict", "cohort_mismatch", "integrity_error",
     "path_outside_root", "model_digest_mismatch", "worker_failed", "store_busy", "model_not_installed",
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
@@ -92,7 +93,7 @@ def category(reason, codes):
         return "timeout"
     if {"document_version_conflict", "source_version_missing"} & codes:
         return "wrong_version"
-    if {"invalid_arguments", "unknown_tool", "duplicate_tool_call", "cohort_conflict",
+    if {"invalid_arguments", "unknown_tool", "duplicate_tool_call", "cohort_conflict", "cohort_mismatch",
         "tool_disallowed", "workflow_model_tool_request"} & codes:
         return "tool_misuse"
     if {"no_match", "no_runs", "unknown_evidence"} & codes or reason == "no_new_evidence":

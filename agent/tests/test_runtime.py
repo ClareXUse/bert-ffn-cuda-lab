@@ -38,6 +38,21 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_natural_language_cohort_guards_unstructured_requests_and_declared_conflicts(self):
+        question = f"What is the recorded P50 in cohort {CONTROLLED}?"
+        wrong = invoke("compare_runs", {"baseline_id": LEGACY + "/old-a", "treatment_id": LEGACY + "/old-b"})
+        model = ScriptedModel(wrong, {"content": '{"status":"insufficient_evidence","claims":[]}'})
+        tools = RecordTools()
+        result = run(question, model, tools, verify_claims=True)
+        self.assertEqual(result["cohort"], CONTROLLED)
+        self.assertEqual(result["answer"]["status"], "insufficient_evidence")
+        self.assertEqual(next(e for e in result["trace"] if e["event"] == "tool")["result"]["error"]["code"],
+                         "cohort_mismatch")
+        self.assertEqual(tools.calls, [])
+        conflict = run(question, ScriptedModel(), tools, verify_claims=True, cohort=LEGACY)
+        self.assertEqual(conflict["stop_reason"], "insufficient_evidence")
+        self.assertEqual(conflict["trace"], [{"event": "answer_check", "code": "requested_cohort_conflict"}])
+
     def test_trace_document_answer_checks_both_receipts_and_the_document_excerpt(self):
         root = Path(__file__).resolve().parents[1] / "p21-evidence/candidate"
         with ZipFile(root / "receipts.zip") as archive:
