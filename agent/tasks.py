@@ -49,7 +49,7 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json",
-        "joint_evidence.py", "scoped_evidence.py", "trace_documents.py", "telemetry.py")]
+        "joint_evidence.py", "scoped_evidence.py", "trace_documents.py", "trace_requests.py", "telemetry.py")]
     if portable:
         implementation.append(code / "evaluation_snapshot.py")
     for path in implementation:

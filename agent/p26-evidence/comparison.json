@@ -1,0 +1,107 @@
+{
+  "development_bundle": {
+    "count": 24,
+    "group_count": 32,
+    "labels_sha256": "4b733f5d81af871bc07e1a832c249598bfdccea493e03bb85def5c00122404c3",
+    "questions_sha256": "2fc8ece7944524790b0360bf018abf421884e5804392bf36490766c9f5f4341b"
+  },
+  "expected_missing_metrics": 12,
+  "public_regression": {
+    "agent_trace_documents": {
+      "passed": 60,
+      "total": 60
+    }
+  },
+  "variants": {
+    "agent_trace_documents": {
+      "baseline_expected_refusals": {
+        "passed": 7,
+        "total": 12
+      },
+      "baseline_gate": {
+        "passed": 19,
+        "total": 24
+      },
+      "baseline_model_calls": 24,
+      "candidate_expected_answers": {
+        "passed": 12,
+        "total": 12
+      },
+      "candidate_expected_refusals": {
+        "passed": 12,
+        "total": 12
+      },
+      "candidate_gate": {
+        "passed": 24,
+        "total": 24
+      },
+      "candidate_model_calls": 12,
+      "labeled_evidence_groups": {
+        "passed": 12,
+        "total": 12
+      },
+      "missing_unverified": [],
+      "new_failures": [],
+      "new_passes": [
+        "trace-coverage-18-process",
+        "trace-coverage-20-launch",
+        "trace-coverage-21-mixed",
+        "trace-coverage-22-mixed-zh",
+        "trace-coverage-23-doc-sm"
+      ],
+      "same_trace_receipts": {
+        "passed": 24,
+        "total": 24
+      },
+      "verified_missing_metric_receipts": {
+        "passed": 12,
+        "total": 12
+      }
+    },
+    "workflow_registered_candidates": {
+      "baseline_expected_refusals": {
+        "passed": 8,
+        "total": 12
+      },
+      "baseline_gate": {
+        "passed": 20,
+        "total": 24
+      },
+      "baseline_model_calls": 24,
+      "candidate_expected_answers": {
+        "passed": 12,
+        "total": 12
+      },
+      "candidate_expected_refusals": {
+        "passed": 12,
+        "total": 12
+      },
+      "candidate_gate": {
+        "passed": 24,
+        "total": 24
+      },
+      "candidate_model_calls": 12,
+      "labeled_evidence_groups": {
+        "passed": 12,
+        "total": 12
+      },
+      "missing_unverified": [],
+      "new_failures": [],
+      "new_passes": [
+        "trace-coverage-20-launch",
+        "trace-coverage-21-mixed",
+        "trace-coverage-22-mixed-zh",
+        "trace-coverage-23-doc-sm"
+      ],
+      "same_trace_receipts": {
+        "passed": 24,
+        "total": 24
+      },
+      "verified_missing_metric_receipts": {
+        "passed": 12,
+        "total": 12
+      }
+    }
+  },
+  "verified_cells": 156
+}

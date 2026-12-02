@@ -23,6 +23,15 @@ python -m agent.assemble_development \
 
 有新的公开开发题时把它们加入上述清单。留出题按照独立评审流程另行保管和核验。
 
+P26 增加 24 道 Trace 字段覆盖题。上面的 60 题清单保留，用于重放 P24、P25 及既有对照。后续冻结独立留出集时，使用合并后的 84 题开发清单执行题目、主题和证据族重叠检查。
+
+```bash
+python -m agent.assemble_development \
+  --member tmp/unified-development/questions.json tmp/unified-development/labels.json \
+  --member agent/eval/trace-coverage-questions.json agent/eval/trace-coverage-labels.json \
+  --output tmp/trace-coverage-development
+```
+
 评测配置 v4 为可重建的资料库保存逻辑指纹，同时在单次评测前后检查本地索引、资料和题目文件的字节指纹。可用 [P24 候选配置](p24-evidence/evaluation-config.json) 核对重建结果。冻结、正式运行、人工复核及脱敏汇总的命令见[评测完整性报告](P23_EVALUATION_INTEGRITY.md)。回放旧版配置时使用当时的评测提交。
 
 部分拒答题的标注要求实际工具回执。输入参数和结果须同时匹配受约束的标注。仅输出证据不足，或得到无效参数和重复请求错误，无法通过这些题的确定性门槛。Profiler 数值题另核对运行标识、指标、单位与原始摘要。
