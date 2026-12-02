@@ -61,7 +61,7 @@ def audit(roots, agent_arm):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, action="append", required=True)
-    parser.add_argument("--agent-arm", choices=("agent_grounded", "agent_docs_recovery", "agent_bound_comparisons"), default="agent_grounded")
+    parser.add_argument("--agent-arm", choices=("agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"), default="agent_grounded")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--write-config", type=Path, required=True)
     args = parser.parse_args()

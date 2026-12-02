@@ -27,6 +27,7 @@ from .scoped_evidence import (
     cross_comparison, exact_comparison, profile_trace, scoped_experiment,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
+from .trace_documents import ProfileDocumentation, profile_documentation
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -206,7 +207,7 @@ def apply_cohort(name, arguments, cohort):
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
         guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,
-        recover_docs=False, bind_explicit_runs=False):
+        recover_docs=False, bind_explicit_runs=False, bind_trace_docs=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -229,7 +230,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         raise ValueError("Unknown required source kind")
     scoped = None
     if verify_claims and workflow is None:
-        if bind_explicit_runs:
+        if bind_trace_docs:
+            scoped = profile_documentation(question, cohort, docs_version, required_sources, budget.max_tools, allowed)
+        if scoped is None and bind_explicit_runs:
             scoped = exact_comparison(question, cohort, required_sources, allowed)
         if scoped is None and grounded_diagnostics:
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
@@ -270,13 +273,18 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if isinstance(scoped, ExactComparison) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "explicit_comparison_refusal"})
             return stop("insufficient_evidence", trace, answer)
+        if isinstance(scoped, ProfileDocumentation) and (answer := scoped.refusal(trace)):
+            trace.append({"event": "answer_check", "code": "trace_document_refusal"})
+            return stop("insufficient_evidence", trace, answer)
         if scoped:
             verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
             options = scoped.options(trace, verifier)
             if not options:
                 trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
                 answer = render("insufficient_evidence", [])
-                if isinstance(scoped, ProfileTrace):
+                if isinstance(scoped, ProfileDocumentation):
+                    answer["answer"] = "未取得所请求的 Trace 与官方文档核验所需的完整证据。"
+                elif isinstance(scoped, ProfileTrace):
                     answer["answer"] = "所指定的运行缺少可核验的 Profiler 摘要。"
                 elif isinstance(scoped, ExactComparison):
                     answer["answer"] = "未取得这两条指定运行的可核验比较回执。"
@@ -483,7 +491,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
-                if name == "list_runs":
+                if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
+                    queue = scoped.followups(result)
+                elif name == "list_runs":
                     if origin == SCOPED_ORIGIN and scoped:
                         queue = scoped.followups(result.model_dump(mode="json"), trace)
                     elif "compare_runs" in allowed:
@@ -611,7 +621,8 @@ def main():
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
                      cohort=args.cohort, verify_claims=args.verify_claims, docs_version=args.docs_version,
                      case_hints=hints, scoped_experiments=args.verify_claims, grounded_diagnostics=args.verify_claims,
-                     recover_docs=args.verify_claims, bind_explicit_runs=args.verify_claims)
+                     recover_docs=args.verify_claims, bind_explicit_runs=args.verify_claims,
+                     bind_trace_docs=args.verify_claims)
     except ModelFailure as exc:
         elapsed = time.perf_counter() - startup
         result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,

@@ -38,6 +38,46 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_trace_document_answer_checks_both_receipts_and_the_document_excerpt(self):
+        root = Path(__file__).resolve().parents[1] / "p21-evidence/candidate"
+        with ZipFile(root / "receipts.zip") as archive:
+            trace_result, doc_result = [
+                json.loads(archive.read(f"{case}.agent_bound_comparisons.json"))["result"]
+                for case in ("trace-large-encoder-cumulative", "docs-profiler-export")
+            ]
+        profile = next(e for e in trace_result["trace"] if e["event"] == "tool")
+        docs = next(e for e in doc_result["trace"] if e["event"] == "tool")
+        run_id = profile["arguments"]["run_id"]
+        q = f"For trace {run_id}, give the kernel count and explain PyTorch 2.7 export_chrome_trace."
+        for tampered in (False, True):
+            with self.subTest(tampered=tampered):
+                view = ToolResult.model_validate(docs["result"])
+                if tampered:
+                    for row in view.data:
+                        row["excerpt"] = "Unverified text"
+                tools = RecordTools(ToolResult.model_validate(profile["result"]), view)
+                model = ScriptedModel(*([] if tampered else [
+                    {"content": '{"status":"answered","selected":["C1","C2"]}'}
+                ]))
+                result = run(q, model, tools, required_sources=["experiment", "official_docs"],
+                             docs_version="2.7", verify_claims=True, bind_trace_docs=True)
+                self.assertEqual([name for name, _ in tools.calls], ["summarize_trace", "search_docs"])
+                self.assertEqual(result["stop_reason"], "insufficient_evidence" if tampered else "answered")
+                references = result["answer"]["references"]
+                self.assertEqual({r["kind"] for r in references}, set() if tampered else {"experiment", "official_docs"})
+
+    def test_trace_document_missing_trace_stops_before_unrelated_lookup(self):
+        run_id = f"{LEGACY}/045-encoder-b1-s512-precision-w100-p0"
+        question = f"For profiler trace {run_id}, give kernel counts and PyTorch 2.7 export_chrome_trace behavior."
+        tools = RecordTools(failure("evidence_unavailable", "Unregistered trace"))
+        result = run(question, ScriptedModel(), tools, required_sources=["experiment", "official_docs"],
+                     verify_claims=True, bind_trace_docs=True)
+        self.assertEqual(tools.calls, [("summarize_trace", {"run_id": run_id})])
+        self.assertEqual(result["answer"]["refusal_evidence"],
+                         {"trace_index": 0, "tool": "summarize_trace", "code": "evidence_unavailable",
+                          "run_id": run_id})
+        self.assertEqual(result["answer"]["references"], [])
+
     def test_explicit_comparison_keeps_named_roles_and_binds_negative_receipt(self):
         eager = f"{LEGACY}/003-ffn-b8-s512-eager-w10-p2"
         graph = f"{LEGACY}/001-ffn-b8-s512-graph-w100-p1"
