@@ -6,10 +6,10 @@ from pathlib import Path
 
 from .assemble_development import write_json
 from .audit_answer_evidence import audit
-from .claim_verification import TRACE_ARTIFACTS, TRACE_METRICS
 from .eval_freeze import hash_bytes
 from .evaluate_answers import fraction, summarize
 from .evaluation_results import verify_results
+from .trace_requests import checked_trace_refusal
 
 
 def read_verified(directory, questions, labels):
@@ -30,30 +30,7 @@ def read_verified(directory, questions, labels):
 
 
 def checked_refusal(result, expected):
-    answer = result["answer"]
-    proof = answer.get("refusal_evidence", {})
-    index = proof.get("trace_index")
-    if (answer["status"] != "insufficient_evidence" or answer["claims"] or answer["references"]
-        or proof.get("tool") != "summarize_trace" or proof.get("code") != "requested_trace_measurement_unavailable"
-        or type(index) is not int or not 0 <= index < len(result["trace"])):
-        return False
-    row = result["trace"][index]
-    if row.get("event") != "tool" or row.get("name") != proof["tool"] or row["result"]["status"] != "ok":
-        return False
-    args = row.get("effective_arguments", row["arguments"])
-    data, sources = row["result"]["data"], row["result"]["sources"]
-    run_id, missing = expected["run_id"], expected["missing_metrics"]
-    ids = {source["source_id"] for source in sources if source["kind"] == "experiment" and source["sha256"]}
-    return (
-        args.get("run_id") == proof.get("run_id") == run_id
-        and ids.issuperset({f"{run_id}/{name}" for name in TRACE_ARTIFACTS})
-        and sorted(proof.get("missing_metrics", [])) == sorted(missing)
-        and all(data.get(field) is None for field in missing)
-        and set(proof.get("available_metrics", [])) == set(TRACE_METRICS)
-        and all(data.get(field) is not None for field in TRACE_METRICS)
-        and data.get("original_trace_sha256") == proof.get("original_trace_sha256")
-        and len(data.get("original_trace_sha256") or "") == 64
-    )
+    return checked_trace_refusal(result, expected["run_id"], expected["missing_metrics"])
 
 
 def trace_views(cell, run_id):

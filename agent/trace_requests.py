@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import render
+from .claim_verification import ClaimError, TRACE_ARTIFACTS, render, trace_measurements
 from .scoped_evidence import ProfileTrace, profile_trace
 
 
@@ -43,6 +43,45 @@ LIMIT = re.compile(
 )
 CLAUSE = re.compile(r"[;!?。；！？\n]+|\.(?!\d)")
 TAIL = re.compile(r"^\s*(?:值)?(?:是多少|有多少|是什么|为多少)")
+TRACE_REFUSAL_CODE = "requested_trace_measurement_unavailable"
+
+
+def trace_missing_scope(receipt, run_id, missing_metrics):
+    data = receipt.get("data")
+    if (receipt.get("status") != "ok" or not isinstance(data, dict)
+        or not missing_metrics or any(data.get(field) is not None for field in missing_metrics)):
+        return None
+    required = {f"{run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+    sources = {source["source_id"] for source in receipt["sources"]
+               if source["kind"] == "experiment" and re.fullmatch(r"[a-f0-9]{64}", source.get("sha256") or "")}
+    if not required <= sources:
+        return None
+    try:
+        metrics, digest = trace_measurements(data)
+    except ClaimError:
+        return None
+    return {"run_id": run_id, "missing_metrics": sorted(missing_metrics),
+            "available_metrics": [row["field"] for row in metrics], "original_trace_sha256": digest}
+
+
+def checked_trace_refusal(result, run_id, missing_metrics, *, original_trace_sha256=None):
+    answer = result["answer"]
+    proof = answer.get("refusal_evidence")
+    if (answer["status"] != "insufficient_evidence" or answer.get("claims") or answer.get("references")
+        or not isinstance(proof, dict)):
+        return False
+    index = proof.get("trace_index")
+    if type(index) is not int or not 0 <= index < len(result["trace"]):
+        return False
+    event = result["trace"][index]
+    args = event.get("effective_arguments", event.get("arguments"))
+    if (event.get("event") != "tool" or event.get("name") != "summarize_trace"
+        or not isinstance(args, dict) or args.get("run_id") != run_id):
+        return False
+    scope = trace_missing_scope(event["result"], run_id, missing_metrics)
+    if scope is None or (original_trace_sha256 is not None and scope["original_trace_sha256"] != original_trace_sha256):
+        return False
+    return proof == {"trace_index": index, "tool": "summarize_trace", "code": TRACE_REFUSAL_CODE, **scope}
 
 
 def requested_measurements(question):
@@ -84,7 +123,7 @@ class TraceRequest:
                 names = "、".join(MEASUREMENTS[field][1] for field in missing)
                 answer["answer"] = f"指定运行的登记 Profiler 摘要缺少所请求的字段：{names}。"
                 answer["refusal_evidence"] = {
-                    "trace_index": index, "tool": "summarize_trace", "code": "requested_trace_measurement_unavailable",
+                    "trace_index": index, "tool": "summarize_trace", "code": TRACE_REFUSAL_CODE,
                     "run_id": self.scope.run_id, "missing_metrics": missing,
                     "available_metrics": [row["field"] for row in checked[0]["trace_metrics"]],
                     "original_trace_sha256": checked[0]["original_trace_sha256"],

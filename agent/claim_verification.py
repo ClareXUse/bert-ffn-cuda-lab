@@ -180,6 +180,20 @@ def timing_basis(value):
     return value or GPU_EVENT
 
 
+def trace_measurements(data):
+    trace_hash = data.get("original_trace_sha256")
+    require(data.get("unit") == "microseconds" and isinstance(trace_hash, str)
+            and re.fullmatch(r"[a-f0-9]{64}", trace_hash), "trace_identity_missing",
+            "A registered trace SHA-256 and microsecond unit are required")
+    metrics = []
+    for field, (_, unit) in TRACE_METRICS.items():
+        value = data.get(field)
+        require(type(value) in ({int} if unit == "count" else {int, float}) and math.isfinite(value) and value >= 0,
+                "trace_metric_unavailable", "The registered trace lacks a required interval metric")
+        metrics.append({"field": field, "value": value, "unit": unit})
+    return metrics, trace_hash
+
+
 def process_percentile_median(group, basis, percentile):
     if basis == GPU_EVENT and percentile == "p50":
         return group["process_p50_median"]
@@ -412,20 +426,12 @@ class VerifyClaims:
         require({ref["source_id"] for ref in refs.values()} == expected
                 and set(refs) <= set(receipt["reference_ids"]) and all(ref["kind"] == "experiment" for ref in refs.values()),
                 "trace_citation_mismatch", "Cite the registered gaps, kernels and metadata from this trace receipt")
-        data = receipt["result"]["data"]
-        trace_hash = data.get("original_trace_sha256")
-        require(data.get("unit") == "microseconds" and isinstance(trace_hash, str)
-                and re.fullmatch(r"[a-f0-9]{64}", trace_hash), "trace_identity_missing",
-                "A registered trace SHA-256 and microsecond unit are required")
-        metrics, text = [], []
-        for field, (name, unit) in TRACE_METRICS.items():
-            value = data.get(field)
-            is_count = unit == "count"
-            require(type(value) in ({int} if is_count else {int, float}) and math.isfinite(value) and value >= 0,
-                    "trace_metric_unavailable", "The registered trace lacks a required interval metric")
-            metrics.append({"field": field, "value": value, "unit": unit})
-            shown = f"{value} 个" if is_count else f"{value:.3f} us"
-            text.append(f"{name}为 {shown}。")
+        metrics, trace_hash = trace_measurements(receipt["result"]["data"])
+        text = []
+        for row in metrics:
+            value = row["value"]
+            shown = f"{value} 个" if row["unit"] == "count" else f"{value:.3f} us"
+            text.append(f"{TRACE_METRICS[row['field']][0]}为 {shown}。")
         text.append("时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。"
                     "这些指标无法单独证明端到端延迟或空档原因。")
         return {"text": "".join(text), "citations": list(refs), "trace_metrics": metrics,
