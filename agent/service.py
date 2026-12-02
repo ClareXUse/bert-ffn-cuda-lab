@@ -27,11 +27,13 @@ from starlette.routing import Mount
 import uvicorn
 
 from .evidence import EvidenceRequest
+from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import TERMINAL, TaskError, TaskSpec, TaskStore
 from .tasks import run_local
+from .telemetry import active, phase, telemetry_file
 
 LOG = logging.getLogger(__name__)
 MAX_BODY = 16 * 1024
@@ -54,6 +56,38 @@ def error_response(code, message, *, status=None, headers=None):
         headers = {"WWW-Authenticate": "Bearer"}
     return JSONResponse({"error": {"code": code, "message": message}},
                         status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
+
+
+class RequestTelemetry:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not active():
+            await self.app(scope, receive, send)
+            return
+        path = scope["path"]
+        task_path = re.fullmatch(r"/v1/tasks/[^/]+(?:/(events|cancel|resume))?", path)
+        if task_path:
+            route = "/v1/tasks/{id}" + ("/" + task_path[1] if task_path[1] else "")
+        elif path.startswith("/v1/tools/"):
+            route = "/v1/tools/{name}"
+        elif path in {SESSION, "/v1/tasks", "/mcp", "/mcp/", "/health", "/openapi.json", "/v1/evidence"}:
+            route = path
+        else:
+            route = "unmatched"
+        method = scope["method"]
+        with phase("service.request", {"route": route,
+                                       "method": method if method in {"GET", "POST", "DELETE"} else "other"}) as metrics:
+            async def observe_response(message):
+                if message["type"] == "http.response.start":
+                    status = message["status"]
+                    metrics["http_status"] = status
+                    if status >= 400:
+                        metrics["error"] = "http_response"
+                await send(message)
+
+            await self.app(scope, receive, observe_response)
 
 
 class RequestGate:
@@ -232,6 +266,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     app = FastAPI(title="BERT FFN Profiler Agent", version="1.0.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None)
     app.add_middleware(RequestGate, store=store, request_limit=request_limit)
+    app.add_middleware(RequestTelemetry)
     app.router.routes.append(Mount("/mcp", app=manager.handle_request))
 
     def session(request: Request, _credentials=Security(BEARER)):
@@ -268,15 +303,24 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         return store.cancel(token, task_id)
 
     async def run_worker(token, task_id):
-        try:
-            await anyio.to_thread.run_sync(run_task, token, task_id)
-        except (TaskError, ModelFailure) as exc:
-            await anyio.to_thread.run_sync(store.worker_error, token, task_id, exc.code)
-        except Exception as exc:
-            LOG.error("Profiler worker failed with %s", type(exc).__name__)
-            await anyio.to_thread.run_sync(store.worker_error, token, task_id, "worker_failed")
-        finally:
-            workers.pop(task_id, None)
+        with phase("agent.task", {"task.id": task_id}) as metrics:
+            try:
+                completed = await anyio.to_thread.run_sync(run_task, token, task_id)
+                if completed and isinstance(completed.get("result"), dict):
+                    result = completed["result"]
+                    reason = result["stop_reason"]
+                    metrics["stop_reason"] = reason if reason in OUTCOMES else error_code(reason)
+                    if completed["status"] == "failed":
+                        metrics["error"] = metrics["stop_reason"]
+            except (TaskError, ModelFailure) as exc:
+                metrics["error"] = error_code(exc.code)
+                await anyio.to_thread.run_sync(store.worker_error, token, task_id, exc.code)
+            except Exception as exc:
+                metrics["error"] = "worker_failed"
+                LOG.error("Profiler worker failed with %s", type(exc).__name__)
+                await anyio.to_thread.run_sync(store.worker_error, token, task_id, "worker_failed")
+            finally:
+                workers.pop(task_id, None)
 
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,
               description="Start a queued task or retry a recoverable task. The status and result are read separately.")
@@ -344,6 +388,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", choices=("127.0.0.1", "::1"), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
@@ -352,8 +397,9 @@ def main():
     store = TaskStore(args.store)
     locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
     app = create_app(store, ToolTransport(**locations), partial(run_local, store, **locations))
-    uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
-                limit_concurrency=64, timeout_graceful_shutdown=12)
+    with telemetry_file(args.telemetry_file):
+        uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
+                    limit_concurrency=64, timeout_graceful_shutdown=12)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,75 @@
+{
+  "task_id": "82eb5cde3fea9105c804f04708448165",
+  "format": "profiler-agent-replay/1",
+  "origin": "saved_tool_receipts",
+  "outcome": {
+    "status": "answered",
+    "stop_reason": "answered",
+    "failure_category": "answered",
+    "citations": [
+      "E2"
+    ]
+  },
+  "metrics": {
+    "duration_ms": 6173.884,
+    "input_tokens": 3100,
+    "output_tokens": 68,
+    "tool_calls": 1,
+    "model_calls": 2,
+    "model_retries": 0,
+    "model_ms": 3956.607,
+    "tool_ms": 293.304
+  },
+  "steps": [
+    {
+      "step": "model",
+      "attempt": 1,
+      "code": null,
+      "elapsed_ms": 2338.514,
+      "input_tokens": 1380,
+      "output_tokens": 37,
+      "context_bytes": 6489
+    },
+    {
+      "step": "tool",
+      "name": "search_docs",
+      "status": "ok",
+      "code": null,
+      "arguments": {
+        "sha256": "e831e66a7a99b243f2bf2e34066defb4c753314775cbc7c4e6d79a41cbf353f7",
+        "safe_parameters": {
+          "limit": 2,
+          "kind": "official_docs",
+          "version": "2.7",
+          "query": {
+            "sha256": "c524dab1e1eeb30cb252195ac9e61775c7ed2f151310624f2ba04d3d2c2bcc37",
+            "bytes": 17
+          }
+        }
+      },
+      "candidates": [
+        {
+          "id": "E1",
+          "source_id_sha256": "9b2d9fc1a5cf5278d6bea9ffd861dd63b83b676df735cfc95dd696058490efc4",
+          "kind": "official_docs"
+        },
+        {
+          "id": "E2",
+          "source_id_sha256": "32093253cdf80cf83106e2824e0eae5f115ef44a821af8887bfb7e8d1e20350c",
+          "kind": "official_docs"
+        }
+      ],
+      "elapsed_ms": 293.304,
+      "receipt_sha256": "e29c1f9f479b509c350bf19918fb48a048af2363799c483d714cc5fd48242dfd"
+    },
+    {
+      "step": "model",
+      "attempt": 1,
+      "code": null,
+      "elapsed_ms": 1618.093,
+      "input_tokens": 1720,
+      "output_tokens": 31,
+      "context_bytes": 8254
+    }
+  ]
+}

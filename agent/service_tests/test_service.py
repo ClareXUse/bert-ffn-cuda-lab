@@ -11,10 +11,12 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from agent.corpus import digest, update
 from agent.ollama_local import ModelFailure
 from agent.runtime import ToolTransport
 from agent.service import MAX_BODY, create_app
 from agent.task_store import TaskSpec, TaskStore, execute
+from agent.telemetry import telemetry_file
 
 
 class ServiceTests(unittest.TestCase):
@@ -144,3 +146,32 @@ class ServiceTests(unittest.TestCase):
                 execute(self.store, token, task_id, None, None, lambda: "snapshot")
         self.assertEqual(self.store.status(token, task_id)["status"], "queued")
         self.assertEqual(self.store.acquire(token, task_id, "snapshot").task_id, task_id)
+
+    def test_otel_traces_worker_candidates_and_never_exports_request_values(self):
+        index = self.path / "docs.sqlite"
+        url = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
+        fixture = self.path / (digest(url.encode()) + ".html")
+        fixture.write_text('<article id="pytorch-article"><h2>CUDA Graph</h2><p>CUDA Graph secret content</p></article>',
+                           encoding="utf-8")
+        update(index, self.path, self.path, [{"id": "cuda", "url": url, "title": "CUDA", "version": "2.7",
+                                             "kind": "official_docs"}], offline=True)
+        trace = self.path / "agent.jsonl"
+        with telemetry_file(trace), self.client(transport=ToolTransport(self.path, index, index)) as client:
+            auth = self.auth(client)
+            body = {"query": "CUDA Graph private personal path", "limit": 1, "kind": "official_docs"}
+            response = client.post("/v1/tools/search_docs", json={**body, "version": "2.7"}, headers=auth)
+            response.raise_for_status()
+            missing = client.post("/v1/tools/search_docs", json={**body, "version": "99.1"}, headers=auth)
+            self.assertEqual(missing.json()["error"]["code"], "source_version_missing")
+            client.get("/v1/tasks/private-path-ID", headers=auth)
+        text = trace.read_text(encoding="utf-8")
+        for private in (auth["Authorization"], "private personal path", "secret content", "private-path-ID"):
+            self.assertNotIn(private, text)
+        rows = [json.loads(line) for line in text.splitlines()]
+        spans = {span["span_id"]: span for span in rows}
+        bm25 = next(span for span in rows if span["name"] == "retrieval.bm25")
+        self.assertEqual(spans[bm25["parent_id"]]["name"], "tool.invoke")
+        self.assertEqual(bm25["attributes"]["candidate_count"], 1)
+        self.assertEqual(len(bm25["attributes"]["candidate_sha256"][0]), 64)
+        missing = next(span for span in rows if span["attributes"].get("error") == "source_version_missing")
+        self.assertEqual(missing["status"], "ERROR")

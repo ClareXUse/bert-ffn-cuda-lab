@@ -1,0 +1,40 @@
+{
+  "verified_utc": "2026-12-02T09:28:41.028132+00:00",
+  "base_commit": "5e313ab46a022810508b5a42c0b554e7818f14c4",
+  "artifacts": {
+    "agent-request-spans.jsonl": {
+      "bytes": 4974,
+      "sha256": "66839af8c6862634e0ea9502df6d10b122841e8b0e918ec423f6a4ca1656ee62"
+    },
+    "replay-2.7.json": {
+      "bytes": 1879,
+      "sha256": "2b281a95117e00844e9934ca43ecccaa20b5c8b93a6f566ff15561e800122fd2"
+    },
+    "replay-99.1.json": {
+      "bytes": 1561,
+      "sha256": "49113d39f9f88070e2ffc6a69bad005c21e3a2f28ea153d5503eff68569ddfd5"
+    },
+    "retrieval-spans.jsonl": {
+      "bytes": 6196,
+      "sha256": "437f55cb969df0f2534158df0af9be5a3540ad2b4b5988742ac5a25278e7a1b5"
+    }
+  },
+  "tests": {
+    "Windows Python 3.10.6": {
+      "agent": 32,
+      "service": 8
+    },
+    "WSL Linux Python 3.12.16": {
+      "agent": 32,
+      "service": 8
+    }
+  },
+  "real_model": "qwen3:32b on Windows and existing pinned retrieval models on WSL CPU",
+  "opentelemetry_sdk": "1.45.3",
+  "verified": [
+    "parent-child linkage",
+    "tool and token counts",
+    "candidate hashes consistent with tool results and cited pinned section",
+    "no raw headers or paths"
+  ]
+}

@@ -1,6 +1,6 @@
 # Profiler Agent 数据工具
 
-需要通过 HTTP、SSE 或 MCP 使用这些工具时，见[本地服务与复现](P09_SERVICE.md)。
+需要通过 HTTP、SSE 或 MCP 使用这些工具时，见[本地服务与复现](P09_SERVICE.md)。服务追踪和离线回放见[观测说明](P10_OBSERVABILITY.md)。
 
 从仓库根目录按 [执行环境](ENVIRONMENT.md) 建立独立环境，然后运行：
 

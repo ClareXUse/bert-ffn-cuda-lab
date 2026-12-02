@@ -20,7 +20,8 @@ from typing_extensions import TypedDict
 from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, render
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
-from .runtime_tools import ToolResult, failure, schemas, validate_call
+from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
+from .telemetry import accept_worker_stages, active, phase, source_key
 
 PROMPT = """You answer questions about BERT timing and PyTorch using only the tools' evidence.
 Choose tools dynamically. Use just the sources the question calls for. Traceable numbers come from
@@ -73,7 +74,15 @@ class ToolTransport:
 
     def invoke(self, name, arguments, timeout):
         request = {"name": name, "arguments": arguments}
-        return self._execute(self.command, request, timeout)
+        with phase("tool.invoke", {"tool": name if name in TOOLS else "unknown_tool"}) as metrics:
+            command = [*self.command, "--timing"] if active() else self.command
+            result = self._execute(command, request, timeout)
+            metrics["source_count"] = len(result.sources)
+            if result.error:
+                metrics["error"] = result.error.code
+            if active() and result.sources:
+                metrics["source_sha256"] = [source_key(source.source_id) for source in result.sources]
+            return result
 
     @staticmethod
     def _execute(command, request, timeout):
@@ -83,7 +92,12 @@ class ToolTransport:
                                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
             if response.returncode:
                 return failure("tool_failed", "Local tool worker failed; try another evidence source.")
-            return ToolResult.model_validate_json(response.stdout, strict=True)
+            result = ToolResult.model_validate_json(response.stdout, strict=True)
+            if active():
+                for line in response.stderr.splitlines():
+                    if line.startswith("PROFILER_STAGES "):
+                        accept_worker_stages(line.removeprefix("PROFILER_STAGES "))
+            return result
         except subprocess.TimeoutExpired:
             return failure("tool_timeout", "Tool deadline exceeded; change the search or use another source.")
         except (OSError, ValidationError):
@@ -174,7 +188,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         trace = list(state["trace"])
         if remaining() <= 0:
             return stop("time_budget_exhausted", trace)
-        if len(json_text([state["messages"], definition]).encode()) > budget.context_bytes:
+        context_bytes = len(json_text([state["messages"], definition]).encode())
+        if context_bytes > budget.context_bytes:
             return stop("context_budget_exhausted", trace)
         for attempt in range(budget.model_retries + 1):
             if durability and durability.cancel_requested():
@@ -183,11 +198,20 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 return stop("time_budget_exhausted", trace)
             call_start = time.perf_counter()
             try:
-                event = adapter.chat(state["messages"], definition, min(remaining(), budget.model_timeout))
-                trace.append({"event": "model", "attempt": attempt + 1, **event})
+                with phase("model.chat", {"attempt": attempt + 1, "context_bytes": context_bytes}) as metrics:
+                    try:
+                        event = adapter.chat(state["messages"], definition, min(remaining(), budget.model_timeout))
+                    except ModelFailure as exc:
+                        metrics["error"] = exc.code
+                        raise
+                    for field, key in (("input_tokens", "prompt_eval_count"), ("output_tokens", "eval_count")):
+                        if event.get(key) is not None:
+                            metrics[field] = event[key]
+                trace.append({"event": "model", "attempt": attempt + 1, "context_bytes": context_bytes, **event})
                 break
             except ModelFailure as exc:
                 trace.append({"event": "model_error", "attempt": attempt + 1, "code": exc.code,
+                              "context_bytes": context_bytes,
                               "wall_seconds": time.perf_counter() - call_start})
                 if remaining() <= 0:
                     return stop("time_budget_exhausted", trace)
