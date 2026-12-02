@@ -112,6 +112,7 @@ class Label(BaseModel):
     retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
     numbers: list[NumberTarget] = Field(default_factory=list, max_length=12)
     trace_numbers: list[TraceTarget] = Field(default_factory=list, max_length=8)
+    exact_trace_fields: bool = False
     trace_refusal: TraceRefusalTarget | None = None
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
     facts: list[str] = Field(default_factory=list, max_length=6)
@@ -128,6 +129,9 @@ class Label(BaseModel):
         if (self.outcome == "answered" and (self.refusal_receipts or self.trace_refusal is not None)
             or self.outcome == "insufficient_evidence" and self.trace_numbers):
             raise ValueError("Receipt and trace targets must match the expected decision")
+        if self.exact_trace_fields and (len({target.run_id for target in self.trace_numbers}) != 1
+            or len({target.field for target in self.trace_numbers}) != len(self.trace_numbers)):
+            raise ValueError("An exact Trace answer requires distinct metrics from one registered run")
         return self
 
 

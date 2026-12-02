@@ -9,9 +9,9 @@ import math
 from pathlib import Path
 from statistics import fmean, median
 
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
-from .claim_verification import CONTROLLED, LEGACY, rounded, timing_basis
+from .claim_verification import CONTROLLED, LEGACY, ProposedAnswer, VerifyClaims, render, rounded, timing_basis
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
 from .evaluation_snapshot import PORTABLE_INDEX_SCHEME
@@ -33,7 +33,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 12
+EVAL_VERSION = 13
 
 
 def dump(path, value):
@@ -136,6 +136,24 @@ def matches_refusal(target, trace):
     return False
 
 
+def checked_trace_answer(result, targets):
+    answer = result["answer"]
+    traces = [row for row in answer["claims"] if row["claim"]["kind"] == "trace_summary"]
+    if answer["status"] != "answered" or len(traces) != 1:
+        return False
+    target_run = targets[0].run_id
+    target_fields = tuple(target.field for target in targets)
+    evidence = {row["id"]: {key: value for key, value in row.items() if key != "id"} for row in answer["references"]}
+    verifier = VerifyClaims(evidence, result["trace"], trace_projection=(target_run, target_fields))
+    try:
+        proposal = ProposedAnswer.model_validate({"status": "answered", "claims": [traces[0]["claim"]]})
+    except ValidationError:
+        return False
+    checked, issues = verifier.review(proposal)
+    return (not issues and checked == traces
+            and render("answered", answer["claims"])["answer"] == answer["answer"])
+
+
 def score(label, result):
     answer = result["answer"]
     metrics = replay(result, require_references=True)
@@ -157,6 +175,7 @@ def score(label, result):
     trace_refusal = (checked_trace_refusal(result, target.run_id, target.missing_metrics,
                                            original_trace_sha256=target.original_trace_sha256)
                      if (target := label.trace_refusal) is not None else None)
+    trace_field_scope = checked_trace_answer(result, label.trace_numbers) if label.exact_trace_fields else None
     facts = set(label.facts).issubset({item.get("fact") for item in checks})
     ranking = list(dict.fromkeys(source["source_id"] for event in result["trace"]
                                   if event["event"] == "tool" and event["name"] == "search_docs"
@@ -176,6 +195,9 @@ def score(label, result):
     if traces:
         result["trace_checks"] = traces
         result["deterministic_gate"] &= all(item["passed"] for item in traces)
+    if trace_field_scope is not None:
+        result["trace_field_scope"] = trace_field_scope
+        result["deterministic_gate"] &= trace_field_scope
     if label.refusal_receipts:
         result["refusal_evidence"] = refusal
         result["deterministic_gate"] &= refusal
@@ -210,12 +232,15 @@ def summarize(rows):
     trace_checks = [item["passed"] for row in rows for item in row.get("trace_checks", ())]
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
     trace_refusals = [row["trace_refusal_evidence"] for row in rows if "trace_refusal_evidence" in row]
+    trace_fields = [row["trace_field_scope"] for row in rows if "trace_field_scope" in row]
     if trace_checks:
         result["trace_values_and_units"] = fraction(trace_checks)
     if refusals:
         result["refusal_evidence"] = fraction(refusals)
     if trace_refusals:
         result["trace_refusal_evidence"] = fraction(trace_refusals)
+    if trace_fields:
+        result["trace_field_scope"] = fraction(trace_fields)
     return result
 
 

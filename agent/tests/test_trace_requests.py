@@ -2,12 +2,12 @@ import json
 import unittest
 from copy import deepcopy
 
-from agent.claim_verification import LEGACY, TRACE_ARTIFACTS
+from agent.claim_verification import LEGACY, TRACE_ARTIFACTS, TRACE_METRICS, render
 from agent.eval_freeze import Label
 from agent.evaluate_answers import score
 from agent.runtime import run
 from agent.runtime_tools import ToolResult
-from agent.trace_requests import checked_trace_refusal, requested_measurements
+from agent.trace_requests import checked_trace_refusal, requested_measurements, requested_trace_metrics
 
 
 RUN = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
@@ -52,7 +52,81 @@ class UnexpectedModel:
         raise AssertionError("A checked receipt already establishes the missing measurement")
 
 
+class SelectTrace:
+    def chat(self, messages, tools, timeout):
+        return {"message": {"role": "assistant", "content": '{"status":"answered","selected":["C1"]}'},
+                "prompt_eval_count": 1, "eval_count": 1}
+
+
 class TraceRequestTests(unittest.TestCase):
+    def test_registered_trace_answers_project_requested_metrics(self):
+        for question, expected in (
+            (f"For trace {RUN}, report kernel events, not gap time.", ["kernel_events"]),
+            (f"Trace {RUN}，Kernel 事件数与区间并集？", ["kernel_events", "kernel_union_us"]),
+            (f"Report cumulative kernel duration for trace {RUN}. Can that sum establish end-to-end latency?",
+             ["kernel_duration_sum_us"]),
+            (f"Summarize the kernel interval metrics for trace {RUN}.", list(TRACE_METRICS)),
+        ):
+            with self.subTest(question=question):
+                result = run(question, SelectTrace(), TraceTransport(), required_sources={"experiment"},
+                             verify_claims=True, grounded_diagnostics=True)
+                answer = result["answer"]
+                self.assertEqual(answer["status"], "answered")
+                claim = answer["claims"][0]
+                self.assertEqual([row["field"] for row in claim["trace_metrics"]], expected)
+                self.assertEqual(len(answer["references"]), 3)
+                self.assertEqual(claim["original_trace_sha256"], "a" * 64)
+                if expected == ["kernel_events"]:
+                    self.assertEqual(claim["text"], "Kernel 事件数为 8 个。")
+
+    def test_exact_trace_scoring_rejects_extra_fields_and_false_prose(self):
+        def invoke(question):
+            return run(question, SelectTrace(), TraceTransport(), required_sources={"experiment"},
+                       verify_claims=True, grounded_diagnostics=True)
+
+        result = invoke(f"For trace {RUN}, report kernel events.")
+        broad = invoke(f"Summarize the kernel interval metrics for trace {RUN}.")
+        references = [ref["source_id"] for ref in result["answer"]["references"]]
+        label = Label(id="count", outcome="answered", reviewer_checks=["Check the exact projection."],
+                      source_ids=references, evidence_groups=[[ref] for ref in references], exact_trace_fields=True,
+                      trace_numbers=[{"run_id": RUN, "field": "kernel_events", "unit": "count", "value": 8}])
+        self.assertTrue(score(label, result)["trace_field_scope"])
+        baseline = score(label, broad)
+        self.assertTrue(baseline["trace_checks"][0]["passed"])
+        self.assertFalse(baseline["deterministic_gate"])
+        changed = deepcopy(result)
+        changed["answer"]["claims"][0]["text"] += "GPU 功耗为 250 W。"
+        changed["answer"]["answer"] = render("answered", changed["answer"]["claims"])["answer"]
+        self.assertFalse(score(label, changed)["trace_field_scope"])
+        changed = deepcopy(result)
+        changed["answer"]["claims"][0]["claim"]["receipt"] = "T8"
+        self.assertFalse(score(label, changed)["trace_field_scope"])
+
+    def test_short_question_with_available_and_missing_metrics_still_needs_missing_evidence(self):
+        question = f"Trace {RUN}: kernel event count and SM occupancy?"
+        self.assertEqual(requested_trace_metrics(question), ("kernel_events", "sm_occupancy"))
+        result = run(question, UnexpectedModel(), TraceTransport(), required_sources={"experiment"},
+                     verify_claims=True, grounded_diagnostics=True)
+        self.assertTrue(checked_trace_refusal(result, RUN, ("sm_occupancy",)))
+        self.assertEqual(result["answer"]["refusal_evidence"]["available_metrics"], list(TRACE_METRICS))
+
+    def test_trace_projection_applies_to_model_proposed_claims_without_source_hint(self):
+        class ToolChoosingModel:
+            def chat(self, messages, tools, timeout):
+                if messages[-1]["role"] != "tool":
+                    message = {"role": "assistant", "tool_calls": [{"function": {
+                        "name": "summarize_trace", "arguments": {"run_id": RUN}}}]}
+                else:
+                    message = {"role": "assistant", "content": json.dumps({"status": "answered", "claims": [{
+                        "kind": "trace_summary", "run_id": RUN, "receipt": "T1", "citations": ["E1", "E2", "E3"],
+                    }]})}
+                return {"message": message, "prompt_eval_count": 1, "eval_count": 1}
+
+        result = run(f"For trace {RUN}, how many kernel events were recorded?", ToolChoosingModel(), TraceTransport(),
+                     verify_claims=True)
+        self.assertEqual(result["answer"]["claims"][0]["trace_metrics"],
+                         [{"field": "kernel_events", "unit": "count", "value": 8}])
+
     def test_trace_metric_phrasing(self):
         for name, (question, expected) in PHRASING_CONTROLS.items():
             with self.subTest(phrasing=name):

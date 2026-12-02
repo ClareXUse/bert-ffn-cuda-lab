@@ -2,7 +2,7 @@
 
 项目从实验数据、固定版本源码和 PyTorch 文档中取得证据，复算 RTX 3090 的 eager / CUDA Graph 计时差异，并核对准备和采样流程。交付包含受限的模型工具调用、HTTP/SSE/MCP 和可追踪的任务恢复。独立留出评测仍待验收。
 
-审查端可从干净检出重建证据，运行预检生成 98 道公开题及候选配置，核对工具回执并检验正在运行的服务。[复现入口](REPRODUCE.md) · [空检出验收](../../agent/P36_RELEASE_PREFLIGHT.md) · [中英文 Trace 问法对照](../../agent/P45_TRACE_METRIC_PHRASING.md)
+审查端可从干净检出重建证据，运行预检生成 98 道公开题及候选配置，核对工具回执并检验正在运行的服务。[复现入口](REPRODUCE.md) · [空检出验收](../../agent/P36_RELEASE_PREFLIGHT.md) · [Trace 应答字段范围](../../agent/P46_EXACT_TRACE_ANSWER.md)
 
 ## 实验范围
 

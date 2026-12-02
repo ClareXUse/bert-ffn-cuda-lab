@@ -1,0 +1,980 @@
+{
+  "baseline": {
+    "answered_cells": 24,
+    "cells": [
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-01-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-01-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-02-sum",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-02-sum",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-03-union",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-03-union",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-04-gap",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-04-gap",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-05-zh-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-05-zh-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-06-excluded-sm",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-06-excluded-sm",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-07-excluded-latency",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-07-excluded-latency",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-08-latency-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-08-latency-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-09-cause-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-09-cause-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-10-export",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-10-export",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-11-activity",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-11-activity",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-12-shapes",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-12-shapes",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      }
+    ],
+    "exact_passes": 0,
+    "previous_passes": 24,
+    "total_cells": 48,
+    "unchanged_refusal_cells": 24
+  },
+  "candidate": {
+    "answered_cells": 24,
+    "cells": [
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-01-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-01-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-02-sum",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-02-sum",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-03-union",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-03-union",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-04-gap",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-04-gap",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-05-zh-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-05-zh-count",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-06-excluded-sm",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-06-excluded-sm",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-07-excluded-latency",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-07-excluded-latency",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-08-latency-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-08-latency-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_duration_sum_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-09-cause-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-09-cause-limit",
+        "exact_pass": false,
+        "extra_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-10-export",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-10-export",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-11-activity",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-11-activity",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_union_us"
+        ]
+      },
+      {
+        "arm": "agent_trace_documents",
+        "case_id": "trace-coverage-12-shapes",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      },
+      {
+        "arm": "workflow_registered_candidates",
+        "case_id": "trace-coverage-12-shapes",
+        "exact_pass": false,
+        "extra_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ],
+        "previous_pass": true,
+        "reported_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_duration_sum_us",
+          "kernel_events",
+          "kernel_union_us"
+        ],
+        "requested_fields": [
+          "kernel_events"
+        ]
+      }
+    ],
+    "exact_passes": 0,
+    "previous_passes": 24,
+    "total_cells": 48,
+    "unchanged_refusal_cells": 24
+  }
+}
