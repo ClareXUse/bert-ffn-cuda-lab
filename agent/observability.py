@@ -108,11 +108,34 @@ def category(reason, codes):
     return "other_failure"
 
 
-def replay(result):
+def verify_answer_links(answer, sources, *, verified_claims, require_references):
+    citations = answer.get("citations")
+    if not isinstance(citations, list) or any(not isinstance(key, str) or key not in sources for key in citations):
+        raise ReplayError("Answer refers to evidence absent from the tool receipts")
+    expected = [sources[key] for key in dict.fromkeys(citations)]
+    if (require_references or verified_claims or "references" in answer) and answer.get("references") != expected:
+        raise ReplayError("Answer references differ from the cited tool sources")
+    claims = answer.get("claims", [])
+    if not isinstance(claims, list) or (verified_claims and (answer["status"] == "answered") != bool(claims)):
+        raise ReplayError("Recorded claims do not match the answer status")
+    if claims:
+        linked = {}
+        for claim in claims:
+            links = claim.get("citations") if isinstance(claim, dict) else None
+            if not isinstance(links, list) or not links or any(not isinstance(key, str) or key not in sources for key in links):
+                raise ReplayError("A recorded claim lacks a citation from its tool receipts")
+            linked.update(dict.fromkeys(links))
+        if list(linked) != citations:
+            raise ReplayError("Answer citations differ from the rendered claims")
+    return citations
+
+
+def replay(result, *, require_references=False):
     """Resolve historical tool receipts and verify counts, citations and terminal metadata."""
     if not isinstance(result, dict) or not isinstance(result.get("trace"), list):
         raise ReplayError("Missing the saved agent trace")
     by_source = {}
+    sources = {}
     steps = []
     tokens = Counter(input=0, output=0)
     codes = set()
@@ -128,10 +151,11 @@ def replay(result):
                 raise ReplayError("Invalid saved tool receipt") from None
             candidates, ids = [], []
             for source in receipt.sources:
-                source_key = digest(source.source_id)
-                evidence_id = by_source.setdefault(source_key, f"E{len(by_source) + 1}")
+                evidence_id = by_source.setdefault(source.source_id, f"E{len(by_source) + 1}")
+                if evidence_id not in sources:
+                    sources[evidence_id] = {"id": evidence_id, **source.model_dump(mode="json")}
                 ids.append(evidence_id)
-                candidates.append({"id": evidence_id, "source_id_sha256": source_key, "kind": source.kind})
+                candidates.append({"id": evidence_id, "source_id_sha256": digest(source.source_id), "kind": source.kind})
             if item.get("reference_ids", []) != ids:
                 raise ReplayError("Tool receipt evidence IDs do not match the recorded references")
             code = error_code(receipt.error.code) if receipt.error else None
@@ -167,12 +191,11 @@ def replay(result):
         raise ReplayError("Trace counts do not reconcile with the saved summary")
     answer = result.get("answer")
     if answer is None and result.get("stop_reason") == "cancelled":
-        answer = {"status": "cancelled", "citations": []}
+        answer = {"status": "cancelled", "citations": [], "references": []}
     if not isinstance(answer, dict) or answer.get("status") not in {"answered", "insufficient_evidence", "cancelled"}:
         raise ReplayError("Invalid recorded answer status")
-    citations = answer.get("citations")
-    if not isinstance(citations, list) or any(not isinstance(c, str) or c not in by_source.values() for c in citations):
-        raise ReplayError("Answer refers to evidence absent from the tool receipts")
+    citations = verify_answer_links(answer, sources, verified_claims=result.get("claim_verification") is True,
+                                    require_references=require_references)
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")

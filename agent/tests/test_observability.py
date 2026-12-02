@@ -48,6 +48,22 @@ class ObservabilityTests(unittest.TestCase):
             result["trace"][-1]["reference_ids"] = ["E9"]
             replay(result)
 
+    def test_replay_binds_first_serialized_receipt_and_rendered_claims(self):
+        result = replay_fixture()
+        result["claim_verification"] = True
+        first = result["trace"][-1]
+        result["answer"].update(references=[{"id": "E1", **first["result"]["sources"][0]}],
+                                claims=[{"citations": ["E1"]}])
+        later = deepcopy(first)
+        later["result"]["sources"][0]["title"] = "Later title for same source ID"
+        result["trace"].append(later)
+        result["tool_calls"] += 1
+        self.assertEqual(replay(result)["outcome"]["citations"], ["E1"])
+        for field, bad in (("references", [{"id": "E1", **later["result"]["sources"][0]}]),
+                           ("citations", []), ("claims", [{"citations": ["E2"]}]), ("claims", [])):
+            with self.subTest(field=field), self.assertRaises(ReplayError):
+                replay({**result, "answer": {**result["answer"], field: bad}})
+
     def test_stop_categories_keep_budgets_distinct_from_failed_tools(self):
         result = replay_fixture()
         result["trace"] = result["trace"][2:3]

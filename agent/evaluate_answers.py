@@ -32,7 +32,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 9
+EVAL_VERSION = 10
 
 
 def dump(path, value):
@@ -52,7 +52,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
         "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
-        "claim_verification.py", "ollama_local.py", "frozen_receipts.py", "trace_requests.py")]
+        "claim_verification.py", "ollama_local.py", "frozen_receipts.py", "trace_requests.py", "blind_review.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
               "source_snapshot_scheme": PORTABLE_INDEX_SCHEME,
@@ -137,7 +137,7 @@ def matches_refusal(target, trace):
 
 def score(label, result):
     answer = result["answer"]
-    metrics = replay(result)
+    metrics = replay(result, require_references=True)
     refs = {entry["source_id"] for entry in answer["references"]}
     required_answer = label.outcome == "answered"
     cited = (bool(refs) and refs.issubset(label.source_ids) and
