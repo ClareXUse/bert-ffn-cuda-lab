@@ -26,8 +26,9 @@ class ServiceTests(unittest.TestCase):
         self.path = Path(directory.name)
         self.store = TaskStore(self.path / "tasks.sqlite")
 
-    def client(self, *, transport=None, worker=None, rate=120, stream_seconds=.05):
-        app = create_app(self.store, transport, worker, request_limit=rate, stream_seconds=stream_seconds)
+    def client(self, *, transport=None, worker=None, rate=120, stream_seconds=.05, reuse=False):
+        app = create_app(self.store, transport, worker, request_limit=rate, stream_seconds=stream_seconds,
+                         reuse_tool_workers=reuse)
         return TestClient(app, base_url="http://127.0.0.1:8765")
 
     def auth(self, client):
@@ -74,12 +75,14 @@ class ServiceTests(unittest.TestCase):
         with closing(sqlite3.connect(indexed)) as db, db:
             db.execute("CREATE TABLE artifacts(id TEXT PRIMARY KEY, payload TEXT)")
             db.execute("INSERT INTO artifacts VALUES (?,?)", (ref["id"], json.dumps(ref)))
-        with self.client(transport=ToolTransport(root, indexed, indexed)) as client:
-            auth = self.auth(client)
-            response = client.get("/v1/evidence", params={"evidence_id": ref["id"]}, headers=auth)
-            self.assertEqual(response.status_code, 422)
-            self.assertEqual(response.json()["error"]["code"], "path_outside_root")
-            self.assertNotIn("SENTINEL-OUTSIDE-ROOT", response.text)
+        transport = ToolTransport(root, indexed, indexed)
+        for reuse in (False, True):
+            with self.subTest(reuse=reuse), self.client(transport=transport, reuse=reuse) as client:
+                auth = self.auth(client)
+                response = client.get("/v1/evidence", params={"evidence_id": ref["id"]}, headers=auth)
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.json()["error"]["code"], "path_outside_root")
+                self.assertNotIn("SENTINEL-OUTSIDE-ROOT", response.text)
 
     def test_auth_and_body_limit_before_tool_execution(self):
         with self.client() as client:
@@ -148,6 +151,11 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.store.acquire(token, task_id, "snapshot").task_id, task_id)
 
     def test_otel_traces_worker_candidates_and_never_exports_request_values(self):
+        for reuse in (False, True):
+            with self.subTest(reuse=reuse):
+                self.check_tool_telemetry(reuse)
+
+    def check_tool_telemetry(self, reuse):
         index = self.path / "docs.sqlite"
         url = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
         fixture = self.path / (digest(url.encode()) + ".html")
@@ -155,8 +163,9 @@ class ServiceTests(unittest.TestCase):
                            encoding="utf-8")
         update(index, self.path, self.path, [{"id": "cuda", "url": url, "title": "CUDA", "version": "2.7",
                                              "kind": "official_docs"}], offline=True)
-        trace = self.path / "agent.jsonl"
-        with telemetry_file(trace), self.client(transport=ToolTransport(self.path, index, index)) as client:
+        trace = self.path / f"agent-{reuse}.jsonl"
+        transport = ToolTransport(self.path, index, index)
+        with telemetry_file(trace), self.client(transport=transport, reuse=reuse) as client:
             auth = self.auth(client)
             body = {"query": "CUDA Graph private personal path", "limit": 1, "kind": "official_docs"}
             response = client.post("/v1/tools/search_docs", json={**body, "version": "2.7"}, headers=auth)

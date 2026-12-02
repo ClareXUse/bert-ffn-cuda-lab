@@ -3,7 +3,7 @@
 import argparse
 import asyncio
 from collections import deque
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from functools import partial
 import json
 import logging
@@ -34,9 +34,11 @@ from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import TERMINAL, TaskError, TaskSpec, TaskStore
 from .tasks import run_local
 from .telemetry import active, phase, telemetry_file
+from .tool_workers import ToolWorkers
 
 LOG = logging.getLogger(__name__)
 MAX_BODY = 16 * 1024
+TOOL_SLOTS = 4
 HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", re.ASCII)
 AUTH = re.compile(r"Bearer ([a-zA-Z0-9_-]{43})", re.IGNORECASE | re.ASCII)
@@ -218,9 +220,10 @@ class EventStream(StreamingResponse):
             await super().__call__(scope, receive, send)
 
 
-def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30):
+def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False):
     workers = {}
-    tool_slots = anyio.CapacityLimiter(4)
+    tool_slots = anyio.CapacityLimiter(TOOL_SLOTS)
+    tool_pool = ToolWorkers(transport.command, TOOL_SLOTS) if reuse_tool_workers else None
     stream_slots = asyncio.Semaphore(16)
     mcp_server = Server("bert-ffn-profiler", version="1.0.0")
     definitions = (item["function"] for item in schemas())
@@ -236,6 +239,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         except anyio.WouldBlock:
             return failure("tool_busy", "All tool slots are busy; retry shortly")
         try:
+            if tool_pool is not None:
+                return await tool_pool.invoke(name, request.model_dump(exclude_none=True), 8)
             return await anyio.to_thread.run_sync(transport.invoke, name, request.model_dump(exclude_none=True), 8)
         finally:
             tool_slots.release()
@@ -258,7 +263,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
 
     @asynccontextmanager
     async def lifespan(app):
-        async with manager.run():
+        async with manager.run(), (tool_pool if tool_pool is not None else nullcontext()):
             yield
             if workers:
                 await asyncio.gather(*workers.values(), return_exceptions=True)
@@ -389,6 +394,8 @@ def main():
     parser.add_argument("--host", choices=("127.0.0.1", "::1"), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
+    parser.add_argument("--reuse-tool-workers", action="store_true",
+                        help="Reuse bounded subprocesses for direct HTTP and MCP tools")
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
@@ -396,7 +403,8 @@ def main():
         parser.error("The operator must provide an existing evidence root and both indexes")
     store = TaskStore(args.store)
     locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
-    app = create_app(store, ToolTransport(**locations), partial(run_local, store, **locations))
+    app = create_app(store, ToolTransport(**locations), partial(run_local, store, **locations),
+                     reuse_tool_workers=args.reuse_tool_workers)
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)

@@ -62,6 +62,22 @@ class ToolResult(BaseModel):
         return self
 
 
+MAX_TOOL_REQUEST = 8 * 1024
+MAX_TOOL_REPLY = 64 * 1024
+
+
+class WorkerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    name: str
+    arguments: dict[str, JsonValue]
+
+
+class WorkerReply(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    result: ToolResult
+    stages: list[JsonValue] = Field(default_factory=list, max_length=12)
+
+
 TOOLS: dict[str, tuple[type[BaseModel], str]] = {
     "list_runs": (ListRequest, "Find registered run IDs by optional exact cohort, case, mode and warmup. Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02. FP16 B1/S128 encoder case: encoder-b1-s128-fp16."),
     "get_run_config": (RunRequest, "Read a registered run's model, source commit, timing protocol and observed preparation stages."),
@@ -198,15 +214,41 @@ def dispatch(catalog, corpus, name, argument):
         return failure(exc.code, str(exc)[:240])
 
 
+def serve_stream(catalog, corpus, timing, incoming, outgoing):
+    """Handle bounded, sequential frames and exit on a framing error."""
+    while raw := incoming.readline(MAX_TOOL_REQUEST + 1):
+        if len(raw) > MAX_TOOL_REQUEST or not raw.endswith(b"\n"):
+            return 2
+        try:
+            request = WorkerRequest.model_validate_json(raw)
+        except ValidationError:
+            return 2
+        if timing:
+            with collect_worker_stages() as stages:
+                result = dispatch(catalog, corpus, request.name, request.arguments)
+        else:
+            result = dispatch(catalog, corpus, request.name, request.arguments)
+            stages = []
+        reply = WorkerReply(result=result, stages=stages).model_dump_json().encode("utf-8") + b"\n"
+        if len(reply) > MAX_TOOL_REPLY:
+            return 2
+        outgoing.write(reply)
+        outgoing.flush()
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--timing", action="store_true")
+    parser.add_argument("--stream", action="store_true")
     paths = parser.parse_args()
-    payload = json.load(sys.stdin)
     catalog = EvidenceCatalog(paths.root, paths.db)
+    if paths.stream:
+        return serve_stream(catalog, paths.corpus, paths.timing, sys.stdin.buffer, sys.stdout.buffer)
+    payload = json.load(sys.stdin)
     if paths.timing:
         with collect_worker_stages() as phases:
             response = dispatch(catalog, paths.corpus, payload["name"], payload["arguments"])
@@ -217,4 +259,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
