@@ -1,0 +1,93 @@
+{
+  "bundle": {
+    "count": 23,
+    "group_count": 26,
+    "labels_sha256": "44eaf9bc81c837cdc7be001c10164d3d0ae4053e2e79282197572a86394aced7",
+    "questions_sha256": "d0dc35896f1fed5c920a75067b83ffc79d72dce55b1120ca22a3292d60c7f0dc"
+  },
+  "case": "docs-profiler-activity-selection",
+  "cells": [
+    {
+      "extra_document_searches": 0,
+      "file": "01-baseline.json",
+      "live_model_attempts": 2,
+      "pair": 1,
+      "passes": false,
+      "sha256": "3b6115d7fd725c2d3df9a504c08d8220802d6428c62e8a8f39fdd082f336b49d",
+      "stop_reason": "claim_verification_failed",
+      "widen": false
+    },
+    {
+      "extra_document_searches": 1,
+      "file": "01-widen.json",
+      "live_model_attempts": 1,
+      "pair": 1,
+      "passes": true,
+      "sha256": "2473befc53d002406a4c9a96b5dafa486fdd1802f3cf27f174e2010b80716861",
+      "stop_reason": "answered",
+      "widen": true
+    },
+    {
+      "extra_document_searches": 1,
+      "file": "02-widen.json",
+      "live_model_attempts": 1,
+      "pair": 2,
+      "passes": true,
+      "sha256": "f1e59a2975894400c540d2d2cc4b79d5fca95df8ad155bbd51875da03fd06f2b",
+      "stop_reason": "answered",
+      "widen": true
+    },
+    {
+      "extra_document_searches": 0,
+      "file": "02-baseline.json",
+      "live_model_attempts": 2,
+      "pair": 2,
+      "passes": false,
+      "sha256": "9110093760ccf04bfcebeaa7ac7f8224bc8e566ea015d156aca5cebfec01052a",
+      "stop_reason": "claim_verification_failed",
+      "widen": false
+    },
+    {
+      "extra_document_searches": 0,
+      "file": "03-baseline.json",
+      "live_model_attempts": 2,
+      "pair": 3,
+      "passes": false,
+      "sha256": "725d62d1f5d6a1e504858c9393549b911fcd04b87a6078afd01e4d465da3d404",
+      "stop_reason": "claim_verification_failed",
+      "widen": false
+    },
+    {
+      "extra_document_searches": 1,
+      "file": "03-widen.json",
+      "live_model_attempts": 1,
+      "pair": 3,
+      "passes": true,
+      "sha256": "3d44e4b906bd4017ef257f29775246bfb86472b92d11230f0ed2485efdc781d9",
+      "stop_reason": "answered",
+      "widen": true
+    }
+  ],
+  "failed_result_sha256": "9b97b967cb04932f63bc848b28ce96d983420f56199ed79894bbb1253c0b5e4c",
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "replayed_model_replies_per_run": 2
+}

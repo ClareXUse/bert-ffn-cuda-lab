@@ -1,0 +1,137 @@
+{
+  "configuration_sha256": "e4daaa17a81cda496b9512bcc9bdf8f3982c0f4783f924efe8f26a21b42314fa",
+  "matching_tool_receipts": [
+    {
+      "arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "shape": "encoder-b1-s128",
+        "warmup": 100
+      },
+      "error": null,
+      "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+      "status": "ok",
+      "tool": "list_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": null,
+      "sha256": "9eb772069469b2ebd9be845633dbe9b7a33fb428f72e8a3f1ec21aa1b613c7dd",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "b7eb02e3f744f2f83eae8b3c542b43ca616801cdb31432fcc05408cd61225a51",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "06d4a8f051b776f7ac17b4446115894b4aa5e9e9d89013da68f34d31fcafd93b",
+      "status": "ok",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": "config_conflict",
+      "sha256": "09989a899c1b719691a51a3ad7dd82ae1c89cde1d8cde8076f1924f47033c931",
+      "status": "error",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      },
+      "error": null,
+      "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+      "status": "ok",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": "evidence_unavailable",
+      "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+      "status": "error",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "evidence_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json"
+      },
+      "error": null,
+      "sha256": "b15b36846ba58fd2f5f8a86242442c75cb8bc2cd3489b5d8912f802f778cc93b",
+      "status": "ok",
+      "tool": "get_evidence"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.7"
+      },
+      "error": null,
+      "sha256": "9cdf9327a7aadd4f54d42f912fb7b416d6d1c1ca30d5a9bb69f97c1ce0896940",
+      "status": "ok",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.5"
+      },
+      "error": "source_version_missing",
+      "sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627",
+      "status": "error",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "file": "scripts/timing_protocol.py",
+        "query": "formal_warmup sampling",
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+      "status": "ok",
+      "tool": "search_code"
+    }
+  ],
+  "workspaces": [
+    {
+      "byte_snapshot": "71acfefb6db122af729e8018eab0cdc08785a2dbed17bce75608c6898b3969d1",
+      "corpus_sqlite_sha256": "089aed0b1bb7b873313bf4de638ee5739cd0248124e57188c0f226ab9f2d667d",
+      "evidence_sqlite_sha256": "b9e592cbc21248660cfbe9e0923a58a4347a152000bcce0389c44c34f4876794",
+      "portable_snapshot": "8622052c0d17f92c6f7f7d744254dab371191e17dcc9f212d5a137ce5a5c5534",
+      "workspace": "p13-prepared-live-curl"
+    },
+    {
+      "byte_snapshot": "82b7038c6b5006fde4d2db70fc40f67f253c25fc7438237d56b195e2b09c72ce",
+      "corpus_sqlite_sha256": "394c570231931228fe10458479c4e494ae6aa457211e63da94c90bd2db27fe2f",
+      "evidence_sqlite_sha256": "23cb56dc7435170e2820dbcf9b9a6a65088256cd20966208cfdc81a8db66128f",
+      "portable_snapshot": "8622052c0d17f92c6f7f7d744254dab371191e17dcc9f212d5a137ce5a5c5534",
+      "workspace": "p19-rebuilt"
+    },
+    {
+      "byte_snapshot": "fe0e9935739ed9c249666222b2d8827042b4de1ac05b2425db7038b9f98e3573",
+      "corpus_sqlite_sha256": "3d8a6cafe88fe4f2a141fe0d8feff3a35ea5ca16ad7f4c55deb6b0e8741f3afc",
+      "evidence_sqlite_sha256": "9d0f0228dddceb83b654776f787cbec92c1b27b2955ba13063b5cbae69113545",
+      "portable_snapshot": "8622052c0d17f92c6f7f7d744254dab371191e17dcc9f212d5a137ce5a5c5534",
+      "workspace": "p19-rebuilt-wsl"
+    }
+  ]
+}

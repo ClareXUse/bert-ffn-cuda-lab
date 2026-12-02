@@ -43,6 +43,7 @@ def verify(summary, archive, questions, labels):
     require(summary["offered"] == len(rows) == len(offsets), "Offered arrivals differ from the schedule")
     completed = []
     receipt_names = []
+    dispatches = []
     for sequence, (row, offered) in enumerate(zip(rows, offsets, strict=True), 1):
         name = schedule["cases"][(sequence - 1) % len(schedule["cases"])]
         require((row["sequence"], row["offered_seconds"], row["case"]) == (sequence, offered, name),
@@ -68,6 +69,14 @@ def verify(summary, archive, questions, labels):
         require(events[-1]["detail"] == {"status": row["status"], "reason": result["stop_reason"]}
                 and len([event for event in events if event["kind"] == "tool"]) == result["tool_calls"],
                 f"Terminal or tool events differ from the result at sequence {sequence}")
+        if summary.get("dispatch_mode") == "fifo":
+            requests = [event["id"] for event in events if event["kind"] == "dispatch_requested"]
+            starts = [event["id"] for event in events if event["kind"] in {"started", "resumed"}]
+            require(len(requests) == 1 and starts and requests[0] < starts[0],
+                    f"FIFO receipt does not prove queue admission at sequence {sequence}")
+            require(sum(event["kind"] == "started" for event in events) == 1,
+                    f"FIFO receipt does not identify a unique first start at sequence {sequence}")
+            dispatches.append((requests[0], starts[0], events[-1]["id"], len(starts) - 1))
         require(score(labels[name], result) == row["score"], f"Recorded score differs at sequence {sequence}")
         completed.append(row)
     require(sorted(receipt_names) == sorted(archive.namelist()), "Archive contains missing or unexpected receipts")
@@ -80,12 +89,21 @@ def verify(summary, archive, questions, labels):
                             ("registration_failures", "registration_attempt_failures")):
         totals = Counter(str(item["status"]) for row in rows for item in row.get(field, ()))
         require(totals == summary.get(recorded, {}), f"{field} totals differ")
-    return {"offered": len(rows), "receipt_hashes": len(receipt_names), "scores_recomputed": len(completed),
+    report = {"offered": len(rows), "receipt_hashes": len(receipt_names), "scores_recomputed": len(completed),
             "sse_streams_checked": len(completed),
             "foreign_404": sum(row.get("foreign_status") == 404 for row in rows),
             "health_200": sum(row.get("health_status") == 200 for row in rows),
             "incomplete_sequences": [row["sequence"] for row in rows if "raw_file" not in row],
             "admission_order": admission_order(completed)}
+    if summary.get("dispatch_mode") == "fifo":
+        ordered = sorted(dispatches)
+        starts = [started for _, started, _, _ in ordered]
+        require(starts == sorted(set(starts)), "A FIFO task started before an earlier queue admission")
+        require(all(earlier[2] < later[1] for earlier, later in zip(ordered, ordered[1:])),
+                "FIFO receipts show overlapping execution in the single worker slot")
+        report["fifo_admission_order_verified"] = len(ordered)
+        report["same_task_resumes"] = sum(row[3] for row in ordered)
+    return report
 
 
 def main():
