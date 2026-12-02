@@ -1,0 +1,112 @@
+{
+  "initial": {
+    "id": 46856581646,
+    "head": "31406d58ba4003bd00dc5d6f96670a06d59aa310",
+    "html_url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46856581646",
+    "outcome": "failure",
+    "jobs": {
+      "compose-smoke": {
+        "outcome": "failure",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46856581646/job/143374623929",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Prepare local test mounts": "success",
+          "Start isolated services": "failure",
+          "Check the live service boundaries": "skipped",
+          "Show service startup errors": "success",
+          "Remove disposable CI containers and volumes": "success",
+          "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Complete job": "success"
+        }
+      },
+      "offline (windows-latest)": {
+        "outcome": "failure",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46856581646/job/143374624250",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Run python -m pip install --require-hashes -r agent/service-requirements.lock": "success",
+          "Run python -m unittest discover -s tests": "success",
+          "Run python -m unittest discover -s agent/tests": "failure",
+          "Run python -m unittest discover -s agent/service_tests": "skipped",
+          "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "skipped",
+          "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Complete job": "success"
+        }
+      },
+      "offline (ubuntu-latest)": {
+        "outcome": "success",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46856581646/job/143374624273",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Run python -m pip install --require-hashes -r agent/service-requirements.lock": "success",
+          "Run python -m unittest discover -s tests": "success",
+          "Run python -m unittest discover -s agent/tests": "success",
+          "Run python -m unittest discover -s agent/service_tests": "success",
+          "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Complete job": "success"
+        }
+      }
+    }
+  },
+  "verified": {
+    "id": 46857509181,
+    "head": "eabe00db2528e12db800530b7a566ae62836a2e1",
+    "html_url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46857509181",
+    "outcome": "success",
+    "jobs": {
+      "offline (windows-latest)": {
+        "outcome": "success",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46857509181/job/143377785695",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Run python -m pip install --require-hashes -r agent/service-requirements.lock": "success",
+          "Run python -m unittest discover -s tests": "success",
+          "Run python -m unittest discover -s agent/tests": "success",
+          "Run python -m unittest discover -s agent/service_tests": "success",
+          "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Complete job": "success"
+        }
+      },
+      "compose-smoke": {
+        "outcome": "success",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46857509181/job/143377786309",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Prepare local test mounts": "success",
+          "Start isolated services": "success",
+          "Check the live service boundaries": "success",
+          "Show service startup errors": "skipped",
+          "Remove disposable CI containers and volumes": "success",
+          "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Complete job": "success"
+        }
+      },
+      "offline (ubuntu-latest)": {
+        "outcome": "success",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46857509181/job/143377786339",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Run python -m pip install --require-hashes -r agent/service-requirements.lock": "success",
+          "Run python -m unittest discover -s tests": "success",
+          "Run python -m unittest discover -s agent/tests": "success",
+          "Run python -m unittest discover -s agent/service_tests": "success",
+          "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "success",
+          "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803": "success",
+          "Complete job": "success"
+        }
+      }
+    }
+  }
+}
