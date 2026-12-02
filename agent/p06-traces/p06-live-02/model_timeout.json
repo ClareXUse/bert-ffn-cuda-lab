@@ -1,0 +1,61 @@
+{
+  "question": "只用 PyTorch 2.7 官方文档解释 CUDA Graph replay。",
+  "started_utc": "2026-12-02T07:27:32.297698+00:00",
+  "elapsed_seconds": 0.031000000002677552,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 0.001,
+    "model_retries": 0,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "tool_calls": 0,
+  "stop_reason": "model_timeout",
+  "answer": {
+    "status": "insufficient_evidence",
+    "answer": "本次没有取得足够的可核对证据。",
+    "citations": [],
+    "references": []
+  },
+  "trace": [
+    {
+      "event": "model_error",
+      "attempt": 1,
+      "code": "model_timeout",
+      "wall_seconds": 0.014999999999417923
+    }
+  ],
+  "case": "model_timeout",
+  "injected_fault": "model_deadline",
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 420,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "228b9d8172cd7f201cee76a78f31071c498ae0f0",
+  "source_dirty": false
+}

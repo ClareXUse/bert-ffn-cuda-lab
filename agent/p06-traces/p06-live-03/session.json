@@ -1,0 +1,172 @@
+{
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 420,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "release_result": "unload",
+  "resident_after": [
+    "qwen3:32b"
+  ],
+  "source_commit": "92f0b5490379f81cca3397e64fbcbf145e15ed2c",
+  "source_dirty": false,
+  "case_file_sha256": "7b43deae1c073e21029af255f93706e1aed7b355509865bd71c527bbda9ee66f",
+  "cases": [
+    {
+      "case": "docs",
+      "elapsed_seconds": 18.344000000011874,
+      "stop_reason": "answered",
+      "tool_calls": 1,
+      "tokens": {
+        "input": 4249,
+        "output": 272
+      },
+      "calls": [
+        "search_docs"
+      ]
+    },
+    {
+      "case": "data",
+      "elapsed_seconds": 20.656000000002678,
+      "stop_reason": "answered",
+      "tool_calls": 3,
+      "tokens": {
+        "input": 7175,
+        "output": 428
+      },
+      "calls": [
+        "list_runs",
+        "list_runs",
+        "compare_runs"
+      ]
+    },
+    {
+      "case": "legacy_joint",
+      "elapsed_seconds": 33.453000000008615,
+      "stop_reason": "answered",
+      "tool_calls": 4,
+      "tokens": {
+        "input": 17703,
+        "output": 595
+      },
+      "calls": [
+        "search_docs",
+        "list_runs",
+        "compare_runs",
+        "search_code"
+      ]
+    },
+    {
+      "case": "controlled",
+      "elapsed_seconds": 54.95299999999406,
+      "stop_reason": "invalid_final_response",
+      "tool_calls": 5,
+      "tokens": {
+        "input": 13361,
+        "output": 1173
+      },
+      "calls": [
+        "list_runs",
+        "list_runs",
+        "get_run_config",
+        "get_run_config",
+        "search_code"
+      ]
+    },
+    {
+      "case": "wrong_version",
+      "elapsed_seconds": 3.5789999999979045,
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 1,
+      "tokens": {
+        "input": 2242,
+        "output": 90
+      },
+      "calls": [
+        "search_docs"
+      ]
+    },
+    {
+      "case": "missing_evidence",
+      "elapsed_seconds": 3.452999999994063,
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 1,
+      "tokens": {
+        "input": 2241,
+        "output": 86
+      },
+      "calls": [
+        "get_evidence"
+      ]
+    },
+    {
+      "case": "invalid_argument",
+      "elapsed_seconds": 19.343999999997322,
+      "stop_reason": "answered",
+      "tool_calls": 2,
+      "tokens": {
+        "input": 5132,
+        "output": 482
+      },
+      "calls": [
+        "compare_runs",
+        "compare_runs"
+      ]
+    },
+    {
+      "case": "tool_timeout",
+      "elapsed_seconds": 18.844000000011874,
+      "stop_reason": "answered",
+      "tool_calls": 2,
+      "tokens": {
+        "input": 5742,
+        "output": 448
+      },
+      "calls": [
+        "search_docs",
+        "search_docs"
+      ]
+    },
+    {
+      "case": "duplicate",
+      "elapsed_seconds": 2.6089999999967404,
+      "stop_reason": "no_new_evidence",
+      "tool_calls": 2,
+      "tokens": {
+        "input": 1093,
+        "output": 56
+      },
+      "calls": [
+        "get_evidence",
+        "get_evidence"
+      ]
+    },
+    {
+      "case": "model_timeout",
+      "elapsed_seconds": 0.030999999988125637,
+      "stop_reason": "model_timeout",
+      "tool_calls": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "calls": []
+    }
+  ]
+}
