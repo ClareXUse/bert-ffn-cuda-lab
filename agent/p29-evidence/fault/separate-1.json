@@ -1,0 +1,1362 @@
+{
+  "calls": [
+    "stalled",
+    "model-first",
+    "model-second"
+  ],
+  "cross_session": [
+    404,
+    404,
+    404,
+    404,
+    404,
+    404
+  ],
+  "fixture": "loopback_chat_timeout_6s",
+  "separate_evidence_worker": true,
+  "source_sha256": {
+    "ollama_local.py": "b2a01f4f92f186c3257e2fc6e4ddf87f63de66ee4f1249b4ff5a527b9e35f05f",
+    "runtime.py": "afb1238e10a0c402430c2d3540c7c032e772b78b20274e398c965a972ae9a629",
+    "service.py": "ae2e45ca3318354e560d4d64a0aa39a61c2e772fe02f194729d371fda955dbff",
+    "task_store.py": "8c6465e0073ec5dff0a09a58d399678ac8f37e42259cc9e190e3b54aa02ab91b",
+    "tasks.py": "9700b8590c143c2ab3386654aa385a562f0b41ff680194bdd5ce34ab906ea997"
+  },
+  "submitted_order": [
+    "stalled",
+    "model-first",
+    "evidence-sm",
+    "model-second",
+    "evidence-p95",
+    "evidence-cross"
+  ],
+  "summary": {
+    "evidence_finished_before_timeout": 3,
+    "evidence_latency_ms": {
+      "evidence-cross": 2154.537,
+      "evidence-p95": 965.754,
+      "evidence-sm": 505.512
+    },
+    "model_order": [
+      "stalled",
+      "model-first",
+      "model-second"
+    ],
+    "model_worker_overlap": false
+  },
+  "tasks": {
+    "evidence-cross": {
+      "events": [
+        {
+          "at": 1796227337.6768475,
+          "detail": {},
+          "id": 6,
+          "kind": "created"
+        },
+        {
+          "at": 1796227338.2655845,
+          "detail": {},
+          "id": 15,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796227339.3016467,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 26,
+          "kind": "started"
+        },
+        {
+          "at": 1796227339.6031396,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "list_runs",
+            "status": "ok"
+          },
+          "id": 27,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227339.6031396,
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 1
+          },
+          "id": 28,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227340.0133522,
+          "detail": {
+            "attempt": 2,
+            "error_code": null,
+            "name": "list_runs",
+            "status": "ok"
+          },
+          "id": 29,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227340.0133522,
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 2
+          },
+          "id": 30,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227340.3240154,
+          "detail": {
+            "attempt": 3,
+            "error_code": "config_conflict",
+            "name": "compare_runs",
+            "status": "error"
+          },
+          "id": 31,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227340.3240154,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 3
+          },
+          "id": 32,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227340.3382933,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 3
+          },
+          "id": 33,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227340.4201212,
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 34,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "两条登记运行采用不同的计时协议。比较工具核对配置后拒绝配对，因此不能给出这组运行的有效加速百分比。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "refusal_evidence": {
+            "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "code": "config_conflict",
+            "tool": "compare_runs",
+            "trace_index": 2,
+            "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+            "unit": "ms"
+          },
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 100.0,
+          "tool_timeout": 8.0,
+          "total_seconds": 300.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 1.0354516999941552,
+        "langgraph": "1.2.24",
+        "question": "Use the old Round 2 eager encoder B1/S128 FP16 W100 and the P00 Graph encoder B1/S128 FP16 W100. Can this pair support a comparable CUDA Graph speedup percentage with the eager median as denominator? Report insufficient evidence if their timing protocols cannot be paired.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-02T16:02:19.301647+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 3,
+        "trace": [
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp16",
+              "cohort": "3090-round02-20261201-01",
+              "limit": 18,
+              "mode": "eager",
+              "shape": "encoder-b1-s128",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.28338789999543224,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 3,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp16",
+              "cohort": "3090-p00-20261202-02",
+              "limit": 18,
+              "mode": "graph",
+              "shape": "encoder-b1-s128",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.27635020000161603,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 3,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                    "mode": "graph",
+                    "protocol": "p00-controlled-v1",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+                    "mode": "graph",
+                    "protocol": "p00-controlled-v1",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2",
+                    "mode": "graph",
+                    "protocol": "p00-controlled-v1",
+                    "warmup": 100
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "effective_arguments": {
+              "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+              "unit": "ms"
+            },
+            "elapsed_seconds": 0.2955459999939194,
+            "event": "tool",
+            "name": "compare_runs",
+            "origin": "scoped_experiment",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "config_conflict",
+                "message": "Different comparison fields: protocol, source_commit"
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "code": "cross_protocol_refusal",
+            "event": "answer_check"
+          }
+        ]
+      },
+      "status": "insufficient_evidence"
+    },
+    "evidence-p95": {
+      "events": [
+        {
+          "at": 1796227337.6632557,
+          "detail": {},
+          "id": 5,
+          "kind": "created"
+        },
+        {
+          "at": 1796227338.2488227,
+          "detail": {},
+          "id": 14,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796227338.809433,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 21,
+          "kind": "started"
+        },
+        {
+          "at": 1796227339.108797,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 22,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227339.108797,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 23,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227339.1281524,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 24,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227339.2145765,
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 25,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "指定运行的登记 Profiler 摘要缺少所请求的字段：端到端延迟。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "refusal_evidence": {
+            "available_metrics": [
+              "kernel_events",
+              "kernel_duration_sum_us",
+              "kernel_union_us",
+              "gaps_within_kernel_span_us"
+            ],
+            "code": "requested_trace_measurement_unavailable",
+            "missing_metrics": [
+              "end_to_end_latency"
+            ],
+            "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+            "tool": "summarize_trace",
+            "trace_index": 0
+          },
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 100.0,
+          "tool_timeout": 8.0,
+          "total_seconds": 300.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.3167163000034634,
+        "langgraph": "1.2.24",
+        "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the end-to-end P95 latency.",
+        "required_sources": [],
+        "started_utc": "2026-12-02T16:02:18.809433+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.2815143000043463,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "code": "requested_trace_measurement_unavailable",
+            "event": "answer_check",
+            "missing_metrics": [
+              "end_to_end_latency"
+            ]
+          }
+        ]
+      },
+      "status": "insufficient_evidence"
+    },
+    "evidence-sm": {
+      "events": [
+        {
+          "at": 1796227337.6505613,
+          "detail": {},
+          "id": 4,
+          "kind": "created"
+        },
+        {
+          "at": 1796227338.218083,
+          "detail": {},
+          "id": 12,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796227338.31965,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 16,
+          "kind": "started"
+        },
+        {
+          "at": 1796227338.6234012,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 17,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227338.6234012,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 18,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227338.6381414,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 19,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227338.723595,
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 20,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "指定运行的登记 Profiler 摘要缺少所请求的字段：SM 占用率。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "refusal_evidence": {
+            "available_metrics": [
+              "kernel_events",
+              "kernel_duration_sum_us",
+              "kernel_union_us",
+              "gaps_within_kernel_span_us"
+            ],
+            "code": "requested_trace_measurement_unavailable",
+            "missing_metrics": [
+              "sm_occupancy"
+            ],
+            "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+            "tool": "summarize_trace",
+            "trace_index": 0
+          },
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 100.0,
+          "tool_timeout": 8.0,
+          "total_seconds": 300.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.31838409999909345,
+        "langgraph": "1.2.24",
+        "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+        "required_sources": [],
+        "started_utc": "2026-12-02T16:02:18.319650+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.2865079000039259,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "code": "requested_trace_measurement_unavailable",
+            "event": "answer_check",
+            "missing_metrics": [
+              "sm_occupancy"
+            ]
+          }
+        ]
+      },
+      "status": "insufficient_evidence"
+    },
+    "model-first": {
+      "events": [
+        {
+          "at": 1796227337.622543,
+          "detail": {},
+          "id": 2,
+          "kind": "created"
+        },
+        {
+          "at": 1796227338.2024035,
+          "detail": {},
+          "id": 11,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796227344.3377829,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 37,
+          "kind": "started"
+        },
+        {
+          "at": 1796227344.6504257,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 38,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227344.6504257,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 39,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227344.681265,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 40,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227344.7626824,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 41,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "Profiler 记录：Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+          "citations": [
+            "E1",
+            "E2",
+            "E4"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "claim": {
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E4"
+                ],
+                "kind": "trace_summary",
+                "receipt": "T1",
+                "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+              },
+              "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+              "semantic_review": "pending_human_review",
+              "text": "Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+              "trace_metrics": [
+                {
+                  "field": "kernel_events",
+                  "unit": "count",
+                  "value": 639
+                },
+                {
+                  "field": "kernel_duration_sum_us",
+                  "unit": "us",
+                  "value": 26333.239999999983
+                },
+                {
+                  "field": "kernel_union_us",
+                  "unit": "us",
+                  "value": 26333.232421875
+                },
+                {
+                  "field": "gaps_within_kernel_span_us",
+                  "unit": "us",
+                  "value": 4189.9130859375
+                }
+              ]
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+              "title": "gaps.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+              "title": "kernels.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+            },
+            {
+              "id": "E4",
+              "kind": "experiment",
+              "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 6.0,
+          "tool_timeout": 8.0,
+          "total_seconds": 35.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.34052499999233987,
+        "langgraph": "1.2.24",
+        "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, record the kernel event count. Probe model-first.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-02T16:02:24.337783+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 1,
+          "output": 1
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.2932693999900948,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 6548,
+            "done_reason": "stop",
+            "eval_count": 1,
+            "eval_duration": null,
+            "event": "model",
+            "load_duration": null,
+            "message": {
+              "content": "{\"status\":\"answered\",\"selected\":[\"C1\"]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 1,
+            "prompt_eval_duration": null,
+            "total_duration": null,
+            "wall_seconds": 0.000988799991318956
+          },
+          {
+            "code": "scoped_candidate_selection",
+            "event": "answer_check",
+            "kinds": [
+              "trace_summary"
+            ]
+          }
+        ]
+      },
+      "status": "answered"
+    },
+    "model-second": {
+      "events": [
+        {
+          "at": 1796227337.6358604,
+          "detail": {},
+          "id": 3,
+          "kind": "created"
+        },
+        {
+          "at": 1796227338.2339709,
+          "detail": {},
+          "id": 13,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796227344.8556678,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 42,
+          "kind": "started"
+        },
+        {
+          "at": 1796227345.160846,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 43,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227345.160846,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 44,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227345.3586302,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 45,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227345.4409945,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 46,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "Profiler 记录：Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+          "citations": [
+            "E1",
+            "E2",
+            "E4"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "claim": {
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E4"
+                ],
+                "kind": "trace_summary",
+                "receipt": "T1",
+                "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+              },
+              "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+              "semantic_review": "pending_human_review",
+              "text": "Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+              "trace_metrics": [
+                {
+                  "field": "kernel_events",
+                  "unit": "count",
+                  "value": 639
+                },
+                {
+                  "field": "kernel_duration_sum_us",
+                  "unit": "us",
+                  "value": 26333.239999999983
+                },
+                {
+                  "field": "kernel_union_us",
+                  "unit": "us",
+                  "value": 26333.232421875
+                },
+                {
+                  "field": "gaps_within_kernel_span_us",
+                  "unit": "us",
+                  "value": 4189.9130859375
+                }
+              ]
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+              "title": "gaps.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+              "title": "kernels.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+            },
+            {
+              "id": "E4",
+              "kind": "experiment",
+              "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+              "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 6.0,
+          "tool_timeout": 8.0,
+          "total_seconds": 35.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.500880399995367,
+        "langgraph": "1.2.24",
+        "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, record the kernel event count. Probe model-second.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-02T16:02:24.855668+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 1,
+          "output": 1
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.28658480000740383,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 6549,
+            "done_reason": "stop",
+            "eval_count": 1,
+            "eval_duration": null,
+            "event": "model",
+            "load_duration": null,
+            "message": {
+              "content": "{\"status\":\"answered\",\"selected\":[\"C1\"]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 1,
+            "prompt_eval_duration": null,
+            "total_duration": null,
+            "wall_seconds": 0.0011677000002237037
+          },
+          {
+            "code": "scoped_candidate_selection",
+            "event": "answer_check",
+            "kinds": [
+              "trace_summary"
+            ]
+          }
+        ]
+      },
+      "status": "answered"
+    },
+    "stalled": {
+      "events": [
+        {
+          "at": 1796227337.6095443,
+          "detail": {},
+          "id": 1,
+          "kind": "created"
+        },
+        {
+          "at": 1796227337.7194033,
+          "detail": {},
+          "id": 7,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796227337.807489,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 8,
+          "kind": "started"
+        },
+        {
+          "at": 1796227338.1135988,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 9,
+          "kind": "tool"
+        },
+        {
+          "at": 1796227338.1135988,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 10,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227344.1609364,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 35,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796227344.250043,
+          "detail": {
+            "reason": "model_timeout",
+            "status": "failed"
+          },
+          "id": 36,
+          "kind": "finished"
+        }
+      ],
+      "result": {
+        "answer": {
+          "answer": "本次证据不足，无法给出可核对的结论。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 6.0,
+          "tool_timeout": 8.0,
+          "total_seconds": 35.0
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 6.355516700001317,
+        "langgraph": "1.2.24",
+        "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, record the kernel event count. Probe stalled.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-02T16:02:17.807489+00:00",
+        "stop_reason": "model_timeout",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "arguments": {
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "elapsed_seconds": 0.28534750000108033,
+            "event": "tool",
+            "name": "summarize_trace",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "result": {
+              "data": {
+                "gaps_within_kernel_span_us": 4189.9130859375,
+                "kernel_duration_sum_us": 26333.239999999983,
+                "kernel_events": 639,
+                "kernel_union_us": 26333.232421875,
+                "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                "status": "summary_only",
+                "unit": "microseconds"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                  "title": "gaps.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                  "title": "kernels.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                  "title": "ffn-layers.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                  "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "code": "model_timeout",
+            "context_bytes": 6544,
+            "event": "model_error",
+            "wall_seconds": 6.030864499989548
+          }
+        ]
+      },
+      "status": "failed"
+    }
+  }
+}

@@ -69,13 +69,13 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
     return digest.hexdigest()
 
 
-def run_local(store, bearer, task_id, *, root, db, corpus):
+def run_local(store, bearer, task_id, *, root, db, corpus, evidence_only=False):
     model = Ollama(output_tokens=850)
     transport = ToolTransport(root, db, corpus)
     # This shared task entry point leaves Ollama's bounded idle lease in place.
     # An explicit unload here could interfere with another authenticated task.
     return execute(store, bearer, task_id, model, transport,
-                   lambda: source_snapshot(root, db, corpus), bind_model=True)
+                   lambda: source_snapshot(root, db, corpus), bind_model=True, evidence_only=evidence_only)
 
 
 def main():

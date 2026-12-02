@@ -14,6 +14,7 @@ from agent.ollama_local import ModelFailure
 from agent.runtime_tools import ToolResult, failure
 from agent.task_store import TaskError, TaskSpec, TaskStore, execute, model_fingerprint
 from agent.tasks import source_snapshot
+from agent.tests.test_trace_requests import RUN, TraceTransport
 
 
 FINAL = {"role": "assistant", "content": '{"status":"insufficient_evidence","answer":"No claim.","citations":[]}'}
@@ -262,3 +263,50 @@ class DurableTaskTests(unittest.TestCase):
             self.assertEqual(execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True),
                              result)
         self.assertEqual(self.store.inspect(self.a, self.task)["events"][-1]["kind"], "terminal_result_reused")
+
+    def test_evidence_worker_hands_off_original_queue_position_and_receipt_without_model_contact(self):
+        spec = TaskSpec(question=f"For trace {RUN}, give the kernel event count.", required_sources=["experiment"])
+        task = self.store.create(self.a, spec, "trace")["task_id"]
+        self.store.enqueue(self.a, self.task, 3, evidence_worker=True)
+        # Inject a future route that was classified as evidence-only but still needs model selection.
+        with patch("agent.task_store.evidence_worker_candidate", return_value=True):
+            self.store.enqueue(self.a, task, 3, evidence_worker=True)
+        self.assertEqual(self.store.pending_evidence(self.task)[1], task)
+
+        tools = TraceTransport()
+        model = GuardedModel("A")
+        with patch.object(tools, "invoke", wraps=tools.invoke) as invoke:
+            held = execute(self.store, self.a, task, model, tools, lambda: "evidence",
+                           bind_model=True, evidence_only=True)
+            self.assertEqual(held["status"], "queued")
+            self.assertEqual((model.admissions, model.generations, invoke.call_count), (0, 0, 1))
+            self.assertEqual(self.store.inspect(self.a, task)["events"][-1]["kind"], "waiting_for_model_slot")
+            restarted = TaskStore(self.path)
+            self.assertIsNone(restarted.pending_evidence(self.task))
+            self.assertEqual(restarted.pending_dispatch()[1], self.task)
+            restarted.cancel(self.a, self.task)
+            self.assertEqual(restarted.pending_dispatch()[1], task)
+            message = {"role": "assistant", "content": '{"status":"answered","selected":["C1"]}'}
+            with patch.object(model, "chat", return_value=event(message)):
+                final = execute(restarted, self.a, task, model, tools, lambda: "evidence", bind_model=True)
+            self.assertEqual(final["status"], "answered")
+            self.assertEqual((final["result"]["tool_calls"], invoke.call_count), (1, 1))
+        self.assertIsNone(restarted.pending_dispatch())
+
+    def test_evidence_readiness_respects_shared_queue_capacity_leases_and_cancellation(self):
+        spec = TaskSpec(question=f"For trace {RUN}, report the measured SM occupancy.")
+        task = self.store.create(self.a, spec, "trace")["task_id"]
+        additional = self.store.create(self.a, spec, "extra")["task_id"]
+        self.store.enqueue(self.a, self.task, 2, evidence_worker=True)
+        self.store.enqueue(self.a, task, 2, evidence_worker=True)
+        self.assertEqual(self.store.pending_evidence(self.task)[1], task)
+        with self.assertRaises(TaskError) as full:
+            self.store.enqueue(self.a, additional, 2, evidence_worker=True)
+        self.assertEqual(full.exception.code, "queue_full")
+        lease = self.store.acquire(self.a, task, "evidence")
+        self.assertIsNone(self.store.pending_evidence(self.task))
+        self.store.cancel(self.a, task)
+        self.assertEqual(self.store.wait_for_model(lease)["status"], "cancelled")
+        self.assertIsNone(self.store.pending_evidence(self.task))
+        self.store.enqueue(self.a, additional, 2, evidence_worker=True)
+        self.assertEqual(self.store.pending_evidence(self.task)[1], additional)

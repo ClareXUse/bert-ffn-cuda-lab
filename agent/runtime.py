@@ -216,6 +216,17 @@ def apply_cohort(name, arguments, cohort):
     return failure("cohort_mismatch", f"Use evidence from the requested run cohort: {cohort}.")
 
 
+def evidence_worker_candidate(question, cohort, docs_version, required_sources, budget):
+    """Select bounded trace and protocol checks that can finish without model generation."""
+    sources, allowed = set(required_sources), set(TOOLS)
+    if cross_comparison(question, cohort, sources, budget.max_tools, allowed):
+        return True
+    if not trace_request(question, cohort, sources, allowed):
+        return False
+    return (not sources or sources == {"experiment"}
+            or profile_documentation(question, cohort, docs_version, sources, budget.max_tools, allowed) is not None)
+
+
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
         guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,

@@ -44,9 +44,10 @@ main()
 
 
 @contextmanager
-def service(workdir, temp, client, port, flag, blocked_port, root, db, corpus):
+def service(workdir, temp, client, port, flag, blocked_port, root, db, corpus, *, options=()):
     argv = [sys.executable, "-c", BOOTSTRAP, str(flag), str(blocked_port), "--port", str(port),
-            "--store", str(temp / "tasks.sqlite"), "--root", str(root), "--db", str(db), "--corpus", str(corpus)]
+            "--store", str(temp / "tasks.sqlite"), "--root", str(root), "--db", str(db), "--corpus", str(corpus),
+            *options]
     with (temp / "service.log").open("ab") as log:
         proc = subprocess.Popen(argv, cwd=workdir, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
