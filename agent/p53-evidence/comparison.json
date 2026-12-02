@@ -1,0 +1,376 @@
+{
+  "extension": {
+    "arm_metrics": {
+      "workflow_registered": {
+        "citation_identity": {
+          "passed": 32,
+          "total": 40
+        },
+        "deterministic_gate": {
+          "passed": 32,
+          "total": 40
+        },
+        "expected_refusal": {
+          "passed": 16,
+          "total": 16
+        },
+        "failure_categories": {
+          "answered": 12,
+          "insufficient_evidence": 19,
+          "other_failure": 5,
+          "partial_answer": 4
+        },
+        "independent_review_count": 0,
+        "latency_ms": {
+          "p50": 3365.9525000000003,
+          "p95_nearest_rank": 10708.817
+        },
+        "numbers": {
+          "denominator": {
+            "passed": 12,
+            "total": 33
+          },
+          "unit": {
+            "passed": 12,
+            "total": 33
+          },
+          "value": {
+            "passed": 12,
+            "total": 33
+          }
+        },
+        "partial_answers": {
+          "passed": 4,
+          "total": 4
+        },
+        "questions": 40,
+        "retrieval": {
+          "mean_recall_at_5": null,
+          "mrr": null,
+          "questions": 0
+        },
+        "status_decision": {
+          "passed": 32,
+          "total": 40
+        },
+        "totals": {
+          "input_tokens": 62340,
+          "model_calls": 33,
+          "output_tokens": 3391,
+          "tool_calls": 50
+        },
+        "trace_field_scope": {
+          "passed": 13,
+          "total": 17
+        },
+        "trace_refusal_evidence": {
+          "passed": 18,
+          "total": 18
+        },
+        "trace_values_and_units": {
+          "passed": 14,
+          "total": 19
+        }
+      },
+      "workflow_registered_candidates": {
+        "citation_identity": {
+          "passed": 40,
+          "total": 40
+        },
+        "deterministic_gate": {
+          "passed": 40,
+          "total": 40
+        },
+        "expected_refusal": {
+          "passed": 16,
+          "total": 16
+        },
+        "failure_categories": {
+          "answered": 20,
+          "insufficient_evidence": 15,
+          "other_failure": 1,
+          "partial_answer": 4
+        },
+        "independent_review_count": 0,
+        "latency_ms": {
+          "p50": 820.9214999999999,
+          "p95_nearest_rank": 2676.079
+        },
+        "numbers": {
+          "denominator": {
+            "passed": 33,
+            "total": 33
+          },
+          "unit": {
+            "passed": 33,
+            "total": 33
+          },
+          "value": {
+            "passed": 33,
+            "total": 33
+          }
+        },
+        "partial_answers": {
+          "passed": 4,
+          "total": 4
+        },
+        "questions": 40,
+        "retrieval": {
+          "mean_recall_at_5": null,
+          "mrr": null,
+          "questions": 0
+        },
+        "status_decision": {
+          "passed": 40,
+          "total": 40
+        },
+        "totals": {
+          "input_tokens": 47836,
+          "model_calls": 23,
+          "output_tokens": 416,
+          "tool_calls": 50
+        },
+        "trace_field_scope": {
+          "passed": 17,
+          "total": 17
+        },
+        "trace_refusal_evidence": {
+          "passed": 18,
+          "total": 18
+        },
+        "trace_values_and_units": {
+          "passed": 19,
+          "total": 19
+        }
+      }
+    },
+    "cases": 40,
+    "failure_reasons": {
+      "workflow_registered": {
+        "insufficient_evidence": 4,
+        "invalid_final_response": 4
+      },
+      "workflow_registered_candidates": {}
+    },
+    "new_cells": 80,
+    "paired": {
+      "both_pass": [
+        "timing-p50-p95-controlled",
+        "timing-p95-controlled",
+        "timing-p95-legacy-zh",
+        "timing-p99-unsupported",
+        "timing-request-p95-unsupported",
+        "trace-coverage-01-count",
+        "trace-coverage-03-union",
+        "trace-coverage-04-gap",
+        "trace-coverage-06-excluded-sm",
+        "trace-coverage-08-latency-limit",
+        "trace-coverage-09-cause-limit",
+        "trace-coverage-11-activity",
+        "trace-coverage-12-shapes",
+        "trace-coverage-13-sm",
+        "trace-coverage-14-p95",
+        "trace-coverage-15-utilization",
+        "trace-coverage-16-zh-power",
+        "trace-coverage-17-bandwidth",
+        "trace-coverage-18-process",
+        "trace-coverage-19-peak-memory",
+        "trace-coverage-20-launch",
+        "trace-coverage-21-mixed",
+        "trace-coverage-22-mixed-zh",
+        "trace-coverage-23-doc-sm",
+        "trace-coverage-24-doc-bw",
+        "trace-partial-bilingual-four",
+        "trace-partial-gap-power",
+        "trace-phrasing-contraction",
+        "trace-phrasing-dram",
+        "trace-phrasing-exclude",
+        "trace-phrasing-short-mixed",
+        "trace-phrasing-short-zh"
+      ],
+      "neither_pass": [],
+      "only_checked": [
+        "timing-two-clocks-different-percentiles",
+        "timing-two-clocks-p95",
+        "trace-coverage-02-sum",
+        "trace-coverage-05-zh-count",
+        "trace-coverage-07-excluded-latency",
+        "trace-coverage-10-export",
+        "wall-p50-p95-legacy-zh",
+        "wall-p95-controlled"
+      ],
+      "only_freeform": []
+    },
+    "receipts_per_mode": 50,
+    "successful_candidate_selections": 20
+  },
+  "independent_cases": 0,
+  "independent_ratings": 0,
+  "overlapping_public_cases": 2,
+  "split": "development",
+  "targeted": {
+    "arm_metrics": {
+      "workflow_registered": {
+        "citation_identity": {
+          "passed": 1,
+          "total": 3
+        },
+        "deterministic_gate": {
+          "passed": 1,
+          "total": 3
+        },
+        "expected_refusal": {
+          "passed": 0,
+          "total": 0
+        },
+        "failure_categories": {
+          "insufficient_evidence": 1,
+          "other_failure": 1,
+          "partial_answer": 1
+        },
+        "independent_review_count": 0,
+        "latency_ms": {
+          "p50": 6999.702,
+          "p95_nearest_rank": 16348.95
+        },
+        "numbers": {
+          "denominator": {
+            "passed": 0,
+            "total": 3
+          },
+          "unit": {
+            "passed": 0,
+            "total": 3
+          },
+          "value": {
+            "passed": 0,
+            "total": 3
+          }
+        },
+        "partial_answers": {
+          "passed": 1,
+          "total": 1
+        },
+        "questions": 3,
+        "retrieval": {
+          "mean_recall_at_5": 1.0,
+          "mrr": 1.0,
+          "questions": 1
+        },
+        "status_decision": {
+          "passed": 1,
+          "total": 3
+        },
+        "totals": {
+          "input_tokens": 6829,
+          "model_calls": 3,
+          "output_tokens": 515,
+          "tool_calls": 5
+        },
+        "trace_field_scope": {
+          "passed": 1,
+          "total": 1
+        },
+        "trace_refusal_evidence": {
+          "passed": 1,
+          "total": 1
+        },
+        "trace_values_and_units": {
+          "passed": 1,
+          "total": 3
+        }
+      },
+      "workflow_registered_candidates": {
+        "citation_identity": {
+          "passed": 3,
+          "total": 3
+        },
+        "deterministic_gate": {
+          "passed": 3,
+          "total": 3
+        },
+        "expected_refusal": {
+          "passed": 0,
+          "total": 0
+        },
+        "failure_categories": {
+          "answered": 2,
+          "partial_answer": 1
+        },
+        "independent_review_count": 0,
+        "latency_ms": {
+          "p50": 2154.078,
+          "p95_nearest_rank": 8061.63
+        },
+        "numbers": {
+          "denominator": {
+            "passed": 3,
+            "total": 3
+          },
+          "unit": {
+            "passed": 3,
+            "total": 3
+          },
+          "value": {
+            "passed": 3,
+            "total": 3
+          }
+        },
+        "partial_answers": {
+          "passed": 1,
+          "total": 1
+        },
+        "questions": 3,
+        "retrieval": {
+          "mean_recall_at_5": 1.0,
+          "mrr": 1.0,
+          "questions": 1
+        },
+        "status_decision": {
+          "passed": 3,
+          "total": 3
+        },
+        "totals": {
+          "input_tokens": 5156,
+          "model_calls": 2,
+          "output_tokens": 25,
+          "tool_calls": 5
+        },
+        "trace_field_scope": {
+          "passed": 1,
+          "total": 1
+        },
+        "trace_refusal_evidence": {
+          "passed": 1,
+          "total": 1
+        },
+        "trace_values_and_units": {
+          "passed": 3,
+          "total": 3
+        }
+      }
+    },
+    "cases": 3,
+    "failure_reasons": {
+      "workflow_registered": {
+        "insufficient_evidence": 1,
+        "invalid_final_response": 1
+      },
+      "workflow_registered_candidates": {}
+    },
+    "new_cells": 3,
+    "paired": {
+      "both_pass": [
+        "trace-partial-gap-power"
+      ],
+      "neither_pass": [],
+      "only_checked": [
+        "trace-wide-short-coverage-shapes",
+        "wall-p95-controlled"
+      ],
+      "only_freeform": []
+    },
+    "receipts_per_mode": 5,
+    "successful_candidate_selections": 2
+  }
+}
