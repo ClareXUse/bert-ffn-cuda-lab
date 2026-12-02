@@ -1,0 +1,721 @@
+{
+  "development_bundle": {
+    "count": 100,
+    "group_count": 57,
+    "labels_sha256": "0e5d565a184b98e362ccdd47f8e09bab7f631818cf6c2f5848e10e29ca442809",
+    "questions_sha256": "30b09c8734e8963e2c242895c16034962cd45da679a6744c7f2b014915303182"
+  },
+  "evaluation_config_sha256": "fc6da2586676c2fc9a5f5d3ddd91358b4ce8464ceb2eeb762958c2753bf9a73b",
+  "evaluator_version": 17,
+  "exact_trace_answer_labels_verified": 17,
+  "holdout_evidence_coverage": {
+    "documentation_facts": {
+      "outside_development": [],
+      "total": 4,
+      "used_in_development": 4
+    },
+    "experiment_families": {
+      "outside_development": [
+        [
+          "3090-windows-20261201-01",
+          "encoder-b1-s128-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b1-s128-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b1-s32-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b1-s32-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b1-s512-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b1-s512-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b8-s128-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b8-s128-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b8-s32-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b8-s32-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b8-s512-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "encoder-b8-s512-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b1-s128-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b1-s128-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b1-s32-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b1-s32-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b1-s512-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b1-s512-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b8-s128-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b8-s128-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b8-s32-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b8-s32-fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b8-s512-fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "ffn-b8-s512-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b1-s128-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b1-s128-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b1-s32-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b1-s32-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b1-s512-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b1-s512-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b8-s128-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b8-s128-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b8-s32-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b8-s32-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b8-s512-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "encoder-b8-s512-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b1-s128-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b1-s128-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b1-s32-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b1-s32-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b1-s512-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b1-s512-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b8-s128-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b8-s128-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b8-s32-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b8-s32-fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b8-s512-fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "ffn-b8-s512-fp32"
+        ],
+        [
+          "4070-round02-20261201-01",
+          "encoder-b1-s512"
+        ],
+        [
+          "4070-round02-20261201-01",
+          "ffn-b1-s128"
+        ]
+      ],
+      "total": 57,
+      "used_in_development": 7
+    },
+    "native_publication_slices": {
+      "outside_development": [
+        [
+          "3090-windows-20261201-01",
+          "fp16"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "fp32"
+        ],
+        [
+          "3090-windows-20261201-01",
+          "profile"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "fp16"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "fp32"
+        ],
+        [
+          "3090-wsl-20261201-01",
+          "profile"
+        ]
+      ],
+      "total": 6,
+      "used_in_development": 0
+    },
+    "registered_runs": 140
+  },
+  "laptop_diagnostic": {
+    "cohort": "4070-round02-20261201-01",
+    "comparative_protocol": "round02-laptop-diagnostic-v1",
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "modes": {
+      "eager": 12,
+      "graph": 6,
+      "precision": 2,
+      "profile": 2
+    },
+    "representative_receipts": [
+      {
+        "arguments": {
+          "run_id": "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0"
+        },
+        "error": null,
+        "sha256": "2d933dac19070075fea79c3da8a0a0fd29718f039d4f9c3c6dbead59038a44f4",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "query": "perf_counter_ns",
+          "run_id": "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0"
+        },
+        "error": "source_version_missing",
+        "sha256": "bac5a41038e11852228005a7bef50f008e0d918e60b498acd7b9b3e051a44550",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "query": "perf_counter_ns",
+          "run_id": "4070-round02-20261201-01/000-encoder-b1-s512-eager-w100-p2"
+        },
+        "error": null,
+        "sha256": "c67a4f7e83fece4979345b97adde6f6a33c50141ae339e3e653785820480ecd3",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "baseline_id": "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0",
+          "treatment_id": "4070-round02-20261201-01/002-ffn-b1-s128-graph-w100-p0"
+        },
+        "error": "config_conflict",
+        "sha256": "4a44bec4eb04735e1f13db6918e072490a0aceea7e8d97a7019d2385fb47b3ba",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+          "treatment_id": "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0"
+        },
+        "error": "config_conflict",
+        "sha256": "b0682ea7ac57e1bb7c450b23c3fd9df8c18428902f194d485ee3be04c737b60d",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "4070-round02-20261201-01/000-encoder-b1-s512-eager-w100-p2",
+          "treatment_id": "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0"
+        },
+        "error": null,
+        "sha256": "2c1c0a1db81b24be1263ac8e5de3223c3c7ecfa5a3373db460979ff4c0c507d0",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0"
+        },
+        "error": null,
+        "sha256": "e88e2d7091cc624cd1708413c71bcb13ffe90665ef1975852e127097de0d4def",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "run_id": "4070-round02-20261201-01/010-ffn-b1-s128-profile-w100-p0"
+        },
+        "error": null,
+        "sha256": "9f1fa31df746bf7bdb4c2980e48b6d0ba5218717ac0112d871f13196d7e2712d",
+        "tool": "summarize_trace"
+      }
+    ],
+    "runs": 22,
+    "timing_samples": 1800,
+    "trace_summaries": [
+      {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 80194.57500000001
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 80194.5673828125
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "unit": "us",
+            "value": 16183.3212890625
+          }
+        ],
+        "original_trace_sha256": "454adb61e4203aa40f57abedbe5567dc9c0eae0876e40128a91c90c7a4272c68",
+        "run_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0"
+      },
+      {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 579.272
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 579.2705078125
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "unit": "us",
+            "value": 257.78515625
+          }
+        ],
+        "original_trace_sha256": "cba0a6843f3c752ee8ef3161ceb43857d10c5df78e772a6f641e68b9af7279d2",
+        "run_id": "4070-round02-20261201-01/010-ffn-b1-s128-profile-w100-p0"
+      }
+    ]
+  },
+  "live_model_config_verified": true,
+  "native_baseline": {
+    "platforms": {
+      "3090-windows-20261201-01": {
+        "context": {
+          "device": "NVIDIA GeForce RTX 3090",
+          "platform": "Windows",
+          "protocol": "native-windows-eager-v1",
+          "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+          "pytorch": "2.5.1+cu121",
+          "source_dirty": false
+        },
+        "profile_captures": [
+          {
+            "cpu_op_events": 78,
+            "cuda_kernel_events": 0,
+            "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+            "status": "failed"
+          }
+        ],
+        "representative_run": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "timing": [
+          {
+            "gpu_p50_ms": 4.476928234100342,
+            "gpu_p95_ms": 5.321536064147949,
+            "round": 0,
+            "samples": 50,
+            "wall_p50_ms": 4.8014,
+            "wall_p95_ms": 5.6869
+          },
+          {
+            "gpu_p50_ms": 4.429823875427246,
+            "gpu_p95_ms": 5.4036478996276855,
+            "round": 1,
+            "samples": 50,
+            "wall_p50_ms": 4.9572,
+            "wall_p95_ms": 5.7912
+          }
+        ],
+        "timing_samples": 2400,
+        "timing_slices": 24
+      },
+      "3090-wsl-20261201-01": {
+        "context": {
+          "device": "NVIDIA GeForce RTX 3090",
+          "platform": "WSL",
+          "protocol": "native-wsl-eager-v1",
+          "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+          "pytorch": "2.7.1+cu126",
+          "source_dirty": true
+        },
+        "profile_captures": [
+          {
+            "metrics": [
+              {
+                "field": "kernel_events",
+                "unit": "count",
+                "value": 639
+              },
+              {
+                "field": "kernel_duration_sum_us",
+                "unit": "us",
+                "value": 10188.112000000001
+              }
+            ],
+            "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+            "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0"
+          },
+          {
+            "metrics": [
+              {
+                "field": "kernel_events",
+                "unit": "count",
+                "value": 15
+              },
+              {
+                "field": "kernel_duration_sum_us",
+                "unit": "us",
+                "value": 340.755
+              }
+            ],
+            "original_trace_sha256": "edfc71713a10f6c086b78309421a60c48e4bbdc28e505f29317915f21c3c1216",
+            "run_id": "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0"
+          }
+        ],
+        "representative_run": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "timing": [
+          {
+            "gpu_p50_ms": 3.2337920665740967,
+            "gpu_p95_ms": 5.095424175262451,
+            "round": 0,
+            "samples": 50,
+            "wall_p50_ms": 3.551795,
+            "wall_p95_ms": 5.545812
+          },
+          {
+            "gpu_p50_ms": 3.241152048110962,
+            "gpu_p95_ms": 4.765696048736572,
+            "round": 1,
+            "samples": 50,
+            "wall_p50_ms": 3.565261,
+            "wall_p95_ms": 5.3667
+          }
+        ],
+        "timing_samples": 2400,
+        "timing_slices": 24
+      }
+    },
+    "representative_receipts": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp32",
+          "cohort": "3090-windows-20261201-01",
+          "mode": "eager"
+        },
+        "error": null,
+        "sha256": "8c7b3a1f192a1e380b33ce75e9ebad08b3b8ff43b9f976f0efc9c3168a36a16f",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+        },
+        "error": null,
+        "sha256": "18f5c3d126c045c02b98147e7e8edae465c23dcba7b28a32f6827171824c66fb",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/benchmark.py",
+          "query": "perf_counter_ns",
+          "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+        },
+        "error": null,
+        "sha256": "16649187c48c74330684a69b4e65104fa524dde29b9d31ac4f424cb17787af8b",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0"
+        },
+        "error": null,
+        "sha256": "34ec2ce9226abce1120b6ee9e3fb75f733e481d5af26c74c114ad43e2178dc0b",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0"
+        },
+        "error": "evidence_unavailable",
+        "sha256": "575893cd17fb1d06d03bd2e8566821a0bc983e190546f2de92eac2650a8ca95a",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp32",
+          "cohort": "3090-wsl-20261201-01",
+          "mode": "eager"
+        },
+        "error": null,
+        "sha256": "beba816c9b0c878af5abcf5d1368a746d8e2c5bb32ba114343fa4cd81bac33cd",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+        },
+        "error": null,
+        "sha256": "0c15bae1ab4a75f3b17de0d1bdf1b6acbc0c3fcd29b4064547cfd0faaa20ea69",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/benchmark.py",
+          "query": "perf_counter_ns",
+          "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+        },
+        "error": "source_version_missing",
+        "sha256": "bac5a41038e11852228005a7bef50f008e0d918e60b498acd7b9b3e051a44550",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0"
+        },
+        "error": null,
+        "sha256": "ca8975d975554b9e3b5df4246893f2d93b1663674e4e8b159788caa04d1ed8c8",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0"
+        },
+        "error": null,
+        "sha256": "1e1279c2fb8f6674839f4f6630758e1f943b656487bd2a08434b1e9887f6ef3f",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+          "treatment_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+        },
+        "error": "config_conflict",
+        "sha256": "47baa4063c6420be0c7d23e167f8d43ec35ea49f3e7b10a7397e8b04949f2f49",
+        "tool": "compare_runs"
+      }
+    ]
+  },
+  "native_targets_verified": 0,
+  "partial_trace_answers_verified": 4,
+  "portable_source_snapshot": "8e89cc2a482fc58d7a52923ed05a1c4a73dc41112229509baf2682a7e504d880",
+  "rubric_sha256": "1f667aefe82630d6ad73533c6e16b9f5ea33909bfb7383d5611762801f50952f",
+  "service_verified": false,
+  "timing_targets_verified": 75,
+  "tool_receipts": [
+    {
+      "arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "shape": "encoder-b1-s128",
+        "warmup": 100
+      },
+      "error": null,
+      "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+      "status": "ok",
+      "tool": "list_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": null,
+      "sha256": "9eb772069469b2ebd9be845633dbe9b7a33fb428f72e8a3f1ec21aa1b613c7dd",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "b7eb02e3f744f2f83eae8b3c542b43ca616801cdb31432fcc05408cd61225a51",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+      "status": "ok",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": "config_conflict",
+      "sha256": "09989a899c1b719691a51a3ad7dd82ae1c89cde1d8cde8076f1924f47033c931",
+      "status": "error",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      },
+      "error": null,
+      "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+      "status": "ok",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": "evidence_unavailable",
+      "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+      "status": "error",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "evidence_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json"
+      },
+      "error": null,
+      "sha256": "b15b36846ba58fd2f5f8a86242442c75cb8bc2cd3489b5d8912f802f778cc93b",
+      "status": "ok",
+      "tool": "get_evidence"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.7"
+      },
+      "error": null,
+      "sha256": "9cdf9327a7aadd4f54d42f912fb7b416d6d1c1ca30d5a9bb69f97c1ce0896940",
+      "status": "ok",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.5"
+      },
+      "error": "source_version_missing",
+      "sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627",
+      "status": "error",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "file": "scripts/timing_protocol.py",
+        "query": "formal_warmup sampling",
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+      "status": "ok",
+      "tool": "search_code"
+    }
+  ],
+  "trace_refusal_targets_verified": 18,
+  "trace_targets_verified": 49
+}
