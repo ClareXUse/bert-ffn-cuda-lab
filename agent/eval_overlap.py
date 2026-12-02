@@ -3,6 +3,7 @@
 import re
 
 from .scoped_evidence import RUN_ID
+from .evidence import NATIVE_PROTOCOLS
 
 
 RUN_FAMILY = re.compile(r"([a-z0-9-]+)/[0-9]{3}-([a-z0-9-]+)-(?:eager|graph|profile|precision)-w[0-9]+-p[0-9]+")
@@ -19,6 +20,10 @@ def run_keys(run_id):
     keys = {("registered_run", run)}
     if match := RUN_FAMILY.fullmatch(run):
         keys.add(("experiment_family", *match.groups()))
+        cohort, case = match.groups()
+        if cohort in NATIVE_PROTOCOLS:
+            storage = "profile" if "-profile-" in run else case.rsplit("-",1)[-1]
+            keys.add(("native_publication_slice", cohort, storage))
     return keys
 
 
@@ -26,6 +31,7 @@ def evidence_keys(case, label, document_facts):
     run_ids = {match[1] for match in RUN_ID.finditer(case.question.casefold())}
     run_ids.update(label.source_ids)
     run_ids.update(target.run_id for target in label.trace_numbers)
+    run_ids.update(target.run_id for target in label.native_timings)
     keys = {("experiment_family", target.cohort.casefold(), target.case.casefold()) for target in label.numbers}
     keys.update(("registered_document_fact", fact) for fact in label.facts if fact in document_facts)
     if gap := label.trace_refusal:
@@ -48,10 +54,13 @@ def registered_coverage(runs, keyed_development, document_facts):
     used = set().union(*keyed_development.values())
     families = {("experiment_family", run["cohort"], run["case"]) for run in runs}
     facts = {("registered_document_fact", fact) for fact in document_facts}
+    native = {key for run in runs for key in run_keys(run["id"]) if key[0] == "native_publication_slice"}
     return {
         "registered_runs": len(runs),
         "experiment_families": {"total": len(families), "used_in_development": len(families & used),
                                 "outside_development": [list(key[1:]) for key in sorted(families - used)]},
         "documentation_facts": {"total": len(facts), "used_in_development": len(facts & used),
                                 "outside_development": [key[1] for key in sorted(facts - used)]},
+        "native_publication_slices": {"total":len(native),"used_in_development":len(native & used),
+                                      "outside_development":[list(key[1:]) for key in sorted(native-used)]},
     }

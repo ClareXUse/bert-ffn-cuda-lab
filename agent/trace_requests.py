@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import ClaimError, TRACE_ARTIFACTS, TRACE_METRICS, VerifyClaims, render, trace_measurements
+from .claim_verification import ClaimError, TRACE_METRICS, VerifyClaims, render, trace_artifacts, trace_measurements
+from .evidence import NATIVE_WSL
+from .native_baseline import NATIVE_TRACE_METRICS
 from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
 
 
@@ -76,7 +78,7 @@ def trace_missing_scope(receipt, run_id, missing_metrics):
     if (receipt.get("status") != "ok" or not isinstance(data, dict)
         or not missing_metrics or any(data.get(field) is not None for field in missing_metrics)):
         return None
-    required = {f"{run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+    required = {f"{run_id}/{filename}" for filename in trace_artifacts(run_id)}
     sources = {source["source_id"] for source in receipt["sources"]
                if source["kind"] == "experiment" and re.fullmatch(r"[a-f0-9]{64}", source.get("sha256") or "")}
     if not required <= sources:
@@ -174,7 +176,7 @@ class TraceRequest:
                     answer = render(PARTIAL_ANSWER, verified)
                 else:
                     answer = render("insufficient_evidence", [])
-                names = "、".join(MEASUREMENTS[field][1] for field in missing)
+                names = "、".join(MEASUREMENTS[field][1] if field in MEASUREMENTS else TRACE_METRICS[field][0] for field in missing)
                 gap = f"指定运行的登记 Profiler 摘要缺少所请求的字段：{names}。"
                 answer["answer"] = f"{answer['answer']}\n{gap}" if answer["status"] == PARTIAL_ANSWER else gap
                 answer["refusal_evidence"] = {
@@ -190,8 +192,9 @@ def trace_request(question, cohort, required_sources, allowed):
         return None
     scope = profile_trace(question, cohort, {"experiment"}, allowed)
     if scope and (fields := requested_trace_metrics(question)):
-        return TraceRequest(scope, tuple(field for field in fields if field in TRACE_METRICS),
-                            tuple(field for field in fields if field in MEASUREMENTS))
+        available = NATIVE_TRACE_METRICS if scope.run_id.startswith(NATIVE_WSL + "/") else TRACE_METRICS
+        return TraceRequest(scope, tuple(field for field in fields if field in available),
+                            tuple(field for field in fields if field not in available))
     return None
 
 

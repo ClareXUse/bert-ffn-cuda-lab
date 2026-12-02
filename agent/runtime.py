@@ -26,8 +26,8 @@ from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
 from .scoped_evidence import (
-    ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison, ExactComparison, ProfileTrace, ScopedExperiment,
-    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, requested_timing_modes, scoped_experiment,
+    ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison, ExactComparison, NativeTimingScope, ProfileTrace, ScopedExperiment,
+    cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes, scoped_experiment,
     timing_basis_requests, timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
@@ -281,6 +281,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     structured_timing = bool(timing_requests and timing_requests != ((GPU_EVENT, ("p50",)),))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
+    native_scope = native_timing_scope(question, cohort, required_sources, allowed) if verify_claims else None
     require_trace_refusal = bool(requested_trace and requested_trace.unavailable)
     trace_projection = requested_trace.projection if requested_trace and not require_trace_refusal else None
     scoped = None
@@ -291,7 +292,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             scoped = exact_comparison(question, cohort, required_sources, allowed)
         if scoped is None and grounded_diagnostics:
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
-                      or profile_trace(question, cohort, required_sources, allowed))
+                      or native_scope or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments:
             scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed, named=bool(named_cohort))
         if scoped is None and grounded_diagnostics and require_trace_refusal and not required_sources:
@@ -360,6 +361,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     answer["answer"] = "未取得所请求的 Trace 与官方文档核验所需的完整证据。"
                 elif isinstance(scoped, ProfileTrace):
                     answer["answer"] = "所指定的运行缺少可核验的 Profiler 摘要。"
+                elif isinstance(scoped, NativeTimingScope):
+                    answer["answer"] = "原生基线只登记每轮 GPU Event 和同步墙钟 P50/P95。所请求的指标或运行缺少证据。"
                 elif isinstance(scoped, (ExactComparison, ScopedExperiment)) and structured_timing:
                     answer["answer"] = "未取得所请求计时口径的完整分位数证据，无法核验 eager 与 Graph 的比较。"
                 elif isinstance(scoped, ExactComparison):
@@ -499,7 +502,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if len(traces) != 1:
                 trace.append({"event": "answer_check", "code": "requested_trace_projection_missing"})
                 return stop("insufficient_evidence", trace)
-        if reason == "answered" and (other_timing_basis or (
+        if reason == "answered" and native_scope and not native_scope.covers(answer):
+            trace.append({"event":"answer_check","code":"native_timing_scope_unverified"})
+            return stop("insufficient_evidence", trace)
+        if reason == "answered" and not native_scope and (other_timing_basis or (
             structured_timing and not timing_claims_cover(answer, timing_requests, requested_timing_modes(question))
         )):
             trace.append({"event": "answer_check", "code": "timing_percentiles_unverified",

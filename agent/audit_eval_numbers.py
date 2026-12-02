@@ -109,12 +109,29 @@ def audit_traces(catalog, labels):
                 traces[target.run_id] = catalog.summarize_trace(RunRequest(run_id=target.run_id))
             trace = traces[target.run_id]
             filename, field = fields[target.field]
-            value = trace["summaries"][filename][field]
+            if "trace-manifest.json" in trace["sources"] and target.field == "kernel_events":
+                filename = "metadata.json"
+            value = trace["summaries"].get(filename, {}).get(field)
             if value != target.value or trace["unit"] != "microseconds":
                 raise ValueError("A trace target disagrees with the registered profiler summary")
             rows.append({"case_id": label.id, **target.model_dump(), "original_trace_sha256": trace["original_trace_sha256"],
                          "source": trace["sources"][filename]["id"]})
     return rows
+
+
+def audit_native_timings(catalog, labels):
+    records, checks = {}, []
+    for label in labels:
+        for target in label.native_timings:
+            if target.run_id not in records:
+                records[target.run_id] = catalog.get_run_config(RunRequest(run_id=target.run_id))
+            record = records[target.run_id]
+            basis = "wall" if target.basis == "synchronized_wall" else "gpu"
+            rows = [row for row in record.get("native_timing", ()) if row["round"] == target.round]
+            if len(rows) != 1 or rows[0][f"{basis}_{target.percentile}_ms"] != target.value:
+                raise ValueError("A native baseline target differs from the registered timing")
+            checks.append({"case_id":label.id,**target.model_dump()})
+    return checks
 
 
 def audit_trace_refusals(catalog, labels):
@@ -143,6 +160,7 @@ def main():
     catalog = EvidenceCatalog(args.root, args.db)
     changes, conditions = audit(catalog, labels)
     traces = audit_traces(catalog, labels)
+    native = audit_native_timings(catalog, labels)
     refusals = audit_trace_refusals(catalog, labels)
     if args.write_labels:
         if args.write_labels.resolve() == args.labels.resolve():
@@ -152,6 +170,8 @@ def main():
               "conditions": conditions, "corrections": changes}
     if traces:
         report["profiler_summary_targets"] = traces
+    if native:
+        report["native_timing_targets"] = native
     if refusals:
         report["profiler_refusal_targets"] = refusals
     dump(args.report, report)

@@ -11,7 +11,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidence import LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, has_synchronized_wall
+from .evidence import LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_PROTOCOLS, NATIVE_WSL, has_synchronized_wall
+from .native_baseline import BASELINES, DEVICE as NATIVE_DEVICE, LIMIT as NATIVE_LIMIT, NATIVE_TRACE_ARTIFACTS, NATIVE_TRACE_METRICS
 
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
@@ -46,9 +47,14 @@ For an eager/Graph comparison that asks for medians and relative difference, pre
 {"kind":"timing_summary","receipt":"T3","cohort":"exact cohort","case":"case from condition","warmup":100,"citations":["E1","E4"]}
 Cite at least one CSV from each mode. The controller fills the numbers, denominator and protocol limit.
 For P95 use "percentiles":["p95"]; for both use "percentiles":["p50","p95"]. Omit for P50 only.
+For a native RTX 3090 baseline use the registered get_run_config result:
+{"kind":"native_timing","receipt":"T2","run_id":"exact registered run ID","basis":"gpu_event","percentiles":["p95"],"citations":["E1","E2","E3"]}
+Cite its metadata, raw.csv and summary.csv. Select synchronized_wall for the wall clock; optionally set round to 0 or 1.
+The controller renders each requested round separately. A native eager baseline has no matched treatment.
 For registered profiler traces use
 {"kind":"trace_summary","receipt":"T2","run_id":"exact registered run ID","citations":["E1","E2","E4"]}
-Cite gaps.json, kernels.json and metadata.json from that run. The controller renders interval units and limits.
+Cite kernels.json and metadata.json plus gaps.json or the native WSL trace-manifest.json from that run.
+The controller renders interval units and limits.
 Do not add a protocol claim just to state the comparison limit. A protocol claim requires separate
 code and run evidence for a question about preparation or sampling order.
 {"kind":"documentation","fact":"cuda_graph_launch","version":"2.7","citations":["E1"]}
@@ -102,6 +108,15 @@ class TimingSummary(ScopedClaim):
     basis: TimingBasis | None = None
 
 
+class NativeTiming(ScopedClaim):
+    kind: Literal["native_timing"]
+    receipt: str = Field(pattern=r"^T[1-8]$")
+    run_id: str = Field(min_length=1, max_length=160)
+    basis: TimingBasis
+    percentiles: list[TimingPercentile] = Field(min_length=1, max_length=2)
+    round: int | None = Field(default=None, ge=0, le=1)
+
+
 class Official(ScopedClaim):
     kind: Literal["documentation"]
     fact: str = Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")
@@ -130,7 +145,7 @@ class NextExperiment(ScopedClaim):
     topic: Literal["matched_warmup", "capture_timing_followup"]
 
 
-Claim = Annotated[Measurement | TimingSummary | TraceSummary | Official | Protocol | Hypothesis | NextExperiment,
+Claim = Annotated[Measurement | TimingSummary | NativeTiming | TraceSummary | Official | Protocol | Hypothesis | NextExperiment,
                   Field(discriminator="kind")]
 
 
@@ -186,12 +201,26 @@ def trace_measurements(data):
             and re.fullmatch(r"[a-f0-9]{64}", trace_hash), "trace_identity_missing",
             "A registered trace SHA-256 and microsecond unit are required")
     metrics = []
+    native = data.get("study_context", {}).get("protocol") == NATIVE_PROTOCOLS[NATIVE_WSL]
     for field, (_, unit) in TRACE_METRICS.items():
         value = data.get(field)
+        if native and field not in NATIVE_TRACE_METRICS:
+            require(value is None, "trace_identity_missing", "Native WSL summaries do not publish interval boundaries")
+            continue
         require(type(value) in ({int} if unit == "count" else {int, float}) and math.isfinite(value) and value >= 0,
                 "trace_metric_unavailable", "The registered trace lacks a required interval metric")
         metrics.append({"field": field, "value": value, "unit": unit})
     return metrics, trace_hash
+
+
+def trace_artifacts(run_id):
+    return NATIVE_TRACE_ARTIFACTS if run_id.startswith(NATIVE_WSL + "/") else TRACE_ARTIFACTS
+
+
+def native_context(cohort):
+    platform, _, torch, dirty = BASELINES[cohort]
+    return {"device":NATIVE_DEVICE,"platform":platform,"pytorch":torch,"source_dirty":dirty,
+            "protocol":NATIVE_PROTOCOLS[cohort],"protocol_limit":NATIVE_LIMIT}
 
 
 def trace_summary_text(metrics):
@@ -445,7 +474,7 @@ class VerifyClaims:
         require(receipt and receipt["name"] == "summarize_trace"
                 and self.args(receipt)["run_id"] == claim.run_id, "trace_receipt_mismatch",
                 "Use a successful summarize_trace receipt from the requested run")
-        expected = {f"{claim.run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+        expected = {f"{claim.run_id}/{filename}" for filename in trace_artifacts(claim.run_id)}
         require({ref["source_id"] for ref in refs.values()} == expected
                 and set(refs) <= set(receipt["reference_ids"]) and all(ref["kind"] == "experiment" for ref in refs.values()),
                 "trace_citation_mismatch", "Cite the registered gaps, kernels and metadata from this trace receipt")
@@ -462,7 +491,45 @@ class VerifyClaims:
             require(data.get("study_context") == study, "trace_identity_missing",
                     "The diagnostic trace needs the pinned device and study limits")
             verified["study_context"] = study
+        if claim.run_id.startswith(NATIVE_WSL + "/"):
+            study = native_context(NATIVE_WSL)
+            require(data.get("study_context") == study, "trace_identity_missing", "Missing pinned WSL profiler context")
+            verified["study_context"] = study
         return verified
+
+    def native_timing(self, claim, refs):
+        receipt = self.receipts.get(claim.receipt)
+        require(receipt and receipt["name"] == "get_run_config" and self.args(receipt)["run_id"] == claim.run_id,
+                "measurement_receipt_missing", "Use the registered config receipt from this native run")
+        cohort = claim.run_id.split("/",1)[0]
+        data = receipt["result"]["data"]
+        require(cohort in NATIVE_PROTOCOLS and (not self.cohort or self.cohort == cohort) and data.get("run_id") == claim.run_id
+                and data.get("study_context") == native_context(cohort), "comparison_scope_conflict", "Native timing scope differs")
+        expected = {f"{claim.run_id}/{name}" for name in ("metadata.json","raw.csv","summary.csv")}
+        require({ref["source_id"] for ref in refs.values()} == expected and all(ref["kind"] == "experiment" for ref in refs.values())
+                and set(refs) <= set(receipt["reference_ids"]), "irrelevant_citation", "Cite all three sources from the native timing receipt")
+        rows = data.get("native_timing", [])
+        require([row.get("round") for row in rows] == [0,1] and len(set(claim.percentiles)) == len(claim.percentiles),
+                "timing_percentile_unavailable", "Both baseline rounds must be identified")
+        prefix = "wall" if claim.basis == SYNCHRONIZED_WALL else "gpu"
+        label = "同步墙钟" if prefix == "wall" else "GPU Event"
+        config = data["args"]
+        study = data["study_context"]
+        text = [f"{study['platform']}，{study['device']}，{config['scope']} B{config['batch']}/S{config['sequence']}，{config['dtype']}。"]
+        values = []
+        for row in rows:
+            if claim.round is not None and row["round"] != claim.round:
+                continue
+            for percentile in claim.percentiles:
+                value = row.get(f"{prefix}_{percentile}_ms")
+                require(type(value) in {int,float} and math.isfinite(value) and value > 0 and row["samples"] == 50,
+                        "timing_percentile_unavailable", "Missing measured baseline percentile")
+                values.append({"round":row["round"],"basis":claim.basis,"percentile":percentile,"unit":"ms","value":value})
+                text.append(f"第 {row['round']+1} 轮（50 条）{label} {percentile.upper()} 为 {value:.4f} ms。")
+        text.append("两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。")
+        if study["source_dirty"]:
+            text.append("采样元数据记录了工作树改动。")
+        return {"text":"".join(text),"citations":list(refs),"native_metrics":values,"study_context":study}
 
     def documentation(self, claim, refs):
         fact = official_facts().get(claim.fact)
@@ -553,6 +620,8 @@ class VerifyClaims:
                     output = self.measurement(claim, refs)
                 elif isinstance(claim, TimingSummary):
                     output = self.timing_summary(claim, refs)
+                elif isinstance(claim, NativeTiming):
+                    output = self.native_timing(claim, refs)
                 elif isinstance(claim, TraceSummary):
                     output = self.trace_summary(claim, refs)
                 elif isinstance(claim, Official):
@@ -568,7 +637,7 @@ class VerifyClaims:
                     }[claim.topic]
                     output = {"text": text, "citations": list(refs)}
                 state = "deterministic_checks_passed" if claim.kind in {
-                    "measurement", "timing_summary", "trace_summary", "documentation", "protocol"} else "proposal_only"
+                    "measurement", "timing_summary", "native_timing", "trace_summary", "documentation", "protocol"} else "proposal_only"
                 claim_data = claim.model_dump(exclude_none=isinstance(claim, TimingSummary),
                     exclude={"basis"} if isinstance(claim, Measurement) and claim.basis is None else None)
                 claims.append({"claim": claim_data, "check_status": state, **output,
@@ -579,13 +648,16 @@ class VerifyClaims:
 
 
 def render(status, claims):
-    labels = {"measurement": "测量事实", "timing_summary": "测量事实", "trace_summary": "Profiler 记录",
+    labels = {"measurement": "测量事实", "timing_summary": "测量事实", "native_timing": "基线记录", "trace_summary": "Profiler 记录",
               "documentation": "文档事实", "protocol": "协议事实",
               "hypothesis": "假设", "next_experiment": "建议实验"}
     text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)
     if any(row.get("study_context", {}).get("protocol") == LAPTOP_PROTOCOL
            or row.get("comparison_condition", {}).get("protocol") == LAPTOP_PROTOCOL for row in claims):
         text += "\nRTX 4070 Laptop 诊断记录存在背景负载和进程间波动。这些数值只描述这批观测，不能据此认定优化收益或波动原因。"
+    if any(row["claim"]["kind"] == "trace_summary" and row.get("study_context", {}).get("protocol") == NATIVE_PROTOCOLS[NATIVE_WSL]
+           for row in claims):
+        text += "\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。"
     if not text:
         text = "本次证据不足，无法给出可核对的结论。"
     return {"status": status, "answer": text, "claims": claims,

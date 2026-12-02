@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, TRACE_ARTIFACTS, render
-from .evidence import LAPTOP_COHORT
+from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, render, trace_artifacts
+from .evidence import LAPTOP_COHORT, NATIVE_PROTOCOLS, NATIVE_WINDOWS, NATIVE_WSL
+from .native_baseline import native_case
 from .joint_evidence import (
     arguments, pair_proofs, protocol_claim, protocol_queries, timing_claims, verified_options,
 )
@@ -341,7 +342,7 @@ class ProfileTrace:
         if (event.get("name") != "summarize_trace" or "receipt" not in event
             or arguments(event)["run_id"] != self.run_id):
             return []
-        wanted = {f"{self.run_id}/{filename}" for filename in TRACE_ARTIFACTS}
+        wanted = {f"{self.run_id}/{filename}" for filename in trace_artifacts(self.run_id)}
         refs = [ref for ref in event["reference_ids"] if verifier.evidence[ref]["source_id"] in wanted]
         if len(refs) != len(wanted):
             return []
@@ -356,8 +357,92 @@ def profile_trace(question, cohort, sources, allowed):
     if len(ids) == 1 and re.search(r"profiler|trace|kernel|跟踪", question, re.IGNORECASE):
         run_id = ids.pop()
         batch = run_id.split("/", 1)[0]
-        if batch in {LEGACY, CONTROLLED, LAPTOP_COHORT} and (cohort is None or cohort == batch):
+        if batch in {LEGACY, CONTROLLED, LAPTOP_COHORT, *NATIVE_PROTOCOLS} and (cohort is None or cohort == batch):
             return ProfileTrace(run_id)
+
+
+@dataclass(frozen=True)
+class NativeTimingScope:
+    cohort: str
+    bases: tuple
+    round: int | None = None
+    run_id: str | None = None
+    case: str | None = None
+
+    def start(self):
+        if self.run_id:
+            return planned("get_run_config", {"run_id":self.run_id})
+        return planned("list_runs", {"cohort":self.cohort,"case":self.case,"mode":"eager"})
+
+    def accepts(self, run_id):
+        if self.run_id:
+            return run_id == self.run_id
+        if not isinstance(run_id, str) or not run_id.startswith(self.cohort+"/"):
+            return False
+        return run_id.split("/",1)[1][4:] == f"{self.case}-eager-w10-p0"
+
+    def followups(self, result, trace=()):
+        if result["status"]=="ok" and result["data"]["matches"]==1:
+            run_id = result["data"]["runs"][0]["id"]
+            if self.accepts(run_id):
+                return [planned("get_run_config", {"run_id":run_id})]
+        return []
+
+    def covers(self, answer):
+        rounds = (self.round,) if self.round is not None else (0,1)
+        expected = {(basis, percentile, round_) for basis, percentiles in self.bases
+                    for percentile in percentiles for round_ in rounds}
+        actual = [(metric["basis"],metric["percentile"],metric["round"]) for row in answer["claims"]
+                  if self.accepts(row["claim"].get("run_id")) for metric in row.get("native_metrics", ())]
+        return bool(expected) and len(actual)==len(expected) and set(actual)==expected
+
+    def options(self, trace, verifier):
+        for event in trace:
+            if (event.get("origin") == ORIGIN and event.get("name") == "get_run_config" and event.get("receipt")
+                and self.accepts(arguments(event).get("run_id"))):
+                claims = [{"kind":"native_timing","run_id":arguments(event)["run_id"],"receipt":event["receipt"],
+                           "basis":basis,"percentiles":list(percentiles),"round":self.round,
+                           "citations":event["reference_ids"]} for basis,percentiles in self.bases]
+                return verified_options(claims,verifier) if claims else []
+        return []
+
+
+def native_timing_scope(question, cohort, sources, allowed):
+    if sources - {"experiment"} or "get_run_config" not in allowed:
+        return None
+    matches = set(RUN_ID.findall(question.casefold()))
+    if len(matches) > 1:
+        return None
+    text = RUN_ID.sub("",question.casefold())
+    percentiles = explicit_percentiles(text)
+    if not percentiles:
+        return None
+    native_shape = None
+    run_id = next(iter(matches), None)
+    if run_id:
+        batch = run_id.split("/",1)[0]
+        if batch not in NATIVE_PROTOCOLS or "-eager-" not in run_id or (cohort and cohort != batch):
+            return None
+    else:
+        platforms = {batch for token,batch in (("windows",NATIVE_WINDOWS),("wsl",NATIVE_WSL))
+                     if re.search(rf"\b{token}\b",text,re.ASCII)}
+        if len(platforms)>1 or (cohort and platforms and cohort not in platforms):
+            return None
+        batch = cohort or next(iter(platforms), None)
+        dimensions = experiment_shape(text)
+        if batch not in NATIVE_PROTOCOLS or not dimensions:
+            return None
+        scope,batch_size,sequence,dtype,warmup = dimensions
+        if not dtype or warmup not in (None,10):
+            return None
+        native_shape = native_case(scope,dtype,batch_size,sequence)
+    rounds = {int(value) for value in re.findall(r"\bround\s*([0-9]+)",text)}
+    rounds.update(int(value)-1 for value in re.findall(r"第\s*([0-9]+)\s*轮",text))
+    if (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(text)
+        or any(value not in {0,1} for value in rounds) or re.search(r"speedup|优化收益|加速比",text)):
+        return NativeTimingScope(batch, (), run_id=run_id, case=native_shape)
+    return NativeTimingScope(batch, timing_basis_requests(text,percentiles), next(iter(rounds)) if len(rounds)==1 else None,
+                             run_id=run_id,case=native_shape)
 
 
 def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False):

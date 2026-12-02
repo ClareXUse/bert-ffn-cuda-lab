@@ -13,6 +13,7 @@ from .claim_verification import official_facts, snapshot_digests
 from .code_index import build_code_index
 from .corpus import DEFAULT, DOC_URL, digest, passages, update
 from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
+from .native_baseline import PUBLICATIONS as NATIVE_PUBLICATIONS, index as index_native
 
 CONTROLLED = Publication(root="reports/protocol-retest-20261202", commit="cc6703e5b621d5d30a3e3b7b9178a198086d5f7e",
                          cohort="3090-p00-20261202-02", prefix="3090-p00-20261202-02")
@@ -80,13 +81,14 @@ def prepare(repo, output, cache, offline, docs_via_curl=False):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     archived = set()
-    for publication in PUBLICATIONS:
+    for publication in (*PUBLICATIONS, *NATIVE_PUBLICATIONS):
         key = publication.commit, publication.root
         if key not in archived:
             archive_publication(repo, output, publication)
             archived.add(key)
     evidence = output / "evidence.sqlite"
     counts = index(output, evidence, PUBLICATIONS)
+    native_counts = index_native(output, evidence)
     code = build_code_index(evidence, repo, EvidenceCatalog(output, evidence))
     spec = json.loads(DEFAULT.read_bytes())
     sources = output / "corpus-input"
@@ -106,8 +108,10 @@ def prepare(repo, output, cache, offline, docs_via_curl=False):
     source_hashes = [{key: row[key] for key in
                       ("url", "version", "revision_id", "source_digest", "observed_source_digest", "article_sha256")}
                      for row in docs["documents"] if row["kind"] == "official_docs"]
-    result = {**counts, **code, "verified_document_sources": documents, "verified_claim_paragraphs": proofs,
-              "publications": [item.model_dump(exclude_none=True) for item in PUBLICATIONS],
+    result = {**counts, **native_counts, "registered_runs": counts["runs"] + native_counts["native_timing_cases"]
+              + native_counts["native_profiles"] + native_counts["native_failed_profiles"],
+              **code, "verified_document_sources": documents, "verified_claim_paragraphs": proofs,
+              "publications": [item.model_dump(exclude_none=True) for item in (*PUBLICATIONS, *NATIVE_PUBLICATIONS)],
               "fetched_live_docs": not offline, "verified_articles": source_hashes}
     (output / "prepare-summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     return result

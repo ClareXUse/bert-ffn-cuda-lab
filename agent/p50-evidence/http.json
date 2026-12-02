@@ -1,0 +1,420 @@
+{
+  "windows-clock-p95": {
+    "status": "answered",
+    "answer": {
+      "answer": "基线记录：Windows，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.6869 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "basis": "synchronized_wall",
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "native_timing",
+            "percentiles": [
+              "p95"
+            ],
+            "receipt": "T2",
+            "round": 0,
+            "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+          },
+          "native_metrics": [
+            {
+              "basis": "synchronized_wall",
+              "percentile": "p95",
+              "round": 0,
+              "unit": "ms",
+              "value": 5.6869
+            }
+          ],
+          "semantic_review": "pending_human_review",
+          "study_context": {
+            "device": "NVIDIA GeForce RTX 3090",
+            "platform": "Windows",
+            "protocol": "native-windows-eager-v1",
+            "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+            "pytorch": "2.5.1+cu121",
+            "source_dirty": false
+          },
+          "text": "Windows，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.6869 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。"
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "87e1ae61404e219582cbd4baec2a2e7a66106b4a5ae46eed17883404332315b9",
+          "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/metadata.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "50fe63b1786a47767c86c092702911c4eb9d36f4c0ed944ba58e19b0ea39facd",
+          "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/raw.csv"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "8877b2330672d2843e2a47fd15a9467e5f6fdd3ebe1eaf2486cf5b4accea1c6d",
+          "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+          "title": "summary.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/summary.csv"
+        }
+      ],
+      "status": "answered"
+    },
+    "metrics": {
+      "duration_ms": 9277.381,
+      "input_tokens": 2205,
+      "output_tokens": 11,
+      "tool_calls": 2,
+      "model_calls": 1,
+      "model_retries": 0,
+      "model_ms": 7842.526,
+      "tool_ms": 596.179
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "wsl-gpu-p95": {
+    "status": "answered",
+    "answer": {
+      "answer": "基线记录：WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P95 为 5.0954 ms。第 2 轮（50 条）GPU Event P95 为 4.7657 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "basis": "gpu_event",
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "native_timing",
+            "percentiles": [
+              "p95"
+            ],
+            "receipt": "T2",
+            "round": null,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+          },
+          "native_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p95",
+              "round": 0,
+              "unit": "ms",
+              "value": 5.095424175262451
+            },
+            {
+              "basis": "gpu_event",
+              "percentile": "p95",
+              "round": 1,
+              "unit": "ms",
+              "value": 4.765696048736572
+            }
+          ],
+          "semantic_review": "pending_human_review",
+          "study_context": {
+            "device": "NVIDIA GeForce RTX 3090",
+            "platform": "WSL",
+            "protocol": "native-wsl-eager-v1",
+            "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+            "pytorch": "2.7.1+cu126",
+            "source_dirty": true
+          },
+          "text": "WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P95 为 5.0954 ms。第 2 轮（50 条）GPU Event P95 为 4.7657 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。"
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "4539868458e6ba1f5dbad2f151697b77a640a075425addd67c574d96133acf7b",
+          "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/metadata.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "ac29de22ea9a93a9bc1179d301ad3ea49e526ec8cf50fb2310949026f9ad231d",
+          "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/raw.csv"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "a2af5d6a16be353f8e98a6f189fc5ff16e9dc86f1d90dc175a0b41856bb6558c",
+          "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+          "title": "summary.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/summary.csv"
+        }
+      ],
+      "status": "answered"
+    },
+    "metrics": {
+      "duration_ms": 2817.433,
+      "input_tokens": 2260,
+      "output_tokens": 11,
+      "tool_calls": 2,
+      "model_calls": 1,
+      "model_retries": 0,
+      "model_ms": 1612.122,
+      "tool_ms": 615.845
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "wsl-partial-profile": {
+    "status": "partial_answer",
+    "answer": {
+      "answer": "Profiler 记录：Kernel 事件数为 639 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。\n指定运行的登记 Profiler 摘要缺少所请求的字段：Kernel 区间并集。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "trace_summary",
+            "receipt": "T1",
+            "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0"
+          },
+          "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+          "semantic_review": "pending_human_review",
+          "study_context": {
+            "device": "NVIDIA GeForce RTX 3090",
+            "platform": "WSL",
+            "protocol": "native-wsl-eager-v1",
+            "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+            "pytorch": "2.7.1+cu126",
+            "source_dirty": true
+          },
+          "text": "Kernel 事件数为 639 个。",
+          "trace_metrics": [
+            {
+              "field": "kernel_events",
+              "unit": "count",
+              "value": 639
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "8ebd8f65021cf5760242f5292590e261825e49ae11af5dee1ebeb8ac6eb85fd4",
+          "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/metadata.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d",
+          "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+          "title": "trace-manifest.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "0fbabc29b12c0951bff28b9b9238ba9cf6950c674c4d2c9e63c3557c234c6237",
+          "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json",
+          "title": "encoder-float32-b1-s128.kernels.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/encoder-float32-b1-s128.kernels.json"
+        }
+      ],
+      "refusal_evidence": {
+        "available_metrics": [
+          "kernel_events",
+          "kernel_duration_sum_us"
+        ],
+        "code": "requested_trace_measurement_unavailable",
+        "missing_metrics": [
+          "kernel_union_us"
+        ],
+        "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+        "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0",
+        "tool": "summarize_trace",
+        "trace_index": 0
+      },
+      "status": "partial_answer"
+    },
+    "metrics": {
+      "duration_ms": 781.783,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 292.229
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "windows-absent-cuda": {
+    "status": "insufficient_evidence",
+    "answer": {
+      "answer": "所指定的运行缺少可核验的 Profiler 摘要。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "status": "insufficient_evidence"
+    },
+    "metrics": {
+      "duration_ms": 522.009,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 306.118
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "cross-platform": {
+    "status": "insufficient_evidence",
+    "answer": {
+      "answer": "比较工具拒绝这对运行。指定记录的计时配置或类型不兼容，无法计算可比的 P95 差异。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "refusal_evidence": {
+        "baseline_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "code": "config_conflict",
+        "tool": "compare_runs",
+        "trace_index": 0,
+        "treatment_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+      },
+      "status": "insufficient_evidence"
+    },
+    "metrics": {
+      "duration_ms": 579.456,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 300.964
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "unsupported-p99": {
+    "status": "insufficient_evidence",
+    "answer": {
+      "answer": "原生基线只登记每轮 GPU Event 和同步墙钟 P50/P95。所请求的指标或运行缺少证据。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "status": "insufficient_evidence"
+    },
+    "metrics": {
+      "duration_ms": 928.392,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 2,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 590.889
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  }
+}
