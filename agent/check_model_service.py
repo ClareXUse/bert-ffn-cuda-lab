@@ -25,9 +25,9 @@ def register(client, case, sequence):
     return client.post("/v1/tasks", json=payload).raise_for_status().json()["task_id"]
 
 
-def watch(client, task_id):
-    events = []
-    cursor = 0
+def watch(client, task_id, initial_events=()):
+    events = list(initial_events)
+    cursor = events[-1]["id"] if events else 0
     path = f"/v1/tasks/{task_id}"
     deadline = perf_counter() + BUDGET.total_seconds + 40
     while perf_counter() < deadline:
