@@ -1,0 +1,184 @@
+[
+  {
+    "docs_version": "2.5",
+    "id": "joint-trace-exact-doc-version-missing",
+    "leakage_groups": [
+      "template:trace-doc-version-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Use the registered profiler Trace for 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 to report the kernel event count and explain the export_chrome_trace behavior only from PyTorch 2.5 official documentation. If the exact version is unavailable, report the missing part.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "joint-trace-ordinary-eager-no-summary",
+    "leakage_groups": [
+      "template:missing-trace-with-doc",
+      "experiment:3090-p00-20261202-02-ffn-b8-s512",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Use the registered profiler Trace for 3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0 to give the kernel event count. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Provide a complete answer only if both pieces are available.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "joint-trace-precision-check-no-summary",
+    "leakage_groups": [
+      "template:missing-trace-with-doc",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Use the registered profiler Trace for 3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0 to give the kernel event count. What does PyTorch 2.7 say export_chrome_trace writes, and what is the export scope when Kineto is enabled? Provide a complete answer only if both pieces are available.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-fp16-encoder-attribution-limit-activity",
+    "leakage_groups": [
+      "template:trace-with-doc-activity",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0 and give the union of kernel execution intervals in microseconds and uncovered time inside the kernel span in microseconds. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-fp16-encoder-attribution-limit-export",
+    "leakage_groups": [
+      "template:trace-with-doc-export",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0 and give the union of kernel execution intervals in microseconds and uncovered time inside the kernel span in microseconds. What does PyTorch 2.7 say export_chrome_trace writes, and what is the export scope when Kineto is enabled? Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-large-encoder-cumulative-activity",
+    "leakage_groups": [
+      "template:trace-with-doc-activity",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and give the kernel event count and sum of kernel durations in microseconds. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-large-encoder-cumulative-export",
+    "leakage_groups": [
+      "template:trace-with-doc-export",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and give the kernel event count and sum of kernel durations in microseconds. What does PyTorch 2.7 say export_chrome_trace writes, and what is the export scope when Kineto is enabled? Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-large-ffn-intervals-activity",
+    "leakage_groups": [
+      "template:trace-with-doc-activity",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0 and give the sum of kernel durations in microseconds and union of kernel execution intervals in microseconds. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-large-ffn-intervals-export",
+    "leakage_groups": [
+      "template:trace-with-doc-export",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0 and give the sum of kernel durations in microseconds and union of kernel execution intervals in microseconds. What does PyTorch 2.7 say export_chrome_trace writes, and what is the export scope when Kineto is enabled? Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-small-ffn-gaps-activity",
+    "leakage_groups": [
+      "template:trace-with-doc-activity",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0 and give the uncovered time inside the kernel span in microseconds and kernel event count. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-small-ffn-gaps-shapes",
+    "leakage_groups": [
+      "template:trace-with-doc-shapes",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0 and give the uncovered time inside the kernel span in microseconds and kernel event count. Use the PyTorch 2.7 record_shapes documentation to explain its overhead and effect on tensor references. Keep the explanation separate from attributing this run's observed time. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-wide-short-coverage-activity",
+    "leakage_groups": [
+      "template:trace-with-doc-activity",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32",
+      "document:profiler-activity-selection"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0 and give the union of kernel execution intervals in microseconds and uncovered time inside the kernel span in microseconds. Identify the PyTorch 2.7 ProfilerActivity values for CPU activity and CUDA kernel activity. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-wide-short-coverage-shapes",
+    "leakage_groups": [
+      "template:trace-with-doc-shapes",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "Read the registered profiler Trace for 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0 and give the union of kernel execution intervals in microseconds and uncovered time inside the kernel span in microseconds. Use the PyTorch 2.7 record_shapes documentation to explain its overhead and effect on tensor references. Keep the explanation separate from attributing this run's observed time. Cite the measurements and the official explanation separately.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  }
+]

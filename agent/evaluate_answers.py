@@ -23,9 +23,9 @@ from .tasks import source_snapshot
 
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
-GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons"}
+GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"}
 LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
-              "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", *HYBRID_METHOD)
+              "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
 EVAL_VERSION = 3
@@ -46,7 +46,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
     files = [SOURCE_ROOT / name for name in (
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
-        "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py",
+        "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
         "evaluation_snapshot.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
@@ -120,8 +120,9 @@ def run_case(case, arm, model, transport, library):
                case_hints=hints, tool_names=set(TOOLS) - {"search_code"} if arm == "agent_no_code" else None,
                workflow=workflow, guided=guided, complete_sources=arm in (GROUNDED_ARMS | {"agent_release", "agent_scoped"}),
                scoped_experiments=arm in (GROUNDED_ARMS | {"agent_scoped"}), grounded_diagnostics=arm in GROUNDED_ARMS,
-               recover_docs=arm in {"agent_docs_recovery", "agent_bound_comparisons"},
-               bind_explicit_runs=arm == "agent_bound_comparisons")
+               recover_docs=arm in {"agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"},
+               bind_explicit_runs=arm in {"agent_bound_comparisons", "agent_trace_documents"},
+               bind_trace_docs=arm == "agent_trace_documents")
 
 
 class HybridTransport:

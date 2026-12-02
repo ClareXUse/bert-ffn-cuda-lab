@@ -64,6 +64,9 @@ def check_refusals(catalog, corpus, labels):
                 raise ValueError(f"Too many allowed receipt combinations for {label.id}")
             for values_for_call in product(*values):
                 args = dict(zip(names, values_for_call, strict=True))
+                if target.tool == "search_docs" and target.error == "source_version_missing":
+                    # A missing exact version is independent of the query text.
+                    args.setdefault("query", "profiler documentation")
                 result = dispatch(catalog, corpus, target.tool, args)
                 if target.error:
                     observed = result.error.code if result.error else None
