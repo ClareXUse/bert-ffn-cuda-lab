@@ -1,0 +1,89 @@
+from contextlib import redirect_stdout
+import http.client
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
+import json
+from pathlib import Path
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+from agent.ollama_local import Ollama
+from agent.runtime import Budget, main, run
+
+
+class NoTools:
+    def invoke(self, *args):
+        raise AssertionError("A rejected model response must not invoke tools")
+
+
+class OllamaBoundaryTests(unittest.TestCase):
+    def test_slow_interleaved_headers_and_body_obey_absolute_deadline(self):
+        for phase in ("headers", "body"):
+            with self.subTest(phase=phase):
+                class Handler(BaseHTTPRequestHandler):
+                    def log_message(self, *args):
+                        pass
+
+                    def do_POST(self):
+                        self.rfile.read(int(self.headers["Content-Length"]))
+                        payload = b'{"message":{"role":"assistant","content":"ok"}}'
+                        try:
+                            if phase == "headers":
+                                self.wfile.write(b"HTTP/1.0 200 OK\r\n")
+                                for _ in range(24):
+                                    self.wfile.write(b"X-Slow: a\r\n")
+                                    time.sleep(.018)
+                            else:
+                                self.wfile.write(b"HTTP/1.0 200 OK\r\n")
+                            self.wfile.write(b"Content-Length: " + str(len(payload)).encode() + b"\r\n\r\n")
+                            for byte in payload:
+                                self.wfile.write(bytes((byte,)))
+                                time.sleep(.018)
+                        except OSError:
+                            pass
+
+                server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+                worker = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": .01}, daemon=True)
+                worker.start()
+                original = http.client.HTTPConnection
+                try:
+                    with patch("agent.ollama_local.http.client.HTTPConnection",
+                               side_effect=lambda host, port, timeout: original(
+                                   host, server.server_port, timeout=timeout)):
+                        start = time.perf_counter()
+                        result = run("Deadline regression", Ollama(), NoTools(),
+                                     budget=Budget(total_seconds=.08, model_timeout=.08, model_retries=0))
+                        elapsed = time.perf_counter() - start
+                finally:
+                    server.shutdown()
+                    server.server_close()
+                    worker.join()
+                self.assertLess(elapsed, .20)
+                self.assertIn(result["stop_reason"], ("time_budget_exhausted", "model_timeout"))
+                self.assertEqual(result["trace"][-1]["code"], "model_timeout")
+
+    def test_malformed_reply_cannot_escape_as_an_exception(self):
+        for reply in ([], {"message": []}, {
+            "message": {"role": "assistant"}, "eval_count": "unreliable"
+        }, {"message": {"role": "assistant", "tool_calls": ["malformed"]}}):
+            with self.subTest(reply=reply), patch.object(Ollama, "request", return_value=reply):
+                result = run("Malformed payload", Ollama(), NoTools())
+                self.assertEqual(result["stop_reason"], "model_response_invalid")
+                self.assertEqual(result["trace"][-1]["code"], "model_response_invalid")
+                self.assertEqual(result["tokens"], {"input": 0, "output": 0})
+
+    def test_cli_saves_invalid_chat_response_as_trace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory) / "fault.json"
+            argv = ["runtime", "--root", directory, "--db", directory, "--corpus", directory,
+                    "--out", str(dest), "--question", "Test invalid response"]
+            with patch("sys.argv", argv), patch.object(Ollama, "describe", return_value={}), \
+                 patch.object(Ollama, "resident", return_value=["qwen3:32b"]), \
+                 patch.object(Ollama, "request", return_value=[]), redirect_stdout(io.StringIO()):
+                self.assertEqual(main(), 2)
+            output = json.loads(dest.read_bytes())
+            self.assertEqual(output["stop_reason"], "model_response_invalid")
+            self.assertEqual(output["trace"][-1]["code"], "model_response_invalid")

@@ -2,6 +2,8 @@
 
 import http.client
 import json
+import socket
+import threading
 import time
 
 DEFAULT_MODEL = "qwen3:32b"
@@ -15,6 +17,29 @@ class ModelFailure(Exception):
         self.retryable = retryable
 
 
+def object_response(value):
+    if not isinstance(value, dict):
+        raise ModelFailure("model_response_invalid", "Expected a JSON object from Ollama")
+    return value
+
+
+def shape(condition, message):
+    if not condition:
+        raise ModelFailure("model_response_invalid", message)
+
+
+def reject_constant(value):
+    raise ValueError("Non-finite JSON constant")
+
+
+def model_names(reply):
+    rows = object_response(reply).get("models")
+    shape(isinstance(rows, list) and all(
+        isinstance(r, dict) and isinstance(r.get("name"), str) for r in rows
+    ), "Invalid Ollama model list")
+    return rows
+
+
 class Ollama:
     def __init__(self, model=DEFAULT_MODEL, *, context=8192, output_tokens=640):
         self.model = model
@@ -22,78 +47,132 @@ class Ollama:
 
     @staticmethod
     def request(path, payload=None, timeout=8):
-        connection = http.client.HTTPConnection("127.0.0.1", 11434, timeout=timeout)
+        deadline = time.perf_counter() + timeout
         body = json.dumps(payload, ensure_ascii=False).encode() if payload is not None else None
+        timeout = deadline - time.perf_counter()
+        if timeout <= 0:
+            raise ModelFailure("model_timeout", "Ollama request time budget expired")
+        connection = http.client.HTTPConnection("127.0.0.1", 11434, timeout=timeout)
+        watchdog = None
+        response = None
+        expired = threading.Event()
+
+        def abort(sock):
+            # Interrupt send, headers and body even if bytes are trickling in.
+            expired.set()
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+        def check_deadline():
+            if expired.is_set() or time.perf_counter() >= deadline:
+                raise TimeoutError
+
         try:
+            # There is a single numeric loopback address, with no DNS or retries.
+            connection.connect()
+            check_deadline()
+            # Keep the original socket: HTTP/1.0 can detach connection.sock
+            # while HTTPResponse still has an open file over it.
+            watchdog = threading.Timer(max(0, deadline - time.perf_counter()), abort, (connection.sock,))
+            watchdog.daemon = True
+            watchdog.start()
             connection.request("POST" if body is not None else "GET", path, body,
                                {"Content-Type": "application/json"})
             response = connection.getresponse()
+            check_deadline()
             if response.status != 200:
                 raise ModelFailure("model_http_error", f"Ollama returned HTTP {response.status}",
                                    retryable=response.status in {502, 503, 504})
             raw = response.read(4_000_001)
+            check_deadline()
             if len(raw) > 4_000_000:
                 raise ModelFailure("model_response_invalid", "Ollama reply exceeds the response budget")
-            return json.loads(raw)
+            reply = object_response(json.loads(raw, parse_constant=reject_constant))
+            check_deadline()
+            return reply
         except TimeoutError as exc:
             # The server may still be unwinding the timed-out request.
             raise ModelFailure("model_timeout", "Ollama did not respond before the deadline") from exc
         except (OSError, http.client.HTTPException) as exc:
+            if expired.is_set() or time.perf_counter() >= deadline:
+                raise ModelFailure("model_timeout", "Ollama did not respond before the deadline") from exc
             raise ModelFailure("model_unavailable", "Cannot reach the local Ollama service", retryable=True) from exc
         except (ValueError, UnicodeError) as exc:
             raise ModelFailure("model_response_invalid", "Ollama reply is not valid JSON") from exc
         finally:
+            if watchdog is not None:
+                watchdog.cancel()
+            if response is not None:
+                response.close()
             connection.close()
 
     def describe(self):
-        version = self.request("/api/version")
-        registry = self.request("/api/tags")
-        entry = next((row for row in registry["models"] if row["name"] == self.model), None)
+        version = object_response(self.request("/api/version")).get("version")
+        shape(isinstance(version, str), "Invalid Ollama service version")
+        entry = next((row for row in model_names(self.request("/api/tags")) if row["name"] == self.model), None)
         if entry is None:
             raise ModelFailure("model_unavailable", "Configured Ollama model is absent from the local registry")
-        if self.model == DEFAULT_MODEL and entry["digest"] != DEFAULT_DIGEST:
+        digest = entry.get("digest")
+        details = entry.get("details")
+        shape(isinstance(digest, str) and isinstance(details, dict) and
+              all(isinstance(details.get(k), str) for k in ("format", "quantization_level")),
+              "Invalid Ollama model metadata")
+        if self.model == DEFAULT_MODEL and digest != DEFAULT_DIGEST:
             raise ModelFailure("model_version_conflict", "The installed model digest differs from the P06 pin")
-        info = self.request("/api/show", {"model": self.model})
-        if "tools" not in info.get("capabilities", ()):
+        capabilities = object_response(self.request("/api/show", {"model": self.model})).get("capabilities")
+        shape(isinstance(capabilities, list) and all(isinstance(item, str) for item in capabilities),
+              "Invalid Ollama model capabilities")
+        if "tools" not in capabilities:
             raise ModelFailure("model_tools_unavailable", "Configured Ollama model does not advertise tools")
-        return {"name": self.model, "digest": entry["digest"], "ollama_version": version["version"],
-                "format": entry["details"]["format"], "quantization": entry["details"]["quantization_level"],
-                "capabilities": info["capabilities"], "sampling": self.options, "think": False,
+        return {"name": self.model, "digest": digest, "ollama_version": version,
+                "format": details["format"], "quantization": details["quantization_level"],
+                "capabilities": capabilities, "sampling": self.options, "think": False,
                 "keep_alive": "60s"}
 
     def resident(self):
-        return [r["name"] for r in self.request("/api/ps")["models"]]
+        return [r["name"] for r in model_names(self.request("/api/ps"))]
 
     def release(self):
         return self.request("/api/generate", {"model": self.model, "keep_alive": 0})
 
     def release_and_confirm(self):
-        started = time.monotonic()
+        started = time.perf_counter()
         result = self.release().get("done_reason")
-        deadline = time.monotonic() + 8
+        deadline = time.perf_counter() + 8
         names = []
         while True:
-            timeout = max(.001, min(3, deadline - time.monotonic()))
-            names = [row["name"] for row in self.request("/api/ps", timeout=timeout)["models"]]
-            if self.model not in names or time.monotonic() >= deadline:
+            timeout = max(.001, min(3, deadline - time.perf_counter()))
+            names = [row["name"] for row in model_names(self.request("/api/ps", timeout=timeout))]
+            if self.model not in names or time.perf_counter() >= deadline:
                 break
-            time.sleep(min(.25, max(0, deadline - time.monotonic())))
+            time.sleep(min(.25, max(0, deadline - time.perf_counter())))
         return {"done_reason": result, "resident_after": names,
                 "confirmed_unloaded": self.model not in names,
-                "wall_seconds": time.monotonic() - started}
+                "wall_seconds": time.perf_counter() - started}
 
     def chat(self, messages, tools, timeout):
         started = time.perf_counter()
         reply = self.request("/api/chat",
                              {"model": self.model, "messages": messages, "tools": tools, "stream": False,
                               "think": False, "keep_alive": "60s", "options": self.options}, timeout=timeout)
+        reply = object_response(reply)
         message = reply.get("message")
         if not isinstance(message, dict) or message.get("role") != "assistant":
             raise ModelFailure("model_response_invalid", "Expected an assistant response from Ollama")
         if not isinstance(message.get("content", ""), str) or not isinstance(message.get("tool_calls", []), list):
             raise ModelFailure("model_response_invalid", "Assistant content or tool calls have an invalid shape")
+        for call in message.get("tool_calls", []):
+            function = call.get("function") if isinstance(call, dict) else None
+            shape(isinstance(function, dict) and isinstance(function.get("name"), str)
+                  and isinstance(function.get("arguments"), dict), "Invalid Ollama tool envelope")
         event = {key: reply.get(key) for key in ("done_reason", "prompt_eval_count", "eval_count", "load_duration",
                                                   "total_duration", "prompt_eval_duration", "eval_duration")}
+        shape(event["done_reason"] is None or isinstance(event["done_reason"], str), "Invalid Ollama stop reason")
+        for key, value in event.items():
+            if key != "done_reason":
+                shape(value is None or (type(value) is int and value >= 0), "Invalid Ollama usage metric: " + key)
         event["wall_seconds"] = time.perf_counter() - started
         # Preserve model-generated content and native tool calls; the runner does not request reasoning.
         event["message"] = {key: message[key] for key in ("role", "content", "tool_calls") if key in message}

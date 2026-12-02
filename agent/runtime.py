@@ -145,11 +145,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
-    started = time.monotonic()
+    started = time.perf_counter()
     started_utc = datetime.now(timezone.utc).isoformat()
 
     def remaining():
-        return budget.total_seconds - (time.monotonic() - started)
+        return budget.total_seconds - (time.perf_counter() - started)
 
     def stop(reason, trace, answer=None):
         message = "本次没有取得足够的可核对证据。"
@@ -167,14 +167,16 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         for attempt in range(budget.model_retries + 1):
             if remaining() <= 0:
                 return stop("time_budget_exhausted", trace)
-            call_start = time.monotonic()
+            call_start = time.perf_counter()
             try:
                 event = adapter.chat(state["messages"], definition, min(remaining(), budget.model_timeout))
                 trace.append({"event": "model", "attempt": attempt + 1, **event})
                 break
             except ModelFailure as exc:
                 trace.append({"event": "model_error", "attempt": attempt + 1, "code": exc.code,
-                              "wall_seconds": time.monotonic() - call_start})
+                              "wall_seconds": time.perf_counter() - call_start})
+                if remaining() <= 0:
+                    return stop("time_budget_exhausted", trace)
                 if not exc.retryable or attempt == budget.model_retries:
                     return stop(exc.code, trace)
         if remaining() <= 0:
@@ -233,7 +235,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 canonical = effective
             key = (name, json.dumps(canonical, sort_keys=True, ensure_ascii=False))
             count += 1
-            call_start = time.monotonic()
+            call_start = time.perf_counter()
             if key in seen:
                 result = failure("duplicate_tool_call", "Identical arguments already produced no new evidence.")
                 trace.append({"event": "tool", "name": name, "arguments": arguments,
@@ -242,7 +244,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             seen.add(key)
             timeout = max(.001, min(budget.tool_timeout, remaining()))
             result = effective if isinstance(effective, ToolResult) else transport.invoke(name, canonical, timeout)
-            elapsed = time.monotonic() - call_start
+            elapsed = time.perf_counter() - call_start
             new_count = 0
             refs = []
             for source in result.sources:
@@ -290,7 +292,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if event["event"] == "model":
             tokens["input"] += event["prompt_eval_count"] or 0
             tokens["output"] += event["eval_count"] or 0
-    return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.monotonic() - started,
+    return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.perf_counter() - started,
             "langgraph": version("langgraph"), "budget": vars(budget), "tokens": tokens,
             "required_sources": sorted(required_sources), "cohort": cohort,
             "tool_calls": result["tool_calls"], "stop_reason": result["stop_reason"],
@@ -312,18 +314,27 @@ def main():
     parser.add_argument("--cohort", help="Restrict experiment and code tools to one registered cohort")
     args = parser.parse_args()
     model = Ollama()
-    details = model.describe()
-    resident = model.resident()
-    if any(name != model.model for name in resident):
-        parser.error("Another local model is resident; choose a separate run window")
-    release = None
+    details = resident = release = None
+    startup = time.perf_counter()
     try:
+        details = model.describe()
+        resident = model.resident()
+        if any(name != model.model for name in resident):
+            parser.error("Another local model is resident; choose a separate run window")
         result = run(args.question, model, ToolTransport(args.root, args.db, args.corpus),
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
                      cohort=args.cohort)
+    except ModelFailure as exc:
+        elapsed = time.perf_counter() - startup
+        result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,
+                  "tool_calls": 0, "tokens": {"input": 0, "output": 0},
+                  "answer": {"status": "insufficient_evidence", "answer": "本地模型服务未能提供有效响应。",
+                             "citations": [], "references": []},
+                  "trace": [{"event": "model_error", "stage": "startup", "code": exc.code,
+                             "wall_seconds": elapsed}]}
     finally:
-        if not resident:
+        if resident == []:
             try:
                 release = model.release_and_confirm()
             except ModelFailure as exc:
@@ -334,7 +345,8 @@ def main():
     with args.out.open("x", encoding="utf-8") as path:
         path.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json_text({"stop_reason": result["stop_reason"], **result["answer"]}))
+    return 2 if result["stop_reason"].startswith("model_") else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
