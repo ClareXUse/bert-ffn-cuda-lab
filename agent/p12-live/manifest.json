@@ -1,5 +1,5 @@
 {
-  "scope": "WSL native pgvector and static resolved Compose configuration",
+  "scope": "WSL native pgvector, resolved Compose configuration, and hosted Linux Compose integration with fixtures",
   "native_platform": "Ubuntu 26.04.1 WSL2",
   "image_platform": "Linux; verified immutable registry digests in deploy/compose.yaml and deploy/Dockerfile",
   "artifacts": {
@@ -10,6 +10,10 @@
     "compose-config.json": {
       "bytes": 251,
       "sha256": "6556eaad0b4f6b534b2d57b1a5061ec09f9774e02587883a6cb4882eea9751a7"
+    },
+    "hosted-ci.json": {
+      "bytes": 5764,
+      "sha256": "aadb469fbcf09f22aa99051f62fd4ec59a23ba5bc5d58e756eebf2da20098b39"
     }
   }
 }

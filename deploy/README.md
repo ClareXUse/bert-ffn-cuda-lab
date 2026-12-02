@@ -33,4 +33,4 @@ python -m agent.verify_pgvector --corpus tmp/corpus.sqlite --vectors tmp/vectors
 
 GitHub Actions 配置 Windows 和 Linux 的离线回归，并以空模型目录和最小 SQLite 测试夹具执行 Linux Compose 集成。该路径验证三个服务、数据库扩展及 HTTP 授权，不发起模型生成任务。真实 Qwen3 验证可按 [P09](../agent/P09_SERVICE.md) 和 [P10](../agent/P10_OBSERVABILITY.md) 单独执行。
 
-本机使用 Compose 5.8.1 校验了三个服务的渲染配置。WSL 中已独立实跑原生数据库和向量验证，容器实跑状态以 CI 结果为准。
+本机使用 Compose 5.8.1 校验了三个服务的渲染配置。GitHub Actions 随后实际启动三个容器并通过边界探测。Windows 和 Linux 两个回归任务也通过。首次运行暴露了 Windows 测试文件句柄未关闭，以及空的只读模型挂载缺少初始子目录。验证使用合成输入和空模型目录。[通过的 GitHub Actions 运行](https://github.com/ClareXUse/bert-ffn-cuda-lab/actions/runs/46857509181)
