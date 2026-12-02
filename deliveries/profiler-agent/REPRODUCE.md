@@ -49,10 +49,17 @@ $private = 'D:\review-private'
 & $py -m agent.inspect_eval_overlap --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --reviewer-questions "$private/questions.json" --reviewer-labels "$private/labels.json" --output "$private/overlap.json"
 & $py -m agent.eval_freeze freeze --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --holdout-questions "$private/questions.json" --holdout-labels "$private/labels.json" --config "$preflight/evaluation-config.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json"
 & $py -m agent.evaluate_answers --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --split holdout --questions "$private/questions.json" --labels "$private/labels.json" --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json" --output "$private/run" --arms rag workflow_registered agent_trace_documents
-& $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --output "$private/blind-assignment"
+& $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-a --origin independent_human --output "$private/blind-a"
+& $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-b --origin independent_human --output "$private/blind-b"
 ```
 
-评分及盲评导出会核对引用与已保存的工具回执。独立评审仍需逐条判断来源能否支持对应主张。评审包的发送范围、回填和摘要见[盲评说明](../../agent/P32_BLIND_REVIEW.md)。独立题目、原始答案和密钥保存在审查端。[引用回放审计](../../agent/P37_CITATION_REPLAY.md)
+将各自包中的 `share/` 交给对应的审查人。收到两份评分后，审查端保留原发包目录，复核评分并生成不含私有内容的汇总。
+
+```powershell
+& $py -m agent.review_evaluation --run "$private/run" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --summary-only --require-complete --output "$private/review-summary.json"
+```
+
+汇总将每份答案的缺评、单评和分歧列出，留出对照在每份答案达到人工共识后生成。`--require-complete` 在等待评分或解决分歧时保留汇总并返回退出码 3。审查端核实参与者和来源。独立题目、原始答案和密钥保存在审查端。[留出发布核验](../../agent/P38_REVIEW_QUORUM.md) · [引用回放审计](../../agent/P37_CITATION_REPLAY.md)
 
 ## P13 开发演示与测试
 

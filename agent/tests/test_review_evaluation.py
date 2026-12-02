@@ -12,14 +12,15 @@ class AttachedReviewTests(unittest.TestCase):
     def test_review_summary_counts_unreviewed_cells_and_disagreement_without_private_fields(self):
         with TemporaryDirectory() as directory:
             path = Path(directory)
-            run = json.dumps({"split": "holdout", "arms": ["rag", "agent"], "bundle": {"count": 2},
+            arms = ["rag", "agent", "workflow"]
+            run = json.dumps({"split": "holdout", "arms": arms, "bundle": {"count": 2},
                               "result_manifest_required": True}).encode()
             summary = b'{"arms":{}}'
             (path / "run.json").write_bytes(run)
             (path / "summary.json").write_bytes(summary)
             cells = {}
             for case in ("first-private", "second-private"):
-                for arm in ("rag", "agent"):
+                for arm in arms:
                     cell = json.dumps({"case_id": case, "arm": arm, "score": {"deterministic_gate": True}}).encode()
                     (path / f"{case}.{arm}.json").write_bytes(cell)
                     cells[(case, arm)] = hash_bytes(cell)
@@ -38,7 +39,8 @@ class AttachedReviewTests(unittest.TestCase):
             ai = sheet("model", "model", grade)
             value = report(path, [one, two, ai], summary_only=True)
             self.assertFalse(value["independent_coverage_complete"])
-            self.assertEqual(value["independent_coverage"]["agent"]["disputed_cells"], 1)
+            self.assertEqual(value["independent_coverage"]["agent"]["reported_disputed_cells"], 1)
+            self.assertEqual(value["independent_coverage"]["agent"]["disputed_cells"], 0)
             self.assertEqual(value["independent_coverage"]["agent"]["unreviewed_cells"], 1)
             self.assertEqual(value["independent_coverage"]["rag"]["unreviewed_cells"], 2)
             self.assertNotIn("reviews", value)
@@ -47,14 +49,33 @@ class AttachedReviewTests(unittest.TestCase):
                 self.assertNotIn(secret, rendered)
 
             all_reviewed = ReviewSheet(run_sha256=hash_bytes(run), reviewer="another-fixture-reviewer",
-                                       origin="independent_human", grades=[
+                                       reviewer_id="reviewer-a", origin="independent_human", grades=[
                 {**grade, "case_id": case, "arm": arm, "cell_sha256": digest}
                 for (case, arm), digest in cells.items()
             ])
-            complete = report(path, [all_reviewed], summary_only=True)
+            second = all_reviewed.model_copy(update={"reviewer_id": "reviewer-b", "reviewer": "Reviewer B"})
+            for raw, assigned in (([all_reviewed, second], []), ([], [all_reviewed]),
+                                  ([], [all_reviewed, second.model_copy(update={"origin": "model"})])):
+                pending = report(path, raw, assigned_sheets=assigned, summary_only=True)
+                self.assertFalse(pending["independent_coverage_complete"])
+                self.assertIsNone(pending["holdout_pairwise_comparison"])
+            complete = report(path, [], assigned_sheets=[all_reviewed, second], summary_only=True)
             self.assertTrue(complete["independent_coverage_complete"])
             self.assertEqual(complete["independent_coverage"]["rag"]["all_received_grades_pass"],
                              {"passed": 2, "total": 2})
+            self.assertEqual(complete["holdout_pairwise_comparison"], [
+                {"left_arm": left, "right_arm": right, "cases": 2, "both_pass": 2,
+                 "left_only": 0, "right_only": 0, "neither_pass": 0}
+                for left, right in (("rag", "agent"), ("rag", "workflow"), ("agent", "workflow"))])
+            self.assertNotIn("reviewer-a", json.dumps(complete))
+            contested = second.model_copy(update={"grades": [second.grades[0].model_copy(
+                update={"completeness": False}), *second.grades[1:]]})
+            pending = report(path, [], assigned_sheets=[all_reviewed, contested], summary_only=True)
+            self.assertFalse(pending["independent_coverage_complete"])
+            self.assertEqual(pending["independent_coverage"]["rag"]["disputed_cells"], 1)
+            self.assertEqual(pending["independent_coverage"]["rag"]["independent_consensus_pass"]["total"], 1)
+            with self.assertRaisesRegex(ValueError, "Duplicate reviewer grade"):
+                report(path, [], assigned_sheets=[all_reviewed, all_reviewed.model_copy(update={"reviewer": "Alias"})])
 
             # Integrity applies to every cell, including one no reviewer has graded.
             (path / "second-private.rag.json").write_text("{}", encoding="utf-8")

@@ -7,17 +7,16 @@ from pathlib import Path
 from secrets import token_bytes
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .eval_freeze import hash_bytes
 from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
 from .observability import replay
-from .review_evaluation import Rating, ReviewSheet
+from .review_evaluation import ORIGINS, Rating, ReviewerId, ReviewOrigin, ReviewSheet
 
 
 FORMAT = "profiler-agent-blind-review/1"
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-ORIGINS = ("independent_human", "development_human", "model")
 
 
 class CustodyKey(BaseModel):
@@ -27,6 +26,14 @@ class CustodyKey(BaseModel):
     run_sha256: Digest
     result_manifest_sha256: Digest
     packet_sha256: Digest
+    reviewer_id: ReviewerId | None = None
+    reviewer_origin: ReviewOrigin | None = None
+
+    @model_validator(mode="after")
+    def assigned_reviewer(self):
+        if (self.reviewer_id is None) != (self.reviewer_origin is None):
+            raise ValueError("A review assignment needs both a private reviewer code and an origin")
+        return self
 
 
 class BlindRating(Rating):
@@ -63,7 +70,7 @@ def reviewer_answer(result):
     return response
 
 
-def sealed_packet(run_dir, rubric, secret):
+def sealed_packet(run_dir, rubric, secret, reviewer_id=None, reviewer_origin=None):
     run = (run_dir / "run.json").read_bytes()
     manifest = (run_dir / RESULT_MANIFEST).read_bytes()
     cells = verify_results(run_dir, run)
@@ -76,6 +83,8 @@ def sealed_packet(run_dir, rubric, secret):
         result = json.loads(raw)["result"]
         replay(result, require_references=True)
         identity = f"cell\0{run_hash}\0{case}\0{arm}\0{digest}".encode()
+        if reviewer_id is not None:
+            identity += f"\0reviewer\0{reviewer_id}\0{reviewer_origin}".encode()
         item_id = hmac.digest(secret, identity, "sha256").hex()[:32]
         scope = only(result, ("required_sources", "cohort", "document_version"))
         rows[item_id] = {"item_id": item_id, "question": result["question"], "scope": scope,
@@ -88,11 +97,12 @@ def sealed_packet(run_dir, rubric, secret):
     packet = {"format": FORMAT, "rubric_sha256": hash_bytes(rubric), "items": [rows[item] for item in sorted(rows)]}
     packet_raw = json_bytes(packet)
     key = CustodyKey(format=FORMAT, secret=secret.hex(), run_sha256=run_hash,
-                     result_manifest_sha256=manifest_hash, packet_sha256=hash_bytes(packet_raw))
+                     result_manifest_sha256=manifest_hash, packet_sha256=hash_bytes(packet_raw),
+                     reviewer_id=reviewer_id, reviewer_origin=reviewer_origin)
     return packet_raw, key, mapping
 
 
-def export(run_dir, rubric, freeze, output):
+def export(run_dir, rubric, freeze, output, *, reviewer_id=None, reviewer_origin=None):
     run = (run_dir / "run.json").read_bytes()
     identity = json.loads(run)
     if identity["split"] == "holdout":
@@ -100,14 +110,14 @@ def export(run_dir, rubric, freeze, output):
         if (not isinstance(commitment, dict) or hash_bytes(freeze) != identity.get("freeze_sha256")
             or commitment.get("rubric_sha256") != hash_bytes(rubric)):
             raise ValueError("Holdout review needs the rubric and commitment used by the sealed run")
-    packet, key, mapping = sealed_packet(run_dir, rubric, token_bytes(32))
+    packet, key, mapping = sealed_packet(run_dir, rubric, token_bytes(32), reviewer_id, reviewer_origin)
     if hash_bytes(run) != key.run_sha256:
         raise ValueError("Evaluation run changed during review preparation")
     output.mkdir()
     private, share = output / "private", output / "share"
     private.mkdir(mode=0o700)
     share.mkdir()
-    (private / "key.json").write_bytes(json_bytes(key.model_dump()))
+    (private / "key.json").write_bytes(json_bytes(key.model_dump(exclude_none=True)))
     (share / "rubric.md").write_bytes(rubric)
     (share / "packet.json").write_bytes(packet)
     (share / "grades-template.json").write_bytes(json_bytes({"format": FORMAT, "packet_sha256": key.packet_sha256,
@@ -122,14 +132,18 @@ def attach(run_dir, exported, grades, origin):
     returned = ReturnedGrades.model_validate_json(grades)
     if hash_bytes(delivered) != key.packet_sha256 or returned.packet_sha256 != key.packet_sha256:
         raise ValueError("Ratings or packet belong to a different review export")
-    packet, expected, mapping = sealed_packet(run_dir, (share / "rubric.md").read_bytes(), bytes.fromhex(key.secret))
+    if key.reviewer_origin is not None and origin != key.reviewer_origin:
+        raise ValueError("Review origin differs from its custody assignment")
+    packet, expected, mapping = sealed_packet(run_dir, (share / "rubric.md").read_bytes(), bytes.fromhex(key.secret),
+                                              key.reviewer_id, key.reviewer_origin)
     if key != expected or delivered != packet:
         raise ValueError("Review export no longer matches the sealed run or rubric")
     ids = [row.item_id for row in returned.grades]
     if len(set(ids)) != len(ids) or not set(ids).issubset(mapping):
         raise ValueError("Blind ratings contain duplicate or unknown item IDs")
     rows = [mapping[row.item_id] | row.model_dump(exclude={"item_id"}) for row in returned.grades]
-    return ReviewSheet(run_sha256=key.run_sha256, origin=origin, reviewer=returned.reviewer, grades=rows)
+    return ReviewSheet(run_sha256=key.run_sha256, origin=origin, reviewer=returned.reviewer,
+                       reviewer_id=key.reviewer_id, grades=rows)
 
 
 def main():
@@ -142,17 +156,20 @@ def main():
             command.add_argument(f"--{name}", required=True, type=Path)
     issue.add_argument("--rubric", required=True, type=Path)
     issue.add_argument("--freeze", type=Path, help="Commitment required for a sealed holdout run")
+    issue.add_argument("--reviewer-id", help="Private, stable reviewer code assigned by the custodian")
+    issue.add_argument("--origin", choices=ORIGINS, help="Verified provenance of the assigned reviewer")
     bind.add_argument("--exported", required=True, type=Path, help="Custodian's original export directory")
     bind.add_argument("--grades", required=True, type=Path)
     bind.add_argument("--origin", required=True, choices=ORIGINS, help="Rating provenance verified by the custodian")
     args = parser.parse_args()
     try:
         if args.command == "export":
-            export(args.run, args.rubric.read_bytes(), args.freeze.read_bytes() if args.freeze else None, args.output)
+            export(args.run, args.rubric.read_bytes(), args.freeze.read_bytes() if args.freeze else None, args.output,
+                   reviewer_id=args.reviewer_id, reviewer_origin=args.origin)
         else:
             sheet = attach(args.run, args.exported, args.grades.read_bytes(), args.origin)
             with args.output.open("xb") as output:
-                output.write(json_bytes(sheet.model_dump()))
+                output.write(json_bytes(sheet.model_dump(exclude_none=True)))
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(2, "Blind review failed. Check the sealed result, rubric, returned grades and output paths.\n")
 
