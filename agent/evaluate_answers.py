@@ -14,6 +14,7 @@ from pydantic import TypeAdapter
 from .claim_verification import CONTROLLED, LEGACY, rounded, timing_basis
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
+from .evaluation_snapshot import PORTABLE_INDEX_SCHEME
 from .frozen_receipts import FrozenTransport, load_receipts, tool_rows
 from .observability import replay
 from .ollama_local import Ollama
@@ -31,7 +32,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 8
+EVAL_VERSION = 9
 
 
 def dump(path, value):
@@ -54,7 +55,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "claim_verification.py", "ollama_local.py", "frozen_receipts.py", "trace_requests.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
-              "source_snapshot_scheme": "portable-index/1",
+              "source_snapshot_scheme": PORTABLE_INDEX_SCHEME,
               "implementation": {path.name: hash_bytes(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}}
     if retrieval:
         command, fingerprints = retrieval

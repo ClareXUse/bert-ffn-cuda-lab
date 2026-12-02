@@ -1,6 +1,6 @@
 # 复现入口
 
-需要 Git、Python 以及本机 Ollama。实际记录使用 Windows Python 3.10.6、本地 Ollama 0.23.0 与 Qwen3 32B GGUF Q4_K_M。服务会按[固定模型配置](../../agent/RUNTIME.md)核对 digest。下面的命令从交付分支的仓库根运行。
+从包含本页的交付分支仓库根开始。准备证据与公开评测包需要 Git、Python 和 curl。需要实际评测时再启动本机 Ollama，按[固定模型配置](../../agent/RUNTIME.md)准备 Qwen3 32B GGUF Q4_K_M。预检可单独核对现有 Ollama 的型号、digest 和参数。
 
 ## 准备证据与环境
 
@@ -13,13 +13,46 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.prepare_demo --docs-via-curl --output tmp/release-data
 ```
 
-准备命令从固定 Git 提交读取两份测量发布和对应源码，重算统计，再构建官方文档库。四份 PyTorch 2.7 页面按正文、标题与锚点的哈希核对，发布快照和实际下载的 HTML 哈希分别记录。正文或引用段落变化会中止准备。在线路径用 curl 从官方域名下载，输出目录须为新目录。已有文档缓存时，可使用 `--doc-cache <缓存目录> --offline-docs`。Linux 可用 Python 3.12 虚拟环境。在 WSL 读取 Windows 创建的 Git worktree 时，可用 `--repo` 指向同项目的常规检出。[从空目录重建记录](artifacts/prepared-live.json)
+准备命令从固定 Git 提交读取两批测量发布和源码，构建 SQLite 证据索引和文档库。四份 PyTorch 2.7 页面按正文、标题与锚点核对。如果有一份由已验证在线重建产生的 `doc-cache/`，可将最后一行换为 `python -m agent.prepare_demo --doc-cache <缓存目录> --offline-docs --output tmp/release-data`。Windows 命令中的 `python` 可用已创建的 `$py`。输出目录须为新目录。Linux 可用 Python 3.12，执行 `python3.12 -m venv tmp/release-venv` 后使用 `tmp/release-venv/bin/python` 安装同一份依赖并运行命令。
 
-## 运行同一套演示
+## 生成并核对公开评测包
+
+```powershell
+& $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
+```
+
+命令将 93 道公开题的 11 份来源合并到 `development/`，核对数值标签、Trace 标签、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检范围和结果。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。
+
+## 验证正在运行的服务
+
+在一个终端启动本机 API。
 
 ```powershell
 & $py -m agent.service --store tmp/release-tasks.sqlite --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --telemetry-file tmp/release-agent-spans.jsonl
 ```
+
+在另一个终端执行预检和服务烟测。服务预检校验运行中的 HTTP/MCP、文档及计时证据、跨会话访问和 SSE 取消。两次预检使用不同的输出目录。
+
+```powershell
+& $py -m agent.release_preflight --root tmp/release-data --output tmp/release-service-check --service-url http://127.0.0.1:8765
+```
+
+## 审查端独立评测
+
+以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节，审查端先核查题目、模板和证据重合，再冻结。[分组与评审约定](../../agent/EVAL_SPLIT.md)
+
+```powershell
+$preflight = 'tmp/release-preflight'
+$private = 'D:\review-private'
+& $py -m agent.inspect_eval_overlap --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --reviewer-questions "$private/questions.json" --reviewer-labels "$private/labels.json" --output "$private/overlap.json"
+& $py -m agent.eval_freeze freeze --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --holdout-questions "$private/questions.json" --holdout-labels "$private/labels.json" --config "$preflight/evaluation-config.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json"
+& $py -m agent.evaluate_answers --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --split holdout --questions "$private/questions.json" --labels "$private/labels.json" --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json" --output "$private/run" --arms rag workflow_registered agent_trace_documents
+& $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --output "$private/blind-assignment"
+```
+
+评审包的发送范围、回填和摘要见[盲评说明](../../agent/P32_BLIND_REVIEW.md)。独立题目、原始答案和密钥保存在审查端。
+
+## P13 开发演示与测试
 
 在另一个终端使用同一个解释器执行下列命令。各场景的完整原始轨迹写入本地 `raw/`，同目录上层为脱敏的可审查副本。若场景失败，保留此次输出，用另一个目录记录下一次执行。
 
@@ -39,4 +72,4 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.evaluate_answers --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --questions agent/eval/guided-questions.json --labels agent/eval/guided-labels-v2.json --output tmp/release-study --arms agent agent_release
 ```
 
-独立留出由审查端按[冻结和评审流程](../../agent/EVAL_SPLIT.md)保管题目。容器启动与向量后端复核见[部署文档](../../deploy/README.md)。
+容器启动与向量后端复核见[部署文档](../../deploy/README.md)。本轮空检出验收见[交付预检报告](../../agent/P36_RELEASE_PREFLIGHT.md)。

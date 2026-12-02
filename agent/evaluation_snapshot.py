@@ -2,16 +2,30 @@
 
 from contextlib import closing
 import json
+import re
 import sqlite3
 
 
-def records(db, sql, json_column, ignored_key=None):
+PORTABLE_INDEX_SCHEME = "portable-index/2"
+SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def document_identity(value):
+    value.pop("fetched_or_indexed_utc", None)
+    # Pinned official documents already bind their article, revision and indexed passage text.
+    if value.get("kind") == "official_docs" and all(
+        isinstance(value.get(key), str) and SHA256.fullmatch(value[key]) for key in ("source_digest", "article_sha256")
+    ):
+        value.pop("observed_source_digest", None)
+
+
+def records(db, sql, json_column, normalize=None):
     rows = []
     for row in db.execute(sql):
         cells = list(row)
         value = json.loads(cells[json_column])
-        if ignored_key is not None:
-            value.pop(ignored_key, None)
+        if normalize is not None:
+            normalize(value)
         cells[json_column] = value
         rows.append(cells)
     return rows
@@ -35,8 +49,7 @@ def portable_indexes(catalog, corpus):
     with closing(sqlite3.connect(corpus.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("BEGIN")
         documents = {
-            "documents": records(db, "SELECT id,source,metadata,active FROM documents ORDER BY id", 2,
-                                 "fetched_or_indexed_utc"),
+            "documents": records(db, "SELECT id,source,metadata,active FROM documents ORDER BY id", 2, document_identity),
             # expand_section selects nearest chunks by rowid, including gaps in that sequence.
             "chunks": db.execute("SELECT rowid,id,document,anchor,section,body FROM chunks ORDER BY rowid").fetchall(),
         }
