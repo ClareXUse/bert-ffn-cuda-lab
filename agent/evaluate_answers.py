@@ -33,7 +33,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 17
+EVAL_VERSION = 18
 
 
 def dump(path, value):
@@ -49,7 +49,8 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         raise RuntimeError("Another local model is resident")
     details = model.describe()
     files = [SOURCE_ROOT / name for name in (
-        "evaluate_answers.py", "eval_freeze.py", "eval_overlap.py", "observability.py", "reviewed_cases.json", "review_cases.py",
+        "evaluate_answers.py", "eval_freeze.py", "eval_overlap.py", "inspect_eval_overlap.py", "reviewer_preflight.py",
+        "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "native_baseline.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
         "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
@@ -282,12 +283,18 @@ def evaluate(args, model, config, retrieval):
     cases = TypeAdapter(list[Case]).validate_json(inputs[args.questions])
     labels = {item.id: item for item in TypeAdapter(list[Label]).validate_json(inputs[args.labels])}
     catalog = EvidenceCatalog(args.root, args.db)
-    discrepancies, _ = audit(catalog, labels.values())
-    if discrepancies:
-        raise ValueError("Numeric targets disagree with registered raw timing data. Audit the labels before running.")
-    audit_traces(catalog, labels.values())
-    audit_native_timings(catalog, labels.values())
-    audit_trace_refusals(catalog, labels.values())
+    if args.split == "holdout":
+        from .reviewer_preflight import audit_private
+
+        if any(row["issues"] for row in audit_private(catalog,args.corpus,cases,labels)):
+            raise FreezeError("Holdout labels failed evidence checks. Run the private reviewer preflight for case details.")
+    else:
+        discrepancies, _ = audit(catalog, labels.values())
+        if discrepancies:
+            raise ValueError("Numeric targets disagree with registered raw timing data. Audit the labels before running.")
+        audit_traces(catalog, labels.values())
+        audit_native_timings(catalog, labels.values())
+        audit_trace_refusals(catalog, labels.values())
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):
         raise ValueError("Each arm may be selected once")

@@ -13,7 +13,7 @@ from pydantic import TypeAdapter
 from .claim_verification import SYNCHRONIZED_WALL, timing_basis
 from .eval_freeze import Label, hash_bytes
 from .evaluate_answers import dump
-from .evidence import EvidenceCatalog, RunRequest, has_synchronized_wall
+from .evidence import CompareRequest, EvidenceCatalog, RunRequest, has_synchronized_wall
 from .runtime_tools import dispatch
 from .trace_requests import trace_missing_scope
 
@@ -36,21 +36,25 @@ def process_p50(raw, expected_count):
 
 
 def targets(catalog, labels):
-    runs = catalog.list_runs()
     conditions = {}
     for label in labels:
         for target in label.numbers:
             key = (target.cohort, target.case, target.warmup, timing_basis(target.basis))
             conditions.setdefault(key, set()).add(95 if "p95" in target.field else 50)
+    if not conditions:
+        return {}
+    runs = catalog.list_runs()
     by_condition = {}
     for key, requested in conditions.items():
         percentiles = sorted(requested | {50})  # Keep P50 in older audit outputs.
         column = "wall_ms" if key[3] == SYNCHRONIZED_WALL else "gpu_ms"
         inputs = {}
+        exemplars = {}
         for mode in ("eager", "graph"):
             group = [row for row in runs if (row["cohort"], row["case"], row["warmup"], row["mode"]) == (*key[:3], mode)]
             if not group:
                 raise ValueError("A labeled condition is missing a comparison mode")
+            exemplars[mode] = group[0]["id"]
             entries = []
             for row in group:
                 metadata = catalog.get_run_config(RunRequest(run_id=row["id"]))["config"]
@@ -64,6 +68,7 @@ def targets(catalog, labels):
                 entries.append({"source_id": source.id, "sha256": source.sha256, "samples": samples,
                                 **{f"{name}_ms": value for name, value in values.items()}})
             inputs[mode] = entries
+        catalog.compare_runs(CompareRequest(baseline_id=exemplars["eager"], treatment_id=exemplars["graph"]))
         measurements = {}
         for percentile in percentiles:
             base, treatment = (median(row[f"p{percentile}_ms"] for row in inputs[mode]) for mode in ("eager", "graph"))
