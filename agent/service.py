@@ -32,7 +32,7 @@ from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
-from .task_store import TERMINAL, TaskError, TaskSpec, TaskStore
+from .task_store import QUEUE_WAIT_TIMEOUT, TERMINAL, TaskError, TaskSpec, TaskStore
 from .tasks import run_local
 from .telemetry import active, phase, telemetry_file
 from .tool_workers import ToolWorkers
@@ -347,7 +347,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 if completed and isinstance(completed.get("result"), dict):
                     result = completed["result"]
                     reason = result["stop_reason"]
-                    metrics["stop_reason"] = reason if reason in OUTCOMES else error_code(reason)
+                    metrics["stop_reason"] = reason if reason in OUTCOMES or reason == QUEUE_WAIT_TIMEOUT else error_code(reason)
                     if completed["status"] == "failed" or result.get("retryable") is True:
                         metrics["error"] = metrics["stop_reason"]
             except (TaskError, ModelFailure) as exc:
@@ -386,6 +386,11 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     async def dispatch_queue():
         while not stopping:
             queue_changed.clear()
+            try:
+                await anyio.to_thread.run_sync(store.expire_queued)
+            except TaskError as exc:
+                if exc.code != "store_busy":
+                    raise
             async with dispatch_lock:
                 if "model" not in lanes and not stopping:
                     if pending := await pending_worker(store.pending_dispatch):
@@ -398,15 +403,18 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 await queue_changed.wait()
 
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,
-              description="Request durable FIFO dispatch. Set queued=false to try immediate dispatch.")
-    async def resume(task_id: str, token: Session, queued: bool = True):
+              description="Request durable FIFO dispatch with an optional queue wait limit, or try immediate dispatch.")
+    async def resume(task_id: str, token: Session, queued: bool = True,
+                     queue_wait_seconds: Annotated[float | None, Query(ge=.1, le=300)] = None):
+        if not queued and queue_wait_seconds is not None:
+            raise TaskError("invalid_request", "Queue wait limits require queued dispatch")
         async with dispatch_lock:
             current = await anyio.to_thread.run_sync(store.status, token, task_id)
             if task_id in workers:
                 return {"task_id": task_id, "status": current["status"], "scheduled": True}
             if queued and current["status"] not in TERMINAL:
                 enqueue = partial(store.enqueue, token, task_id, QUEUE_LIMIT,
-                                  evidence_worker=run_evidence_task is not None)
+                                  evidence_worker=run_evidence_task is not None, queue_wait_seconds=queue_wait_seconds)
                 status, scheduled = await anyio.to_thread.run_sync(enqueue)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
