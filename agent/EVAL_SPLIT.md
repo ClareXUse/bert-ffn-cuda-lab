@@ -38,11 +38,12 @@ python -m agent.assemble_development \
 
 完成留出评测并封存原始结果后，由审查端使用盲评工具生成评审包。评分人使用随机条目编号填写评分，审查端再将评分绑定到原记录。原始题目、标签、结果和映射密钥继续由审查端保管。[盲评与回填](P32_BLIND_REVIEW.md)
 
-P34 增加 5 道公开 GPU Event 分位数题。冻结新一轮留出集前，合并成 89 道公开题，再筛查题目、模板和证据族重合。当前[留出候选配置](p34-evidence/evaluation-config.json)沿用 RAG、固定登记证据流程和 Agent 三种对照策略。
+P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题，并把历史墙钟缺证题改为端到端请求缺证题。冻结新一轮留出集前，合并成 93 道公开题，再筛查题目、模板和证据族重合。当前[留出候选配置](p35-evidence/evaluation-config.json)沿用 RAG、固定登记证据流程和 Agent 三种对照策略。
 
 ```bash
 python -m agent.assemble_development \
   --member tmp/trace-coverage-development/questions.json tmp/trace-coverage-development/labels.json \
   --member agent/eval/timing-percentile-questions.json agent/eval/timing-percentile-labels.json \
-  --output tmp/timing-percentile-development
+  --member agent/eval/wall-timing-questions.json agent/eval/wall-timing-labels.json \
+  --output tmp/wall-timing-development
 ```

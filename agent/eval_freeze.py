@@ -10,7 +10,7 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
-from .claim_verification import TimingField
+from .claim_verification import TimingBasis, TimingField
 
 CaseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
 Group = Annotated[str, StringConstraints(pattern=r"^(template|experiment|document):[a-z0-9][a-z0-9._-]{0,79}$")]
@@ -45,6 +45,7 @@ class NumberTarget(BaseModel):
     value: str = Field(pattern=r"^-?[0-9]+\.[0-9]{6,16}$")
     unit: Literal["ms", "%"]
     denominator_ms: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]{6,16}$")
+    basis: TimingBasis | None = None
 
     @model_validator(mode="after")
     def measured_units(self):
@@ -94,7 +95,7 @@ class Label(BaseModel):
     source_ids: list[str] = Field(default_factory=list, max_length=30)
     evidence_groups: list[list[str]] = Field(default_factory=list, max_length=12)
     retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
-    numbers: list[NumberTarget] = Field(default_factory=list, max_length=6)
+    numbers: list[NumberTarget] = Field(default_factory=list, max_length=12)
     trace_numbers: list[TraceTarget] = Field(default_factory=list, max_length=8)
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
     facts: list[str] = Field(default_factory=list, max_length=6)

@@ -12,6 +12,8 @@
 
 eager 与 Graph 的 GPU Event 计时比较支持 P50、P95 或同时请求两者。按模式汇总独立进程的同分位数值。相对变化使用对应分位数的 eager 中位数作分母。缺少所请求分位数或计时口径的证据时返还缺证结果。[分位数复核](P34_TIMING_PERCENTILES.md)
 
+登记的同步墙钟采样也支持 P50/P95。两种时钟可以在同一比较请求中指定，各用同口径的进程统计和 eager 分母。同步墙钟覆盖从记录起始 Event 前到结束 Event 同步返回的单次基准调用。[墙钟计时复核](P35_SYNCHRONIZED_WALL.md)
+
 ## Windows 复现
 
 使用独立的 Windows CPython 3.10 x64 虚拟环境。依赖锁对应 Windows Python 3.10；试验时使用 3.10.9、LangGraph 1.2.24、Ollama 0.23.0。Ollama 模型标签固定为 qwen3:32b，默认入口会核对实际摘要。可参考 [Ollama Chat API](https://docs.ollama.com/api/chat) 和 [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)。

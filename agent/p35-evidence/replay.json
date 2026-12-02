@@ -1,0 +1,556 @@
+{
+  "mode": "registered_csv_scripted_model",
+  "audited": [
+    {
+      "cohort": "3090-p00-20261202-02",
+      "case": "encoder-b1-s128-fp16",
+      "warmup": 100,
+      "basis": "synchronized_wall",
+      "baseline_p50": 3.050063,
+      "treatment_p50": 1.371626,
+      "relative_change_percent": -55.02958463480918,
+      "baseline_p95": 4.25329,
+      "treatment_p95": 2.38069,
+      "relative_p95_change_percent": -44.027094319926455,
+      "inputs": {
+        "eager": [
+          {
+            "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "sha256": "0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143",
+            "samples": 200,
+            "p50_ms": 2.715326,
+            "p95_ms": 4.037267
+          },
+          {
+            "source_id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "sha256": "63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628",
+            "samples": 200,
+            "p50_ms": 3.050063,
+            "p95_ms": 4.25329
+          },
+          {
+            "source_id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "sha256": "da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0",
+            "samples": 200,
+            "p50_ms": 3.148642,
+            "p95_ms": 4.981487
+          }
+        ],
+        "graph": [
+          {
+            "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "sha256": "0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9",
+            "samples": 200,
+            "p50_ms": 1.900174,
+            "p95_ms": 2.38069
+          },
+          {
+            "source_id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "sha256": "5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789",
+            "samples": 200,
+            "p50_ms": 1.258746,
+            "p95_ms": 2.167502
+          },
+          {
+            "source_id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "sha256": "78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2",
+            "samples": 200,
+            "p50_ms": 1.371626,
+            "p95_ms": 2.496669
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "3090-p00-20261202-02",
+      "case": "encoder-b1-s128-fp16",
+      "warmup": 100,
+      "baseline_p50": 2.7197439670562744,
+      "treatment_p50": 1.3096959590911865,
+      "relative_change_percent": -51.84488043892083,
+      "baseline_p95": 3.9792640209198,
+      "treatment_p95": 2.165760040283203,
+      "relative_p95_change_percent": -45.573854137414294,
+      "inputs": {
+        "eager": [
+          {
+            "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "sha256": "0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143",
+            "samples": 200,
+            "p50_ms": 2.4135680198669434,
+            "p95_ms": 3.6689279079437256
+          },
+          {
+            "source_id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "sha256": "63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628",
+            "samples": 200,
+            "p50_ms": 2.7197439670562744,
+            "p95_ms": 3.9792640209198
+          },
+          {
+            "source_id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "sha256": "da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0",
+            "samples": 200,
+            "p50_ms": 2.7239038944244385,
+            "p95_ms": 4.419616222381592
+          }
+        ],
+        "graph": [
+          {
+            "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "sha256": "0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9",
+            "samples": 200,
+            "p50_ms": 1.7960959672927856,
+            "p95_ms": 2.165760040283203
+          },
+          {
+            "source_id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "sha256": "5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789",
+            "samples": 200,
+            "p50_ms": 1.1632640361785889,
+            "p95_ms": 1.9763200283050537
+          },
+          {
+            "source_id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "sha256": "78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2",
+            "samples": 200,
+            "p50_ms": 1.3096959590911865,
+            "p95_ms": 2.331648111343384
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "3090-round02-20261201-01",
+      "case": "encoder-b1-s128-fp16",
+      "warmup": 100,
+      "basis": "synchronized_wall",
+      "baseline_p50": 2.92524,
+      "treatment_p50": 1.241095,
+      "relative_change_percent": -57.57288290875279,
+      "baseline_p95": 4.800731,
+      "treatment_p95": 2.246388,
+      "relative_p95_change_percent": -53.207376126677374,
+      "inputs": {
+        "eager": [
+          {
+            "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "sha256": "ca3d766b2fa82dced0028a755d07d3143e1b3fb326e7c2814af352f774a49b3b",
+            "samples": 200,
+            "p50_ms": 2.649712,
+            "p95_ms": 3.861563
+          },
+          {
+            "source_id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "sha256": "981450240d98337a4d90c8c5c807aec90ee36afcb41e1f15170071d890f94ba6",
+            "samples": 200,
+            "p50_ms": 3.937267,
+            "p95_ms": 4.978869
+          },
+          {
+            "source_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "sha256": "d800c6b9d580d151201194957865fa01e74ffc77fbb5c1e493c12dd4c093ec3f",
+            "samples": 200,
+            "p50_ms": 2.92524,
+            "p95_ms": 4.800731
+          }
+        ],
+        "graph": [
+          {
+            "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "sha256": "6bb0ec6fc056c2f222bf480d6c8bcd5f323710f37c58aa61b2f4e89d0ab36381",
+            "samples": 200,
+            "p50_ms": 1.241095,
+            "p95_ms": 2.246388
+          },
+          {
+            "source_id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "sha256": "74e47fbb746e507f512202d3a90dd3d4c5198a1d0a3a4322c185ff3266baf2d7",
+            "samples": 200,
+            "p50_ms": 1.574639,
+            "p95_ms": 2.353119
+          },
+          {
+            "source_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "sha256": "64cb16328c3d290106786939e4ad397448d363e646a998d7449d323981d044fd",
+            "samples": 200,
+            "p50_ms": 1.237083,
+            "p95_ms": 2.140219
+          }
+        ]
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case": "wall-p95-controlled",
+      "measurements": [
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p95",
+          "unit": "ms",
+          "display": "4.2533",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p95",
+          "unit": "ms",
+          "display": "2.3807",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_p95_change_percent",
+          "unit": "%",
+          "display": "-44.0271",
+          "denominator_ms": "4.2533",
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        }
+      ],
+      "citations": 6
+    },
+    {
+      "case": "timing-two-clocks-different-percentiles",
+      "measurements": [
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p50",
+          "unit": "ms",
+          "display": "2.7197",
+          "denominator_ms": null,
+          "reading": "observed_only"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p50",
+          "unit": "ms",
+          "display": "1.3097",
+          "denominator_ms": null,
+          "reading": "observed_only"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_change_percent",
+          "unit": "%",
+          "display": "-51.8449",
+          "denominator_ms": "2.7197",
+          "reading": "observed_only"
+        },
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p95",
+          "unit": "ms",
+          "display": "4.2533",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p95",
+          "unit": "ms",
+          "display": "2.3807",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_p95_change_percent",
+          "unit": "%",
+          "display": "-44.0271",
+          "denominator_ms": "4.2533",
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        }
+      ],
+      "citations": 6
+    },
+    {
+      "case": "wall-p50-p95-legacy-zh",
+      "measurements": [
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-round02-20261201-01",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p50",
+          "unit": "ms",
+          "display": "2.9252",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-round02-20261201-01",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p50",
+          "unit": "ms",
+          "display": "1.2411",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-round02-20261201-01",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_change_percent",
+          "unit": "%",
+          "display": "-57.5729",
+          "denominator_ms": "2.9252",
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-round02-20261201-01",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p95",
+          "unit": "ms",
+          "display": "4.8007",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-round02-20261201-01",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p95",
+          "unit": "ms",
+          "display": "2.2464",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-round02-20261201-01",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_p95_change_percent",
+          "unit": "%",
+          "display": "-53.2074",
+          "denominator_ms": "4.8007",
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        }
+      ],
+      "citations": 6
+    },
+    {
+      "case": "timing-two-clocks-p95",
+      "measurements": [
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p95",
+          "unit": "ms",
+          "display": "3.9793",
+          "denominator_ms": null,
+          "reading": "observed_only"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p95",
+          "unit": "ms",
+          "display": "2.1658",
+          "denominator_ms": null,
+          "reading": "observed_only"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_p95_change_percent",
+          "unit": "%",
+          "display": "-45.5739",
+          "denominator_ms": "3.9793",
+          "reading": "observed_only"
+        },
+        {
+          "citations": [
+            "E1"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "baseline_p95",
+          "unit": "ms",
+          "display": "4.2533",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "treatment_p95",
+          "unit": "ms",
+          "display": "2.3807",
+          "denominator_ms": null,
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        },
+        {
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "kind": "measurement",
+          "receipt": "T2",
+          "cohort": "3090-p00-20261202-02",
+          "case": "encoder-b1-s128-fp16",
+          "warmup": 100,
+          "field": "relative_p95_change_percent",
+          "unit": "%",
+          "display": "-44.0271",
+          "denominator_ms": "4.2533",
+          "reading": "observed_only",
+          "basis": "synchronized_wall"
+        }
+      ],
+      "citations": 6
+    }
+  ],
+  "controls": {
+    "gpu_event_substitution": "insufficient_evidence",
+    "partial_mixed_answer": "insufficient_evidence",
+    "end_to_end": "insufficient_evidence",
+    "missing_process_wall": {
+      "outcome": "insufficient_evidence",
+      "model_calls": 0
+    }
+  }
+}

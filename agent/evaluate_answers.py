@@ -11,7 +11,7 @@ from statistics import fmean, median
 
 from pydantic import TypeAdapter
 
-from .claim_verification import CONTROLLED, LEGACY, rounded
+from .claim_verification import CONTROLLED, LEGACY, rounded, timing_basis
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
 from .frozen_receipts import FrozenTransport, load_receipts, tool_rows
@@ -31,7 +31,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 7
+EVAL_VERSION = 8
 
 
 def dump(path, value):
@@ -99,14 +99,19 @@ class HybridTransport:
 
 
 def matched_number(target, items):
+    basis = timing_basis(target.basis)
+    identity = {"field": target.field}
+    if target.basis is not None:
+        identity["basis"] = basis
     for item in items:
-        if all(item[key] == getattr(target, key) for key in ("field", "cohort", "case", "warmup")):
+        if (timing_basis(item.get("basis")) == basis
+            and all(item[key] == getattr(target, key) for key in ("field", "cohort", "case", "warmup"))):
             value = rounded(Decimal(target.value), item["display"])
             unit = item["unit"] == target.unit
             denominator = (item["denominator_ms"] is None if target.denominator_ms is None else
                            bool(item["denominator_ms"]) and rounded(Decimal(target.denominator_ms), item["denominator_ms"]))
-            return {"field": target.field, "value": value, "unit": unit, "denominator": denominator}
-    return {"field": target.field, "value": False, "unit": False, "denominator": False}
+            return {**identity, "value": value, "unit": unit, "denominator": denominator}
+    return {**identity, "value": False, "unit": False, "denominator": False}
 
 
 def matches_refusal(target, trace):

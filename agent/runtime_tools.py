@@ -9,7 +9,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, JsonValue, ValidationError, model_validator
 
 from .code_index import CodeRequest, search_code
-from .evidence import CompareRequest, EvidenceCatalog, EvidenceError, EvidenceRequest, RunRequest
+from .evidence import CompareRequest, EvidenceCatalog, EvidenceError, EvidenceRequest, RunRequest, has_synchronized_wall
 from .retrieval import SearchRequest, search_docs
 from .telemetry import collect_worker_stages, phase, ranked_fields
 
@@ -140,11 +140,13 @@ def artifact(ref):
 def comparison(result):
     data = {k: result[k] for k in ("unit", "condition", "relative_change_percent", "denominator_ms", "protocol_limit")}
     refs = []
+    process_fields = ("id", "samples", "gpu_p50_ms", "gpu_p95_ms", "p95_over_p50")
+    wall_fields = ("wall_p50_ms", "wall_p95_ms") if has_synchronized_wall(data["condition"]) else ()
     for name in ("baseline", "treatment"):
         group = result[name]
         data[name] = {k: group[k] for k in ("mode", "process_p50_median", "process_p50_ms_range")}
         data[name]["processes"] = [
-            {k: p[k] for k in ("id", "samples", "gpu_p50_ms", "gpu_p95_ms", "p95_over_p50")}
+            {k: p[k] for k in process_fields} | {k: p[k] for k in wall_fields if k in p}
             for p in group["processes"]]
         refs.extend(artifact(p["sources"][1]) for p in group["processes"])
     return data, refs

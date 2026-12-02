@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY, GRAPH_DOC, ProposedAnswer, VerifyClaims, compact_receipt
+from agent.evidence import WALL_SAMPLE_TIMER, WALL_TIMING_PROTOCOLS
 from agent.review_cases import CaseLibrary, Revision
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,30 @@ def trace_evidence(trace):
 
 
 class ClaimTests(unittest.TestCase):
+    def test_wall_clock_requires_registered_boundary_and_its_own_values(self):
+        live = json.loads((ROOT / "p34-evidence/qwen-p95.json").read_bytes())
+        trace = live["trace"]
+        data = next(row for row in trace if row.get("name") == "compare_runs")["result"]["data"]
+        wall = {**live["answer"]["claims"][0]["claim"], "basis": "synchronized_wall"}
+        for side, values in (("baseline", (4, 5, 6)), ("treatment", (2, 3, 4))):
+            for row, value in zip(data[side]["processes"], values, strict=True):
+                row["wall_p95_ms"] = value
+        evidence = trace_evidence(trace)
+        self.assertEqual(verify(wall, evidence, trace)[1][0]["code"], "timing_basis_unavailable")
+        data["condition"]["wall_timing"] = WALL_SAMPLE_TIMER
+        data["condition"]["wall_script_sha256"] = WALL_TIMING_PROTOCOLS["p00-controlled-v1"][1]
+        checked, issues = verify(wall, evidence, trace)
+        self.assertEqual(issues, [])
+        self.assertEqual([(item["basis"], item["display"]) for item in checked[0]["measurements"]],
+                         [("synchronized_wall", value) for value in ("5.0000", "3.0000", "-40.0000")])
+        relative = checked[0]["measurements"][-1]
+        self.assertEqual(verify({**relative, "denominator_ms": "3.9793"}, evidence, trace)[1][0]["code"],
+                         "denominator_conflict")
+        data["baseline"]["processes"][0].pop("wall_p95_ms")
+        self.assertEqual(verify(wall, evidence, trace)[1][0]["code"], "timing_percentile_unavailable")
+        data["condition"]["source_commit"] = "0" * 40
+        self.assertEqual(verify(wall, evidence, trace)[1][0]["code"], "timing_basis_unavailable")
+
     def test_p95_is_bound_to_all_registered_processes_and_its_own_denominator(self):
         live = json.loads((ROOT / "p33-evidence/qwen.json").read_bytes())
         trace = live["trace"]
