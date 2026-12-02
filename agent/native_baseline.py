@@ -77,6 +77,7 @@ def native_case(scope, dtype, batch, sequence):
 
 
 def index(root, database):
+    root = root.resolve()
     counts = {"native_timing_cases":0, "native_timing_samples":0, "native_profiles":0, "native_failed_profiles":0}
     with closing(sqlite3.connect(database)) as connection, connection:
         for publication in PUBLICATIONS:
