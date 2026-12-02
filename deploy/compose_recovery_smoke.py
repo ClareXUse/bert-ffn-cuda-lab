@@ -139,8 +139,13 @@ def events(task, owner):
     return [{key: row[key] for key in ("kind", "detail")} for row in rows]
 
 
+def selection_response():
+    return {"message": {"role": "assistant", "content": '{"status":"answered","selected":["C1"]}'},
+            "prompt_eval_count": 1, "eval_count": 1, "done_reason": "stop"}
+
+
 @contextmanager
-def protocol_fixture():
+def protocol_fixture(chat=None):
     calls = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -163,22 +168,23 @@ def protocol_fixture():
                 return self.reply({"capabilities": ["tools"]})
             if (self.path == "/api/chat" and payload["tools"] == []
                 and "Verified candidate claims." in payload["messages"][-1]["content"]):
-                return self.reply({"message": {"role": "assistant",
-                                               "content": '{"status":"answered","selected":["C1"]}'},
-                                   "prompt_eval_count": 1, "eval_count": 1, "done_reason": "stop"})
+                return self.reply(*(chat(payload) if chat else (selection_response(), 200)))
             self.reply(None)
 
-        def reply(self, value):
+        def reply(self, value, status=200):
             calls.append(self.path)
             if value is None:
                 self.send_error(400)
                 return
             raw = json.dumps(value).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(raw)))
-            self.end_headers()
-            self.wfile.write(raw)
+            try:
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            except ConnectionError:
+                pass
 
     with ThreadingHTTPServer(("127.0.0.1", 11434), Handler) as server:
         worker = threading.Thread(target=server.serve_forever, daemon=True)

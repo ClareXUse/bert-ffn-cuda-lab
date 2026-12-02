@@ -1,5 +1,6 @@
-from contextlib import closing
+from contextlib import closing, redirect_stderr
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 import sqlite3
@@ -15,7 +16,7 @@ from agent.corpus import digest, update
 from agent.model_outage_probe import RUN
 from agent.ollama_local import ModelFailure
 from agent.runtime import ToolTransport
-from agent.service import MAX_BODY, create_app
+from agent.service import MAX_BODY, create_app, main
 from agent.task_store import TaskError, TaskSpec, TaskStore, execute
 from agent.telemetry import telemetry_file
 
@@ -47,6 +48,26 @@ class ServiceTests(unittest.TestCase):
     @staticmethod
     def events(response):
         return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+
+    def test_service_evidence_worker_configuration(self):
+        data = self.path / "fixture.sqlite"
+        data.touch()
+        argv = ["service", "--store", str(self.store.path), "--root", str(self.path),
+                "--db", str(data), "--corpus", str(data)]
+        for setting, flags, expected in (
+            ("0", [], False), ("1", [], True), ("0", ["--separate-evidence-worker"], True),
+            ("1", ["--no-separate-evidence-worker"], False),
+        ):
+            with self.subTest(setting=setting, flags=flags), patch("sys.argv", argv + flags), \
+                 patch.dict("os.environ", {"PROFILER_SEPARATE_EVIDENCE_WORKER": setting}), \
+                 patch("agent.service.create_app") as create, patch("agent.service.uvicorn.run"):
+                main()
+                self.assertEqual(create.call_args.kwargs["run_evidence_task"] is not None, expected)
+        with patch("sys.argv", argv), patch.dict("os.environ", {"PROFILER_SEPARATE_EVIDENCE_WORKER": "true"}), \
+             redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit) as stopped:
+            main()
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertIn("PROFILER_SEPARATE_EVIDENCE_WORKER must be 0 or 1", err.getvalue())
 
     def test_shared_rate_limit_across_http_and_mcp(self):
         with self.client(rate=2) as client:

@@ -43,6 +43,8 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
     network_mode: host
+    environment:
+      PROFILER_SEPARATE_EVIDENCE_WORKER: "${PROFILER_SEPARATE_EVIDENCE_WORKER:-0}"
     depends_on:
       database:
         condition: service_healthy
