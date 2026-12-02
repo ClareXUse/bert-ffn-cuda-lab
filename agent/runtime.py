@@ -17,7 +17,9 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing_extensions import TypedDict
 
+from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, render
 from .ollama_local import ModelFailure, Ollama
+from .review_cases import CaseLibrary
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 
 PROMPT = """You answer questions about BERT timing and PyTorch using only the tools' evidence.
@@ -108,10 +110,7 @@ def json_text(data):
 
 
 def parse_answer(text, evidence):
-    text = text.strip()
-    if text.startswith("```") and text.endswith("```"):
-        text = text.partition("\n")[2].rsplit("```", 1)[0].strip()
-    result = Answer.model_validate_json(text)
+    result = Answer.model_validate_json(unfence(text))
     if result.status == "answered" and not result.citations:
         raise ValueError("An answered response requires evidence IDs")
     if any(key not in evidence for key in result.citations):
@@ -119,6 +118,13 @@ def parse_answer(text, evidence):
     if re.search(r"https?://", result.answer, re.IGNORECASE):
         raise ValueError("The model must use assigned evidence IDs instead of URLs")
     return result.model_dump()
+
+
+def unfence(text):
+    text = text.strip()
+    if text.startswith("```") and text.endswith("```"):
+        return text.partition("\n")[2].rsplit("```", 1)[0].strip()
+    return text
 
 
 def apply_cohort(name, arguments, cohort):
@@ -135,17 +141,20 @@ def apply_cohort(name, arguments, cohort):
     return failure("cohort_mismatch", f"Use evidence from the requested run cohort: {cohort}.")
 
 
-def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None):
+def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
+        verify_claims=False, docs_version=None, case_hints=()):
+    started = time.perf_counter()
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
     budget = budget or Budget()
     definition = schemas()
     if cohort and not re.fullmatch(r"[a-z0-9-]{1,80}", cohort):
         raise ValueError("Invalid run cohort")
+    if docs_version and not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", docs_version):
+        raise ValueError("Invalid document version")
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
-    started = time.perf_counter()
     started_utc = datetime.now(timezone.utc).isoformat()
 
     def remaining():
@@ -153,7 +162,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
 
     def stop(reason, trace, answer=None):
         message = "本次没有取得足够的可核对证据。"
-        if reason in {"tool_budget_exhausted", "time_budget_exhausted", "context_budget_exhausted"}:
+        if verify_claims and answer is None:
+            answer = render("insufficient_evidence", [])
+        if reason in {"tool_budget_exhausted", "time_budget_exhausted", "context_budget_exhausted"} and answer is None:
             message = "已达到本次查询预算。现有证据不足以完成回答。"
         return {"stop_reason": reason, "trace": trace, "answer": answer or
                 {"status": "insufficient_evidence", "answer": message, "citations": []}}
@@ -187,17 +198,43 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if pending:
             return {"messages": messages, "pending": pending, "trace": trace}
         try:
-            answer = parse_answer(message.get("content", ""), state["evidence"])
-        except (ValueError, ValidationError):
+            if verify_claims:
+                proposal = ProposedAnswer.model_validate_json(unfence(message.get("content", "")))
+                verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+                try:
+                    claims, issues = verifier.review(proposal)
+                except ClaimError as exc:
+                    claims, issues = [], [{"code": exc.code, "message": str(exc)}]
+                if issues:
+                    trace.append({"event": "answer_check", "code": "claim_verification_failed", "issues": issues})
+                    if state["coverage_repairs"] >= 2:
+                        return stop("claim_verification_failed", trace)
+                    hint = "Correct the rejected claims using existing evidence where possible: " + json_text(issues)
+                    return {"messages": [*state["messages"], {"role": "user", "content": hint}],
+                            "coverage_repairs": state["coverage_repairs"] + 1, "pending": [], "trace": trace}
+                answer = render(proposal.status, claims)
+            else:
+                answer = parse_answer(message.get("content", ""), state["evidence"])
+        except ValueError as exc:
             if state["format_repairs"]:
                 return stop("invalid_final_response", trace)
-            hint = ("Return only valid JSON. Keep the answer under 180 Chinese characters or 100 English words. "
+            hint = ("Return only the required JSON, without commentary. Use the compact claim shapes."
+                    if verify_claims else
+                    "Return only valid JSON. Keep the answer under 180 Chinese characters or 100 English words. "
                     "Use current evidence IDs or report insufficient evidence.")
-            return {"messages": [*messages, {"role": "user", "content": hint}],
+            if verify_claims and isinstance(exc, ValidationError):
+                fields = [".".join(map(str, e["loc"])) for e in exc.errors()[:5]]
+                if any(fields):
+                    hint += " Check fields: " + ", ".join(fields)
+            history = state["messages"] if verify_claims else messages
+            return {"messages": [*history, {"role": "user", "content": hint}],
                     "format_repairs": 1, "pending": [], "trace": trace}
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
         if reason == "answered":
-            cited_kinds = {state["evidence"][key]["kind"] for key in answer["citations"]}
+            coverage_ids = answer["citations"] if not verify_claims else [
+                key for row in answer["claims"] if row["check_status"] == "deterministic_checks_passed"
+                for key in row["citations"]]
+            cited_kinds = {state["evidence"][key]["kind"] for key in coverage_ids}
             needed = required_sources - cited_kinds
             if needed:
                 trace.append({"event": "answer_check", "code": "source_coverage_missing", "kinds": sorted(needed)})
@@ -231,6 +268,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             request = validate_call(name, arguments)
             canonical = request.model_dump(exclude_none=True) if not isinstance(request, ToolResult) else arguments
             effective = apply_cohort(name, canonical, cohort) if not isinstance(request, ToolResult) else request
+            if name == "search_docs" and docs_version and not isinstance(effective, ToolResult):
+                if effective.get("version", docs_version) != docs_version:
+                    effective = failure("document_version_conflict", f"Search official docs version {docs_version}.")
+                else:
+                    effective = {**effective, "version": docs_version}
             if not isinstance(effective, ToolResult):
                 canonical = effective
             key = (name, json.dumps(canonical, sort_keys=True, ensure_ascii=False))
@@ -261,6 +303,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
             if canonical != arguments and not isinstance(effective, ToolResult):
                 trace[-1]["effective_arguments"] = canonical
+            if verify_claims and result.status == "ok":
+                view["receipt"] = trace[-1]["receipt"] = f"T{count}"
+                view["data"] = compact_receipt(name, view["data"], refs)
             message = {"role": "tool", "tool_name": name, "content": json_text(view)}
             if isinstance(pending, dict) and isinstance(pending.get("id"), str):
                 message["tool_call_id"] = pending["id"]
@@ -279,8 +324,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     graph.add_conditional_edges("model", lambda s: END if "stop_reason" in s else ("tools" if s["pending"] else "model"))
     graph.add_conditional_edges("tools", lambda s: END if "stop_reason" in s else "model")
     system_prompt = PROMPT
+    if verify_claims:
+        system_prompt = PROMPT.split("When finished,", 1)[0] + SCHEMA
+    if case_hints:
+        system_prompt += "\nReviewed case search hints only; claims must cite tools:\n" + json_text(case_hints)
     if cohort:
         system_prompt += f"\nExperiment and code lookups for this task are scoped to cohort {cohort}."
+    if docs_version:
+        system_prompt += f"\nDocumentation for this task must be version {docs_version}."
     initial = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": question}],
                "evidence": {}, "seen_calls": set(), "trace": [], "tool_calls": 0, "no_novel_searches": 0,
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
@@ -295,6 +346,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.perf_counter() - started,
             "langgraph": version("langgraph"), "budget": vars(budget), "tokens": tokens,
             "required_sources": sorted(required_sources), "cohort": cohort,
+            "claim_verification": verify_claims, "document_version": docs_version,
+            "case_hints": [{"case_id": item["case_id"], "revision": item["revision"]} for item in case_hints],
             "tool_calls": result["tool_calls"], "stop_reason": result["stop_reason"],
             "answer": reply, "trace": result["trace"]}
 
@@ -312,8 +365,15 @@ def main():
     parser.add_argument("--require-source", action="append", default=[],
                         choices=["official_docs", "experiment", "code", "review_case", "experiment_report"])
     parser.add_argument("--cohort", help="Restrict experiment and code tools to one registered cohort")
+    parser.add_argument("--verify-claims", action="store_true", help="Render only claims verified against tool receipts")
+    parser.add_argument("--docs-version", help="Restrict documentation lookups to one requested version")
+    parser.add_argument("--reviewed-cases", type=Path, help="Read approved case hints from an operator-managed store")
+    parser.add_argument("--protocol", help="Select case hints only for this exact protocol and cohort")
     args = parser.parse_args()
-    model = Ollama()
+    if args.reviewed_cases and (not args.cohort or not args.protocol):
+        parser.error("--reviewed-cases requires --cohort and --protocol")
+    hints = CaseLibrary.read(args.reviewed_cases).hints(args.cohort, args.protocol) if args.reviewed_cases else []
+    model = Ollama(output_tokens=850 if args.verify_claims else 640)
     details = resident = release = None
     startup = time.perf_counter()
     try:
@@ -324,7 +384,8 @@ def main():
         result = run(args.question, model, ToolTransport(args.root, args.db, args.corpus),
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
-                     cohort=args.cohort)
+                     cohort=args.cohort, verify_claims=args.verify_claims, docs_version=args.docs_version,
+                     case_hints=hints)
     except ModelFailure as exc:
         elapsed = time.perf_counter() - startup
         result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,

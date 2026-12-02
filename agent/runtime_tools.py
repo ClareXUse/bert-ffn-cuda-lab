@@ -105,7 +105,7 @@ def artifact(ref):
 
 
 def comparison(result):
-    data = {k: result[k] for k in ("unit", "relative_change_percent", "denominator_ms", "protocol_limit")}
+    data = {k: result[k] for k in ("unit", "condition", "relative_change_percent", "denominator_ms", "protocol_limit")}
     refs = []
     for name in ("baseline", "treatment"):
         group = result[name]

@@ -1,0 +1,345 @@
+"""Claim contracts for P07. Recompute what can be checked and mark its limits."""
+
+from decimal import Decimal, ROUND_HALF_UP
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+LEGACY = "3090-round02-20261201-01"
+CONTROLLED = "3090-p00-20261202-02"
+GRAPH_DOC = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
+SCHEMA = """Return only compact JSON {"status":"answered","claims":[...]}, or
+{"status":"insufficient_evidence","claims":[]}. Never put prose or URLs in the JSON.
+Use these claim shapes, each with citations of relevant E IDs only:
+{"kind":"measurement","receipt":"T3","cohort":"exact cohort","case":"case from condition","warmup":100,"field":"baseline_p50|treatment_p50|relative_change_percent","unit":"ms or %","display":"2.57","denominator_ms":null,"reading":"observed_only","citations":["E1"]}
+For relative_change_percent use unit "%" and set denominator_ms to the eager baseline median as
+a decimal string. For each measurement use decimal strings rounded to 2-6 places.
+Choose one option when the examples use "or" or "|". Those are not literal option values.
+{"kind":"documentation","fact":"cuda_graph_launch","version":"2.7","citations":["E1"]}
+For the mechanism only cite the official Why CUDA Graphs anchor.
+{"kind":"protocol","fact":"legacy_sequence or controlled_sequence","cohort":"exact cohort","citations":["E1","E2"]}
+For legacy_sequence cite the code containing extra replay warmup, the code containing interleaved
+CSV/output checks, and a legacy timing CSV or metadata. For controlled_sequence cite both modes'
+metadata and timing_protocol.py measure. Do not include unrelated citations.
+{"kind":"hypothesis","topic":"host_submission or background_gpu_activity","citations":["E1"]}
+{"kind":"next_experiment","topic":"matched_warmup or capture_timing_followup","citations":["E1"]}
+Provide whichever claims the question needs, at most six. Numeric claims must reuse compare_runs
+receipt values. A receipt identifies verified tool output, not a citation; keep both. The controller
+renders factual prose after checks. If a check fails, fix it using existing evidence or get a missing source."""
+
+
+class ClaimError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+class ScopedClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    citations: list[str] = Field(min_length=1, max_length=12)
+
+
+Rounded = Annotated[str, Field(pattern=r"^-?(?:0|[1-9][0-9]{0,9})\.[0-9]{2,6}$")]
+
+
+class Measurement(ScopedClaim):
+    kind: Literal["measurement"]
+    receipt: str = Field(pattern=r"^T[1-8]$")
+    cohort: str = Field(min_length=1, max_length=80)
+    case: str = Field(min_length=1, max_length=80)
+    warmup: int = Field(ge=1)
+    field: Literal["baseline_p50", "treatment_p50", "relative_change_percent"]
+    unit: str = Field(max_length=8)
+    display: Rounded
+    denominator_ms: Rounded | None = None
+    reading: Literal["observed_only", "causal_gain"] = "observed_only"
+
+
+class Official(ScopedClaim):
+    kind: Literal["documentation"]
+    fact: Literal["cuda_graph_launch"]
+    version: str = Field(min_length=1, max_length=25)
+
+
+class Protocol(ScopedClaim):
+    kind: Literal["protocol"]
+    fact: Literal["legacy_sequence", "controlled_sequence"]
+    cohort: str = Field(min_length=1, max_length=80)
+
+
+class Hypothesis(ScopedClaim):
+    kind: Literal["hypothesis"]
+    topic: Literal["host_submission", "background_gpu_activity"]
+
+
+class NextExperiment(ScopedClaim):
+    kind: Literal["next_experiment"]
+    topic: Literal["matched_warmup", "capture_timing_followup"]
+
+
+Claim = Annotated[Measurement | Official | Protocol | Hypothesis | NextExperiment, Field(discriminator="kind")]
+
+
+class ProposedAnswer(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    status: Literal["answered", "insufficient_evidence"]
+    claims: list[Claim] = Field(max_length=6)
+
+
+def require(condition, code, message):
+    if not condition:
+        raise ClaimError(code, message)
+
+
+def rounded(value, display):
+    number = Decimal(display)
+    return Decimal(str(value)).quantize(Decimal(1).scaleb(number.as_tuple().exponent),
+                                        rounding=ROUND_HALF_UP) == number
+
+
+def snapshot_digests():
+    documents = json.loads(Path(__file__).with_name("corpus-observed.json").read_bytes())["documents"]
+    return {d["url"]: (d["version"], d["source_digest"]) for d in documents if d["active"]}
+
+
+def legacy_signals(excerpt):
+    return (["extra_replay_warmup"] if "for _ in range(a.warmup):graph.replay()" in excerpt else []) + (
+        ["interleaved_csv_and_check"] if "writer.writerow" in excerpt and "assert_close" in excerpt else [])
+
+
+def compact_receipt(name, data, refs):
+    """Keep evidence IDs adjacent to the facts they support in the model context."""
+    if name == "compare_runs":
+        base = len(data["baseline"]["processes"])
+        groups = {}
+        for key, items in (("baseline", refs[:base]), ("treatment", refs[base:])):
+            groups[key] = {k: data[key][k] for k in ("mode", "process_p50_median")}
+            groups[key]["citation_ids"] = [item["id"] for item in items]
+        return {k: data[k] for k in ("unit", "condition", "denominator_ms", "relative_change_percent",
+                                    "protocol_limit")} | groups
+    if name in {"search_docs", "search_code"}:
+        compact = []
+        for ref, row in zip(refs, data):
+            fields = {k: v for k, v in row.items() if k != "excerpt"}
+            excerpt = row["excerpt"]
+            fields["citation_id"] = ref["id"]
+            fields["section_or_symbol"] = ref["title"]
+            fields["excerpt"] = excerpt[:450]
+            if name == "search_code":
+                markers = legacy_signals(excerpt)
+                if all(word in excerpt for word in ("formal_warmup", "sampling",
+                                                     "post_measurement_check", "write_csv")):
+                    markers.append("controlled_timing_stages")
+                fields["protocol_markers"] = markers
+            compact.append(fields)
+        return compact
+    return data
+
+
+class VerifyClaims:
+    def __init__(self, evidence, trace, *, cohort=None, docs_version=None):
+        self.evidence = evidence
+        self.cohort = cohort
+        self.docs_version = docs_version
+        self.receipts = {}
+        self.proofs = {}
+        self.snapshots = snapshot_digests()
+        for event in trace:
+            if event.get("event") != "tool" or event["result"]["status"] != "ok":
+                continue
+            if event.get("receipt"):
+                self.receipts[event["receipt"]] = event
+            for index, label in enumerate(event.get("reference_ids", [])):
+                self.proofs.setdefault(label, []).append((event, index))
+
+    def sources(self, citations):
+        require(len(citations) == len(set(citations)), "duplicate_citation", "Citations must be distinct")
+        refs = {}
+        for label in citations:
+            source = self.evidence.get(label)
+            result_sources = [e["result"]["sources"][i] for e, i in self.proofs.get(label, [])]
+            require(source is not None and source in result_sources, "citation_unregistered",
+                    f"{label} was not issued with successful evidence")
+            require(bool(re.fullmatch(r"[a-f0-9]{64}", source.get("sha256") or "")),
+                    "source_hash_missing", f"{label} has no valid source hash")
+            if source["kind"] in {"official_docs", "experiment_report", "review_case"}:
+                page = source["url"].split("#", 1)[0]
+                snapshot = self.snapshots.get(page)
+                require(snapshot and snapshot[1] == source["sha256"], "source_hash_mismatch",
+                        f"{label} does not match the pinned document snapshot")
+                if source["kind"] == "official_docs" and self.docs_version:
+                    require(self.docs_version == snapshot[0], "document_version_conflict",
+                            f"{label} is outside requested version {self.docs_version}")
+            if source["kind"] == "experiment" and self.cohort:
+                require(source["source_id"].startswith(self.cohort + "/"), "cohort_conflict",
+                        f"{label} belongs to a different run cohort")
+            if source["kind"] == "code" and self.cohort:
+                require(all(self.args(e).get("run_id", "").startswith(self.cohort + "/")
+                            for e, _ in self.proofs[label] if e["name"] == "search_code"),
+                        "cohort_conflict", f"{label} came from code in a different cohort")
+            refs[label] = source
+        return refs
+
+    @staticmethod
+    def args(event):
+        return event.get("effective_arguments", event["arguments"])
+
+    def measurement(self, claim, refs):
+        require(claim.reading == "observed_only", "causal_inference_unsupported",
+                "An observed Graph/eager comparison cannot establish causal gains")
+        receipt = self.receipts.get(claim.receipt)
+        require(receipt and receipt["name"] == "compare_runs", "measurement_receipt_missing",
+                "Use a successful compare_runs receipt")
+        data = receipt["result"]["data"]
+        condition = data["condition"]
+        require(claim.cohort == condition["cohort"] and claim.case == condition["case"]
+                and claim.warmup == condition["warmup"]
+                and (not self.cohort or claim.cohort == self.cohort),
+                "comparison_scope_conflict", "Cohort, case or warmup differs from the receipt")
+        groups = [data["baseline"], data["treatment"]]
+        labels = receipt["reference_ids"]
+        left = labels[:len(groups[0]["processes"])]
+        right = labels[len(left):]
+        allowed = {"baseline_p50": left, "treatment_p50": right,
+                   "relative_change_percent": labels}[claim.field]
+        require(set(refs).issubset(allowed), "irrelevant_citation",
+                f"For {claim.field}, cite only these CSV IDs: {', '.join(allowed)}")
+        if claim.field == "relative_change_percent":
+            require(set(refs).intersection(left) and set(refs).intersection(right), "missing_comparison_citation",
+                    f"Relative change needs at least one baseline ID ({', '.join(left)}) "
+                    f"and one treatment ID ({', '.join(right)})")
+            require(claim.unit == "%", "measurement_unit_conflict", "Relative change uses %")
+            require(claim.denominator_ms and rounded(data["denominator_ms"], claim.denominator_ms),
+                    "denominator_conflict", "The denominator must be the receipt's baseline median in ms")
+            value = data["relative_change_percent"]
+            description = f"相对变化 {claim.display}%，分母为 {groups[0]['mode']} 中位数 {claim.denominator_ms} ms"
+        else:
+            require(claim.unit == "ms", "measurement_unit_conflict", "GPU P50 uses ms")
+            require(claim.denominator_ms is None, "unexpected_denominator", "P50 needs no denominator")
+            group = groups[claim.field == "treatment_p50"]
+            value = group["process_p50_median"]
+            description = f"{group['mode']} 的进程 GPU Event P50 中位数为 {claim.display} ms"
+        require(rounded(value, claim.display), "measurement_value_conflict", "The displayed number differs from the receipt")
+        return {"text": description + "。", "citations": list(allowed),
+                "comparison_condition": condition, "protocol_limit": data["protocol_limit"],
+                "raw_value": value, "raw_denominator_ms": data["denominator_ms"] if claim.denominator_ms else None}
+
+    def documentation(self, claim, refs):
+        require(claim.version == "2.7" and (not self.docs_version or self.docs_version == claim.version),
+                "document_version_conflict", "The registered CUDA Graph mechanism card is PyTorch 2.7")
+        for label, ref in refs.items():
+            require(ref["kind"] == "official_docs" and ref["url"] == GRAPH_DOC + "#why-cuda-graphs",
+                    "irrelevant_citation", f"{label} is not the Why CUDA Graphs section")
+        proofs = {row["id"]: row for row in json.loads(
+            Path(__file__).with_name("official-claim-proofs.json").read_bytes())}
+        for label, source in refs.items():
+            expected = proofs.get(source["source_id"])
+            excerpts = [e["result"]["data"][i]["excerpt"] for e, i in self.proofs[label]
+                        if e["name"] == "search_docs"]
+            require(expected and source["sha256"] == expected["source_digest"]
+                    and any(hashlib.sha256(text.encode()).hexdigest() == expected["excerpt_sha256"]
+                            for text in excerpts),
+                    "mechanism_evidence_missing", f"{label} is outside the pinned mechanism paragraph")
+        return {"text": "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。",
+                "citations": list(refs)}
+
+    def protocol(self, claim, refs):
+        expected = LEGACY if claim.fact == "legacy_sequence" else CONTROLLED
+        require(claim.cohort == expected and (not self.cohort or claim.cohort == self.cohort),
+                "comparison_scope_conflict", "This protocol claim does not describe the selected cohort")
+        code, configs = [], []
+        timing_evidence = False
+        for label, ref in refs.items():
+            related = []
+            for e, i in self.proofs[label]:
+                args = self.args(e)
+                if e["name"] == "search_code" and args["run_id"].startswith(expected + "/"):
+                    row = e["result"]["data"][i]
+                    excerpt = row["excerpt"]
+                    filename = "round2_probe.py:run" if expected == LEGACY else "timing_protocol.py:measure"
+                    if ref["title"].endswith(filename):
+                        if expected == LEGACY and not legacy_signals(excerpt):
+                            continue
+                        related.append(row)
+                        code.append(row)
+                elif ref["kind"] == "experiment" and ref["source_id"].startswith(expected + "/"):
+                    if e["name"] == "get_run_config":
+                        configs.append(e["result"]["data"])
+                        timing_evidence = True
+                        related.append(e)
+                    elif e["name"] == "compare_runs" and expected == LEGACY:
+                        timing_evidence = True
+                        related.append(e)
+            require(related, "irrelevant_citation", f"{label} does not support this cohort's protocol claim")
+        if expected == LEGACY:
+            markers = {item for row in code for item in legacy_signals(row["excerpt"])}
+            require(timing_evidence and markers == {"extra_replay_warmup", "interleaved_csv_and_check"},
+                    "protocol_evidence_missing", "Legacy claim needs timing evidence and both relevant old code excerpts")
+            text = "旧协议的 Graph 路径在公共预热后额外 replay 预热；采样间执行了输出检查和 CSV 写入。该差异只作探索性观察。"
+        else:
+            pairs = {row["args"]["mode"]: row for row in configs if row["protocol"] == "p00-controlled-v1"}
+            require(len(configs) == 2 and set(pairs) == {"eager", "graph"},
+                    "protocol_evidence_missing", "Cite one controlled metadata record for each mode")
+            a, b = pairs["eager"], pairs["graph"]
+            comparable = ("scope", "batch", "sequence", "dtype", "warmup", "samples")
+            require(all(a["args"][k] == b["args"][k] for k in comparable) and
+                    all(row["commit"] == a["source_commit"] == b["source_commit"] for row in code),
+                    "comparison_scope_conflict", "Controlled source and measurements differ in configuration or version")
+            require(code and any(all(stage in row["excerpt"] for stage in
+                        ("formal_warmup", "sampling", "post_measurement_check", "write_csv")) for row in code),
+                    "protocol_evidence_missing", "Retrieve the controlled measure implementation")
+            phases = ("mode_setup", "formal_warmup", "sampling", "post_measurement_check", "write_csv")
+            for row, captures in ((a, 0), (b, 1)):
+                stages = row["stages"]
+                require([s["name"] for s in stages[-5:]] == list(phases)
+                        and all(s["status"] == "completed" for s in stages[-5:])
+                        and stages[-5]["graph_captures"] == captures
+                        and stages[-4]["invocations"] == row["args"]["warmup"]
+                        and {"pre_measurement_check", "post_measurement_check"} <= set(row.get("output_checks", {})),
+                        "protocol_evidence_missing", "Controlled stage order, warmups or checks cannot be confirmed")
+            text = (f"这两条 P00 路径各正式预热 {a['args']['warmup']} 次。Graph 模式准备额外执行一次捕获，"
+                    "后验输出检查和 CSV 写入均在整段采样之后。")
+        return {"text": text, "citations": list(refs)}
+
+    def review(self, proposal):
+        require((proposal.status == "answered") == bool(proposal.claims), "invalid_claim_set",
+                "Answered requires claims; insufficient evidence permits none")
+        claims = []
+        issues = []
+        for index, claim in enumerate(proposal.claims, 1):
+            try:
+                refs = self.sources(claim.citations)
+                if isinstance(claim, Measurement):
+                    output = self.measurement(claim, refs)
+                elif isinstance(claim, Official):
+                    output = self.documentation(claim, refs)
+                elif isinstance(claim, Protocol):
+                    output = self.protocol(claim, refs)
+                else:
+                    text = {
+                        "host_submission": "主机提交路径可能参与形成观测差异，仍需要受控对照。",
+                        "background_gpu_activity": "背景 GPU 活动可能影响尾延迟，目前缺少归因证据。",
+                        "matched_warmup": "在相同输入与预热条件下重复独立进程对照，保留准备阶段和尾延迟记录。",
+                        "capture_timing_followup": "将启动事件、GPU kernel 区间与更细粒度的设备状态对应，再验证假设。",
+                    }[claim.topic]
+                    output = {"text": text, "citations": list(refs)}
+                state = "deterministic_checks_passed" if claim.kind in {"measurement", "documentation", "protocol"} else "proposal_only"
+                claims.append({"claim": claim.model_dump(), "check_status": state, **output,
+                               "semantic_review": "pending_human_review"})
+            except ClaimError as error:
+                issues.append({"claim": index, "code": error.code, "message": str(error)})
+        return claims, issues
+
+
+def render(status, claims):
+    labels = {"measurement": "测量事实", "documentation": "文档事实", "protocol": "协议事实",
+              "hypothesis": "假设", "next_experiment": "建议实验"}
+    text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)
+    if not text:
+        text = "本次证据不足，无法给出可核对的结论。"
+    return {"status": status, "answer": text, "claims": claims,
+            "citations": list(dict.fromkeys(label for row in claims for label in row["citations"]))}

@@ -250,10 +250,16 @@ class EvidenceCatalog:
             expected, actual = (group["fingerprint"] for group in groups)
             differing = sorted(key for key in expected if expected[key] != actual[key])
             raise EvidenceError("config_conflict", "Different comparison fields: " + ", ".join(differing))
+        fingerprint = groups[0]["fingerprint"]
+        condition = {key: fingerprint[key] for key in
+                     ("scope", "batch", "sequence", "dtype", "warmup", "protocol", "source_commit", "model")}
+        condition["cohort"] = inputs[0].cohort if inputs[0].cohort == inputs[1].cohort else None
+        condition["case"] = inputs[0].case if inputs[0].case == inputs[1].case else None
         for group in groups:
             del group["fingerprint"]
         baseline, treatment = (group["process_p50_median"] for group in groups)
-        return {"unit": request.unit, "relative_change_percent": 100 * (treatment - baseline) / baseline,
+        return {"unit": request.unit, "condition": condition,
+                "relative_change_percent": 100 * (treatment - baseline) / baseline,
                 "denominator_ms": baseline, "baseline": groups[0], "treatment": groups[1],
                 "protocol_limit": LEGACY_LIMIT if inputs[0].protocol == "round02-legacy" else
                 "Mode setup and execution paths differ. Interpret this as an observed timing contrast."}
