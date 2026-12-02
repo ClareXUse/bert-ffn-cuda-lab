@@ -1,9 +1,9 @@
-"""Check explicit requests for measurements absent from a registered trace view."""
+"""Recognize explicit measurement requests against a registered trace view."""
 
 from dataclasses import dataclass
 import re
 
-from .claim_verification import ClaimError, TRACE_ARTIFACTS, render, trace_measurements
+from .claim_verification import ClaimError, TRACE_ARTIFACTS, TRACE_METRICS, render, trace_measurements
 from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
 
 
@@ -26,12 +26,24 @@ MEASUREMENTS = {
     "host_launch_overhead": (r"\b(?:host[- ]side )?(?:kernel |cuda )?launch overhead\b|主机侧[^，。；！？]{0,10}启动开销",
                              "主机侧 kernel 启动开销"),
 }
-PATTERNS = {key: re.compile(pattern, re.IGNORECASE | re.ASCII) for key, (pattern, _) in MEASUREMENTS.items()}
+REGISTERED_METRICS = {
+    "kernel_events": r"\b(?:cuda )?kernel (?:event count|count|events?)\b|Kernel\s*事件数",
+    "kernel_duration_sum_us": (
+        r"\bsum of (?:cuda )?kernel durations?\b|\b(?:cumulative|total|summed) (?:cuda )?kernel duration\b"
+        r"|\b(?:cuda )?kernel duration sum\b|持续时间(?:之和|总和)"),
+    "kernel_union_us": r"\b(?:cuda )?kernel (?:interval )?union\b|(?:Kernel\s*)?区间并集",
+    "gaps_within_kernel_span_us": (
+        r"\b(?:kernel )?(?:gap time|gap duration)\b|首尾\s*Kernel\s*时间窗内的空档|空档(?:时间|时长)"
+        r"|没有\s*Kernel\s*活动"),
+}
+_PATTERNS = {**REGISTERED_METRICS, **{key: item[0] for key, item in MEASUREMENTS.items()}}
+PATTERNS = {key: re.compile(pattern, re.IGNORECASE | re.ASCII) for key, pattern in _PATTERNS.items()}
 REQUEST = re.compile(
     r"\b(?:report|give|provide|quantify|calculate|measure|estimate|list|identify|name|tell me|"
     r"what (?:is|was|were)|what['’]s|how (?:much|many))\b|(?:给出|报告|量化|测出|估算|列出|识别|找出|读取|告诉我)",
     re.IGNORECASE,
 )
+REGISTERED_REQUEST = re.compile(r"核对|给我|有多少")
 EXCLUSION = re.compile(
     r"\b(?:no|not|don['’]t|never|without|except|exclude|excluding|rather than|instead of)\b|"
     r"(?:不要|不必|无需|不用|不计|排除|而非|而不是)",
@@ -52,7 +64,7 @@ SHORTHAND_SCOPE = re.compile(
     rf"(?:trace|run|跟踪)\s*`?{RUN_ID.pattern}`?(?:\s*的)?",
     re.IGNORECASE | re.ASCII,
 )
-_METRIC = "(?:" + "|".join(pattern for pattern, _ in MEASUREMENTS.values()) + ")"
+_METRIC = "(?:" + "|".join(_PATTERNS.values()) + ")"
 _METRIC_SEPARATOR = r"\s*(?:[,，、/]|\band\b|\bor\b|和|与|及)(?:\s*\b(?:and|or)\b)?\s*"
 SHORTHAND = re.compile(rf"{_METRIC}(?:{_METRIC_SEPARATOR}{_METRIC})*", re.IGNORECASE | re.ASCII)
 TRACE_REFUSAL_CODE = "requested_trace_measurement_unavailable"
@@ -96,7 +108,7 @@ def checked_trace_refusal(result, run_id, missing_metrics, *, original_trace_sha
     return proof == {"trace_index": index, "tool": "summarize_trace", "code": TRACE_REFUSAL_CODE, **scope}
 
 
-def requested_measurements(question):
+def requested_trace_metrics(question):
     """Recognize explicit quantitative requests and leave explanatory caveats alone."""
     fields = set()
     pieces = CLAUSE.split(question)
@@ -113,11 +125,13 @@ def requested_measurements(question):
                 prefix = clause[:match.start()]
                 suffix = clause[match.end():]
                 cues = list(REQUEST.finditer(prefix))
+                if field in TRACE_METRICS:
+                    cues.extend(REGISTERED_REQUEST.finditer(prefix))
                 if DEFINITION_TAIL.search(suffix) or (not cues and not TAIL.search(suffix)):
                     continue
                 phrase = prefix
                 if cues:
-                    cue = cues[-1]
+                    cue = max(cues, key=lambda item: item.end())
                     if METHOD.search(prefix[:cue.start()]) or DEFINITION.search(prefix[cue.end():]):
                         continue
                     before = re.split(r"[,，]", prefix[:cue.start()])[-1].rstrip()
@@ -127,27 +141,29 @@ def requested_measurements(question):
     return tuple(sorted(fields))
 
 
+def requested_measurements(question):
+    return tuple(field for field in requested_trace_metrics(question) if field in MEASUREMENTS)
+
+
 @dataclass(frozen=True)
 class TraceRequest:
     scope: ProfileTrace
-    fields: tuple[str, ...]
+    available: tuple[str, ...]
+    unavailable: tuple[str, ...]
 
     def refusal(self, trace, verifier):
         for index, event in enumerate(trace):
-            checked = self.scope.checked_receipt(event, verifier)
-            if not checked:
+            if not self.scope.checked_receipt(event, verifier):
                 continue
-            view = event["result"]["data"]
-            missing = [field for field in self.fields if view.get(field) is None]
-            if missing:
+            receipt = event["result"]
+            missing = [field for field in self.unavailable if receipt["data"].get(field) is None]
+            if proof := trace_missing_scope(receipt, self.scope.run_id, missing):
                 answer = render("insufficient_evidence", [])
                 names = "、".join(MEASUREMENTS[field][1] for field in missing)
                 answer["answer"] = f"指定运行的登记 Profiler 摘要缺少所请求的字段：{names}。"
                 answer["refusal_evidence"] = {
                     "trace_index": index, "tool": "summarize_trace", "code": TRACE_REFUSAL_CODE,
-                    "run_id": self.scope.run_id, "missing_metrics": missing,
-                    "available_metrics": [row["field"] for row in checked[0]["trace_metrics"]],
-                    "original_trace_sha256": checked[0]["original_trace_sha256"],
+                    **proof,
                 }
                 return answer
         return None
@@ -157,6 +173,7 @@ def trace_request(question, cohort, required_sources, allowed):
     if required_sources and "experiment" not in required_sources:
         return None
     scope = profile_trace(question, cohort, {"experiment"}, allowed)
-    if scope and (fields := requested_measurements(question)):
-        return TraceRequest(scope, fields)
+    if scope and (fields := requested_trace_metrics(question)):
+        return TraceRequest(scope, tuple(field for field in fields if field in TRACE_METRICS),
+                            tuple(field for field in fields if field in MEASUREMENTS))
     return None

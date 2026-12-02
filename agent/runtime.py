@@ -238,7 +238,8 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
     sources, allowed = set(required_sources), set(TOOLS)
     if cross_comparison(question, cohort, sources, budget.max_tools, allowed):
         return True
-    if not trace_request(question, cohort, sources, allowed):
+    requested_trace = trace_request(question, cohort, sources, allowed)
+    if not requested_trace or not requested_trace.unavailable:
         return False
     return (not sources or sources == {"experiment"}
             or profile_documentation(question, cohort, docs_version, sources, budget.max_tools, allowed) is not None)
@@ -280,6 +281,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     structured_timing = bool(timing_requests and timing_requests != ((GPU_EVENT, ("p50",)),))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
+    require_trace_refusal = bool(requested_trace and requested_trace.unavailable)
+    trace_projection = ((requested_trace.scope.run_id, requested_trace.available)
+                        if requested_trace and requested_trace.available and not require_trace_refusal else None)
     scoped = None
     if verify_claims and workflow is None:
         if bind_trace_docs:
@@ -291,12 +295,16 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                       or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments:
             scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed, named=bool(named_cohort))
-        if scoped is None and grounded_diagnostics and requested_trace and not required_sources:
+        if scoped is None and grounded_diagnostics and require_trace_refusal and not required_sources:
             scoped = requested_trace.scope
     started_utc = durability.started_utc if durability else datetime.now(timezone.utc).isoformat()
 
     def remaining():
         return budget.total_seconds - (time.perf_counter() - started)
+
+    def claims_verifier(state, trace):
+        return VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version,
+                            trace_projection=trace_projection)
 
     def workflow_call(result=None):
         try:
@@ -335,14 +343,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if isinstance(scoped, ProfileDocumentation) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "trace_document_refusal"})
             return stop("insufficient_evidence", trace, answer)
-        if requested_trace:
-            verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+        if require_trace_refusal:
+            verifier = claims_verifier(state, trace)
             if answer := requested_trace.refusal(trace, verifier):
                 trace.append({"event": "answer_check", "code": "requested_trace_measurement_unavailable",
                               "missing_metrics": answer["refusal_evidence"]["missing_metrics"]})
                 return stop("insufficient_evidence", trace, answer)
         if scoped:
-            verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+            verifier = claims_verifier(state, trace)
             options = scoped.options(trace, verifier)
             if not options:
                 trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
@@ -359,12 +367,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     answer["answer"] = "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
                 return stop("insufficient_evidence", trace, answer)
         elif fixed_candidates is not None:
-            verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+            verifier = claims_verifier(state, trace)
             options = fixed_candidates(trace, verifier)
         elif complete_sources and verify_claims and not fixed:
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
             if comparison:
-                verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+                verifier = claims_verifier(state, trace)
                 if timing_requests and set(requested_percentiles) <= set(TIMING_PERCENTILES):
                     options = checked_options(comparison, verifier, timing_requests)
                 else:
@@ -436,7 +444,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                               "kinds": [row["claim"]["kind"] for row in answer["claims"]]})
             elif verify_claims:
                 proposal = ProposedAnswer.model_validate_json(unfence(message.get("content", "")))
-                verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
+                verifier = claims_verifier(state, trace)
                 try:
                     claims, issues = verifier.review(proposal)
                 except ClaimError as exc:
@@ -482,9 +490,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             return {"messages": [*history, {"role": "user", "content": hint}],
                     "format_repairs": 1, "pending": [], "trace": trace}
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
-        if reason == "answered" and requested_trace:
+        if reason == "answered" and require_trace_refusal:
             trace.append({"event": "answer_check", "code": "requested_trace_measurement_unverified"})
             return stop("insufficient_evidence", trace)
+        if reason == "answered" and trace_projection:
+            traces = [row for row in answer["claims"] if row["claim"]["kind"] == "trace_summary"]
+            if len(traces) != 1:
+                trace.append({"event": "answer_check", "code": "requested_trace_projection_missing"})
+                return stop("insufficient_evidence", trace)
         if reason == "answered" and (other_timing_basis or (
             structured_timing and not timing_claims_cover(answer, timing_requests, requested_timing_modes(question))
         )):

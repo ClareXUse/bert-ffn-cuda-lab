@@ -97,6 +97,7 @@ def verify_release(root, output, *, check_model=False, service_url=None):
         raise FreezeError(f"{len(differences)} public timing targets differ from the rebuilt evidence")
     report = {"development_bundle": bundle, "timing_targets_verified": sum(len(label.numbers) for label in labels),
               "trace_targets_verified": len(trace_targets), "trace_refusal_targets_verified": len(trace_refusals),
+              "exact_trace_answer_labels_verified": sum(label.exact_trace_fields for label in labels),
               "tool_receipts": receipts,
               "evaluation_config_sha256": hash_bytes(config_raw), "rubric_sha256": hash_bytes(rubric),
               "portable_source_snapshot": config["source_snapshot"], "evaluator_version": config["evaluator_version"],

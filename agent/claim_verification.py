@@ -194,6 +194,28 @@ def trace_measurements(data):
     return metrics, trace_hash
 
 
+def trace_summary_text(metrics):
+    text = []
+    for row in metrics:
+        value = row["value"]
+        shown = f"{value} 个" if row["unit"] == "count" else f"{value:.3f} us"
+        text.append(f"{TRACE_METRICS[row['field']][0]}为 {shown}。")
+    fields = {row["field"] for row in metrics}
+    if fields == TRACE_METRICS.keys():
+        text.append("时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。"
+                    "这些指标无法单独证明端到端延迟或空档原因。")
+    else:
+        if "kernel_duration_sum_us" in fields:
+            text.append("时长总和可重复累计重叠区间。")
+        if "kernel_union_us" in fields:
+            text.append("区间并集只计一次重叠。")
+        if fields.intersection({"kernel_duration_sum_us", "kernel_union_us"}):
+            text.append("这些记录无法单独确定端到端延迟。")
+        if "gaps_within_kernel_span_us" in fields:
+            text.append("空档仅在首尾 Kernel 的时间窗内，单凭这项记录无法归因。")
+    return "".join(text)
+
+
 def process_percentile_median(group, basis, percentile):
     if basis == GPU_EVENT and percentile == "p50":
         return group["process_p50_median"]
@@ -248,10 +270,11 @@ def compact_receipt(name, data, refs):
 
 
 class VerifyClaims:
-    def __init__(self, evidence, trace, *, cohort=None, docs_version=None):
+    def __init__(self, evidence, trace, *, cohort=None, docs_version=None, trace_projection=None):
         self.evidence = evidence
         self.cohort = cohort
         self.docs_version = docs_version
+        self.trace_projection = trace_projection
         self.receipts = {}
         self.proofs = {}
         self.snapshots = snapshot_digests()
@@ -427,14 +450,11 @@ class VerifyClaims:
                 and set(refs) <= set(receipt["reference_ids"]) and all(ref["kind"] == "experiment" for ref in refs.values()),
                 "trace_citation_mismatch", "Cite the registered gaps, kernels and metadata from this trace receipt")
         metrics, trace_hash = trace_measurements(receipt["result"]["data"])
-        text = []
-        for row in metrics:
-            value = row["value"]
-            shown = f"{value} 个" if row["unit"] == "count" else f"{value:.3f} us"
-            text.append(f"{TRACE_METRICS[row['field']][0]}为 {shown}。")
-        text.append("时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。"
-                    "这些指标无法单独证明端到端延迟或空档原因。")
-        return {"text": "".join(text), "citations": list(refs), "trace_metrics": metrics,
+        if self.trace_projection:
+            run_id, fields = self.trace_projection
+            require(claim.run_id == run_id, "trace_projection_run_mismatch", "Use the exact run requested for these trace metrics")
+            metrics = [row for row in metrics if row["field"] in fields]
+        return {"text": trace_summary_text(metrics), "citations": list(refs), "trace_metrics": metrics,
                 "original_trace_sha256": trace_hash}
 
     def documentation(self, claim, refs):
