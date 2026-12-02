@@ -41,6 +41,8 @@ LOG = logging.getLogger(__name__)
 MAX_BODY = 16 * 1024
 TOOL_SLOTS = 4
 QUEUE_LIMIT = 16
+TASK_LEASE_SECONDS = 12
+TASK_HEARTBEAT_SECONDS = 2
 HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", re.ASCII)
 AUTH = re.compile(r"Bearer ([a-zA-Z0-9_-]{43})", re.IGNORECASE | re.ASCII)
@@ -485,7 +487,7 @@ def main():
         args.separate_evidence_worker = setting == "1"
     if not args.root.is_dir() or not args.db.is_file() or not args.corpus.is_file():
         parser.error("The operator must provide an existing evidence root and both indexes")
-    store = TaskStore(args.store)
+    store = TaskStore(args.store, lease_seconds=TASK_LEASE_SECONDS, heartbeat_seconds=TASK_HEARTBEAT_SECONDS)
     locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
     runner = partial(run_local, store, **locations)
     evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None

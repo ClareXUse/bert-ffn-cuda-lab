@@ -28,14 +28,14 @@ def resume(task, owner):
     assert http(task + "/resume", owner, post=True, expected=202)["scheduled"]
 
 
-def wait_result(task, owner, expected):
-    deadline = time.monotonic() + 12
+def wait_result(task, owner, expected, *, timeout=12):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         row = http(task, owner)
         if row["status"] in {"answered", "insufficient_evidence", "failed", "cancelled"}:
             assert row["status"] == expected, row["status"]
             return row["result"]
-        time.sleep(.15)
+        time.sleep(.25)
     raise RuntimeError(f"Task did not reach {expected}")
 
 

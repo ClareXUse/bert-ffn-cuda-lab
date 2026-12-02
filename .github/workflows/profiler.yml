@@ -63,6 +63,15 @@ jobs:
           path: tmp/compose-ci/evidence-dispatch-receipts.json
           if-no-files-found: error
           retention-days: 14
+      - name: Kill the active service and check checkpoint recovery
+        run: python -m deploy.compose_crash_recovery_smoke --workdir tmp/compose-ci
+      - name: Save active-task crash recovery receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-crash-recovery-receipts
+          path: tmp/compose-ci/crash-recovery-receipts.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Show service startup errors
         if: failure()
         run: |
