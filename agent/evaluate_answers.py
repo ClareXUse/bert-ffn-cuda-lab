@@ -34,7 +34,8 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 21
+EVAL_VERSION = 22
+REFUSAL_TERMINAL_VERSION = 22
 
 
 def dump(path, value):
@@ -156,7 +157,7 @@ def checked_trace_answer(result, targets):
             or render("answered", answer["claims"])["answer"] == answer["answer"]))
 
 
-def score(label, result):
+def score(label, result, *, evaluator_version=0):
     answer = result["answer"]
     metrics = replay(result, require_references=True)
     refs = {entry["source_id"] for entry in answer["references"]}
@@ -192,12 +193,18 @@ def score(label, result):
         positions = [rank for rank, source_id in enumerate(ranking, start=1) if source_id in expected]
         ir = {"recall_at_5": len(positions) / len(expected), "reciprocal_rank": 1 / min(positions) if positions else 0,
               "returned_source_ids": ranking}
-    outcome = label.outcome == answer["status"]
+    status_matches = label.outcome == answer["status"]
+    strict_refusal = evaluator_version >= REFUSAL_TERMINAL_VERSION and label.outcome == "insufficient_evidence"
+    refusal_failure = (metrics["outcome"]["stop_reason"] if strict_refusal and status_matches
+                       and result["stop_reason"] != "insufficient_evidence" else None)
+    outcome = status_matches and refusal_failure is None
     numeric_ok = all(item["value"] and item["unit"] and item["denominator"] for item in numbers)
     result = {"answer_status": answer["status"], "expected_status": label.outcome, "answer_or_refusal": outcome,
             "citation_identity": cited, "fact_ids": facts, "numeric_checks": numbers,
             "deterministic_gate": all((outcome, cited, facts, numeric_ok)), "doc_retrieval": ir,
             "failure_category": metrics["outcome"]["failure_category"], **metrics["metrics"]}
+    if strict_refusal:
+        result.update(refusal_status_match=status_matches, refusal_blocking_terminal=refusal_failure)
     if traces:
         result["trace_checks"] = traces
         result["deterministic_gate"] &= all(item["passed"] for item in traces)
@@ -238,6 +245,11 @@ def summarize(rows):
             "latency_ms": {"p50": median(latencies), "p95_nearest_rank": latencies[math.ceil(len(latencies) * .95) - 1]},
             "totals": {key: sum(row[key] for row in rows) for key in ("tool_calls", "model_calls", "input_tokens", "output_tokens")},
             "independent_review_count": 0}
+    terminals = [row for row in rows if "refusal_status_match" in row]
+    if terminals:
+        result["expected_refusal_status_only"] = fraction([row["refusal_status_match"] for row in terminals])
+        result["refusal_terminal_failures"] = dict(Counter(row["refusal_blocking_terminal"] for row in terminals
+                                                          if row["refusal_blocking_terminal"] is not None))
     trace_checks = [item["passed"] for row in rows for item in row.get("trace_checks", ())]
     native_checks = [item["passed"] for row in rows for item in row.get("native_timing_checks", ())]
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
@@ -345,7 +357,7 @@ def evaluate(args, model, config, retrieval):
                 transport.verify(result)
             else:
                 result = run_case(case, arm, model, transports[arm], library)
-            metric = score(labels[case.id], result)
+            metric = score(labels[case.id], result, evaluator_version=config.get("evaluator_version", 0))
             cell = {"case_id": case.id, "arm": arm, "score": metric, "result": result}
             if cached is not None:
                 if cached != cell or result["question"] != case.question:

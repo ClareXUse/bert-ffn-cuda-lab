@@ -44,6 +44,7 @@ def audit_cells(run_dir, identity, run, summary, cases, labels):
     if set(cells) != {(case.id, arm) for case in cases for arm in arms}:
         raise FreezeError("Result cells differ from the frozen questions and arms")
     scores = {arm: [] for arm in arms}
+    evaluator_version = identity["configuration"].get("evaluator_version", 0)
     for case in cases:
         for arm in arms:
             raw = (run_dir / f"{case.id}.{arm}.json").read_bytes()
@@ -58,7 +59,7 @@ def audit_cells(run_dir, identity, run, summary, cases, labels):
                               identity["configuration"]["budget"], True)
             if scope != expected_scope:
                 raise FreezeError("Saved result differs from the frozen question, scope or budget")
-            verified = score(labels[case.id], result)
+            verified = score(labels[case.id], result, evaluator_version=evaluator_version)
             audit_answer(result)
             if cell["score"] != verified:
                 raise FreezeError("Saved cell score differs from replay")
