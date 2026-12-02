@@ -269,7 +269,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
 
     @asynccontextmanager
     async def lifespan(app):
-        nonlocal stopping
+        nonlocal stopping, dispatch_lock, queue_changed
+        dispatch_lock, queue_changed = asyncio.Lock(), asyncio.Event()
         async with manager.run(), (tool_pool if tool_pool is not None else nullcontext()):
             stopping = False
             dispatcher = asyncio.create_task(dispatch_queue())
@@ -365,7 +366,12 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             queue_changed.clear()
             async with dispatch_lock:
                 if not workers and not stopping:
-                    pending = await anyio.to_thread.run_sync(store.pending_dispatch)
+                    try:
+                        pending = await anyio.to_thread.run_sync(store.pending_dispatch)
+                    except TaskError as exc:
+                        if exc.code != "store_busy":
+                            raise
+                        pending = None
                     if pending is not None:
                         owner, task_id, lease_until = pending
                         if not stopping and (lease_until is None or lease_until <= store.clock()):

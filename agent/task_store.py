@@ -28,6 +28,14 @@ class TaskError(Exception):
         self.code = code
 
 
+def contention(exc):
+    # SQLite exceptions expose result codes starting in Python 3.11.
+    code = getattr(exc, "sqlite_errorcode", None)
+    if code is None:
+        return str(exc) in {"database is locked", "database table is locked", "database schema is locked"}
+    return (code & 0xff) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
+
+
 class TaskSpec(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     question: str = Field(min_length=1, max_length=1500, pattern=r"\S")
@@ -128,10 +136,7 @@ class TaskStore:
                 db.execute("BEGIN IMMEDIATE")
                 yield db
         except sqlite3.OperationalError as exc:
-            code = getattr(exc, "sqlite_errorcode", None)
-            locked = code is not None and (code & 0xff) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
-            # SQLite exceptions only expose result codes starting in Python 3.11.
-            if locked or str(exc) in {"database is locked", "database table is locked", "database schema is locked"}:
+            if contention(exc):
                 raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
             raise
         finally:
@@ -231,10 +236,16 @@ class TaskStore:
             return row["status"], True
 
     def pending_dispatch(self):
-        with closing(self._connect()) as db:
-            row = db.execute(
-                "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task ORDER BY q.seq LIMIT 1"
-            ).fetchone()
+        try:
+            with closing(self._connect()) as db:
+                row = db.execute(
+                    "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
+                    "ORDER BY q.seq LIMIT 1"
+                ).fetchone()
+        except sqlite3.OperationalError as exc:
+            if contention(exc):
+                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
+            raise
         if row is None:
             return None
         return StoredOwner(row["owner"]), row["id"], row["lease_until"]
@@ -357,7 +368,8 @@ def execute(store, bearer, task_id, adapter, transport, snapshot):
     try:
         result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
                      cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
-                     durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True)
+                     durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
+                     recover_docs=True)
         return store.finish(acquired, result, snapshot())
     except Exception:
         store.release_after_error(acquired)

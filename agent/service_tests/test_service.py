@@ -102,6 +102,30 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(sum(event["kind"] == "dispatch_requested" for event in first_events), 1)
             self.assertIsNone(self.store.pending_dispatch())
 
+    def test_fifo_recovers_after_transient_queue_read_contention(self):
+        token = self.store.new_session()
+        task = self.store.create(token, TaskSpec(question="Dispatch recovery"), "read")["task_id"]
+        self.store.enqueue(token, task, 16)
+        dispatched = threading.Event()
+        read_attempts = []
+        original = self.store.pending_dispatch
+
+        def briefly_busy():
+            read_attempts.append(True)
+            if len(read_attempts) == 1:
+                raise TaskError("store_busy", "Injected read lock")
+            return original()
+
+        def worker(owner, task_id):
+            result = self.store.cancel(owner, task_id)
+            dispatched.set()
+            return result
+
+        with patch.object(self.store, "pending_dispatch", side_effect=briefly_busy), self.client(worker=worker):
+            self.assertTrue(dispatched.wait(2))
+        self.assertGreaterEqual(len(read_attempts), 2)
+        self.assertEqual(self.store.status(token, task)["status"], "cancelled")
+
     def test_fifo_recovers_oldest_lease_after_restart(self):
         self.store = TaskStore(self.store.path, lease_seconds=5, clock=lambda: 10)
         token = self.store.new_session()

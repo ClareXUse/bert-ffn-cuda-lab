@@ -1,5 +1,8 @@
+import json
+from pathlib import Path
 import sys
 import unittest
+from zipfile import ZipFile
 
 from agent.ollama_local import ModelFailure
 from agent.claim_verification import CONTROLLED, LEGACY, TRACE_ARTIFACTS
@@ -35,6 +38,43 @@ class RecordTools:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_rejected_documentation_citation_checks_one_more_rank(self):
+        root = Path(__file__).resolve().parents[1] / "p19-evidence"
+        failed = json.loads((root / "evaluation-smoke/docs-profiler-activity-selection.agent_grounded.json")
+                            .read_bytes())["result"]
+        original = next(event for event in failed["trace"] if event["event"] == "tool")
+        with ZipFile(root / "baseline/receipts.zip") as archive:
+            successful = json.loads(archive.read("007-docs-profiler-activity-selection.json"))["result"]
+        valid = next(event for event in successful["trace"] if event["event"] == "tool")["result"]
+
+        first = ToolResult.model_validate(original["result"])
+        third = ToolResult.model_validate(valid)
+        expanded = ToolResult(status="ok", data=[*first.data, third.data[1]],
+                              sources=[*first.sources, third.sources[1]])
+        claim = {"kind": "documentation", "fact": "profiler_activity_selection", "version": "2.7"}
+
+        def answer(citation):
+            return {"content": json.dumps({"status": "answered", "claims": [{**claim, "citations": [citation]}]})}
+
+        for budget, enabled, replies, expected in (
+            (Budget(max_tools=2), True, [answer("E1"), answer("E3")], "answered"),
+            (Budget(max_tools=1), True, [answer("E1")] * 3, "claim_verification_failed"),
+            (Budget(max_tools=2), False, [answer("E1")] * 3, "claim_verification_failed"),
+        ):
+            with self.subTest(max_tools=budget.max_tools, enabled=enabled):
+                tools = RecordTools(first, expanded)
+                model = ScriptedModel(invoke("search_docs", original["arguments"]), *replies)
+                result = run(failed["question"], model, tools, budget=budget, docs_version="2.7",
+                             required_sources=["official_docs"], verify_claims=True, recover_docs=enabled)
+                effective = original["effective_arguments"]
+                self.assertEqual(tools.calls[0], ("search_docs", effective))
+                self.assertEqual(result["stop_reason"], expected)
+                if expected == "answered":
+                    self.assertEqual(tools.calls[1:], [("search_docs", {**effective, "limit": 3})])
+                    self.assertEqual(result["answer"]["references"][0]["source_id"], expanded.sources[-1].source_id)
+                else:
+                    self.assertEqual(len(tools.calls), 1)
+
     def test_cross_protocol_refusal_requires_the_bound_conflict_receipt(self):
         shape = "encoder-b1-s128-fp16"
         first, second = f"{LEGACY}/eager", f"{CONTROLLED}/graph"
