@@ -40,6 +40,13 @@ def model_names(reply):
     return rows
 
 
+def remaining_time(deadline):
+    remaining = deadline - time.perf_counter()
+    if remaining <= 0:
+        raise ModelFailure("model_timeout", "Ollama request time budget expired")
+    return remaining
+
+
 class Ollama:
     def __init__(self, model=DEFAULT_MODEL, *, context=8192, output_tokens=640):
         self.model = model
@@ -108,10 +115,15 @@ class Ollama:
                 response.close()
             connection.close()
 
-    def describe(self):
-        version = object_response(self.request("/api/version")).get("version")
+    def describe(self, timeout=8):
+        deadline = time.perf_counter() + timeout
+
+        def read(path, payload=None):
+            return self.request(path, payload, timeout=remaining_time(deadline))
+
+        version = object_response(read("/api/version")).get("version")
         shape(isinstance(version, str), "Invalid Ollama service version")
-        entry = next((row for row in model_names(self.request("/api/tags")) if row["name"] == self.model), None)
+        entry = next((row for row in model_names(read("/api/tags")) if row["name"] == self.model), None)
         if entry is None:
             raise ModelFailure("model_unavailable", "Configured Ollama model is absent from the local registry")
         digest = entry.get("digest")
@@ -121,7 +133,7 @@ class Ollama:
               "Invalid Ollama model metadata")
         if self.model == DEFAULT_MODEL and digest != DEFAULT_DIGEST:
             raise ModelFailure("model_version_conflict", "The installed model digest differs from the P06 pin")
-        capabilities = object_response(self.request("/api/show", {"model": self.model})).get("capabilities")
+        capabilities = object_response(read("/api/show", {"model": self.model})).get("capabilities")
         shape(isinstance(capabilities, list) and all(isinstance(item, str) for item in capabilities),
               "Invalid Ollama model capabilities")
         if "tools" not in capabilities:
@@ -131,8 +143,14 @@ class Ollama:
                 "capabilities": capabilities, "sampling": self.options, "think": False,
                 "keep_alive": "60s"}
 
-    def resident(self):
-        return [r["name"] for r in model_names(self.request("/api/ps"))]
+    def resident(self, timeout=8):
+        return [r["name"] for r in model_names(self.request("/api/ps", timeout=timeout))]
+
+    def admit(self, timeout):
+        deadline = time.perf_counter() + timeout
+        if any(name != self.model for name in self.resident(timeout=remaining_time(deadline))):
+            raise ModelFailure("model_busy", "Another local model is resident")
+        return self.describe(timeout=remaining_time(deadline))
 
     def release(self):
         return self.request("/api/generate", {"model": self.model, "keep_alive": 0})
