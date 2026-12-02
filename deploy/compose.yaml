@@ -44,8 +44,6 @@ services:
       dockerfile: deploy/Dockerfile
     network_mode: host
     depends_on:
-      model:
-        condition: service_healthy
       database:
         condition: service_healthy
     init: true
