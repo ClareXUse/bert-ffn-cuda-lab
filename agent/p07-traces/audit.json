@@ -1,0 +1,69 @@
+{
+  "suite": {
+    "controlled_verified": {
+      "outcome": "answered",
+      "accepted_claims": 1,
+      "tool_calls": 6,
+      "tokens": {
+        "input": 18523,
+        "output": 445
+      },
+      "elapsed_seconds": 21.435202499997104,
+      "rejected_candidates": [],
+      "tool_errors": [
+        "invalid_arguments"
+      ]
+    },
+    "legacy_verified": {
+      "outcome": "answered",
+      "accepted_claims": 5,
+      "tool_calls": 4,
+      "tokens": {
+        "input": 25256,
+        "output": 1831
+      },
+      "elapsed_seconds": 88.79575499999919,
+      "rejected_candidates": [
+        [
+          {
+            "claim": 4,
+            "code": "irrelevant_citation",
+            "message": "E9 does not support this cohort's protocol claim"
+          }
+        ],
+        [
+          {
+            "claim": 2,
+            "code": "unexpected_denominator",
+            "message": "P50 needs no denominator"
+          },
+          {
+            "claim": 4,
+            "code": "protocol_evidence_missing",
+            "message": "Legacy claim needs timing evidence and both relevant old code excerpts"
+          }
+        ]
+      ],
+      "tool_errors": []
+    },
+    "wrong_version": {
+      "outcome": "insufficient_evidence",
+      "accepted_claims": 0,
+      "tool_calls": 1,
+      "tokens": {
+        "input": 2840,
+        "output": 48
+      },
+      "elapsed_seconds": 3.1740028000058373,
+      "rejected_candidates": [],
+      "tool_errors": [
+        "source_version_missing"
+      ]
+    }
+  },
+  "unit_tests_passed": 25,
+  "source_claims_checked_against_tool_receipts": true,
+  "citation_hashes_checked": true,
+  "recomputed_from_pinned_csv": true,
+  "manual_support_notes": "See P07_REPORT.md. No model-judge score."
+}

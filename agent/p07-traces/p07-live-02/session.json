@@ -1,0 +1,83 @@
+{
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "release_result": {
+    "done_reason": "unload",
+    "resident_after": [],
+    "confirmed_unloaded": true,
+    "wall_seconds": 0.28616150000016205
+  },
+  "resident_after": [],
+  "source_commit": "6157cc93822bd1ef38a80532675366d22f891b71",
+  "source_dirty": false,
+  "suite": "p07",
+  "case_file_sha256": "93df503fd553e05ebb3ce3fd1f25afb1ad713a87563a8e952e4fc473d980e7d6",
+  "cases": [
+    {
+      "case": "legacy_verified",
+      "elapsed_seconds": 88.79575499999919,
+      "stop_reason": "answered",
+      "tool_calls": 4,
+      "tokens": {
+        "input": 25256,
+        "output": 1831
+      },
+      "calls": [
+        "list_runs",
+        "compare_runs",
+        "search_code",
+        "search_docs"
+      ]
+    },
+    {
+      "case": "controlled_verified",
+      "elapsed_seconds": 21.435202499997104,
+      "stop_reason": "answered",
+      "tool_calls": 6,
+      "tokens": {
+        "input": 18523,
+        "output": 445
+      },
+      "calls": [
+        "list_runs",
+        "list_runs",
+        "get_run_config",
+        "get_run_config",
+        "search_code",
+        "search_code"
+      ]
+    },
+    {
+      "case": "wrong_version",
+      "elapsed_seconds": 3.1740028000058373,
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 1,
+      "tokens": {
+        "input": 2840,
+        "output": 48
+      },
+      "calls": [
+        "search_docs"
+      ]
+    }
+  ]
+}
