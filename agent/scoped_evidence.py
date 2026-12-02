@@ -137,27 +137,38 @@ class ScopedExperiment:
                 == (self.scope, self.batch, self.sequence, warmup)
                 and (self.precision is None or condition["dtype"] == self.precision))
 
+    def timing_receipts(self, trace):
+        filters = self.start()["function"]["arguments"]
+        position, listing = next(((index, row["result"]) for index, row in enumerate(trace)
+                                  if row.get("name") == "list_runs" and arguments(row) == filters), (-1, None))
+        pair = self.pair(listing) if listing is not None else {}
+        if not pair:
+            return
+        eager, graph = pair["eager"], pair["graph"]
+        for index, row in enumerate(trace[position + 1:], position + 1):
+            if row.get("name") != "compare_runs" or row["result"]["status"] != "ok" or "receipt" not in row:
+                continue
+            condition = row["result"]["data"]["condition"]
+            args = arguments(row)
+            if ((args["baseline_id"], args["treatment_id"]) == (eager["id"], graph["id"])
+                and (condition["cohort"], condition["case"], condition["protocol"])
+                == (self.cohort, eager["case"], eager["protocol"])
+                and self.matches(condition, eager["warmup"])):
+                yield index, row
+
     def options(self, trace, verifier):
         events = [row for row in trace if row.get("origin") == ORIGIN]
+        if not self.protocol_only:
+            for _, row in self.timing_receipts(events):
+                requests = self.basis_requests or ((GPU_EVENT, self.percentiles),)
+                if claims := timing_claims(row, requests):
+                    return verified_options(claims, verifier)
+            return []
         listing = next((row["result"] for row in events if row["name"] == "list_runs"), None)
         pair = self.pair(listing) if listing else {}
         if not pair:
             return []
         eager, graph = pair["eager"], pair["graph"]
-        if not self.protocol_only:
-            for row in events:
-                if row["name"] != "compare_runs" or "receipt" not in row:
-                    continue
-                condition = row["result"]["data"]["condition"]
-                args = arguments(row)
-                if ((args["baseline_id"], args["treatment_id"]) == (eager["id"], graph["id"])
-                    and (condition["cohort"], condition["case"], condition["protocol"])
-                    == (self.cohort, eager["case"], eager["protocol"])
-                    and self.matches(condition, eager["warmup"])):
-                    requests = self.basis_requests or ((GPU_EVENT, self.percentiles),)
-                    if claims := timing_claims(row, requests):
-                        return verified_options(claims, verifier)
-            return []
         wanted = {eager["id"], graph["id"]}
         configs = {}
         for row in events:
@@ -275,9 +286,9 @@ class ExactComparison:
                 return verified_options(claims, verifier)
         return []
 
-    def receipts(self, trace):
+    def receipts(self, trace, *, scoped=True):
         for index, row in enumerate(trace):
-            if row.get("origin") == ORIGIN and row["name"] == "compare_runs" and all(
+            if (not scoped or row.get("origin") == ORIGIN) and row.get("name") == "compare_runs" and all(
                 arguments(row).get(key) == value for key, value in self.pair.items()
             ):
                 yield index, row
@@ -297,7 +308,7 @@ class ExactComparison:
         return None
 
 
-def exact_comparison(question, cohort, sources, allowed):
+def exact_comparison(question, cohort, sources, allowed, *, allow_unregistered_metrics=False):
     if sources != {"experiment"} or "compare_runs" not in allowed:
         return None
     text = question.casefold()
@@ -305,8 +316,9 @@ def exact_comparison(question, cohort, sources, allowed):
     if not re.search(r"compar|对比|比较", text) or not (percentiles or re.search(r"median|中位数", text)):
         return None
     description = RUN_ID.sub("", text)
-    if (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(description) or
-        re.search(r"\b(?:do not|don't|never) compare\b", text)):
+    if ((not allow_unregistered_metrics
+         and (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(description)))
+        or re.search(r"\b(?:do not|don't|never) compare\b", text)):
         return None
     identifiers = list(RUN_ID.finditer(text))
     if len(identifiers) != 2 or identifiers[0][0] == identifiers[1][0]:
@@ -445,7 +457,7 @@ def native_timing_scope(question, cohort, sources, allowed):
                              run_id=run_id,case=native_shape)
 
 
-def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False):
+def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False, allow_unregistered_metrics=False):
     if not cohort or (cohort not in {LEGACY, CONTROLLED, LAPTOP_COHORT} and not named):
         return None
     text = question.casefold()
@@ -468,8 +480,10 @@ def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False
     percentiles = timing_request_percentiles(text)
     if not protocol_only and ((sources != {"experiment"} and not implicit_timing)
           or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
-          or len(requested_timing_modes(text)) != 2 or not percentiles or set(percentiles) - set(TIMING_PERCENTILES)
-          or not re.search(r"compar|median|相对|比较|中位数", text, re.ASCII) or OTHER_TIMING_BASIS.search(text)):
+          or len(requested_timing_modes(text)) != 2 or not percentiles
+          or not re.search(r"compar|median|相对|比较|中位数", text, re.ASCII)
+          or (not allow_unregistered_metrics
+              and (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(text)))):
         return None
     shape = experiment_shape(text)
     if shape and (protocol_only or shape[-1] is not None):

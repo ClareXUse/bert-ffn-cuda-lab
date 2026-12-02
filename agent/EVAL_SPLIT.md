@@ -40,7 +40,7 @@ python -m agent.assemble_development \
 
 P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题。P45 加入 5 道 Trace 问法对照。P47 新增两道混合 Trace 题，复用已有证据族。100 道公开题沿用原标注。留出候选保留 RAG、固定登记证据流程和 Agent 三种对照策略。P48 在冻结和运行前检查登记证据是否跨集复用。P49 接入两个未进入公开开发题的实验族。P50 增加 RTX 3090 原生基线，并按平台精度文件与 Profiler 发布隔离开发和留出。P51 在冻结前复算标注数值、校验证据来源、重放拒答回执，并在执行前重复检查。历史标签可用于复算当时的结果。[留出候选配置](p51-evidence/evaluation-config.json) · [原生基线](P50_NATIVE_BASELINE_EVIDENCE.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
 
-当前交付用一次预检生成 100 道公开题、候选配置和评分口径的可冻结副本。[当前留出候选配置](p53-evidence/evaluation-config.json) 使用文档 RAG、固定登记流程和 Agent。固定登记流程在生成前按既定规则取证。有已核验候选时由模型从候选中选择，其余情况沿用声明校验。正式汇总校验三种策略的完整题目网格，从原始工具回执、冻结标注和盲评包复核逐题结果。历史分步命令可以重放对应版本。[预检与留出运行](../deliveries/profiler-agent/REPRODUCE.md#生成并核对公开评测包)
+当前交付用一次预检生成 100 道公开题、候选配置和评分口径的可冻结副本。[当前留出候选配置](p54-evidence/evaluation-config.json) 使用文档 RAG、固定登记流程和 Agent。固定登记流程在生成前按既定规则取证。有已核验候选时由模型从候选中选择，其余情况沿用声明校验。正式汇总校验三种策略的完整题目网格，从原始工具回执、冻结标注和盲评包复核逐题结果。未登记计时指标的结构化拒答从原比较回执重放。[预检与留出运行](../deliveries/profiler-agent/REPRODUCE.md#生成并核对公开评测包) · [计时缺证处理](P54_GROUNDED_TIMING_REFUSAL.md)
 
 ```bash
 python -m agent.assemble_development \

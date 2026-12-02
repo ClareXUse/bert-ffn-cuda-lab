@@ -3,6 +3,7 @@
 import re
 
 from .claim_verification import CONTROLLED, TIMING_PERCENTILES
+from .comparison_refusals import comparison_gap
 from .joint_evidence import (
     GRAPH_QUERY, checked_options, comparison_in, protocol_queries, starting_call, verified_options,
 )
@@ -115,6 +116,9 @@ def registered_workflow(case, max_tools):
     question, cohort, version = case.question, case.cohort, case.docs_version
     sources = set(case.required_sources)
     route = scoped_route(case, max_tools)
+    if route is None:
+        gap = comparison_gap(question, cohort or named_timing_cohort(question), sources, max_tools, set(TOOLS))
+        route = gap.route if gap else None
     if isinstance(route, ProfileDocumentation):
         trace = yield tool_call(route.start())
         for step in route.followups(trace):

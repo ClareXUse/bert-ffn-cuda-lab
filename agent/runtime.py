@@ -21,6 +21,7 @@ from .claim_verification import (
     GPU_EVENT, TIMING_PERCENTILES, ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, document_prompt,
     render, timing_basis,
 )
+from .comparison_refusals import CODE as COMPARISON_GAP, comparison_gap
 from .joint_evidence import checked_options, comparison_call, comparison_in, starting_call, supplemental_calls
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
@@ -282,6 +283,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
     native_scope = native_timing_scope(question, cohort, required_sources, allowed) if verify_claims else None
+    requested_gap = comparison_gap(question, cohort, required_sources, budget.max_tools, allowed) if verify_claims else None
     require_trace_refusal = bool(requested_trace and requested_trace.unavailable)
     trace_projection = requested_trace.projection if requested_trace and not require_trace_refusal else None
     scoped = None
@@ -293,6 +295,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if scoped is None and grounded_diagnostics:
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
                       or native_scope or profile_trace(question, cohort, required_sources, allowed))
+        if scoped is None and scoped_experiments and requested_gap:
+            scoped = requested_gap.route
         if scoped is None and scoped_experiments:
             scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed, named=bool(named_cohort))
         if scoped is None and grounded_diagnostics and require_trace_refusal and not required_sources:
@@ -342,6 +346,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             return stop("insufficient_evidence", trace, answer)
         if isinstance(scoped, ProfileDocumentation) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "trace_document_refusal"})
+            return stop("insufficient_evidence", trace, answer)
+        if requested_gap and (answer := requested_gap.resolve(trace)):
+            trace.append({"event": "answer_check", "code": COMPARISON_GAP})
             return stop("insufficient_evidence", trace, answer)
         if require_trace_refusal:
             projection = requested_trace.projection if required_sources <= {"experiment"} else None
