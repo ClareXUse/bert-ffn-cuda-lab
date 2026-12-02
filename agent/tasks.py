@@ -45,7 +45,7 @@ def source_snapshot(root, catalog, corpus):
 
 def run_local(args, store, bearer):
     row = store.inspect(bearer, args.task_id)
-    if row["status"] in {"failed", "insufficient_evidence", "cancelled"}:
+    if row["status"] in {"failed", "cancelled"}:
         return store.acquire(bearer, args.task_id, None)
     model = Ollama(output_tokens=850)
     resident = model.resident()

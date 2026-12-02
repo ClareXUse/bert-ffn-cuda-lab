@@ -180,8 +180,6 @@ class TaskStore:
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             if row["status"] in TERMINAL:
-                if row["status"] == "answered" and row["snapshot"] != snapshot:
-                    raise TaskError("source_changed", "Saved result is historical; submit a new task for the new sources")
                 return self._view(row)
             if not row["cancelled"]:
                 db.execute("UPDATE tasks SET cancelled=1 WHERE id=?", (task_id,))
@@ -194,6 +192,8 @@ class TaskStore:
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             if row["status"] in TERMINAL:
+                if row["status"] in {"answered", "insufficient_evidence"} and row["snapshot"] != snapshot:
+                    raise TaskError("source_changed", "Saved result is historical; submit a new task for the new sources")
                 self._event(db, task_id, "terminal_result_reused")
                 return self._view(row)
             now = self.clock()
@@ -252,7 +252,8 @@ def execute(store, bearer, task_id, adapter, transport, snapshot):
     # Reject cross-session requests before reading any shared evidence.
     current = store.inspect(bearer, task_id)
     if current["status"] in TERMINAL:
-        return store.acquire(bearer, task_id, snapshot() if current["status"] == "answered" else None)
+        reusable = current["status"] in {"answered", "insufficient_evidence"}
+        return store.acquire(bearer, task_id, snapshot() if reusable else None)
     acquired = store.acquire(bearer, task_id, snapshot())
     if not isinstance(acquired, Lease):
         return acquired

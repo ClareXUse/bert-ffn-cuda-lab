@@ -116,6 +116,11 @@ class DurableTaskTests(unittest.TestCase):
         self.assertGreaterEqual(result["result"]["elapsed_seconds"], 5)
         resume = next(e for e in recovered.inspect(self.a, self.task)["events"] if e["kind"] == "resumed")
         self.assertEqual(resume["detail"]["cached_tool_attempts"], 1)
+        with self.assertRaises(TaskError) as error:
+            execute(recovered, self.a, self.task, None, None, lambda: "snapshot-b")
+        self.assertEqual(error.exception.code, "source_changed")
+        self.assertEqual(recovered.inspect(self.a, self.task)["status"], "insufficient_evidence")
+        self.assertEqual(recovered.cancel(self.a, self.task)["status"], "insufficient_evidence")
 
     def test_cancelled_task_does_not_start_next_tool(self):
         entered = threading.Event()
