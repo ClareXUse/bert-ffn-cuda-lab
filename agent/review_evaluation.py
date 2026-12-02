@@ -13,15 +13,18 @@ from .evaluate_answers import dump, fraction
 from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
 
 
-class Review(BaseModel):
+class Rating(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
-    case_id: CaseId
-    arm: CaseId
-    cell_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     citations_support: bool
     attribution: Literal["pass", "fail", "not_applicable"]
     completeness: bool
     note: str = Field(min_length=1, max_length=1000, pattern=r"\S")
+
+
+class Review(Rating):
+    case_id: CaseId
+    arm: CaseId
+    cell_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 class ReviewSheet(BaseModel):
