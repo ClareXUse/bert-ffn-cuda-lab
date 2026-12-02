@@ -8,9 +8,11 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
+from agent.ollama_local import ModelFailure
 from agent.runtime_tools import ToolResult, failure
-from agent.task_store import TaskError, TaskSpec, TaskStore, execute
+from agent.task_store import TaskError, TaskSpec, TaskStore, execute, model_fingerprint
 from agent.tasks import source_snapshot
 
 
@@ -35,6 +37,27 @@ class Model:
 
     def chat(self, *args):
         return event(next(self.messages))
+
+
+class GuardedModel:
+    def __init__(self, version, *, unavailable=False, generation_error=False):
+        self.version = version
+        self.unavailable = unavailable
+        self.generation_error = generation_error
+        self.admissions = 0
+        self.generations = 0
+
+    def admit(self, timeout):
+        self.admissions += 1
+        if self.unavailable:
+            raise ModelFailure("model_unavailable", "Private diagnostic")
+        return {"ollama_version": self.version}
+
+    def chat(self, *args, **kwargs):
+        self.generations += 1
+        if self.generation_error:
+            raise ModelFailure("model_response_invalid", "Malformed generation")
+        return event(FINAL)
 
 
 CRASH_WORKER = """
@@ -171,3 +194,71 @@ class DurableTaskTests(unittest.TestCase):
         result = execute(recovered, self.a, self.task, None, None, snapshot)
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["result"]["stop_reason"], "source_changed")
+
+    def test_model_admission_failure_persists_reason_and_releases_dispatch(self):
+        self.store.enqueue(self.a, self.task, 3)
+        offline = GuardedModel("A", unavailable=True)
+        pending = execute(self.store, self.a, self.task, offline, None, lambda: "evidence", bind_model=True)
+        self.assertEqual(pending["status"], "queued")
+        self.assertEqual(pending["result"], {"stop_reason": "model_unavailable", "answer": None,
+                                            "retryable": True, "tool_calls": 0, "trace": []})
+        self.assertEqual((offline.admissions, offline.generations), (1, 0))
+        self.assertIsNone(self.store.pending_dispatch())
+        error = self.store.inspect(self.a, self.task)["events"][-1]
+        self.assertEqual((error["kind"], error["detail"]), ("worker_error", {"code": "model_unavailable"}))
+        self.assertIsNone(self.store.model_identity(self.a, self.task))
+        self.store.enqueue(self.a, self.task, 3)
+        healthy = GuardedModel("A")
+        final = execute(self.store, self.a, self.task, healthy, None, lambda: "evidence", bind_model=True)
+        self.assertEqual(final["status"], "insufficient_evidence")
+        self.assertEqual((healthy.admissions, healthy.generations), (1, 1))
+        self.assertNotIn("retryable", final["result"])
+
+    def test_model_binding_survives_restart_and_checks_finished_model_results(self):
+        originally = GuardedModel("A")
+        lease = self.store.acquire(self.a, self.task, "evidence")
+        fingerprint = model_fingerprint(originally, 1)
+        self.store.pin_model(lease, fingerprint)
+        self.store.release_after_error(lease)
+
+        restarted = TaskStore(self.path)
+        changed = GuardedModel("B")
+        deferred = execute(restarted, self.a, self.task, changed, None, lambda: "evidence", bind_model=True)
+        self.assertEqual(deferred["result"]["stop_reason"], "model_version_conflict")
+        self.assertEqual(deferred["status"], "queued")
+        self.assertEqual(changed.generations, 0)
+        self.assertEqual(restarted.model_identity(self.a, self.task), fingerprint)
+        with self.assertRaises(TaskError) as cross_session:
+            restarted.model_identity(self.b, self.task)
+        self.assertEqual(cross_session.exception.code, "not_found")
+
+        result = execute(restarted, self.a, self.task, originally, None, lambda: "evidence", bind_model=True)
+        self.assertEqual(result["status"], "insufficient_evidence")
+        with self.assertRaises(TaskError) as diff:
+            execute(restarted, self.a, self.task, changed, None, lambda: "evidence", bind_model=True)
+        self.assertEqual(diff.exception.code, "source_changed")
+        self.assertEqual(restarted.status(self.a, self.task)["result"], result["result"])
+
+    def test_generation_failure_remains_terminal_after_admission(self):
+        model = GuardedModel("A", generation_error=True)
+        result = execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["result"]["stop_reason"], "model_response_invalid")
+        self.assertEqual((model.admissions, model.generations), (1, 1))
+        self.assertEqual(execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True),
+                         result)
+        self.assertEqual((model.admissions, model.generations), (1, 1))
+
+    def test_worker_finishing_before_acquire_cannot_bypass_cached_model_guard(self):
+        model = GuardedModel("A")
+        result = execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True)
+        before = self.store.inspect(self.a, self.task)["events"]
+        changed = GuardedModel("B")
+        with patch.object(self.store, "status", return_value={"status": "queued"}):
+            with self.assertRaises(TaskError) as raced:
+                execute(self.store, self.a, self.task, changed, None, lambda: "evidence", bind_model=True)
+            self.assertEqual(raced.exception.code, "source_changed")
+            self.assertEqual(self.store.inspect(self.a, self.task)["events"], before)
+            self.assertEqual(execute(self.store, self.a, self.task, model, None, lambda: "evidence", bind_model=True),
+                             result)
+        self.assertEqual(self.store.inspect(self.a, self.task)["events"][-1]["kind"], "terminal_result_reused")

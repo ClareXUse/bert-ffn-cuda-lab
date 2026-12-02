@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from agent.ollama_local import Ollama
+from agent.ollama_local import ModelFailure, Ollama
 from agent.runtime import Budget, DECLARATION_ENVELOPE, main, run
 
 
@@ -20,6 +20,23 @@ class NoTools:
 
 
 class OllamaBoundaryTests(unittest.TestCase):
+    def test_model_admission_shares_one_deadline_across_metadata_requests(self):
+        clock, seen = [0.0], []
+
+        def request(path, payload=None, timeout=8):
+            seen.append((path, timeout))
+            clock[0] += .03
+            return {"/api/ps": {"models": []}, "/api/version": {"version": "0.23.0"}}[path]
+
+        with patch("agent.ollama_local.time.perf_counter", side_effect=lambda: clock[0]), \
+             patch.object(Ollama, "request", side_effect=request):
+            with self.assertRaises(ModelFailure) as elapsed:
+                Ollama().admit(.05)
+        self.assertEqual(elapsed.exception.code, "model_timeout")
+        self.assertEqual([path for path, _ in seen], ["/api/ps", "/api/version"])
+        self.assertAlmostEqual(seen[0][1], .05)
+        self.assertAlmostEqual(seen[1][1], .02)
+
     def test_schema_limits_the_envelope_and_unverified_claims_still_fail(self):
         malformed = {"role": "assistant", "content": '{"status":"answered","claims":[{"kind":"bogus"}]}'}
         with patch.object(Ollama, "request", return_value={"message": malformed}) as request:

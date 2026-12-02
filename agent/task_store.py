@@ -14,8 +14,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .ollama_local import ModelFailure, remaining_time
 from .runtime import Budget, run
 from .runtime_tools import TOOLS
+from .telemetry import phase
 
 BUSY_WAIT_SECONDS = 3
 TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
@@ -26,6 +28,10 @@ class TaskError(Exception):
     def __init__(self, code, message):
         super().__init__(message)
         self.code = code
+
+
+class DeferredModel(TaskError):
+    """A model admission failure before generation. The task can resume."""
 
 
 def contention(exc):
@@ -91,6 +97,31 @@ class Lease:
         self.store.checkpoint(self, state, elapsed)
 
 
+def model_fingerprint(adapter, timeout):
+    return hash_value(dump(adapter.admit(timeout)))
+
+
+class LeaseModel:
+    def __init__(self, adapter, lease):
+        self.adapter, self.lease = adapter, lease
+        self.admitted = False
+
+    def chat(self, messages, tools, timeout, **options):
+        deadline = time.perf_counter() + timeout
+        if not self.admitted:
+            with phase("model.admission") as metrics:
+                try:
+                    fingerprint = model_fingerprint(self.adapter, remaining_time(deadline))
+                    self.lease.store.pin_model(self.lease, fingerprint)
+                except ModelFailure as exc:
+                    metrics["error"] = exc.code
+                    raise DeferredModel(exc.code, str(exc)) from exc
+            self.admitted = True
+        if self.lease.cancel_requested():
+            raise ModelFailure("cancelled", "Cancelled before generation")
+        return self.adapter.chat(messages, tools, remaining_time(deadline), **options)
+
+
 class TaskStore:
     def __init__(self, path: Path, *, lease_seconds=180.0, clock=time.time):
         self.path = path
@@ -118,6 +149,9 @@ class TaskStore:
                 CREATE INDEX IF NOT EXISTS task_events_task_seq ON task_events(task, seq);
                 CREATE TABLE IF NOT EXISTS task_queue(
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT NOT NULL UNIQUE REFERENCES tasks(id)
+                );
+                CREATE TABLE IF NOT EXISTS task_models(
+                    task TEXT PRIMARY KEY REFERENCES tasks(id), fingerprint TEXT NOT NULL
                 );
             """)
 
@@ -276,13 +310,14 @@ class TaskStore:
                 return self._stop(db, row, "cancelled", "cancelled")
             return self._view(self._task(db, row["owner"], task_id))
 
-    def acquire(self, bearer, task_id, snapshot):
+    def acquire(self, bearer, task_id, snapshot, *, record_reuse=True):
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             if row["status"] in TERMINAL:
                 if row["status"] in {"answered", "insufficient_evidence"} and row["snapshot"] != snapshot:
                     raise TaskError("source_changed", "Saved result is historical; submit a new task for the new sources")
-                self._event(db, task_id, "terminal_result_reused")
+                if record_reuse:
+                    self._event(db, task_id, "terminal_result_reused")
                 return self._view(row)
             now = self.clock()
             if row["lease"] and row["lease_until"] > now:
@@ -294,7 +329,7 @@ class TaskStore:
             state = decode_state(row["checkpoint"])
             key = secrets.token_hex(16)
             started = row["started"] if row["started"] is not None else now
-            db.execute("UPDATE tasks SET started=?,snapshot=?,lease=?,lease_until=?,status='running' WHERE id=?",
+            db.execute("UPDATE tasks SET started=?,snapshot=?,lease=?,lease_until=?,status='running',result=NULL WHERE id=?",
                        (started, snapshot, key, now + self.lease_seconds, task_id))
             self._event(db, task_id, "resumed" if row["started"] is not None else "started",
                         {"cached_tool_attempts": state["tool_calls"] if state else 0,
@@ -311,6 +346,20 @@ class TaskStore:
     def lease_cancelled(self, lease):
         with closing(self._connect()) as db:
             return bool(self._leased(db, lease)["cancelled"])
+
+    def model_identity(self, bearer, task_id):
+        with closing(self._connect()) as db:
+            row = self._task(db, self._owner(db, bearer), task_id)
+            binding = db.execute("SELECT fingerprint FROM task_models WHERE task=?", (row["id"],)).fetchone()
+            return binding["fingerprint"] if binding else None
+
+    def pin_model(self, lease, fingerprint):
+        with self._write() as db:
+            row = self._leased(db, lease)
+            db.execute("INSERT OR IGNORE INTO task_models(task,fingerprint) VALUES (?,?)", (row["id"], fingerprint))
+            bound = db.execute("SELECT fingerprint FROM task_models WHERE task=?", (row["id"],)).fetchone()
+            if bound["fingerprint"] != fingerprint:
+                raise ModelFailure("model_version_conflict", "The resumed checkpoint requires its original model environment")
 
     def checkpoint(self, lease, state, elapsed):
         with self._write() as db:
@@ -338,6 +387,21 @@ class TaskStore:
             else:
                 db.execute("UPDATE tasks SET status='queued',lease=NULL,lease_until=NULL WHERE id=?", (lease.task_id,))
 
+    def defer_model(self, lease, code):
+        with self._write() as db:
+            row = self._leased(db, lease)
+            if row["cancelled"]:
+                return self._stop(db, row, "cancelled", "cancelled")
+            checkpoint = decode_state(row["checkpoint"])
+            result = {"stop_reason": code, "answer": None, "retryable": True,
+                      "tool_calls": checkpoint["tool_calls"] if checkpoint else 0,
+                      "trace": checkpoint["trace"] if checkpoint else []}
+            db.execute("UPDATE tasks SET status='queued',result=?,lease=NULL,lease_until=NULL WHERE id=?",
+                       (dump(result), row["id"]))
+            db.execute("DELETE FROM task_queue WHERE task=?", (row["id"],))
+            self._event(db, row["id"], "worker_error", {"code": code})
+            return self._view(self._task(db, row["owner"], row["id"]))
+
     def finish(self, lease, result, snapshot):
         with self._write() as db:
             row = self._leased(db, lease)
@@ -355,22 +419,36 @@ class TaskStore:
             return self._view(self._task(db, lease.owner, lease.task_id))
 
 
-def execute(store, bearer, task_id, adapter, transport, snapshot):
+def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=False):
+    def reuse(status):
+        reusable = status in {"answered", "insufficient_evidence"}
+        if reusable and bind_model:
+            fingerprint = store.model_identity(bearer, task_id)
+            if fingerprint and fingerprint != model_fingerprint(adapter, 8):
+                raise TaskError("source_changed", "Saved result is historical; its model environment has changed")
+        return store.acquire(bearer, task_id, snapshot() if reusable else None)
+
     # Reject cross-session requests before reading any shared evidence.
     current = store.status(bearer, task_id)
     if current["status"] in TERMINAL:
-        reusable = current["status"] in {"answered", "insufficient_evidence"}
-        return store.acquire(bearer, task_id, snapshot() if reusable else None)
-    acquired = store.acquire(bearer, task_id, snapshot())
+        return reuse(current["status"])
+    acquired = store.acquire(bearer, task_id, snapshot(), record_reuse=not bind_model)
     if not isinstance(acquired, Lease):
+        # A different worker may have finished between the status read and the lease transaction.
+        if bind_model and acquired["status"] in {"answered", "insufficient_evidence"}:
+            return reuse(acquired["status"])
         return acquired
     spec = acquired.spec
     try:
+        if bind_model:
+            adapter = LeaseModel(adapter, acquired)
         result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
                      cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
                      durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
                      recover_docs=True, bind_explicit_runs=True, bind_trace_docs=True)
         return store.finish(acquired, result, snapshot())
+    except DeferredModel as exc:
+        return store.defer_model(acquired, exc.code)
     except Exception:
         store.release_after_error(acquired)
         raise

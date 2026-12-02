@@ -17,6 +17,8 @@ curl -fsS http://127.0.0.1:11434/api/version
 
 服务的任务库和 OTel 尾迹保存在 task_state，数据库保存在 postgres_state。配置保留 P09 回环授权；运行不要求把服务发布到外网。已有数据库迁移时请单独对照 PostgreSQL 主版本和数据卷结构。默认应用仍用只读 SQLite 资料和 BM25，向量库的部署与精确排序用独立命令验收。
 
+服务启动后，能够由已核验回执直接完成的任务仍可在 Ollama 连接故障期间结束。首次生成前的模型连接错误会保留任务为 `queued`，任务查询中的 `result` 带有 `stop_reason` 和 `retryable: true`。模型恢复且原任务预算仍有剩余时，使用同一任务 ID 调用 `POST /v1/tasks/{task_id}/resume`，继续使用已保存的工具回执。[故障复现与恢复边界](../agent/P27_MODEL_OUTAGE.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。

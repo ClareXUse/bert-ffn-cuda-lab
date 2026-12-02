@@ -343,7 +343,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     result = completed["result"]
                     reason = result["stop_reason"]
                     metrics["stop_reason"] = reason if reason in OUTCOMES else error_code(reason)
-                    if completed["status"] == "failed":
+                    if completed["status"] == "failed" or result.get("retryable") is True:
                         metrics["error"] = metrics["stop_reason"]
             except (TaskError, ModelFailure) as exc:
                 metrics["error"] = error_code(exc.code)
