@@ -81,7 +81,8 @@ class WorkerReply(BaseModel):
 
 TOOLS: dict[str, tuple[type[BaseModel], str]] = {
     "list_runs": (ListRequest, "Find registered run IDs by cohort, exact case, shape, mode and warmup. "
-                  "Shape uses scope-bN-sN and spans precision variants. Use case for an exact registered key. "
+                  "Shape uses scope-bN-sN, for example ffn-b8-s512, and spans precision variants. "
+                  "Leave case unset when discovering a registered key by shape. "
                   "Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02."),
     "get_run_config": (RunRequest, "Read a registered run's model, source commit, timing protocol and observed preparation stages."),
     "compare_runs": (CompareRequest, "Recompute two comparable conditions from raw CSV. Use registered exemplar run IDs from list_runs; reports process P50s, spread and a signed change in ms."),

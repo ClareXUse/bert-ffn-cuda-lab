@@ -126,7 +126,7 @@ def scoped_experiment(question, cohort, sources, budget, allowed):
     elif (sources != {"experiment"} or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
           or not all(re.search(pattern, text, re.ASCII) for pattern in (
               r"\beager\b", r"\bgraph\b", r"\bp50\b", r"compar|median|相对|比较|中位数"))
-          or set(re.findall(r"\bp\d+\b", text, re.ASCII)) - {"p50"}
+          or set(re.findall(r"\bp[1-9]\d{0,2}\b", text, re.ASCII)) - {"p50"}
           or re.search(r"\b(?:microseconds?|nanoseconds?|throughput|wall[ -]clock|ttft)\b|微秒|纳秒|吞吐|墙钟",
                        text, re.ASCII)):
         return None

@@ -34,3 +34,9 @@ class ScopedEvidenceTests(unittest.TestCase):
                     {**data, "runs": [data["runs"][0], {**data["runs"][1], "warmup": 10}]},
                     {**data, "runs": [data["runs"][0], {**data["runs"][1], "case": "encoder-b1-s128"}]}):
             self.assertFalse(plan.followups({"status": "ok", "data": bad}))
+
+    def test_p00_is_a_cohort_and_additional_percentiles_use_the_general_path(self):
+        question = "在 P00的 FFN B8/S512、100 次预热中，比较 eager 和 Graph 的进程 P50中位数。"
+        plan = scoped_experiment(question, CONTROLLED, {"experiment"}, 8, set(TOOLS))
+        self.assertEqual(plan.start()["function"]["arguments"]["shape"], "ffn-b8-s512")
+        self.assertIsNone(scoped_experiment(question + " 同时给出 P95。", CONTROLLED, {"experiment"}, 8, set(TOOLS)))

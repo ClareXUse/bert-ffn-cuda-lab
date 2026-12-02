@@ -14,6 +14,7 @@ from pydantic import TypeAdapter
 from .assemble_development import write_json
 from .eval_freeze import Case, Label, read_bundle
 from .evaluate_answers import BUDGET, score, summarize
+from .ollama_local import Ollama
 from .service_smoke import read_events
 from .task_store import TERMINAL
 
@@ -111,12 +112,15 @@ def main():
     labels = {row.id: row for row in TypeAdapter(list[Label]).validate_json(args.labels.read_bytes())}
     if not set(args.case) <= cases.keys():
         parser.error("A requested case is missing from the development bundle")
+    model = Ollama(output_tokens=850)
+    details = model.describe()
     result = exercise(args.port, [cases[key] for key in args.case], labels, args.rounds, args.output)
-    write_json(args.output / "summary.json", {"bundle": schema, **result})
+    same_model = model.describe() == details
+    write_json(args.output / "summary.json", {"bundle": schema, "model": details, "model_unchanged": same_model, **result})
     failures = result["evaluation"]["deterministic_gate"]["passed"] != len(result["tasks"])
     protected = all(row["foreign_status"] == 404 and row["health_status"] == 200
                     for row in result["tasks"]) and result["busy_with_queued_task"] == len(result["tasks"]) - 1
-    return 2 if failures or not protected else 0
+    return 2 if failures or not protected or not same_model else 0
 
 
 if __name__ == "__main__":
