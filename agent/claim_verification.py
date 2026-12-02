@@ -276,7 +276,12 @@ class VerifyClaims:
         def display(number):
             return format(Decimal(str(number)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP), "f")
 
+        condition = data["condition"]
         values, text = [], []
+        scope = {"encoder": "完整编码器", "ffn": "FFN"}.get(condition.get("scope"))
+        if scope and {"batch", "sequence", "dtype"} <= condition.keys():
+            text.append(f"{scope} B{condition['batch']}/S{condition['sequence']}（{condition['dtype']}，"
+                        f"{condition['warmup']} 次预热）。")
         for field, value, unit, allowed in fields:
             selected = [label for label in allowed if label in refs]
             part = Measurement(kind="measurement", receipt=claim.receipt, cohort=claim.cohort, case=claim.case,
@@ -289,7 +294,7 @@ class VerifyClaims:
         text.append("旧协议的 Graph 另有 replay 预热，采样间穿插检查和写入。差异用于探索。" if claim.cohort == LEGACY
                     else "两种模式的准备和执行路径不同。该差异是计时观察结果。")
         return {"text": "".join(text), "citations": [*left, *right], "measurements": values,
-                "comparison_condition": data["condition"], "protocol_limit": data["protocol_limit"]}
+                "comparison_condition": condition, "protocol_limit": data["protocol_limit"]}
 
     def documentation(self, claim, refs):
         fact = official_facts().get(claim.fact)

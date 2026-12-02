@@ -18,6 +18,7 @@ class ListRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     cohort: str | None = Field(default=None, max_length=80)
     case: str | None = Field(default=None, max_length=80)
+    shape: str | None = Field(default=None, max_length=80, pattern=r"^(encoder|ffn)-b[1-9][0-9]*-s[1-9][0-9]*$")
     mode: Literal["eager", "graph", "profile", "precision"] | None = None
     warmup: int | None = Field(default=None, ge=1, le=1000)
     limit: int = Field(default=12, ge=1, le=18)
@@ -79,7 +80,9 @@ class WorkerReply(BaseModel):
 
 
 TOOLS: dict[str, tuple[type[BaseModel], str]] = {
-    "list_runs": (ListRequest, "Find registered run IDs by optional exact cohort, case, mode and warmup. Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02. FP16 B1/S128 encoder case: encoder-b1-s128-fp16."),
+    "list_runs": (ListRequest, "Find registered run IDs by cohort, exact case, shape, mode and warmup. "
+                  "Shape uses scope-bN-sN and spans precision variants. Use case for an exact registered key. "
+                  "Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02."),
     "get_run_config": (RunRequest, "Read a registered run's model, source commit, timing protocol and observed preparation stages."),
     "compare_runs": (CompareRequest, "Recompute two comparable conditions from raw CSV. Use registered exemplar run IDs from list_runs; reports process P50s, spread and a signed change in ms."),
     "summarize_trace": (RunRequest, "Get a verified trace summary for a registered profile run, not the full trace."),
@@ -158,11 +161,14 @@ def dispatch(catalog, corpus, name, argument):
                 result = search_code(catalog.db_path, catalog, request)
                 ranked_fields(metrics, [(hit["id"], None) for hit in result["hits"]])
         elif name == "list_runs":
-            filters = request.model_dump(exclude={"limit"}, exclude_none=True)
-            matching = [row for row in catalog.list_runs() if all(row[k] == v for k, v in filters.items())]
+            filters = request.model_dump(exclude={"limit", "shape"}, exclude_none=True)
+            matching = [row for row in catalog.list_runs()
+                        if all(row[k] == v for k, v in filters.items()) and
+                        (not request.shape or row["case"] == request.shape or row["case"].startswith(request.shape + "-"))]
             if not matching:
                 return failure("no_runs", "No registered runs match these filters.")
-            rows = [{k: row[k] for k in ("id", "mode", "warmup", "protocol")} for row in matching[:request.limit]]
+            rows = [{k: row[k] for k in ("id", "case", "mode", "warmup", "protocol")}
+                    for row in matching[:request.limit]]
             return ToolResult(status="ok", data={"matches": len(matching), "runs": rows})
         else:
             result = getattr(catalog, name)(request)

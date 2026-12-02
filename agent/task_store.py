@@ -306,7 +306,7 @@ def execute(store, bearer, task_id, adapter, transport, snapshot):
     try:
         result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
                      cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
-                     durability=acquired, complete_sources=True)
+                     durability=acquired, complete_sources=True, scoped_experiments=True)
         return store.finish(acquired, result, snapshot())
     except Exception:
         store.release_after_error(acquired)

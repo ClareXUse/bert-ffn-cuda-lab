@@ -23,7 +23,8 @@ ATTEMPT_ERRORS = {
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
-    "source_completion_scheduled", "joint_candidate_selection",
+    "source_completion_scheduled", "joint_candidate_selection", "scoped_candidate_selection",
+    "scoped_evidence_unavailable",
 }
 OUTCOMES = {
     "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
@@ -63,7 +64,7 @@ def argument_view(arguments):
     version = arguments.get("version")
     if isinstance(version, str) and re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,4}){1,2}", version):
         known["version"] = version
-    for name in ("query", "cohort", "case", "run_id", "baseline_id", "treatment_id", "evidence_id", "file", "symbol"):
+    for name in ("query", "cohort", "case", "shape", "run_id", "baseline_id", "treatment_id", "evidence_id", "file", "symbol"):
         value = arguments.get(name)
         if isinstance(value, str):
             known[name] = {"sha256": digest(value), "bytes": len(value.encode("utf-8", errors="replace"))}
