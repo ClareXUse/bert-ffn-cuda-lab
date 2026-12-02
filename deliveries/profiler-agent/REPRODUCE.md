@@ -21,7 +21,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
 ```
 
-命令将 100 道公开题的 13 份来源合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检范围和结果。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。
+命令将 100 道公开题的 13 份来源合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。
 
 ## 验证正在运行的服务
 
@@ -41,7 +41,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节，审查端先核查题目、模板和证据重合，再冻结。[分组与评审约定](../../agent/EVAL_SPLIT.md)
+以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。审查端先检查 `overlap.json` 的 `freeze_blockers`，复核措辞及未类型化来源的重叠，再冻结。冻结和正式运行都拒绝跨集复用登记证据。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
 
 ```powershell
 $preflight = 'tmp/release-preflight'
