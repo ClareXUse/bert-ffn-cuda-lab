@@ -125,7 +125,7 @@ def export(run_dir, rubric, freeze, output, *, reviewer_id=None, reviewer_origin
                                      "completeness": None, "note": ""} for item in sorted(mapping)]}))
 
 
-def attach(run_dir, exported, grades, origin):
+def attach(run_dir, exported, grades, origin, *, expected_rubric=None):
     key = CustodyKey.model_validate_json((exported / "private/key.json").read_bytes())
     share = exported / "share"
     delivered = (share / "packet.json").read_bytes()
@@ -134,7 +134,10 @@ def attach(run_dir, exported, grades, origin):
         raise ValueError("Ratings or packet belong to a different review export")
     if key.reviewer_origin is not None and origin != key.reviewer_origin:
         raise ValueError("Review origin differs from its custody assignment")
-    packet, expected, mapping = sealed_packet(run_dir, (share / "rubric.md").read_bytes(), bytes.fromhex(key.secret),
+    rubric = (share / "rubric.md").read_bytes()
+    if expected_rubric is not None and rubric != expected_rubric:
+        raise ValueError("Review used a different rubric from the frozen evaluation")
+    packet, expected, mapping = sealed_packet(run_dir, rubric, bytes.fromhex(key.secret),
                                               key.reviewer_id, key.reviewer_origin)
     if key != expected or delivered != packet:
         raise ValueError("Review export no longer matches the sealed run or rubric")

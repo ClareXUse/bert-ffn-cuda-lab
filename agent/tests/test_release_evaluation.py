@@ -1,0 +1,159 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from agent.assemble_development import write_json
+from agent.blind_review import export, json_bytes, sealed_packet
+from agent.eval_freeze import FreezeError, Label, commitment, hash_bytes, write_commitment
+from agent.evaluate_answers import BUDGET, score, summarize
+from agent.evaluation_results import FILE, result_manifest
+from agent.release_evaluation import release_summary
+
+
+ARMS = ["rag", "workflow_registered", "agent_trace_documents"]
+
+
+class ReleaseEvaluationTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.run = self.root / "run"
+        self.run.mkdir()
+        self.prepared = self.root / "public"
+        development = self.prepared / "development"
+        development.mkdir(parents=True)
+        self.questions = self.root / "questions.json"
+        self.labels = self.root / "labels.json"
+        self.freeze = self.root / "freeze.json"
+        self.config = self.prepared / "evaluation-config.json"
+        self.rubric = self.prepared / "rubric.md"
+        self.rubric.write_bytes(b"Pinned rubric\n")
+        self.configuration = {"implementation": {}, "arms": ARMS, "budget": vars(BUDGET)}
+        write_json(self.config, self.configuration)
+        dev_questions, dev_labels = development / "questions.json", development / "labels.json"
+        write_json(dev_questions, [self.question("public")])
+        write_json(dev_labels, [self.label("public")])
+        write_json(self.questions, [self.question(f"private-{index:02}") for index in range(40)])
+        write_json(self.labels, [self.label(f"private-{index:02}") for index in range(40)])
+        frozen = commitment(dev_questions, dev_labels, self.questions, self.labels, self.config, self.rubric)
+        write_commitment(self.freeze, frozen)
+        manifest = self.root / "candidate.json"
+        write_json(manifest, {"evaluation_config": self.config.name, "rubric": self.rubric.name,
+                              "development_bundle": frozen["development"]})
+        for override in (patch("agent.release_evaluation.MANIFEST", manifest),
+                         patch("agent.release_evaluation.checked_file", side_effect=lambda name: (self.prepared / name).read_bytes())):
+            override.start()
+            self.addCleanup(override.stop)
+        self.identity = {"split": "holdout", "bundle": frozen["holdout"], "arms": ARMS,
+                         "configuration": self.configuration, "result_manifest_required": True,
+                         "freeze_sha256": hash_bytes(self.freeze.read_bytes())}
+        self.cells = {}
+        for index in range(40):
+            case = f"private-{index:02}"
+            for i, arm in enumerate(ARMS):
+                result = {"question": self.question(case)["question"], "cohort": None, "document_version": None,
+                          "required_sources": [], "budget": self.configuration["budget"], "claim_verification": True,
+                          "elapsed_seconds": (1 + index + i) / 1000, "tokens": {"input": 0, "output": 0},
+                          "tool_calls": 0, "stop_reason": "insufficient_evidence", "trace": [],
+                          "answer": {"status": "insufficient_evidence", "answer": "Fixture only.",
+                                     "claims": [], "citations": [], "references": []}}
+                self.cells[(case, arm)] = {"case_id": case, "arm": arm, "score": score(Label(**self.label(case)), result),
+                                           "result": result}
+        self.summary = {"split": "holdout", "arms": {arm: summarize(
+            [row["score"] for (_, row_arm), row in self.cells.items() if arm == row_arm]) for arm in ARMS}}
+        self.seal()
+
+    @staticmethod
+    def question(case):
+        return {"id": case, "question": f"Fixture for {case}", "leakage_groups": [f"template:{case}", f"experiment:{case}"]}
+
+    @staticmethod
+    def label(case):
+        return {"id": case, "outcome": "insufficient_evidence", "reviewer_checks": ["Private assertion for the fixture."]}
+
+    def seal(self):
+        run, summary = json_bytes(self.identity), json_bytes(self.summary)
+        (self.run / "run.json").write_bytes(run)
+        (self.run / "summary.json").write_bytes(summary)
+        hashes = {}
+        for (case, arm), row in self.cells.items():
+            raw = json_bytes(row)
+            (self.run / f"{case}.{arm}.json").write_bytes(raw)
+            hashes[case, arm] = hash_bytes(raw)
+        (self.run / FILE).write_bytes(json_bytes(result_manifest(run, summary, hashes)))
+
+    def publication(self, *assignments):
+        return release_summary(self.run, self.prepared, self.questions, self.labels, self.freeze, assignments)
+
+    def reviewer(self, name, *, fail=False, foreign_rubric=False, origin="independent_human"):
+        directory = self.root / name
+        freeze, rubric = self.freeze.read_bytes(), self.rubric.read_bytes()
+        if foreign_rubric:
+            # Create a self-consistent custody package directly to exercise the publication check.
+            rubric = b"Another rubric\n"
+            packet, key, mapping = sealed_packet(self.run, rubric, bytes(32), name, origin)
+            (directory / "private").mkdir(parents=True)
+            (directory / "share").mkdir()
+            (directory / "private/key.json").write_bytes(json_bytes(key.model_dump()))
+            (directory / "share/rubric.md").write_bytes(rubric)
+            (directory / "share/packet.json").write_bytes(packet)
+            returned = {"format": key.format, "packet_sha256": key.packet_sha256,
+                        "grades": [{"item_id": item} for item in mapping]}
+        else:
+            export(self.run, rubric, freeze, directory, reviewer_id=name, reviewer_origin=origin)
+            returned = json.loads((directory / "share/grades-template.json").read_bytes())
+            key = json.loads((directory / "private/key.json").read_bytes())
+            _, _, mapping = sealed_packet(self.run, rubric, bytes.fromhex(key["secret"]), name, origin)
+        returned["reviewer"] = f"Private name {name}"
+        for grade in returned["grades"]:
+            target = mapping[grade["item_id"]]
+            grade.update(citations_support=True, attribution="not_applicable", note="Private review note.",
+                         completeness=not (fail and (target["case_id"], target["arm"]) == ("private-00", "rag")))
+        path = directory / "returned.json"
+        write_json(path, returned)
+        return directory, path, origin
+
+    def test_replays_balanced_arms_and_preserves_consensus_failures(self):
+        first = self.reviewer("review-a", fail=True)
+        second = self.reviewer("review-b", fail=True)
+        model = self.reviewer("review-model", origin="model")
+        self.assertEqual(self.publication(first, model)["blockers"], ["independent_consensus_pending"])
+        report = self.publication(first, second, model)
+        self.assertTrue(report["release_ready"])
+        self.assertEqual(report["replayed_cells"], 120)
+        self.assertEqual(report["arm_metrics"]["rag"]["deterministic_gate"], {"passed": 40, "total": 40})
+        pairs = report["review"]["holdout_pairwise_comparison"]
+        self.assertEqual([(row["cases"], row["both_pass"], row["right_only"]) for row in pairs],
+                         [(40, 39, 1), (40, 39, 1), (40, 40, 0)])
+        with patch("agent.release_evaluation.PLANNED_CASES", 41):
+            pending = self.publication(first, second, model)
+            self.assertEqual(pending["blockers"], ["below_planned_holdout_size"])
+            self.assertFalse(pending["release_ready"])
+        for private in ("private-00", "Private assertion", "Private name", "Private review note", "review-a"):
+            self.assertNotIn(private, json.dumps(report))
+
+    def test_rejects_rehashed_metrics_changed_scope_and_changed_run(self):
+        cell = self.cells["private-00", "rag"]
+        for target, key, value, error in (
+            (cell["score"], "deterministic_gate", False, "score differs"),
+            (self.summary["arms"]["rag"], "questions", 39, "summary differs"),
+            (cell["result"], "cohort", "another-cohort", "scope or budget"),
+            (self.identity, "arms", ["rag"], "Run identity differs"),
+        ):
+            with self.subTest(key=key):
+                previous, target[key] = target[key], value
+                self.seal()
+                with self.assertRaisesRegex(FreezeError, error):
+                    self.publication()
+                target[key] = previous
+
+    def test_rejects_a_self_consistent_review_sealed_with_a_different_rubric(self):
+        with self.assertRaisesRegex(ValueError, "different rubric"):
+            self.publication(self.reviewer("wrong-rubric", foreign_rubric=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

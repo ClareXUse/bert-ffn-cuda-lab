@@ -38,11 +38,15 @@ def checked_file(entry):
     return raw
 
 
-def verify_snapshot(root, configuration, *, check_model=False):
+def verify_implementation(configuration):
     for name, expected in configuration["implementation"].items():
         raw = (REPO / "agent" / name).read_bytes().replace(b"\r\n", b"\n")
         if hash_bytes(raw) != expected:
             raise FreezeError(f"Evaluation implementation differs from the pinned config: {name}")
+
+
+def verify_snapshot(root, configuration, *, check_model=False):
+    verify_implementation(configuration)
     paths = root, root / "evidence.sqlite", root / "corpus.sqlite"
     if source_snapshot(*paths, portable=True) != configuration["source_snapshot"]:
         raise FreezeError("Rebuilt evidence differs from the pinned release configuration")
