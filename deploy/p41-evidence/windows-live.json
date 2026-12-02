@@ -1,0 +1,89 @@
+{
+  "case": "trace-coverage-01-count",
+  "events": [
+    {
+      "at": 1796239826.4267144,
+      "detail": {},
+      "id": 1,
+      "kind": "created"
+    },
+    {
+      "at": 1796239826.4540439,
+      "detail": {},
+      "id": 2,
+      "kind": "dispatch_requested"
+    },
+    {
+      "at": 1796239826.5428066,
+      "detail": {
+        "cached_tool_attempts": 0,
+        "next_node": "model"
+      },
+      "id": 3,
+      "kind": "started"
+    },
+    {
+      "at": 1796239826.85305,
+      "detail": {
+        "attempt": 1,
+        "error_code": null,
+        "name": "summarize_trace",
+        "status": "ok"
+      },
+      "id": 4,
+      "kind": "tool"
+    },
+    {
+      "at": 1796239826.85305,
+      "detail": {
+        "next_node": "model",
+        "tool_attempts": 1
+      },
+      "id": 5,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796239833.9071012,
+      "detail": {
+        "next_node": "__end__",
+        "tool_attempts": 1
+      },
+      "id": 6,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796239833.9939427,
+      "detail": {
+        "reason": "answered",
+        "status": "answered"
+      },
+      "id": 7,
+      "kind": "finished"
+    }
+  ],
+  "model_calls": 1,
+  "replayed_after_checkpoint": [
+    {
+      "at": 1796239833.9939427,
+      "detail": {
+        "reason": "answered",
+        "status": "answered"
+      },
+      "id": 7,
+      "kind": "finished"
+    }
+  ],
+  "source_sha256": {
+    "service.py": "0f08b0a640259a0e5b9d451a9babf22078b74a22eb6303ae04e1bbfceb763a3d",
+    "task_store.py": "6cf740710f70fe3026dedf753715fb8cdb3ce22e61283d8e5b8b6b6593582d18"
+  },
+  "status": "answered",
+  "terminal_delay_ms": 13.701,
+  "tool_calls": 1,
+  "trace_checks": [
+    {
+      "field": "kernel_events",
+      "passed": true
+    }
+  ]
+}
