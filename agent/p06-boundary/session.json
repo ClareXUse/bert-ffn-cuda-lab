@@ -1,0 +1,48 @@
+{
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "release_result": {
+    "done_reason": "unload",
+    "resident_after": [],
+    "confirmed_unloaded": true,
+    "wall_seconds": 0.29381149999971967
+  },
+  "resident_after": [],
+  "source_commit": "00475d6462919be6f88b621cecc9de308e1c8553",
+  "source_dirty": false,
+  "case_file_sha256": "ccb9e42934d7acaaa6a8df32e63ddb05faed889b6e2acc20822ee24e56fea9f1",
+  "cases": [
+    {
+      "case": "docs",
+      "elapsed_seconds": 18.376405199989676,
+      "stop_reason": "answered",
+      "tool_calls": 1,
+      "tokens": {
+        "input": 4410,
+        "output": 267
+      },
+      "calls": [
+        "search_docs"
+      ]
+    }
+  ]
+}
