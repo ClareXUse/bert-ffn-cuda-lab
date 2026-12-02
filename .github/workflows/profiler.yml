@@ -29,6 +29,8 @@ jobs:
   compose-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PROFILER_SEPARATE_EVIDENCE_WORKER: "0"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Prepare local test mounts
@@ -50,6 +52,15 @@ jobs:
         with:
           name: compose-recovery-receipts
           path: tmp/compose-ci/recovery-receipts.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check optional evidence worker under overload
+        run: python -m deploy.compose_evidence_dispatch_smoke --workdir tmp/compose-ci
+      - name: Save evidence worker receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-evidence-dispatch-receipts
+          path: tmp/compose-ci/evidence-dispatch-receipts.json
           if-no-files-found: error
           retention-days: 14
       - name: Show service startup errors

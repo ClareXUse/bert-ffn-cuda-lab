@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager, nullcontext
 from functools import partial
 import json
 import logging
+import os
 from pathlib import Path
 import re
 import time
@@ -472,11 +473,16 @@ def main():
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
     parser.add_argument("--reuse-tool-workers", action="store_true",
                         help="Reuse bounded subprocesses for direct HTTP and MCP tools")
-    parser.add_argument("--separate-evidence-worker", action="store_true",
+    parser.add_argument("--separate-evidence-worker", action=argparse.BooleanOptionalAction, default=None,
                         help="Allow one bounded evidence worker alongside the FIFO model worker")
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
+    if args.separate_evidence_worker is None:
+        setting = os.environ.get("PROFILER_SEPARATE_EVIDENCE_WORKER", "0")
+        if setting not in {"0", "1"}:
+            parser.error("PROFILER_SEPARATE_EVIDENCE_WORKER must be 0 or 1")
+        args.separate_evidence_worker = setting == "1"
     if not args.root.is_dir() or not args.db.is_file() or not args.corpus.is_file():
         parser.error("The operator must provide an existing evidence root and both indexes")
     store = TaskStore(args.store)
