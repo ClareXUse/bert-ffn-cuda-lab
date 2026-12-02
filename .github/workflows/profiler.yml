@@ -1,0 +1,75 @@
+name: Profiler validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --require-hashes -r agent/service-requirements.lock
+      - run: python -m unittest discover -s tests
+      - run: python -m unittest discover -s agent/tests
+      - run: python -m unittest discover -s agent/service_tests
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Prepare local test mounts
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/compose-ci/evidence tmp/compose-ci/models
+          python - <<'PY'
+          from contextlib import closing
+          from pathlib import Path
+          import sqlite3
+          root = Path("tmp/compose-ci/evidence")
+          with closing(sqlite3.connect(root / "evidence.sqlite")) as db, db:
+              db.execute("CREATE TABLE runs(id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+          with closing(sqlite3.connect(root / "corpus.sqlite")) as db, db:
+              db.execute("CREATE TABLE fixture(status TEXT)")
+          PY
+          install -m 600 /dev/null tmp/compose-ci/postgres-password
+          openssl rand -hex 32 > tmp/compose-ci/postgres-password
+          {
+            printf 'PROFILER_EVIDENCE_DIR=%s/tmp/compose-ci/evidence\n' "$GITHUB_WORKSPACE"
+            printf 'PROFILER_MODELS_DIR=%s/tmp/compose-ci/models\n' "$GITHUB_WORKSPACE"
+            printf 'PROFILER_PG_PASSWORD_FILE=%s/tmp/compose-ci/postgres-password\n' "$GITHUB_WORKSPACE"
+            printf 'COMPOSE_PROJECT_NAME=profiler-ci-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_ENV"
+      - name: Start isolated services
+        run: |
+          docker compose -f deploy/compose.yaml config --quiet
+          docker compose -f deploy/compose.yaml up --build --wait --wait-timeout 180
+      - name: Check the live service boundaries
+        run: |
+          set -euo pipefail
+          curl --fail --retry 3 -sS http://127.0.0.1:11434/api/version | python -c 'import json,sys; assert json.load(sys.stdin)["version"]'
+          curl --fail --retry 3 -sS http://127.0.0.1:8765/health | python -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ok"'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/mcp/)" = 401
+          token=$(curl --fail -sS -X POST http://127.0.0.1:8765/v1/sessions | python -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          curl -sS -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+            -d '{}' http://127.0.0.1:8765/v1/tools/list_runs | python -c 'import json,sys; assert json.load(sys.stdin)["error"]["code"] == "no_runs"'
+          docker compose -f deploy/compose.yaml exec -T database psql -X -U profiler -d profiler -Atqc 'select extversion from pg_extension where extname = $q$vector$q$' | grep -qx '0.8.7'
+      - name: Show service startup errors
+        if: failure()
+        run: docker compose -f deploy/compose.yaml ps --all
+      - name: Remove disposable CI containers and volumes
+        if: always()
+        run: docker compose -f deploy/compose.yaml down --volumes

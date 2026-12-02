@@ -1,0 +1,76 @@
+name: profiler-agent
+
+services:
+  database:
+    image: pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+    environment:
+      POSTGRES_DB: profiler
+      POSTGRES_USER: profiler
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - postgres_state:/var/lib/postgresql
+      - ./vector-init.sql:/docker-entrypoint-initdb.d/vector-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U profiler -d profiler && psql -X -U profiler -d profiler -Atqc \"select count(*) from pg_extension where extname='vector'\" | grep -qx 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  model:
+    image: ollama/ollama:0.23.0@sha256:5600a652d1081050f398152127c584222546354491f27fe47ccbc6351bc870bd
+    network_mode: host
+    environment:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_MODELS: /models
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - type: bind
+        source: ${PROFILER_MODELS_DIR:?Set the absolute Ollama models directory}
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  profiler:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    network_mode: host
+    depends_on:
+      model:
+        condition: service_healthy
+      database:
+        condition: service_healthy
+    init: true
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    command: ["--store", "/state/tasks.sqlite", "--root", "/evidence", "--db", "/evidence/evidence.sqlite", "--corpus", "/evidence/corpus.sqlite", "--telemetry-file", "/state/agent-spans.jsonl"]
+    volumes:
+      - task_state:/state
+      - type: bind
+        source: ${PROFILER_EVIDENCE_DIR:?Set the absolute evidence snapshot directory}
+        target: /evidence
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=2).read()"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+secrets:
+  db_password:
+    file: ${PROFILER_PG_PASSWORD_FILE:?Set the absolute PostgreSQL secret file}
+
+volumes:
+  postgres_state:
+  task_state:

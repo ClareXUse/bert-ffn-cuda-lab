@@ -1,0 +1,36 @@
+# P12 可复现部署
+
+Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)启动。Docker Compose 面向 Linux Docker Engine，在宿主回环地址提供 API 和 Ollama。数据库位于 Compose 私有网络，schema 安装 pgvector。服务依赖镜像、Python 包和已登记的模型使用固定版本。
+
+## Linux Compose
+
+1. 准备只读证据目录，其中包括 `reports/`、已构建的 `evidence.sqlite` 与 `corpus.sqlite`。按[数据工具说明](../agent/README.md)生成快照，停写后再用于部署。
+2. 准备已有 Ollama 模型目录及本地数据库密码文件。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
+3. 从仓库根启动下列命令。数据库、模型端点和 API 都会做启动检查。Ollama 的检查只确认端点可达，具体任务仍会验证模型名称和 digest。
+
+```bash
+docker compose --env-file deploy/.env -f deploy/compose.yaml config --quiet
+docker compose --env-file deploy/.env -f deploy/compose.yaml up --build --wait --wait-timeout 180
+curl -fsS http://127.0.0.1:8765/health
+curl -fsS http://127.0.0.1:11434/api/version
+```
+
+服务的任务库和 OTel 尾迹保存在 task_state，数据库保存在 postgres_state。配置保留 P09 回环授权；运行不要求把服务发布到外网。已有数据库迁移时请单独对照 PostgreSQL 主版本和数据卷结构。默认应用仍用只读 SQLite 资料和 BM25，向量库的部署与精确排序用独立命令验收。
+
+## 向量后端验证
+
+在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。
+
+```bash
+python -m pip install --require-hashes -r agent/pgvector-requirements.lock
+python -m agent.verify_pgvector --corpus tmp/corpus.sqlite --vectors tmp/vectors.sqlite \
+  --models tmp/retrieval-models --output tmp/pgvector-verification.json
+```
+
+在 WSL Ubuntu 26.04.1 用户目录解包并实际启动 PostgreSQL 18.6 和 pgvector 0.8.1，数据库仅监听 Unix socket。330 条文本向量入库，重跑未产生额外记录。5 组有记录的筛选查询与 SQLite 的 Top 5 顺序一致，候选分值的最大绝对差为 1.43×10⁻⁷。缺失版本返回空候选，错误模型指纹被拒绝。在受控 EXPLAIN 中也验证了 HNSW 索引能够被使用。数据一致性对照使用精确查询；受控计划用于检查索引接通。[本机验证记录](../agent/p12-live/)
+
+## 测试范围
+
+GitHub Actions 配置 Windows 和 Linux 的离线回归，并以空模型目录和最小 SQLite 测试夹具执行 Linux Compose 集成。该路径验证三个服务、数据库扩展及 HTTP 授权，不发起模型生成任务。真实 Qwen3 验证可按 [P09](../agent/P09_SERVICE.md) 和 [P10](../agent/P10_OBSERVABILITY.md) 单独执行。
+
+本机使用 Compose 5.8.1 校验了三个服务的渲染配置。WSL 中已独立实跑原生数据库和向量验证，容器实跑状态以 CI 结果为准。

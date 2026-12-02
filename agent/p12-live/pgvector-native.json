@@ -1,0 +1,116 @@
+{
+  "verified_utc": "2026-12-02T09:51:03.790517+00:00",
+  "model_fingerprint": "56a0cae4c71b9f84d2a9cff4fb0f80c7cd03abc8cc826a2ad01e6306787f1097",
+  "inputs_sha256": {
+    "corpus-v2.sqlite": "97c23b7dc187b87ca3a697964504c328b2163286fec506ed572f25fff86550ca",
+    "vectors-v2.sqlite": "d3f584f7c9f7b15301173f015c83bd758d98ffb4968a0e1ee81c29843da46907",
+    "manifest.json": "3f6984411989fb69ed9e1e44534143c1d2d66256f172a7ebd7cbd12876d6f2e1"
+  },
+  "postgresql_server_version_num": "180006",
+  "pgvector_version": "0.8.1",
+  "rows": 330,
+  "hnsw_controlled_explain": "profiler_check_hnsw",
+  "exact_query_score_tolerance": 1e-05,
+  "cross_model_scope_rejected": true,
+  "scopes": {
+    "cuda-timing": {
+      "candidates": 162,
+      "max_abs_score_delta": 1.0084589074921269e-07,
+      "sqlite_top5": [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:10",
+        "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:12",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:13",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:24"
+      ],
+      "postgres_top5": [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:10",
+        "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:12",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:13",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:24"
+      ],
+      "version": "2.7",
+      "kind": "official_docs"
+    },
+    "profiler-trace": {
+      "candidates": 162,
+      "max_abs_score_delta": 1.4297439610011509e-07,
+      "sqlite_top5": [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:14",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:11",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:7",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:10"
+      ],
+      "postgres_top5": [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:14",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:11",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:7",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:10"
+      ],
+      "version": "2.7",
+      "kind": "official_docs"
+    },
+    "replay": {
+      "candidates": 162,
+      "max_abs_score_delta": 1.0057410648744991e-07,
+      "sqlite_top5": [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:43",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:23",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:46",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:60"
+      ],
+      "postgres_top5": [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:43",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:23",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:46",
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:60"
+      ],
+      "version": "2.7",
+      "kind": "official_docs"
+    },
+    "review-cases": {
+      "candidates": 3,
+      "max_abs_score_delta": 6.490878790010868e-08,
+      "sqlite_top5": [
+        "mentor-timing-review:e3c5d5805aa66ac8974b313991cd2e8f81efeeeb48e93ac23400e7ce663c837d:0",
+        "mentor-timing-review:e3c5d5805aa66ac8974b313991cd2e8f81efeeeb48e93ac23400e7ce663c837d:1",
+        "mentor-timing-review:e3c5d5805aa66ac8974b313991cd2e8f81efeeeb48e93ac23400e7ce663c837d:2"
+      ],
+      "postgres_top5": [
+        "mentor-timing-review:e3c5d5805aa66ac8974b313991cd2e8f81efeeeb48e93ac23400e7ce663c837d:0",
+        "mentor-timing-review:e3c5d5805aa66ac8974b313991cd2e8f81efeeeb48e93ac23400e7ce663c837d:1",
+        "mentor-timing-review:e3c5d5805aa66ac8974b313991cd2e8f81efeeeb48e93ac23400e7ce663c837d:2"
+      ],
+      "version": null,
+      "kind": "review_case"
+    },
+    "report": {
+      "candidates": 7,
+      "max_abs_score_delta": 1.1346074424434249e-07,
+      "sqlite_top5": [
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:0",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:5",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:4",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:1",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:3"
+      ],
+      "postgres_top5": [
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:0",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:5",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:4",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:1",
+        "3090-round02-report:f1a23ad0978e58e5c3445c6d6ff6a9c46e31d79982c8a9fdd1bb9eb31b592947:3"
+      ],
+      "version": null,
+      "kind": "experiment_report"
+    },
+    "missing-version": {
+      "candidates": 0
+    }
+  }
+}
