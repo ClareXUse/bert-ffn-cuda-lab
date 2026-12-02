@@ -23,6 +23,7 @@ ATTEMPT_ERRORS = {
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
+    "source_completion_scheduled", "joint_candidate_selection",
 }
 OUTCOMES = {
     "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",

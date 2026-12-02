@@ -23,7 +23,7 @@ from .tasks import source_snapshot
 
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
-LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", *HYBRID_METHOD)
+LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
 EVAL_VERSION = 1
@@ -114,7 +114,7 @@ def run_case(case, arm, model, transport, library):
     return run(case.question, model, transport, budget=BUDGET, required_sources=case.required_sources,
                cohort=case.cohort, docs_version=case.docs_version, verify_claims=True,
                case_hints=hints, tool_names=set(TOOLS) - {"search_code"} if arm == "agent_no_code" else None,
-               workflow=workflow, guided=guided)
+               workflow=workflow, guided=guided, complete_sources=arm == "agent_release")
 
 
 class HybridTransport:

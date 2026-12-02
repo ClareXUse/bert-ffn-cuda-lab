@@ -1,3 +1,4 @@
+from contextlib import closing
 from pathlib import Path
 import json
 import sqlite3
@@ -88,7 +89,7 @@ class DurableTaskTests(unittest.TestCase):
         with self.assertRaises(TaskError) as error:
             self.store.create(self.a, self.spec.model_copy(update={"question": "different"}), "request-1")
         self.assertEqual(error.exception.code, "idempotency_conflict")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             rows = db.execute("SELECT id,token_hash FROM sessions").fetchall()
         self.assertFalse(any(self.a in row or self.b in row for row in rows))
 
@@ -158,7 +159,7 @@ class DurableTaskTests(unittest.TestCase):
         artifact.write_bytes(b"original")
         catalog, corpus = root / "catalog.sqlite", root / "corpus.sqlite"
         corpus.write_bytes(b"frozen")
-        with sqlite3.connect(catalog) as db:
+        with closing(sqlite3.connect(catalog)) as db, db:
             db.execute("CREATE TABLE artifacts(id TEXT,payload TEXT)")
             db.execute("INSERT INTO artifacts VALUES ('E1',?)", (json.dumps({"file": "sample.csv"}),))
         snapshot = lambda: source_snapshot(root, catalog, corpus)

@@ -1,0 +1,130 @@
+{
+  "case": "tool-recovery",
+  "passed": true,
+  "stop_reason": "answered",
+  "injected_fault": "first_distinct_document_call_times_out",
+  "tool_origins": [],
+  "raw_sha256": "ac3283bfef255b3ee92bcababd3ed76de89119625f6ad05320429cba275d9551",
+  "answer": {
+    "status": "answered",
+    "answer": "文档事实：PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。",
+    "claims": [
+      {
+        "claim": {
+          "citations": [
+            "E1"
+          ],
+          "kind": "documentation",
+          "fact": "cuda_graph_launch",
+          "version": "2.7"
+        },
+        "check_status": "deterministic_checks_passed",
+        "text": "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。",
+        "citations": [
+          "E1"
+        ],
+        "semantic_review": "pending_human_review"
+      }
+    ],
+    "citations": [
+      "E1"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+        "title": "Why CUDA Graphs?",
+        "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "kind": "official_docs"
+      }
+    ]
+  },
+  "sse_kinds": [],
+  "replay": {
+    "format": "profiler-agent-replay/1",
+    "origin": "saved_tool_receipts",
+    "outcome": {
+      "status": "answered",
+      "stop_reason": "answered",
+      "failure_category": "answered",
+      "citations": [
+        "E1"
+      ]
+    },
+    "metrics": {
+      "duration_ms": 2322.136,
+      "input_tokens": 1299,
+      "output_tokens": 31,
+      "tool_calls": 2,
+      "model_calls": 1,
+      "model_retries": 0,
+      "model_ms": 1604.445,
+      "tool_ms": 710.447
+    },
+    "steps": [
+      {
+        "step": "tool",
+        "name": "search_docs",
+        "status": "error",
+        "code": "tool_timeout",
+        "arguments": {
+          "sha256": "4e9e8e4988ac5628c78381e1fb83e44db3101cd36f9f69c182c14394dce0f2f7",
+          "safe_parameters": {
+            "limit": 2,
+            "kind": "official_docs",
+            "version": "2.7",
+            "query": {
+              "sha256": "01835616260c300958133ead5e767e58342dea9a3f05ea64bcddb8b9443ffc81",
+              "bytes": 33
+            }
+          }
+        },
+        "candidates": [],
+        "elapsed_ms": 416.149,
+        "receipt_sha256": "c3257738769bf0efbf5535040ae4aa6d4dccb2b1d0a2f69df843c24e0694e4bb"
+      },
+      {
+        "step": "tool",
+        "name": "search_docs",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "2f601fd5b493c7faf0a8f0d5997fd78dd85d764eb370bd234bfbb61f5778cd90",
+          "safe_parameters": {
+            "limit": 2,
+            "kind": "official_docs",
+            "version": "2.7",
+            "query": {
+              "sha256": "ea96bfd864eb826b1299d23885f6a0e96dfed6ae8b88e82676ba5a2ad7e5d72b",
+              "bytes": 44
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E1",
+            "source_id_sha256": "32093253cdf80cf83106e2824e0eae5f115ef44a821af8887bfb7e8d1e20350c",
+            "kind": "official_docs"
+          },
+          {
+            "id": "E2",
+            "source_id_sha256": "3c3db47d501fa25dedb14b2d552e1cb785b6b177d697181ecdf526759da8a0d4",
+            "kind": "official_docs"
+          }
+        ],
+        "elapsed_ms": 294.298,
+        "receipt_sha256": "514dd3487e9b3585b10bc37341a7755ee2c438b030253188b2fa5178e6ef9d1e"
+      },
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 1604.445,
+        "input_tokens": 1299,
+        "output_tokens": 31,
+        "context_bytes": 6428
+      }
+    ]
+  }
+}

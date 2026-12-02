@@ -27,8 +27,9 @@ def source_snapshot(root, catalog, corpus):
     implementation = [code / name for name in (
         "tasks.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
-        "ollama_local.py", "corpus-observed.json", "official-claim-proofs.json", "official-profiler-facts.json",
-        "telemetry.py")]
+        "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
+        "official-profiler-facts.json",
+        "joint_evidence.py", "telemetry.py")]
     for path in [catalog, corpus, *artifacts, *implementation]:
         try:
             data = path.read_bytes()

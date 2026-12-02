@@ -1,0 +1,85 @@
+{
+  "case": "missing-version",
+  "passed": true,
+  "stop_reason": "insufficient_evidence",
+  "injected_fault": null,
+  "tool_origins": [],
+  "raw_sha256": "07b3d2140cd255f873f31ee74dd85091071d0313cd15cd47dd34a6ba20a59a33",
+  "answer": {
+    "answer": "本次证据不足，无法给出可核对的结论。",
+    "citations": [],
+    "claims": [],
+    "references": [],
+    "status": "insufficient_evidence"
+  },
+  "sse_kinds": [
+    "created",
+    "started",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "finished"
+  ],
+  "replay": {
+    "format": "profiler-agent-replay/1",
+    "origin": "saved_tool_receipts",
+    "outcome": {
+      "status": "insufficient_evidence",
+      "stop_reason": "insufficient_evidence",
+      "failure_category": "wrong_version",
+      "citations": []
+    },
+    "metrics": {
+      "duration_ms": 3921.008,
+      "input_tokens": 3500,
+      "output_tokens": 48,
+      "tool_calls": 1,
+      "model_calls": 2,
+      "model_retries": 0,
+      "model_ms": 2755.365,
+      "tool_ms": 282.606
+    },
+    "steps": [
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 2167.411,
+        "input_tokens": 1714,
+        "output_tokens": 36,
+        "context_bytes": 8220
+      },
+      {
+        "step": "tool",
+        "name": "search_docs",
+        "status": "error",
+        "code": "source_version_missing",
+        "arguments": {
+          "sha256": "c2b5bff20ed790606b21a92cbb37984f6604e3d6f39acec50c2020db947b2b14",
+          "safe_parameters": {
+            "limit": 2,
+            "kind": "official_docs",
+            "version": "2.5",
+            "query": {
+              "sha256": "81ac8500b3e7ef88823be82b47be522ccea848607a527d1e6d8e941aa012c6b4",
+              "bytes": 17
+            }
+          }
+        },
+        "candidates": [],
+        "elapsed_ms": 282.606,
+        "receipt_sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627"
+      },
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 587.954,
+        "input_tokens": 1786,
+        "output_tokens": 12,
+        "context_bytes": 8646
+      }
+    ]
+  }
+}

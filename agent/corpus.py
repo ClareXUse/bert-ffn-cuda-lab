@@ -128,6 +128,10 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def article_digest(sections):
+    return digest(json.dumps(sections, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
 def read_source(spec, root, cache, offline):
     if spec["kind"] == "official_docs":
         if not DOC_URL.fullmatch(spec["url"]) or spec["version"] != "2.7":
@@ -159,7 +163,7 @@ def read_source(spec, root, cache, offline):
     return raw, list(markdown_sections(raw.decode("utf-8"))), "project source repository", None
 
 
-def update(path, root, cache, specs, *, offline=False):
+def update(path, root, cache, specs, *, offline=False, pinned_articles=None):
     root = root.resolve()
     cache.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).isoformat()
@@ -177,6 +181,19 @@ def update(path, root, cache, specs, *, offline=False):
             raw, sections, license_ref, fetched = read_source(spec, root, cache, offline)
             fingerprint = digest(json.dumps(spec, sort_keys=True).encode() + b":split-v2:" + raw)
             document = f"{spec['id']}:{fingerprint}"
+            provenance = {"source_digest": digest(raw)}
+            pin = (pinned_articles or {}).get(spec["id"])
+            if pin is not None:
+                article_hash = article_digest(sections)
+                if (spec["kind"] != "official_docs" or spec["url"] != pin["url"]
+                    or spec["version"] != pin["version"]
+                    or not re.fullmatch(re.escape(spec["id"]) + r":[0-9a-f]{64}", pin["revision_id"])
+                    or not re.fullmatch(r"[0-9a-f]{64}", pin["source_digest"])
+                    or article_hash != pin["article_sha256"]):
+                    raise EvidenceError("integrity_error", f"Registered article differs for {spec['id']}")
+                document = pin["revision_id"]
+                provenance = {"source_digest": pin["source_digest"], "observed_source_digest": digest(raw),
+                              "article_sha256": article_hash}
             active.append(document)
             if db.execute("SELECT 1 FROM documents WHERE id=?", (document,)).fetchone():
                 changes["unchanged"] += 1
@@ -184,7 +201,7 @@ def update(path, root, cache, specs, *, offline=False):
             blocks = list(chunks(sections))
             if not blocks:
                 raise EvidenceError("empty_source", f"No section content in {spec['id']}")
-            meta = {**spec, "source_digest": digest(raw), "fetched_or_indexed_utc": fetched or now,
+            meta = {**spec, **provenance, "fetched_or_indexed_utc": fetched or now,
                     "license_source": license_ref, "chunks": len(blocks)}
             db.execute("INSERT INTO documents VALUES (?, ?, ?, 0)",
                        (document, spec["id"], json.dumps(meta, ensure_ascii=False)))
