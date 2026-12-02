@@ -1,6 +1,6 @@
 # Profiler Agent 数据工具
 
-需要通过 HTTP、SSE 或 MCP 使用这些工具时，见[本地服务与复现](P09_SERVICE.md)。服务追踪和离线回放见[观测说明](P10_OBSERVABILITY.md)，真实模型开发集和评分口径见[评测报告](P11_EVALUATION.md)。 持续负载和证据库重建核验见[服务可靠性报告](P19_SERVICE_RELIABILITY.md)。默认任务队列、兼容接口与真实负载见[调度复测](P20_DURABLE_DISPATCH.md)。
+需要通过 HTTP、SSE 或 MCP 使用这些工具时，见[本地服务与复现](P09_SERVICE.md)。服务追踪和离线回放见[观测说明](P10_OBSERVABILITY.md)，真实模型开发集和评分口径见[评测报告](P11_EVALUATION.md)。 持续负载和证据库重建核验见[服务可靠性报告](P19_SERVICE_RELIABILITY.md)。默认任务队列、兼容接口与真实负载见[调度复测](P20_DURABLE_DISPATCH.md)。 多源题与指定比较的评测见[证据矩阵](P21_EVIDENCE_MATRIX.md)。
 
 从仓库根目录按 [执行环境](ENVIRONMENT.md) 建立独立环境，然后运行：
 
