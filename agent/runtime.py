@@ -114,6 +114,7 @@ class State(TypedDict, total=False):
     format_repairs: int
     coverage_repairs: int
     pending: list
+    prefetching: bool
     last_error: str | None
     answer: dict
     stop_reason: str
@@ -157,7 +158,8 @@ def apply_cohort(name, arguments, cohort):
 
 
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
-        verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None):
+        verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
+        guided=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -167,7 +169,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         raise ValueError("Unknown tool in the execution policy")
     if workflow is not None and durability:
         raise ValueError("Fixed evaluation workflows require a fresh non-durable run")
-    definition = [] if workflow is not None else [item for item in schemas() if item["function"]["name"] in allowed]
+    if guided and workflow is None:
+        raise ValueError("Guided evaluation requires a prefetch workflow")
+    fixed = workflow is not None and not guided
+    definition = [] if fixed else [item for item in schemas() if item["function"]["name"] in allowed]
     if cohort and not re.fullmatch(r"[a-z0-9-]{1,80}", cohort):
         raise ValueError("Invalid run cohort")
     if docs_version and not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", docs_version):
@@ -235,7 +240,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         messages = [*state["messages"], message]
         pending = message.get("tool_calls", [])
         if pending:
-            if workflow is not None:
+            if fixed:
                 trace.append({"event": "answer_check", "code": "workflow_model_tool_request"})
                 return stop("workflow_model_tool_request", trace)
             return {"messages": messages, "pending": pending, "trace": trace}
@@ -247,6 +252,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     claims, issues = verifier.review(proposal)
                 except ClaimError as exc:
                     claims, issues = [], [{"code": exc.code, "message": str(exc)}]
+                # A timing-only request already gets the verified receipt's limit.
+                # Extra protocol claims need their own code evidence on protocol questions.
+                if (issues and required_sources == {"experiment"}
+                    and any(item["claim"]["kind"] == "timing_summary" for item in claims)
+                    and all("claim" in issue and proposal.claims[issue["claim"] - 1].kind == "protocol"
+                            for issue in issues)):
+                    trace.append({"event": "answer_check", "code": "unsupported_protocol_omitted", "issues": issues})
+                    issues = []
                 if issues:
                     trace.append({"event": "answer_check", "code": "claim_verification_failed", "issues": issues})
                     if state["coverage_repairs"] >= 2:
@@ -281,7 +294,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             needed = required_sources - cited_kinds
             if needed:
                 trace.append({"event": "answer_check", "code": "source_coverage_missing", "kinds": sorted(needed)})
-                if workflow is not None or state["coverage_repairs"] >= 2:
+                if fixed or state["coverage_repairs"] >= 2:
                     return stop("source_coverage_missing", trace)
                 hint = ("The question still needs these cited evidence types: " + ", ".join(sorted(needed))
                         + ". Obtain them with relevant tools before answering. Existing sources remain available.")
@@ -298,6 +311,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         count = state["tool_calls"]
         stale = state["no_novel_searches"]
         queue = state["pending"][1:]
+        prefetching = state.get("prefetching", False)
         for pending in state["pending"][:1]:
             if remaining() <= 0:
                 return {**stop("time_budget_exhausted", trace), "tool_calls": count, "evidence": evidence}
@@ -351,7 +365,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if verify_claims and result.status == "ok":
                 view["receipt"] = trace[-1]["receipt"] = f"T{count}"
                 view["data"] = compact_receipt(name, view["data"], refs)
-            if workflow is None:
+            if not prefetching:
                 message = {"role": "tool", "tool_name": name, "content": json_text(view)}
                 if isinstance(pending, dict) and isinstance(pending.get("id"), str):
                     message["tool_call_id"] = pending["id"]
@@ -365,7 +379,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if stale >= 3:
                 return {**stop("no_new_evidence", trace), "tool_calls": count, "evidence": evidence}
         return {"messages": messages, "pending": queue, "trace": trace, "evidence": evidence,
-                "seen_calls": seen, "tool_calls": count, "no_novel_searches": stale}
+                "seen_calls": seen, "tool_calls": count, "no_novel_searches": stale,
+                "prefetching": prefetching and bool(queue)}
 
     def next_node(state):
         return END if "stop_reason" in state else ("tools" if state["pending"] else "model")
@@ -400,9 +415,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         system_prompt += f"\nExperiment and code lookups for this task are scoped to cohort {cohort}."
     if docs_version:
         system_prompt += f"\nDocumentation for this task must be version {docs_version}."
-    if workflow is not None:
+    if fixed:
         system_prompt += ("\nA fixed workflow supplies the retrieved evidence before you answer. "
                           "Use only this evidence and do not request tools.")
+    elif guided:
+        system_prompt += ("\nThe controller supplies initial verified tool receipts before your first answer. "
+                          "Use those receipt and citation IDs. Request additional tools only for missing evidence.")
     initial = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": question}],
                "evidence": {}, "seen_calls": set(), "trace": [], "tool_calls": 0, "no_novel_searches": 0,
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
@@ -410,6 +428,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         initial = durability.resume_state
     if workflow is not None:
         initial["pending"] = workflow_call()
+        initial["prefetching"] = bool(initial["pending"])
         initial["next_node"] = next_node(initial)
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
     reply = result["answer"]

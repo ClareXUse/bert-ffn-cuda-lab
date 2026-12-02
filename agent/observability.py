@@ -22,6 +22,7 @@ ATTEMPT_ERRORS = {
     "path_outside_root", "model_digest_mismatch", "worker_failed", "model_not_installed",
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
+    "unsupported_protocol_omitted",
 }
 OUTCOMES = {
     "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",

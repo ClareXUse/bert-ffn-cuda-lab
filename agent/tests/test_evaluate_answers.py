@@ -58,6 +58,21 @@ class EvaluationTests(unittest.TestCase):
         failure = next(e for e in result["trace"] if e["event"] == "tool")
         self.assertEqual(failure["result"]["error"]["code"], "tool_disallowed")
 
+    def test_guided_workflow_keeps_dynamic_tools_available_after_prefetch(self):
+        case = Case(id="test", question="Graph replay?", leakage_groups=["template:definition", "document:graph"],
+                    docs_version="2.7", required_sources=["official_docs"])
+        attempt = {"role": "assistant", "tool_calls": [
+            {"function": {"name": "list_runs", "arguments": {}}}]}
+        model = Model(attempt, answer("answered", ["E1"]))
+        transport = Transport()
+        result = run(case.question, model, transport, workflow=fixed_workflow(case, False), guided=True)
+        self.assertEqual(result["stop_reason"], "answered")
+        self.assertEqual(transport.calls, ["search_docs", "list_runs"])
+        first, second = model.requests
+        self.assertTrue(first[1])
+        self.assertEqual(first[0][-1]["role"], "user")
+        self.assertEqual(second[0][-1]["role"], "tool")
+
     def test_fixed_experiment_matches_modes_at_same_warmup(self):
         case = Case(id="test", question="Compare FFN B8/S512, 100 次预热, relative difference",
                     leakage_groups=["template:confirmation", "experiment:ffn"], cohort="sample",
