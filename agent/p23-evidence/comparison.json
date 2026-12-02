@@ -1,0 +1,167 @@
+{
+  "agent_trace_documents": {
+    "failure_categories": {
+      "answered": 40,
+      "insufficient_evidence": 18,
+      "wrong_version": 2
+    },
+    "groups": {
+      "expected_refusals": {
+        "passed": 20,
+        "total": 20
+      },
+      "joint_trace_and_docs": {
+        "passed": 13,
+        "total": 13
+      },
+      "three_source": {
+        "passed": 7,
+        "total": 7
+      }
+    },
+    "latency_ms": {
+      "p50": 2260.781,
+      "p95_nearest_rank": 5786.087
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 42,
+        "total": 42
+      },
+      "unit": {
+        "passed": 42,
+        "total": 42
+      },
+      "value": {
+        "passed": 42,
+        "total": 42
+      }
+    },
+    "retrieval": {
+      "mean_recall_at_5": 0.9761904761904762,
+      "mrr": 0.8253968253968254,
+      "questions": 21
+    },
+    "totals": {
+      "input_tokens": 121354,
+      "model_calls": 49,
+      "output_tokens": 850,
+      "tool_calls": 135
+    },
+    "whole_case": {
+      "passed": 60,
+      "total": 60
+    }
+  },
+  "rag": {
+    "failure_categories": {
+      "answered": 4,
+      "claim_verification": 7,
+      "insufficient_evidence": 47,
+      "wrong_version": 2
+    },
+    "groups": {
+      "expected_refusals": {
+        "passed": 4,
+        "total": 20
+      },
+      "joint_trace_and_docs": {
+        "passed": 1,
+        "total": 13
+      },
+      "three_source": {
+        "passed": 0,
+        "total": 7
+      }
+    },
+    "latency_ms": {
+      "p50": 1450.2635,
+      "p95_nearest_rank": 47555.871
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 0,
+        "total": 42
+      },
+      "unit": {
+        "passed": 0,
+        "total": 42
+      },
+      "value": {
+        "passed": 0,
+        "total": 42
+      }
+    },
+    "retrieval": {
+      "mean_recall_at_5": 0.8095238095238095,
+      "mrr": 0.7380952380952381,
+      "questions": 21
+    },
+    "totals": {
+      "input_tokens": 122828,
+      "model_calls": 79,
+      "output_tokens": 8855,
+      "tool_calls": 60
+    },
+    "whole_case": {
+      "passed": 8,
+      "total": 60
+    }
+  },
+  "workflow": {
+    "failure_categories": {
+      "answered": 11,
+      "claim_verification": 21,
+      "insufficient_evidence": 23,
+      "other_failure": 3,
+      "wrong_version": 2
+    },
+    "groups": {
+      "expected_refusals": {
+        "passed": 9,
+        "total": 20
+      },
+      "joint_trace_and_docs": {
+        "passed": 1,
+        "total": 13
+      },
+      "three_source": {
+        "passed": 0,
+        "total": 7
+      }
+    },
+    "latency_ms": {
+      "p50": 6605.605,
+      "p95_nearest_rank": 28366.018
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 21,
+        "total": 42
+      },
+      "unit": {
+        "passed": 21,
+        "total": 42
+      },
+      "value": {
+        "passed": 21,
+        "total": 42
+      }
+    },
+    "retrieval": {
+      "mean_recall_at_5": 0.8095238095238095,
+      "mrr": 0.7380952380952381,
+      "questions": 21
+    },
+    "totals": {
+      "input_tokens": 236414,
+      "model_calls": 118,
+      "output_tokens": 14838,
+      "tool_calls": 110
+    },
+    "whole_case": {
+      "passed": 20,
+      "total": 60
+    }
+  }
+}

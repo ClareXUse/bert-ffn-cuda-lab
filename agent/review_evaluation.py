@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .eval_freeze import CaseId, hash_bytes
 from .evaluate_answers import dump, fraction
+from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
 
 
 class Review(BaseModel):
@@ -37,10 +38,14 @@ class ReviewSheet(BaseModel):
         return self
 
 
-def report(run_dir: Path, sheets):
+def report(run_dir: Path, sheets, *, summary_only=False):
     run = (run_dir / "run.json").read_bytes()
     identity = json.loads(run)
     run_hash = hash_bytes(run)
+    has_manifest = (run_dir / RESULT_MANIFEST).exists()
+    if identity.get("result_manifest_required") and not has_manifest:
+        raise ValueError("The evaluation has not produced a complete result manifest")
+    manifested = verify_results(run_dir, run) if has_manifest else None
     rows = defaultdict(list)
     grades = []
     seen = set()
@@ -54,6 +59,8 @@ def report(run_dir: Path, sheets):
             seen.add(key)
             if grade.arm not in identity["arms"]:
                 raise ValueError("Reviewer sheet names an unavailable arm")
+            if manifested is not None and manifested.get((grade.case_id, grade.arm)) != grade.cell_sha256:
+                raise ValueError("Review grade does not belong to a manifested evaluation cell")
             raw = (run_dir / f"{grade.case_id}.{grade.arm}.json").read_bytes()
             if hash_bytes(raw) != grade.cell_sha256:
                 raise ValueError("Reviewed cell content has changed")
@@ -75,16 +82,40 @@ def report(run_dir: Path, sheets):
             "causal_attribution": fraction(applicable),
             "complete_with_evidence": fraction([row["full_gate"] for row in items]),
         }
-    return {"split": identity["split"], "run_sha256": run_hash, "results": by_source, "reviews": grades}
+    independent = {}
+    for arm in identity["arms"]:
+        reviewed = defaultdict(list)
+        for item in rows[("independent_human", arm)]:
+            reviewed[item["case_id"]].append(item)
+        expected = sum(item_arm == arm for _, item_arm in manifested) if manifested is not None else None
+        disagreements = sum(len({(r["citations_support"], r["attribution"], r["completeness"])
+                                 for r in entries}) > 1 for entries in reviewed.values())
+        independent[arm] = {
+            "expected_cells": expected, "reviewed_cells": len(reviewed),
+            "unreviewed_cells": expected - len(reviewed) if expected is not None else None,
+            "disputed_cells": disagreements,
+            "all_received_grades_pass": fraction([all(r["full_gate"] for r in entries)
+                                                  for entries in reviewed.values()]),
+        }
+    complete = (manifested is not None and bool(independent)
+                and all(not row["unreviewed_cells"] and not row["disputed_cells"] for row in independent.values()))
+    output = {"split": identity["split"], "run_sha256": run_hash, "results": by_source,
+              "independent_coverage": independent, "independent_coverage_complete": complete,
+              "result_manifest_verified": manifested is not None}
+    if not summary_only:
+        output["reviews"] = grades
+    return output
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, type=Path)
-    parser.add_argument("--reviews", required=True, type=Path, nargs="+")
+    parser.add_argument("--reviews", default=[], type=Path, nargs="+")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--summary-only", action="store_true", help="Omit reviewer identities, private case IDs and notes")
     args = parser.parse_args()
-    dump(args.output, report(args.run, [ReviewSheet.model_validate_json(path.read_bytes()) for path in args.reviews]))
+    sheets = [ReviewSheet.model_validate_json(path.read_bytes()) for path in args.reviews]
+    dump(args.output, report(args.run, sheets, summary_only=args.summary_only))
 
 
 if __name__ == "__main__":

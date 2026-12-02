@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from agent.assemble_development import assemble
-from agent.eval_freeze import FreezeError, commitment
+from agent.eval_freeze import FreezeError, commitment, verify_commitment
 
 
 class FreezeTests(unittest.TestCase):
@@ -36,6 +36,17 @@ class FreezeTests(unittest.TestCase):
         with self.paths[3].open("a", encoding="utf-8") as labels:
             labels.write("\n")
         self.assertNotEqual(first["holdout"]["labels_sha256"], commitment(*self.paths)["holdout"]["labels_sha256"])
+
+    def test_frozen_commitment_needs_dates_and_binds_development_hashes(self):
+        expected = commitment(*self.paths)
+        for timestamp in ("", "now", "2000-01-01T00:00:00"):
+            with self.subTest(timestamp=timestamp), self.assertRaises(FreezeError):
+                verify_commitment(json.dumps({**expected, "frozen_utc": timestamp}), expected)
+        frozen = json.dumps({**expected, "frozen_utc": "2000-01-01T00:00:00+00:00"})
+        verify_commitment(frozen, expected)
+        self.paths[0].write_bytes(self.paths[0].read_bytes() + b" ")
+        with self.assertRaises(FreezeError):
+            verify_commitment(frozen, commitment(*self.paths))
 
     def test_group_leakage_is_rejected_even_for_different_words(self):
         self.held["leakage_groups"].append("document:cuda-graphs")
