@@ -24,7 +24,7 @@ from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
 from .scoped_evidence import (
     ORIGIN as SCOPED_ORIGIN, CrossComparison, ExactComparison, ProfileTrace,
-    cross_comparison, exact_comparison, profile_trace, scoped_experiment,
+    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, scoped_experiment,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
@@ -255,6 +255,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
+    named_cohort = named_timing_cohort(question) if verify_claims else None
+    scope_conflict = bool(cohort and named_cohort and cohort != named_cohort)
+    cohort = cohort or named_cohort
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
     scoped = None
     if verify_claims and workflow is None:
@@ -266,7 +269,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
                       or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments:
-            scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed)
+            scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed, named=bool(named_cohort))
         if scoped is None and grounded_diagnostics and requested_trace and not required_sources:
             scoped = requested_trace.scope
     started_utc = durability.started_utc if durability else datetime.now(timezone.utc).isoformat()
@@ -294,6 +297,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         trace = list(state["trace"])
         if remaining() <= 0:
             return stop("time_budget_exhausted", trace)
+        if scope_conflict:
+            trace.append({"event": "answer_check", "code": "requested_cohort_conflict"})
+            answer = render("insufficient_evidence", [])
+            answer["answer"] = f"问题指定的批次 {named_cohort} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
+            return stop("insufficient_evidence", trace, answer)
         options = []
         if isinstance(scoped, CrossComparison):
             answer = scoped.refusal(trace)
@@ -605,7 +613,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     if durability and durability.resume_state:
         initial = durability.resume_state
-    if workflow is not None:
+    if scope_conflict:
+        initial["pending"], initial["next_node"] = [], "model"
+    elif workflow is not None:
         initial["pending"] = workflow_call()
         initial["prefetching"] = bool(initial["pending"])
         initial["next_node"] = next_node(initial)

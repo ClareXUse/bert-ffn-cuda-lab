@@ -11,6 +11,29 @@ from .joint_evidence import (
 ORIGIN = "scoped_experiment"
 PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float16": "float16"}
 RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
+COHORT_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9]{1,16}-(?:round\d{2}|p\d{2})-\d{8}-\d{2})"
+                       r"(?![a-z0-9_/-]|\.[a-z0-9])", re.ASCII)
+
+
+def named_timing_cohort(question):
+    """Bind a single explicit catalog ID in a timing request, leaving multi-run comparisons to their own path."""
+    text = question.casefold()
+    if not re.search(r"\bp(?:50|95|99)\b|\btiming\b|中位数|计时", text, re.ASCII):
+        return None
+    matches = list(COHORT_ID.finditer(text))
+    cohorts = {match[0] for match in matches}
+    if len(cohorts) != 1 or any(run.split("/", 1)[0] not in cohorts for run in RUN_ID.findall(text)):
+        return None
+    prefixes = [text[:match.start()] for match in matches]
+    if any(re.search(r"\b(?:exclud\w*|except|avoid|without|not use|don't use|instead of|ignore)"
+                     r"(?:\s+the)?(?:\s+(?:batch|cohort))?\s*[:=：]?\s*[`\"']?$|"
+                     r"(?:排除|不使用|不要用)(?:\s*批次)?\s*[:=：]?\s*[`\"']?$", prefix, re.ASCII)
+           for prefix in prefixes):
+        return None
+    if any(re.search(r"\b(?:cohort|batch|in|from|using|use|only|for)\b\s*[:=：]?\s*[`\"']?$|"
+                     r"(?:批次|在|使用|仅用|仅限)\s*[:=：]?\s*[`\"']?$", prefix, re.ASCII)
+           for prefix in prefixes):
+        return cohorts.pop()
 
 
 def planned(name, args):
@@ -288,8 +311,8 @@ def profile_trace(question, cohort, sources, allowed):
             return ProfileTrace(run_id)
 
 
-def scoped_experiment(question, cohort, sources, budget, allowed):
-    if cohort not in {LEGACY, CONTROLLED}:
+def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False):
+    if not cohort or (cohort not in {LEGACY, CONTROLLED} and not named):
         return None
     text = question.casefold()
     if re.search(r"\b(?:why|caus\w*|prove)\b|归因|原因|导致|证明", text, re.ASCII):
@@ -299,15 +322,20 @@ def scoped_experiment(question, cohort, sources, budget, allowed):
         return None
     protocol_only = sources == {"experiment", "code"}
     if protocol_only:
+        if cohort not in {LEGACY, CONTROLLED}:
+            return None
         tools = {"list_runs", "get_run_config", "search_code"}
         if budget < (5 if cohort == LEGACY else 4) or not tools <= allowed:
             return None
         if not re.search(r"warmups?|preparation|capture|csv|预热|采样|捕获", text):
             return None
-    elif (sources != {"experiment"} or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
+    implicit_timing = (named and not sources and not re.search(
+        r"\b(?:docs?|documentation|source code|implementation|api)\b|文档|源码|实现", text, re.ASCII))
+    if not protocol_only and ((sources != {"experiment"} and not implicit_timing)
+          or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
           or not all(re.search(pattern, text, re.ASCII) for pattern in (
               r"\beager\b", r"\bgraph\b", r"\bp50\b", r"compar|median|相对|比较|中位数"))
-          or set(re.findall(r"\bp[1-9]\d{0,2}\b", text, re.ASCII)) - {"p50"}
+          or set(re.findall(r"\bp[1-9]\d{0,2}\b", COHORT_ID.sub("", text), re.ASCII)) - {"p50"}
           or re.search(r"\b(?:microseconds?|nanoseconds?|throughput|wall[ -]clock|ttft)\b|微秒|纳秒|吞吐|墙钟",
                        text, re.ASCII)):
         return None

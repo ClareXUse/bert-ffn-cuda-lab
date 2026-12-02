@@ -3,10 +3,27 @@ import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
-from agent.scoped_evidence import profile_trace, scoped_experiment
+from agent.scoped_evidence import named_timing_cohort, profile_trace, scoped_experiment
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_named_timing_scope_distinguishes_context_and_multi_cohort_requests(self):
+        self.assertEqual(named_timing_cohort(f"For cohort {CONTROLLED}, compare eager and Graph P50."), CONTROLLED)
+        self.assertEqual(named_timing_cohort(f"在批次 {LEGACY} 中比较 P50，排除预热时间。"), LEGACY)
+        for question in (f"Exclude batch {LEGACY} when reporting P50.",
+                         f"不要用批次 {LEGACY}，比较 P50。",
+                         f"Compare P50 for cohort {CONTROLLED} and cohort {LEGACY}.",
+                         f"Compare P50 for batch {CONTROLLED} against {LEGACY}/035-encoder-b1-s128-fp16-eager-w100-p0.",
+                         f"What files are in batch {LEGACY}?"):
+            with self.subTest(question=question):
+                self.assertIsNone(named_timing_cohort(question))
+
+    def test_plain_timing_scope_does_not_replace_explicit_document_requests(self):
+        question = f"For cohort {CONTROLLED}, compare encoder B1/S128 FP16 eager and Graph P50 at warmup 100."
+        plan = scoped_experiment(question, CONTROLLED, set(), 8, set(TOOLS), named=True)
+        self.assertEqual(plan.start()["function"]["arguments"]["cohort"], CONTROLLED)
+        self.assertIsNone(scoped_experiment(question + " Cite official docs.", CONTROLLED, set(), 8, set(TOOLS), named=True))
+
     def test_profile_id_accepts_sentence_punctuation_and_rejects_file_names(self):
         run_id = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
         self.assertEqual(profile_trace(f"Summarize the trace for {run_id}.", LEGACY, {"experiment"}, set(TOOLS)).run_id,

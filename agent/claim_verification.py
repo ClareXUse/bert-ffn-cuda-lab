@@ -256,6 +256,8 @@ class VerifyClaims:
         require(set(refs).issubset(allowed), "irrelevant_citation",
                 f"For {claim.field}, cite only these CSV IDs: {', '.join(allowed)}")
         if claim.field == "relative_change_percent":
+            require(groups[0]["mode"] == "eager" and groups[1]["mode"] == "graph", "comparison_direction_conflict",
+                    "Relative change requires eager as denominator and Graph as treatment")
             require(set(refs).intersection(left) and set(refs).intersection(right), "missing_comparison_citation",
                     f"Relative change needs at least one baseline ID ({', '.join(left)}) "
                     f"and one treatment ID ({', '.join(right)})")
