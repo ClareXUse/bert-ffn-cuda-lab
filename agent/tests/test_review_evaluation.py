@@ -46,6 +46,16 @@ class AttachedReviewTests(unittest.TestCase):
             for secret in ("first-private", "second-private", "private review note", "first-reviewer"):
                 self.assertNotIn(secret, rendered)
 
+            all_reviewed = ReviewSheet(run_sha256=hash_bytes(run), reviewer="another-fixture-reviewer",
+                                       origin="independent_human", grades=[
+                {**grade, "case_id": case, "arm": arm, "cell_sha256": digest}
+                for (case, arm), digest in cells.items()
+            ])
+            complete = report(path, [all_reviewed], summary_only=True)
+            self.assertTrue(complete["independent_coverage_complete"])
+            self.assertEqual(complete["independent_coverage"]["rag"]["all_received_grades_pass"],
+                             {"passed": 2, "total": 2})
+
             # Integrity applies to every cell, including one no reviewer has graded.
             (path / "second-private.rag.json").write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "differs from the published result manifest"):
