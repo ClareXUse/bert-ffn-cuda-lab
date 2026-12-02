@@ -106,6 +106,40 @@ def snapshot_digests():
     return {d["url"]: (d["version"], d["source_digest"]) for d in documents if d["active"]}
 
 
+def legacy_signals(excerpt):
+    return (["extra_replay_warmup"] if "for _ in range(a.warmup):graph.replay()" in excerpt else []) + (
+        ["interleaved_csv_and_check"] if "writer.writerow" in excerpt and "assert_close" in excerpt else [])
+
+
+def compact_receipt(name, data, refs):
+    """Keep evidence IDs adjacent to the facts they support in the model context."""
+    if name == "compare_runs":
+        base = len(data["baseline"]["processes"])
+        groups = {}
+        for key, items in (("baseline", refs[:base]), ("treatment", refs[base:])):
+            groups[key] = {k: data[key][k] for k in ("mode", "process_p50_median")}
+            groups[key]["citation_ids"] = [item["id"] for item in items]
+        return {k: data[k] for k in ("unit", "condition", "denominator_ms", "relative_change_percent",
+                                    "protocol_limit")} | groups
+    if name in {"search_docs", "search_code"}:
+        compact = []
+        for ref, row in zip(refs, data):
+            fields = {k: v for k, v in row.items() if k != "excerpt"}
+            excerpt = row["excerpt"]
+            fields["citation_id"] = ref["id"]
+            fields["section_or_symbol"] = ref["title"]
+            fields["excerpt"] = excerpt[:450]
+            if name == "search_code":
+                markers = legacy_signals(excerpt)
+                if all(word in excerpt for word in ("formal_warmup", "sampling",
+                                                     "post_measurement_check", "write_csv")):
+                    markers.append("controlled_timing_stages")
+                fields["protocol_markers"] = markers
+            compact.append(fields)
+        return compact
+    return data
+
+
 class VerifyClaims:
     def __init__(self, evidence, trace, *, cohort=None, docs_version=None):
         self.evidence = evidence
@@ -173,10 +207,11 @@ class VerifyClaims:
         allowed = {"baseline_p50": left, "treatment_p50": right,
                    "relative_change_percent": labels}[claim.field]
         require(set(refs).issubset(allowed), "irrelevant_citation",
-                "Cite CSV evidence for the stated statistic and matching condition only")
+                f"For {claim.field}, cite only these CSV IDs: {', '.join(allowed)}")
         if claim.field == "relative_change_percent":
             require(set(refs).intersection(left) and set(refs).intersection(right), "missing_comparison_citation",
-                    "Relative change needs baseline and treatment CSV evidence")
+                    f"Relative change needs at least one baseline ID ({', '.join(left)}) "
+                    f"and one treatment ID ({', '.join(right)})")
             require(claim.unit == "%", "measurement_unit_conflict", "Relative change uses %")
             require(claim.denominator_ms and rounded(data["denominator_ms"], claim.denominator_ms),
                     "denominator_conflict", "The denominator must be the receipt's baseline median in ms")
@@ -227,7 +262,7 @@ class VerifyClaims:
                     excerpt = row["excerpt"]
                     filename = "round2_probe.py:run" if expected == LEGACY else "timing_protocol.py:measure"
                     if ref["title"].endswith(filename):
-                        if expected == LEGACY and not any(x in excerpt for x in ("graph.replay()", "writer.writerow")):
+                        if expected == LEGACY and not legacy_signals(excerpt):
                             continue
                         related.append(row)
                         code.append(row)
@@ -241,9 +276,8 @@ class VerifyClaims:
                         related.append(e)
             require(related, "irrelevant_citation", f"{label} does not support this cohort's protocol claim")
         if expected == LEGACY:
-            snippets = [row["excerpt"] for row in code]
-            require(timing_evidence and any("for _ in range(a.warmup):graph.replay()" in s for s in snippets)
-                    and any("writer.writerow" in s and "assert_close" in s for s in snippets),
+            markers = {item for row in code for item in legacy_signals(row["excerpt"])}
+            require(timing_evidence and markers == {"extra_replay_warmup", "interleaved_csv_and_check"},
                     "protocol_evidence_missing", "Legacy claim needs timing evidence and both relevant old code excerpts")
             text = "旧协议的 Graph 路径在公共预热后额外 replay 预热；采样间执行了输出检查和 CSV 写入。该差异只作探索性观察。"
         else:

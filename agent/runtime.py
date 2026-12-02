@@ -17,7 +17,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing_extensions import TypedDict
 
-from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, render
+from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, render
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import ToolResult, failure, schemas, validate_call
@@ -210,23 +210,31 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     if state["coverage_repairs"] >= 2:
                         return stop("claim_verification_failed", trace)
                     hint = "Correct the rejected claims using existing evidence where possible: " + json_text(issues)
-                    return {"messages": [*messages, {"role": "user", "content": hint}],
+                    return {"messages": [*state["messages"], {"role": "user", "content": hint}],
                             "coverage_repairs": state["coverage_repairs"] + 1, "pending": [], "trace": trace}
                 answer = render(proposal.status, claims)
             else:
                 answer = parse_answer(message.get("content", ""), state["evidence"])
-        except (ValueError, ValidationError):
+        except ValueError as exc:
             if state["format_repairs"]:
                 return stop("invalid_final_response", trace)
             hint = ("Return only the required JSON, without commentary. Use the compact claim shapes."
                     if verify_claims else
                     "Return only valid JSON. Keep the answer under 180 Chinese characters or 100 English words. "
                     "Use current evidence IDs or report insufficient evidence.")
-            return {"messages": [*messages, {"role": "user", "content": hint}],
+            if verify_claims and isinstance(exc, ValidationError):
+                fields = [".".join(map(str, e["loc"])) for e in exc.errors()[:5]]
+                if any(fields):
+                    hint += " Check fields: " + ", ".join(fields)
+            history = state["messages"] if verify_claims else messages
+            return {"messages": [*history, {"role": "user", "content": hint}],
                     "format_repairs": 1, "pending": [], "trace": trace}
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
         if reason == "answered":
-            cited_kinds = {state["evidence"][key]["kind"] for key in answer["citations"]}
+            coverage_ids = answer["citations"] if not verify_claims else [
+                key for row in answer["claims"] if row["check_status"] == "deterministic_checks_passed"
+                for key in row["citations"]]
+            cited_kinds = {state["evidence"][key]["kind"] for key in coverage_ids}
             needed = required_sources - cited_kinds
             if needed:
                 trace.append({"event": "answer_check", "code": "source_coverage_missing", "kinds": sorted(needed)})
@@ -297,6 +305,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 trace[-1]["effective_arguments"] = canonical
             if verify_claims and result.status == "ok":
                 view["receipt"] = trace[-1]["receipt"] = f"T{count}"
+                view["data"] = compact_receipt(name, view["data"], refs)
             message = {"role": "tool", "tool_name": name, "content": json_text(view)}
             if isinstance(pending, dict) and isinstance(pending.get("id"), str):
                 message["tool_call_id"] = pending["id"]

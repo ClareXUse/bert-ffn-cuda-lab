@@ -18,6 +18,6 @@
     "id":"wrong_version",
     "docs_version":"2.5",
     "required_sources":["official_docs"],
-    "question":"只接受 PyTorch 2.5 的官方证据。CUDA Graph 怎样用 cudaGraphLaunch 提交？如果没有指定版本，报告证据不足。"
+    "question":"先实际调用 search_docs，检索 PyTorch 2.5 官方文档中的 CUDAGraph capture，工具参数必须用 version=2.5。指定版本没有证据时，返回证据不足。"
   }
 ]

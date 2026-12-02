@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from agent.claim_verification import CONTROLLED, LEGACY, GRAPH_DOC, ProposedAnswer, VerifyClaims
+from agent.claim_verification import CONTROLLED, LEGACY, GRAPH_DOC, ProposedAnswer, VerifyClaims, compact_receipt
 from agent.review_cases import CaseLibrary, Revision
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +26,10 @@ class ClaimTests(unittest.TestCase):
         event = next(e for e in trace if e.get("name") == "compare_runs")
         event["receipt"] = "T2"
         event["result"]["data"]["condition"] = {"cohort": LEGACY, "case": "encoder-b1-s128-fp16", "warmup": 100}
+        compact = compact_receipt("compare_runs", event["result"]["data"], [
+            {"id": label} for label in event["reference_ids"]])
+        self.assertEqual(compact["baseline"]["citation_ids"], event["reference_ids"][:3])
+        self.assertEqual(compact["treatment"]["citation_ids"], event["reference_ids"][3:])
         claim = {"kind": "measurement", "receipt": "T2", "cohort": LEGACY,
                  "case": "encoder-b1-s128-fp16", "warmup": 100, "field": "relative_change_percent",
                  "unit": "%", "display": "-54.91", "denominator_ms": "2.57",
