@@ -11,11 +11,12 @@ import tarfile
 
 from .claim_verification import official_facts, snapshot_digests
 from .code_index import build_code_index
-from .corpus import DEFAULT, passages, update
+from .corpus import DEFAULT, DOC_URL, digest, passages, update
 from .evidence import EvidenceCatalog, Publication, ROUND_TWO, index, inside
 
 CONTROLLED = Publication(root="reports/protocol-retest-20261202", commit="cc6703e5b621d5d30a3e3b7b9178a198086d5f7e",
                          cohort="3090-p00-20261202-02", prefix="3090-p00-20261202-02")
+ARTICLE_PINS = Path(__file__).with_name("corpus-article-pins.json")
 
 
 def archive_publication(repo, output, publication):
@@ -38,7 +39,7 @@ def verify_documents(corpus, manifest):
     matched = {row["url"] for row in manifest["documents"] if row["active"]
                and expected.get(row["url"]) == (row["version"], row["source_digest"])}
     if matched != set(expected):
-        raise ValueError("Document content differs from the registered snapshot. Use the matching local documentation cache.")
+        raise ValueError("Document content differs from the registered snapshot")
     proofs = {row["id"]: row for fact in official_facts().values() for row in fact["proofs"]}
     found = set()
     for passage in passages(corpus, "2.7", "official_docs"):
@@ -51,7 +52,27 @@ def verify_documents(corpus, manifest):
     return len(matched), len(found)
 
 
-def prepare(repo, output, cache, offline):
+def download_with_curl(cache, specs):
+    cache.mkdir(parents=True, exist_ok=True)
+    for spec in specs:
+        if spec["kind"] != "official_docs":
+            continue
+        url = spec["url"]
+        if not DOC_URL.fullmatch(url) or spec["version"] != "2.7":
+            raise ValueError("Unexpected official documentation URL")
+        target = cache / (digest(url.encode()) + ".html")
+        result = subprocess.run(
+            ["curl", "-q", "--silent", "--show-error", "--fail", "--proto", "=https",
+             "--max-time", "25", "--max-filesize", "1500000", "--write-out", "%{http_code}", url],
+            check=True, capture_output=True, timeout=30,
+        )
+        if not result.stdout.endswith(b"200") or len(result.stdout) > 1_500_003:
+            raise ValueError(f"Expected a bounded HTTP 200 response for {url}")
+        with target.open("xb") as stream:
+            stream.write(result.stdout[:-3])
+
+
+def prepare(repo, output, cache, offline, docs_via_curl=False):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     for publication in (ROUND_TWO, CONTROLLED):
@@ -69,11 +90,17 @@ def prepare(repo, output, cache, offline):
         content = subprocess.check_output(["git", "show", f"{row['version']}:{row['file']}"], cwd=repo, timeout=15)
         destination.write_bytes(content)
     corpus = output / "corpus.sqlite"
-    docs = update(corpus, sources, cache, spec, offline=offline)
+    if docs_via_curl:
+        download_with_curl(cache, spec)
+    pins = json.loads(ARTICLE_PINS.read_bytes())
+    docs = update(corpus, sources, cache, spec, offline=offline or docs_via_curl, pinned_articles=pins)
     documents, proofs = verify_documents(corpus, docs)
+    source_hashes = [{key: row[key] for key in
+                      ("url", "version", "revision_id", "source_digest", "observed_source_digest", "article_sha256")}
+                     for row in docs["documents"] if row["kind"] == "official_docs"]
     result = {**counts, **code, "verified_document_sources": documents, "verified_claim_paragraphs": proofs,
               "publications": [item.model_dump() for item in (ROUND_TWO, CONTROLLED)],
-              "fetched_live_docs": not offline}
+              "fetched_live_docs": not offline, "verified_articles": source_hashes}
     (output / "prepare-summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     return result
 
@@ -83,11 +110,16 @@ def main():
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--doc-cache", type=Path)
-    parser.add_argument("--offline-docs", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline-docs", action="store_true")
+    mode.add_argument("--docs-via-curl", action="store_true")
     args = parser.parse_args()
     if args.offline_docs and args.doc_cache is None:
         parser.error("--offline-docs requires --doc-cache")
-    result = prepare(args.repo, args.output, args.doc_cache or args.output / "doc-cache", args.offline_docs)
+    if args.docs_via_curl and args.doc_cache is not None:
+        parser.error("--docs-via-curl uses a fresh dedicated cache under --output")
+    result = prepare(args.repo, args.output, args.doc_cache or args.output / "doc-cache",
+                     args.offline_docs, args.docs_via_curl)
     print(json.dumps(result))
 
 
