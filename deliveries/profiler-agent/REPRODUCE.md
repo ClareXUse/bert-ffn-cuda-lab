@@ -25,15 +25,17 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 验证正在运行的服务
 
-在一个终端启动本机 API。
+在仓库根目录打开一个终端，启动本机 API。
 
 ```powershell
+$py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.service --store tmp/release-tasks.sqlite --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --telemetry-file tmp/release-agent-spans.jsonl
 ```
 
-在另一个终端执行预检和服务烟测。服务预检校验运行中的 HTTP/MCP、文档及计时证据、跨会话访问和 SSE 取消。两次预检使用不同的输出目录。
+在同一仓库根目录另开一个终端，执行预检和服务烟测。服务预检校验运行中的 HTTP/MCP、文档及计时证据、跨会话访问和 SSE 取消。两次预检使用不同的输出目录。
 
 ```powershell
+$py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-service-check --service-url http://127.0.0.1:8765
 ```
 
