@@ -58,8 +58,13 @@ class ScopedEvidenceTests(unittest.TestCase):
                     {**data, "runs": [data["runs"][0], {**data["runs"][1], "case": "encoder-b1-s128"}]}):
             self.assertFalse(plan.followups({"status": "ok", "data": bad}))
 
-    def test_p00_is_a_cohort_and_additional_percentiles_use_the_general_path(self):
+    def test_scoped_timing_accepts_p95_and_keeps_other_percentiles_or_units_out(self):
         question = "在 P00的 FFN B8/S512、100 次预热中，比较 eager 和 Graph 的进程 P50中位数。"
         plan = scoped_experiment(question, CONTROLLED, {"experiment"}, 8, set(TOOLS))
         self.assertEqual(plan.start()["function"]["arguments"]["shape"], "ffn-b8-s512")
-        self.assertIsNone(scoped_experiment(question + " 同时给出 P95。", CONTROLLED, {"experiment"}, 8, set(TOOLS)))
+        mixed = scoped_experiment(question + " 同时给出 P95。", CONTROLLED, {"experiment"}, 8, set(TOOLS))
+        self.assertEqual(mixed.percentiles, ("p50", "p95"))
+        tail = scoped_experiment(question.replace("P50", "P95"), CONTROLLED, {"experiment"}, 8, set(TOOLS))
+        self.assertEqual(tail.percentiles, ("p95",))
+        for suffix in (" 同时给出 P99。", " 使用端到端延迟。"):
+            self.assertIsNone(scoped_experiment(question + suffix, CONTROLLED, {"experiment"}, 8, set(TOOLS)))

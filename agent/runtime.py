@@ -17,14 +17,17 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing_extensions import TypedDict
 
-from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, document_prompt, render
+from .claim_verification import (
+    TIMING_PERCENTILES, ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, document_prompt, render,
+)
 from .joint_evidence import checked_options, comparison_call, comparison_in, starting_call, supplemental_calls
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
 from .scoped_evidence import (
-    ORIGIN as SCOPED_ORIGIN, CrossComparison, ExactComparison, ProfileTrace,
-    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, scoped_experiment,
+    ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison, ExactComparison, ProfileTrace, ScopedExperiment,
+    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, requested_timing_modes, scoped_experiment,
+    timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
@@ -216,6 +219,17 @@ def apply_cohort(name, arguments, cohort):
     return failure("cohort_mismatch", f"Use evidence from the requested run cohort: {cohort}.")
 
 
+def timing_claims_cover(answer, percentiles, modes):
+    expected = {f"{'baseline' if mode == 'eager' else 'treatment'}_{metric}" for mode in modes for metric in percentiles}
+    by_receipt = {}
+    for row in answer["claims"]:
+        claim = row["claim"]
+        measurements = [claim] if claim["kind"] == "measurement" else row.get("measurements", ())
+        for measurement in measurements:
+            by_receipt.setdefault(measurement["receipt"], set()).add(measurement["field"])
+    return any(expected <= fields for fields in by_receipt.values())
+
+
 def evidence_worker_candidate(question, cohort, docs_version, required_sources, budget):
     """Select bounded trace and protocol checks that can finish without model generation."""
     sources, allowed = set(required_sources), set(TOOLS)
@@ -258,6 +272,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     named_cohort = named_timing_cohort(question) if verify_claims else None
     scope_conflict = bool(cohort and named_cohort and cohort != named_cohort)
     cohort = cohort or named_cohort
+    requested_percentiles = timing_request_percentiles(question) if verify_claims else ()
+    other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
     scoped = None
     if verify_claims and workflow is None:
@@ -330,6 +346,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     answer["answer"] = "未取得所请求的 Trace 与官方文档核验所需的完整证据。"
                 elif isinstance(scoped, ProfileTrace):
                     answer["answer"] = "所指定的运行缺少可核验的 Profiler 摘要。"
+                elif isinstance(scoped, (ExactComparison, ScopedExperiment)) and "p95" in scoped.percentiles:
+                    answer["answer"] = "未取得所请求的完整 GPU Event 分位数证据，无法核验 eager 与 Graph 的比较。"
                 elif isinstance(scoped, ExactComparison):
                     answer["answer"] = "未取得这两条指定运行的可核验比较回执。"
                 else:
@@ -342,7 +360,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
             if comparison:
                 verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
-                options = checked_options(comparison, verifier)
+                percentiles = requested_percentiles if set(requested_percentiles) <= set(TIMING_PERCENTILES) else ()
+                options = checked_options(comparison, verifier, percentiles or ("p50",))
                 if not options and not state.get("coverage_planned"):
                     pending = supplemental_calls(comparison, verifier, trace, budget.max_tools - state["tool_calls"])
                     pending = [call for call in pending if call["function"]["name"] in allowed]
@@ -458,6 +477,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
         if reason == "answered" and requested_trace:
             trace.append({"event": "answer_check", "code": "requested_trace_measurement_unverified"})
+            return stop("insufficient_evidence", trace)
+        if reason == "answered" and (other_timing_basis or (
+            set(requested_percentiles) - {"p50"}
+            and not timing_claims_cover(answer, requested_percentiles, requested_timing_modes(question))
+        )):
+            trace.append({"event": "answer_check", "code": "timing_percentiles_unverified",
+                          "requested_percentiles": list(requested_percentiles)})
             return stop("insufficient_evidence", trace)
         if reason == "answered":
             coverage_ids = answer["citations"] if not verify_claims else [

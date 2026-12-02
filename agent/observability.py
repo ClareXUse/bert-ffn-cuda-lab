@@ -26,6 +26,7 @@ ATTEMPT_ERRORS = {
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
+    "timing_percentile_unavailable", "timing_percentiles_unverified",
 }
 OUTCOMES = {
     "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",

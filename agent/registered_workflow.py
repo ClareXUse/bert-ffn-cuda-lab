@@ -2,14 +2,14 @@
 
 import re
 
-from .claim_verification import CONTROLLED
+from .claim_verification import CONTROLLED, TIMING_PERCENTILES
 from .joint_evidence import (
     GRAPH_QUERY, checked_options, comparison_in, protocol_queries, starting_call, verified_options,
 )
 from .runtime_tools import TOOLS
 from .scoped_evidence import (
     ORIGIN, CrossComparison, ExactComparison, ProfileTrace, ScopedExperiment,
-    cross_comparison, exact_comparison, profile_trace, scoped_experiment,
+    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, scoped_experiment, timing_request_percentiles,
 )
 from .trace_documents import REQUESTS, ProfileDocumentation, profile_documentation
 
@@ -70,12 +70,14 @@ def tool_call(plan):
 
 def scoped_route(case, max_tools):
     question, cohort, version = case.question, case.cohort, case.docs_version
+    named = named_timing_cohort(question)
+    cohort = cohort or named
     sources, allowed = set(case.required_sources), set(TOOLS)
     return (profile_documentation(question, cohort, version, sources, max_tools, allowed)
             or exact_comparison(question, cohort, sources, allowed)
             or profile_trace(question, cohort, sources, allowed)
             or cross_comparison(question, cohort, sources, max_tools, allowed)
-            or scoped_experiment(question, cohort, sources, max_tools, allowed))
+            or scoped_experiment(question, cohort, sources, max_tools, allowed, named=bool(named)))
 
 
 def registered_candidates(case, max_tools):
@@ -90,7 +92,9 @@ def registered_candidates(case, max_tools):
             return route.options([{**event, "origin": ORIGIN} for event in tool_events], verifier)
         comparison = comparison_in(tool_events, case.cohort, case.docs_version, sources, case.question)
         if comparison:
-            return checked_options(comparison, verifier)
+            requested = timing_request_percentiles(case.question)
+            percentiles = requested if requested and set(requested) <= set(TIMING_PERCENTILES) else ("p50",)
+            return checked_options(comparison, verifier, percentiles)
         if sources == {"official_docs"} and len(facts) == 1 and case.docs_version:
             for ref, evidence in verifier.evidence.items():
                 if evidence["kind"] == "official_docs":

@@ -10,6 +10,8 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
+from .claim_verification import TimingField
+
 CaseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
 Group = Annotated[str, StringConstraints(pattern=r"^(template|experiment|document):[a-z0-9][a-z0-9._-]{0,79}$")]
 SOURCE_KIND = Literal["official_docs", "experiment", "experiment_report", "code", "review_case"]
@@ -36,7 +38,7 @@ class Case(BaseModel):
 
 class NumberTarget(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
-    field: Literal["baseline_p50", "treatment_p50", "relative_change_percent"]
+    field: TimingField
     cohort: str
     case: str
     warmup: int = Field(ge=1)
@@ -46,7 +48,7 @@ class NumberTarget(BaseModel):
 
     @model_validator(mode="after")
     def measured_units(self):
-        if self.field == "relative_change_percent":
+        if self.field.endswith("_percent"):
             if self.unit != "%" or self.denominator_ms is None:
                 raise ValueError("Relative change needs percent and the baseline denominator")
         elif self.unit != "ms" or self.denominator_ms is not None:

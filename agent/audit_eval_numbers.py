@@ -15,7 +15,7 @@ from .evaluate_answers import dump
 from .evidence import EvidenceCatalog, RunRequest
 
 
-def process_p50(raw, expected_count):
+def process_percentiles(raw, expected_count, percentiles):
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8")))
     if reader.fieldnames != ["trial", "gpu_ms", "wall_ms"]:
         raise ValueError("Unrecognized timing schema")
@@ -25,36 +25,44 @@ def process_p50(raw, expected_count):
     ordered = sorted(float(row["gpu_ms"]) for row in rows)
     if not ordered or any(not math.isfinite(x) or x <= 0 for x in ordered):
         raise ValueError("Invalid GPU Event values")
-    return ordered[(len(ordered) - 1) // 2]
+    return {f"p{p}": ordered[(p * len(ordered) + 99) // 100 - 1] for p in percentiles}
+
+
+def process_p50(raw, expected_count):
+    return process_percentiles(raw, expected_count, (50,))["p50"]
 
 
 def targets(catalog, labels):
     runs = catalog.list_runs()
-    by_condition = {}
+    conditions = {}
     for label in labels:
         for target in label.numbers:
             key = (target.cohort, target.case, target.warmup)
-            if key in by_condition:
-                continue
-            p50, inputs = {}, {}
-            for mode in ("eager", "graph"):
-                group = [row for row in runs if (row["cohort"], row["case"], row["warmup"], row["mode"])
-                         == (*key, mode)]
-                if not group:
-                    raise ValueError("A labeled condition is missing a comparison mode")
-                values, entries = [], []
-                for row in group:
-                    metadata = catalog.get_run_config(RunRequest(run_id=row["id"]))
-                    samples = metadata["config"]["args"]["samples"]
-                    source, raw = catalog._read(row["files"]["raw.csv"])
-                    value = process_p50(raw, samples)
-                    values.append(value)
-                    entries.append({"source_id": source.id, "sha256": source.sha256, "samples": samples, "p50_ms": value})
-                p50[mode] = median(values)
-                inputs[mode] = entries
-            by_condition[key] = {"baseline_p50": p50["eager"], "treatment_p50": p50["graph"],
-                                 "relative_change_percent": 100 * (p50["graph"] - p50["eager"]) / p50["eager"],
-                                 "inputs": inputs}
+            conditions.setdefault(key, set()).add(95 if "p95" in target.field else 50)
+    by_condition = {}
+    for key, requested in conditions.items():
+        percentiles = sorted(requested | {50})  # Keep P50 in older audit outputs.
+        inputs = {}
+        for mode in ("eager", "graph"):
+            group = [row for row in runs if (row["cohort"], row["case"], row["warmup"], row["mode"]) == (*key, mode)]
+            if not group:
+                raise ValueError("A labeled condition is missing a comparison mode")
+            entries = []
+            for row in group:
+                metadata = catalog.get_run_config(RunRequest(run_id=row["id"]))
+                samples = metadata["config"]["args"]["samples"]
+                source, raw = catalog._read(row["files"]["raw.csv"])
+                values = process_percentiles(raw, samples, percentiles)
+                entries.append({"source_id": source.id, "sha256": source.sha256, "samples": samples,
+                                **{f"{name}_ms": value for name, value in values.items()}})
+            inputs[mode] = entries
+        measurements = {}
+        for percentile in percentiles:
+            base, treatment = (median(row[f"p{percentile}_ms"] for row in inputs[mode]) for mode in ("eager", "graph"))
+            ratio = "relative_change_percent" if percentile == 50 else "relative_p95_change_percent"
+            measurements.update({f"baseline_p{percentile}": base, f"treatment_p{percentile}": treatment,
+                                 ratio: 100 * (treatment - base) / base})
+        by_condition[key] = {**measurements, "inputs": inputs}
     return by_condition
 
 
@@ -66,7 +74,8 @@ def audit(catalog, labels):
             key = (target.cohort, target.case, target.warmup)
             computed = audited[key]
             value = f"{computed[target.field]:.15f}"
-            denom = f"{computed['baseline_p50']:.15f}" if target.unit == "%" else None
+            baseline = "baseline_p95" if "p95" in target.field else "baseline_p50"
+            denom = f"{computed[baseline]:.15f}" if target.unit == "%" else None
             if target.value != value or target.denominator_ms != denom:
                 corrections.append({"case_id": label.id, "field": target.field,
                                     "previous_value": target.value, "verified_value": value,

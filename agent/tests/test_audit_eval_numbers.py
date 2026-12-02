@@ -1,6 +1,6 @@
 import unittest
 
-from agent.audit_eval_numbers import process_p50
+from agent.audit_eval_numbers import process_p50, process_percentiles
 
 
 class TimingLabelTests(unittest.TestCase):
@@ -12,3 +12,8 @@ class TimingLabelTests(unittest.TestCase):
         raw = b"trial,gpu_ms,wall_ms\n0,1,1\n0,2,2\n"
         with self.assertRaisesRegex(ValueError, "duplicate trials"):
             process_p50(raw, 2)
+
+    def test_p95_nearest_rank_is_neither_max_nor_interpolated(self):
+        rows = "".join(f"{trial},{20-trial},{100+trial}\n" for trial in range(20))
+        raw = ("trial,gpu_ms,wall_ms\n" + rows).encode()
+        self.assertEqual(process_percentiles(raw, 20, (50, 95)), {"p50": 10.0, "p95": 19.0})

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import CONTROLLED, LEGACY, TRACE_ARTIFACTS, render
+from .claim_verification import CONTROLLED, LEGACY, TIMING_PERCENTILES, TRACE_ARTIFACTS, render
 from .joint_evidence import (
     arguments, pair_proofs, protocol_claim, protocol_queries, timing_claim, verified_options,
 )
@@ -13,6 +13,25 @@ PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float1
 RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
 COHORT_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9]{1,16}-(?:round\d{2}|p\d{2})-\d{8}-\d{2})"
                        r"(?![a-z0-9_/-]|\.[a-z0-9])", re.ASCII)
+OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|wall[ -]?(?:clock|time)|wall_ms|"
+                                r"end[ -]to[ -]end|e2e|ttft|cpu latency|host latency)\b|微秒|纳秒|吞吐|墙钟|端到端|主机延迟", re.ASCII)
+
+
+def explicit_percentiles(text):
+    description = COHORT_ID.sub("", RUN_ID.sub("", text.casefold()))
+    return tuple(sorted(set(re.findall(r"\bp[1-9]\d{0,2}\b", description, re.ASCII))))
+
+
+def timing_request_percentiles(question):
+    text = question.casefold()
+    modes = requested_timing_modes(text)
+    if len(modes) == 2 or (modes and (re.search(r"\b(?:gpu|cuda)[ -]event\b", text) or OTHER_TIMING_BASIS.search(text))):
+        return explicit_percentiles(text)
+    return ()
+
+
+def requested_timing_modes(text):
+    return tuple(mode for mode in ("eager", "graph") if re.search(rf"\b{mode}\b", text, re.ASCII | re.IGNORECASE))
 
 
 def named_timing_cohort(question):
@@ -49,6 +68,7 @@ class ScopedExperiment:
     precision: str | None
     warmup: int | None
     protocol_only: bool
+    percentiles: tuple[str, ...] = ("p50",)
 
     def start(self):
         shape = f"{self.scope}-b{self.batch}-s{self.sequence}"
@@ -109,7 +129,7 @@ class ScopedExperiment:
                     and (condition["cohort"], condition["case"], condition["protocol"])
                     == (self.cohort, eager["case"], eager["protocol"])
                     and self.matches(condition, eager["warmup"])):
-                    claim = timing_claim(row)
+                    claim = timing_claim(row, self.percentiles)
                     if claim:
                         return verified_options([claim], verifier)
             return []
@@ -213,6 +233,7 @@ def cross_comparison(question, cohort, sources, budget, allowed):
 class ExactComparison:
     baseline_id: str
     treatment_id: str
+    percentiles: tuple[str, ...] = ("p50",)
 
     @property
     def pair(self):
@@ -223,7 +244,7 @@ class ExactComparison:
 
     def options(self, trace, verifier):
         for _, row in self.receipts(trace):
-            if row["result"]["status"] == "ok" and (claim := timing_claim(row)):
+            if row["result"]["status"] == "ok" and (claim := timing_claim(row, self.percentiles)):
                 return verified_options([claim], verifier)
         return []
 
@@ -239,9 +260,10 @@ class ExactComparison:
             error = row["result"].get("error")
             if error and error["code"] in {"config_conflict", "unknown_run"}:
                 answer = render("insufficient_evidence", [])
-                answer["answer"] = ("指定运行缺少登记记录，无法计算这组 P50 差异。"
+                metrics = "/".join(value.upper() for value in self.percentiles)
+                answer["answer"] = (f"指定运行缺少登记记录，无法计算这组 {metrics} 差异。"
                     if error["code"] == "unknown_run" else
-                    "比较工具拒绝这对运行。指定记录的计时配置或类型不兼容，无法计算可比的 P50 差异。")
+                    f"比较工具拒绝这对运行。指定记录的计时配置或类型不兼容，无法计算可比的 {metrics} 差异。")
                 answer["refusal_evidence"] = {"trace_index": index, "tool": "compare_runs",
                                               "code": error["code"], **self.pair}
                 return answer
@@ -252,11 +274,11 @@ def exact_comparison(question, cohort, sources, allowed):
     if sources != {"experiment"} or "compare_runs" not in allowed:
         return None
     text = question.casefold()
-    if not re.search(r"compar|对比|比较", text) or not re.search(r"p50|中位数", text):
+    percentiles = explicit_percentiles(text)
+    if not re.search(r"compar|对比|比较", text) or not (percentiles or re.search(r"median|中位数", text)):
         return None
     description = RUN_ID.sub("", text)
-    if (set(re.findall(r"\bp[1-9]\d{0,2}\b", description, re.ASCII)) - {"p50"} or
-        re.search(r"\b(?:throughput|ttft|wall[ -]clock|microseconds?|nanoseconds?)\b|吞吐|墙钟|微秒|纳秒", description) or
+    if (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(description) or
         re.search(r"\b(?:do not|don't|never) compare\b", text)):
         return None
     identifiers = list(RUN_ID.finditer(text))
@@ -272,7 +294,7 @@ def exact_comparison(question, cohort, sources, allowed):
         if len(found) != 1 or found[0] in roles or (cohort and match[0].split("/", 1)[0] != cohort):
             return None
         roles[found[0]] = match[0]
-    return ExactComparison(**roles)
+    return ExactComparison(**roles, percentiles=percentiles or ("p50",))
 
 
 @dataclass(frozen=True)
@@ -331,14 +353,13 @@ def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False
             return None
     implicit_timing = (named and not sources and not re.search(
         r"\b(?:docs?|documentation|source code|implementation|api)\b|文档|源码|实现", text, re.ASCII))
+    percentiles = timing_request_percentiles(text)
     if not protocol_only and ((sources != {"experiment"} and not implicit_timing)
           or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
-          or not all(re.search(pattern, text, re.ASCII) for pattern in (
-              r"\beager\b", r"\bgraph\b", r"\bp50\b", r"compar|median|相对|比较|中位数"))
-          or set(re.findall(r"\bp[1-9]\d{0,2}\b", COHORT_ID.sub("", text), re.ASCII)) - {"p50"}
-          or re.search(r"\b(?:microseconds?|nanoseconds?|throughput|wall[ -]clock|ttft)\b|微秒|纳秒|吞吐|墙钟",
-                       text, re.ASCII)):
+          or len(requested_timing_modes(text)) != 2 or not percentiles or set(percentiles) - set(TIMING_PERCENTILES)
+          or not re.search(r"compar|median|相对|比较|中位数", text, re.ASCII) or OTHER_TIMING_BASIS.search(text)):
         return None
     shape = experiment_shape(text)
     if shape and (protocol_only or shape[-1] is not None):
-        return ScopedExperiment(cohort, *shape, protocol_only=protocol_only)
+        return ScopedExperiment(cohort, *shape, protocol_only=protocol_only,
+                                percentiles=("p50",) if protocol_only else percentiles)

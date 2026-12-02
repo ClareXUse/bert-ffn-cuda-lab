@@ -10,6 +10,8 @@
 
 核验模式也能从计时题中识别明确选择的单一登记批次 ID。批次参数与题面冲突时，先提示确认范围。对明确指定形状、预热及 eager/Graph P50 的请求，服务先按该批次查找可比较记录。[批次和分母复核](P33_REQUESTED_COHORT.md)
 
+eager 与 Graph 的 GPU Event 计时比较支持 P50、P95 或同时请求两者。按模式汇总独立进程的同分位数值。相对变化使用对应分位数的 eager 中位数作分母。缺少所请求分位数或计时口径的证据时返还缺证结果。[分位数复核](P34_TIMING_PERCENTILES.md)
+
 ## Windows 复现
 
 使用独立的 Windows CPython 3.10 x64 虚拟环境。依赖锁对应 Windows Python 3.10；试验时使用 3.10.9、LangGraph 1.2.24、Ollama 0.23.0。Ollama 模型标签固定为 qwen3:32b，默认入口会核对实际摘要。可参考 [Ollama Chat API](https://docs.ollama.com/api/chat) 和 [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)。

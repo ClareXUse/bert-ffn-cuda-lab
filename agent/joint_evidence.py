@@ -146,14 +146,17 @@ def supplemental_calls(comparison, verifier, trace, slots):
     return [planned_call(name, args) for name, args in calls[:max(0, slots)]]
 
 
-def timing_claim(comparison):
+def timing_claim(comparison, percentiles=("p50",)):
     data, ids = comparison["result"]["data"], comparison["reference_ids"]
     condition = data["condition"]
     midpoint = len(data["baseline"]["processes"])
     if 0 < midpoint < len(ids):
-        return {"kind": "timing_summary", "receipt": comparison["receipt"],
-                **{key: condition[key] for key in ("cohort", "case", "warmup")},
-                "citations": [ids[0], ids[midpoint]]}
+        claim = {"kind": "timing_summary", "receipt": comparison["receipt"],
+                 **{key: condition[key] for key in ("cohort", "case", "warmup")},
+                 "citations": [ids[0], ids[midpoint]]}
+        if percentiles != ("p50",):
+            claim["percentiles"] = list(percentiles)
+        return claim
 
 
 def protocol_claim(cohort, code, configs, legacy_timing):
@@ -175,9 +178,9 @@ def verified_options(claims, verifier):
     return checked if not issues else []
 
 
-def checked_options(comparison, verifier):
+def checked_options(comparison, verifier, percentiles=("p50",)):
     code, configs, graph_docs = proof_parts(comparison, verifier)
-    timing = timing_claim(comparison)
+    timing = timing_claim(comparison, percentiles)
     cohort = comparison["result"]["data"]["condition"]["cohort"]
     sequence = protocol_claim(cohort, code, configs, comparison["reference_ids"][:1])
     if not graph_docs or not timing or not sequence:
