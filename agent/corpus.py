@@ -75,8 +75,9 @@ class Article(HTMLParser):
     def flush(self):
         if not self.block:
             return
-        text = "".join(self.parts).strip()
         tag = self.block
+        text = "".join(self.parts)
+        text = text.strip("\n") if tag == "pre" else text.strip()
         self.block = None
         self.parts.clear()
         if not text:
@@ -174,7 +175,7 @@ def update(path, root, cache, specs, *, offline=False):
                 raise EvidenceError("duplicate_source", "Repeated source ID")
             seen.add(spec["id"])
             raw, sections, license_ref, fetched = read_source(spec, root, cache, offline)
-            fingerprint = digest(json.dumps(spec, sort_keys=True).encode() + b":split-v1:" + raw)
+            fingerprint = digest(json.dumps(spec, sort_keys=True).encode() + b":split-v2:" + raw)
             document = f"{spec['id']}:{fingerprint}"
             active.append(document)
             if db.execute("SELECT 1 FROM documents WHERE id=?", (document,)).fetchone():
@@ -194,7 +195,7 @@ def update(path, root, cache, specs, *, offline=False):
         db.execute("UPDATE documents SET active=0 WHERE active=1")
         db.executemany("UPDATE documents SET active=1 WHERE id=?", [(item,) for item in active])
         changes["retired"] = len(former - set(active))
-        manifest = [{"id": key, "active": bool(current), **json.loads(data)}
+        manifest = [{"revision_id": key, "active": bool(current), **json.loads(data)}
                     for key, data, current in db.execute("SELECT id, metadata, active FROM documents ORDER BY id")]
     return {"changes": changes, "documents": manifest}
 

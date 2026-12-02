@@ -23,6 +23,7 @@ class CorpusTests(unittest.TestCase):
             path.write_text(page.format("Second"), encoding="utf-8")
             result = update(db, root, root, [spec], offline=True)
             self.assertEqual(result["changes"], {"added": 1, "unchanged": 0, "retired": 1})
+            self.assertEqual(len({doc["revision_id"] for doc in result["documents"]}), 2)
             self.assertIn("Second", list(passages(db))[0]["body"])
             self.assertIn("First", expand_section(db, original["id"])[0]["body"])
             self.assertEqual(update(db, root, root, [], offline=True)["changes"]["retired"], 1)
