@@ -1,0 +1,221 @@
+{
+  "task_id": "<P08_SMOKE_TASK>",
+  "status": "answered",
+  "cancel_requested": false,
+  "elapsed_seconds": 9.917003499998827,
+  "result": {
+    "answer": {
+      "answer": "文档事实：PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。",
+      "citations": [
+        "E1"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1"
+          ],
+          "claim": {
+            "citations": [
+              "E1"
+            ],
+            "fact": "cuda_graph_launch",
+            "kind": "documentation",
+            "version": "2.7"
+          },
+          "semantic_review": "pending_human_review",
+          "text": "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。"
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "official_docs",
+          "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+          "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+          "title": "Why CUDA Graphs?",
+          "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs"
+        }
+      ],
+      "status": "answered"
+    },
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 8,
+      "model_retries": 1,
+      "model_timeout": 100.0,
+      "tool_timeout": 8.0,
+      "total_seconds": 300.0
+    },
+    "case_hints": [],
+    "claim_verification": true,
+    "cohort": null,
+    "document_version": "2.7",
+    "elapsed_seconds": 10.04230909999751,
+    "langgraph": "1.2.24",
+    "question": "请查 PyTorch 2.7 Why CUDA Graphs。说明 cudaGraphLaunch 如何减少主机提交开销，并引用机制章节。",
+    "required_sources": [
+      "official_docs"
+    ],
+    "started_utc": "2026-12-02T08:59:38.376054+00:00",
+    "stop_reason": "answered",
+    "tokens": {
+      "input": 3063,
+      "output": 66
+    },
+    "tool_calls": 1,
+    "trace": [
+      {
+        "attempt": 1,
+        "done_reason": "stop",
+        "eval_count": 35,
+        "eval_duration": 1417557300,
+        "event": "model",
+        "load_duration": 4913700100,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "query": "Why CUDA Graphs",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_hvhahvz5"
+            }
+          ]
+        },
+        "prompt_eval_count": 1368,
+        "prompt_eval_duration": 1476017100,
+        "total_duration": 7837335800,
+        "wall_seconds": 7.838452700001653
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "query": "Why CUDA Graphs",
+          "version": "2.7"
+        },
+        "effective_arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 0.2860045999987051,
+        "event": "tool",
+        "name": "search_docs",
+        "receipt": "T1",
+        "reference_ids": [
+          "E1",
+          "E2"
+        ],
+        "result": {
+          "data": [
+            {
+              "version": "2.7",
+              "excerpt_sha256": "5a030a5754c1c5385661392cb535a9a0c1328b0ec86b5afd652a6c90ccf0158e",
+              "excerpt_chars": 749
+            },
+            {
+              "version": "2.7",
+              "excerpt_sha256": "e0b4fa4ef877e21a0f1ae718518abed6edbd5b5443487efde77f17f3c48d283a",
+              "excerpt_chars": 863
+            }
+          ],
+          "error": null,
+          "sources": [
+            {
+              "kind": "official_docs",
+              "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+              "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+              "title": "Why CUDA Graphs?",
+              "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs"
+            },
+            {
+              "kind": "official_docs",
+              "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+              "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:43",
+              "title": "CUDA Graphs",
+              "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cuda-graphs"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      {
+        "attempt": 1,
+        "done_reason": "stop",
+        "eval_count": 31,
+        "eval_duration": 1137232500,
+        "event": "model",
+        "load_duration": 54543400,
+        "message": {
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"cuda_graph_launch\",\"version\":\"2.7\",\"citations\":[\"E1\"]}]}",
+          "role": "assistant"
+        },
+        "prompt_eval_count": 1695,
+        "prompt_eval_duration": 373882200,
+        "total_duration": 1571310900,
+        "wall_seconds": 1.5722634999983711
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "created",
+      "at": 1796201975.7386973,
+      "detail": {}
+    },
+    {
+      "kind": "started",
+      "at": 1796201978.376054,
+      "detail": {
+        "cached_tool_attempts": 0,
+        "next_node": "model"
+      }
+    },
+    {
+      "kind": "checkpoint",
+      "at": 1796201986.7396803,
+      "detail": {
+        "next_node": "tools",
+        "tool_attempts": 0
+      }
+    },
+    {
+      "kind": "checkpoint",
+      "at": 1796201987.126539,
+      "detail": {
+        "next_node": "model",
+        "tool_attempts": 1
+      }
+    },
+    {
+      "kind": "checkpoint",
+      "at": 1796201988.809261,
+      "detail": {
+        "next_node": "__end__",
+        "tool_attempts": 1
+      }
+    },
+    {
+      "kind": "finished",
+      "at": 1796201989.0049336,
+      "detail": {
+        "reason": "answered"
+      }
+    },
+    {
+      "kind": "terminal_result_reused",
+      "at": 1796201990.3277426,
+      "detail": {}
+    }
+  ],
+  "source_commit": "0991a39ccd8f88e4ea8c1b4d551061b9f956d958"
+}
