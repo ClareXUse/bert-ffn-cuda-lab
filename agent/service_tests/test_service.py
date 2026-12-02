@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, redirect_stderr
 from hashlib import sha256
 from io import StringIO
@@ -78,6 +79,33 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(limited.status_code, 429)
             self.assertGreater(int(limited.headers["Retry-After"]), 0)
             self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
+
+    def test_sse_observes_local_commits_and_falls_back_for_another_store(self):
+        for external, interval in ((False, 5), (True, .1)):
+            with self.subTest(external=external), patch("agent.service.EVENT_FALLBACK_SECONDS", interval), \
+                 self.client(stream_seconds=3) as client, ThreadPoolExecutor(max_workers=1) as readers:
+                auth = self.auth(client)
+                task = self.new_task(client, auth, f"sse-commit-{external}")
+                path = f"/v1/tasks/{task}"
+                initial = threading.Event()
+                event_page = self.store.event_page
+
+                def observed(*args):
+                    result = event_page(*args)
+                    initial.set()
+                    return result
+
+                with patch.object(self.store, "event_page", side_effect=observed):
+                    response = readers.submit(client.get, path + "/events", headers=auth)
+                    self.assertTrue(initial.wait(2))
+                    if external:
+                        TaskStore(self.store.path).cancel(auth["Authorization"].split()[1], task)
+                    else:
+                        client.post(path + "/cancel", headers=auth).raise_for_status()
+                    events = self.events(response.result(timeout=2).raise_for_status())
+                self.assertEqual([event["kind"] for event in events], ["created", "cancel_requested", "cancelled"])
+                resumed = self.events(client.get(path + "/events", headers=auth | {"Last-Event-ID": str(events[0]["id"])}))
+                self.assertEqual(resumed, events[1:])
 
     def test_session_queue_limit_uses_configured_error_and_flag_precedence(self):
         data = self.path / "fixture.sqlite"

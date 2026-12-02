@@ -1,0 +1,41 @@
+{
+  "baseline_head": "b46302c29c2c146a143e37747b1bbc361a142409",
+  "tested_head": "c68a989380d2efb0a73259db69e5acb32a403d88",
+  "tests": {
+    "windows": {
+      "tests": 29,
+      "agent/tests": 108,
+      "agent/service_tests": 22
+    },
+    "wsl": {
+      "tests": 29,
+      "agent/tests": 108,
+      "agent/service_tests": 22
+    }
+  },
+  "sse_measures": {
+    "windows-baseline": {
+      "idle_event_page_reads": 81,
+      "terminal_delivery_median_ms": 25.435
+    },
+    "windows-candidate": {
+      "idle_event_page_reads": 17,
+      "terminal_delivery_median_ms": 20.526
+    },
+    "wsl-baseline": {
+      "idle_event_page_reads": 88,
+      "terminal_delivery_median_ms": 170.755
+    },
+    "wsl-candidate": {
+      "idle_event_page_reads": 16,
+      "terminal_delivery_median_ms": 11.794
+    }
+  },
+  "preflight_agreed_on_windows_and_wsl": true,
+  "configuration_sha256": "85ddd9bf245d367a528b94ec50694da18fba55ffb81bb1d1f029f72f8ace4bbf",
+  "registered_source_snapshot": "f20cbcdf83eb0ac3807f4b598144302dd228c2b03742ec73843fb57ee4d7c4bb",
+  "live_model_calls": 1,
+  "live_sse_events": 7,
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}
