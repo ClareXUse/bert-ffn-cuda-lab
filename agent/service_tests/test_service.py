@@ -15,7 +15,7 @@ from agent.corpus import digest, update
 from agent.ollama_local import ModelFailure
 from agent.runtime import ToolTransport
 from agent.service import MAX_BODY, create_app
-from agent.task_store import TaskSpec, TaskStore, execute
+from agent.task_store import TaskError, TaskSpec, TaskStore, execute
 from agent.telemetry import telemetry_file
 
 
@@ -116,6 +116,35 @@ class ServiceTests(unittest.TestCase):
             response = client.post(path, json={"query": "graph", "path": "../outside"}, headers=auth)
             self.assertEqual(response.json()["error"]["code"], "invalid_arguments")
             self.assertEqual(client.post(path, json={"query": "graph", "limit": "1"}, headers=auth).status_code, 422)
+
+    def test_worker_retries_contention_once_for_queued_task(self):
+        for recovers in (True, False):
+            with self.subTest(recovers=recovers):
+                attempts = []
+
+                def run_when_ready(token, task_id):
+                    attempts.append(task_id)
+                    if len(attempts) == 1 or not recovers:
+                        raise TaskError("store_busy", "Writer unavailable")
+                    return self.store.cancel(token, task_id)
+
+                with self.client(worker=run_when_ready) as client:
+                    auth = self.auth(client)
+                    task_id = self.new_task(client, auth)
+                    url = f"/v1/tasks/{task_id}"
+                    self.assertEqual(client.post(url + "/resume", headers=auth).status_code, 202)
+                    deadline = time.monotonic() + 2
+                    terminal_event = "cancelled" if recovers else "worker_error"
+                    while time.monotonic() < deadline:
+                        rows = self.events(client.get(url + "/events", headers=auth))
+                        if rows[-1]["kind"] == terminal_event:
+                            break
+                    self.assertEqual(rows[-1]["kind"], terminal_event)
+                    self.assertEqual(attempts, [task_id, task_id])
+                    self.assertEqual(client.get(url, headers=auth).json()["status"],
+                                     "cancelled" if recovers else "queued")
+                    if not recovers:
+                        self.assertEqual(rows[-1]["detail"], {"code": "store_busy"})
 
     def test_failed_setup_emits_a_resumable_error(self):
         received = threading.Event()

@@ -312,7 +312,18 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     async def run_worker(token, task_id):
         with phase("agent.task", {"task.id": task_id}) as metrics:
             try:
-                completed = await anyio.to_thread.run_sync(run_task, token, task_id)
+                for attempt in range(2):
+                    try:
+                        completed = await anyio.to_thread.run_sync(run_task, token, task_id)
+                        break
+                    except TaskError as exc:
+                        if exc.code != "store_busy" or attempt:
+                            raise
+                        current = await anyio.to_thread.run_sync(store.status, token, task_id)
+                        if current["status"] != "queued":
+                            raise
+                        metrics["store_retries"] = 1
+                        await asyncio.sleep(.1)
                 if completed and isinstance(completed.get("result"), dict):
                     result = completed["result"]
                     reason = result["stop_reason"]
@@ -321,7 +332,12 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                         metrics["error"] = metrics["stop_reason"]
             except (TaskError, ModelFailure) as exc:
                 metrics["error"] = error_code(exc.code)
-                await anyio.to_thread.run_sync(store.worker_error, token, task_id, exc.code)
+                try:
+                    await anyio.to_thread.run_sync(store.worker_error, token, task_id, exc.code)
+                except TaskError as write_error:
+                    if write_error.code != "store_busy":
+                        raise
+                    LOG.warning("Task store busy while recording worker failure (task %s)", task_id)
             except Exception as exc:
                 metrics["error"] = "worker_failed"
                 LOG.error("Profiler worker failed with %s", type(exc).__name__)
