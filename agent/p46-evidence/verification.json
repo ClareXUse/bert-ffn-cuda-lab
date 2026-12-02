@@ -1,0 +1,100 @@
+{
+  "baseline_head": "164b0ce30878390bde63a1387d752fa49a49b4fb",
+  "tested_head": "9f8e92581db77bb4f62dbc14d5ae40897dee3002",
+  "tests": {
+    "windows": {
+      "tests": 29,
+      "agent/tests": 117,
+      "agent/service_tests": 22
+    },
+    "wsl": {
+      "tests": 29,
+      "agent/tests": 117,
+      "agent/service_tests": 22
+    }
+  },
+  "preflight_matches_except_live_model_config_check": true,
+  "archive_audits_match_both_platforms": true,
+  "prior_refusal_gate_matches_p44": true,
+  "configuration_sha256": "b24febec971309f5de3ad306ac3cfdbee01f2b31284e92b3f27d0dade8436b42",
+  "public_case_text_unchanged": true,
+  "paired_cases": [
+    {
+      "id": "trace-coverage-01-count",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-02-sum",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-03-union",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-04-gap",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-05-zh-count",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-06-excluded-sm",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-07-excluded-latency",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-08-latency-limit",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-09-cause-limit",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-10-export",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-11-activity",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-12-shapes",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-21-mixed",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-22-mixed-zh",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-phrasing-exclude",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    }
+  ],
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}
