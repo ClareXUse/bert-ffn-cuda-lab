@@ -83,8 +83,9 @@ TOOLS: dict[str, tuple[type[BaseModel], str]] = {
     "list_runs": (ListRequest, "Find registered run IDs by cohort, exact case, shape, mode and warmup. "
                   "Shape uses scope-bN-sN, for example ffn-b8-s512, and spans precision variants. "
                   "Leave case unset when discovering a registered key by shape. "
+                  "Native baselines: 3090-windows-20261201-01 and 3090-wsl-20261201-01. "
                   "Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02."),
-    "get_run_config": (RunRequest, "Read a registered run's model, source commit, timing protocol and observed preparation stages."),
+    "get_run_config": (RunRequest, "Read a run's model, source and protocol, with per-round timing for native baselines."),
     "compare_runs": (CompareRequest, "Recompute two comparable conditions from raw CSV. Use registered exemplar run IDs from list_runs; reports process P50s, spread and a signed change in ms."),
     "summarize_trace": (RunRequest, "Get a verified trace summary for a registered profile run, not the full trace."),
     "get_evidence": (EvidenceRequest, "Verify an exact registered evidence ID returned by a data tool, then retrieve compact content and a pinned citation."),
@@ -195,6 +196,9 @@ def dispatch(catalog, corpus, name, argument):
             if "device" in result:
                 data["device"] = result["device"]
                 data["source_dirty"] = config["source_dirty"]
+            if "study_context" in result:
+                data.update(run_id=request.run_id, study_context=result["study_context"])
+                data.update({field:result[field] for field in ("native_timing","profile_capture") if field in result})
             data["args"] = {k: config["args"][k] for k in ("mode", "scope", "batch", "sequence", "dtype", "warmup", "samples")}
             data["stages"] = [{k: v for k, v in stage.items() if k not in
                                {"started_unix", "finished_unix", "elapsed_seconds"}}
@@ -203,7 +207,7 @@ def dispatch(catalog, corpus, name, argument):
                 data["output_checks"] = {key: config[key] for key in
                                          ("pre_measurement_check", "post_measurement_check") if key in config}
             data["evidence_ids"] = sorted(result["run"]["files"].values())
-            refs = [artifact(result["source"])]
+            refs = [artifact(ref) for ref in (result["source"], *result.get("extra_sources", ()))]
         elif name == "get_evidence":
             ref = artifact(result["source"])
             content = result["content"]
@@ -215,7 +219,7 @@ def dispatch(catalog, corpus, name, argument):
         else:
             data = {k: result[k] for k in ("status", "unit", "original_trace_sha256")}
             gaps = result["summaries"].get("gaps.json", {})
-            data["kernel_events"] = gaps.get("kernel_events")
+            data["kernel_events"] = gaps.get("kernel_events", result["summaries"].get("metadata.json", {}).get("kernel_events"))
             data["kernel_union_us"] = gaps.get("kernel_union_us")
             data["gaps_within_kernel_span_us"] = gaps.get("gaps_within_kernel_span_us")
             data["kernel_duration_sum_us"] = result["summaries"].get("kernels.json", {}).get("total_kernel_us")

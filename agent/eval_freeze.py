@@ -10,7 +10,8 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
-from .claim_verification import TimingBasis, TimingField, official_facts
+from .claim_verification import TimingBasis, TimingField, TimingPercentile, official_facts
+from .evidence import NATIVE_PROTOCOLS, NATIVE_WSL
 from .eval_overlap import evidence_keys
 from .trace_requests import MEASUREMENTS, PARTIAL_ANSWER
 
@@ -74,6 +75,22 @@ class TraceTarget(BaseModel):
         return self
 
 
+class NativeTimingTarget(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+    run_id: str = Field(min_length=1,max_length=160)
+    basis: TimingBasis
+    percentile: TimingPercentile
+    round: int = Field(ge=0,le=1)
+    unit: Literal["ms"]
+    value: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def registered_cohort(self):
+        if self.run_id.split("/",1)[0] not in NATIVE_PROTOCOLS:
+            raise ValueError("Native timing requires a registered native cohort")
+        return self
+
+
 class RefusalReceipt(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     tool: Literal["compare_runs", "list_runs", "search_docs", "summarize_trace"]
@@ -93,13 +110,16 @@ class RefusalReceipt(BaseModel):
 class TraceRefusalTarget(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     run_id: str = Field(min_length=1, max_length=160)
-    missing_metrics: list[str] = Field(min_length=1, max_length=len(MEASUREMENTS))
+    missing_metrics: list[str] = Field(min_length=1, max_length=len(MEASUREMENTS) + 2)
     original_trace_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
 
     @model_validator(mode="after")
     def known_fields(self):
         fields = set(self.missing_metrics)
-        if len(fields) != len(self.missing_metrics) or not fields <= MEASUREMENTS.keys():
+        known = set(MEASUREMENTS)
+        if self.run_id.startswith(NATIVE_WSL + "/"):
+            known.update({"kernel_union_us", "gaps_within_kernel_span_us"})
+        if len(fields) != len(self.missing_metrics) or not fields <= known:
             raise ValueError("Use distinct registered missing trace measurement fields")
         return self
 
@@ -113,6 +133,7 @@ class Label(BaseModel):
     retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
     numbers: list[NumberTarget] = Field(default_factory=list, max_length=12)
     trace_numbers: list[TraceTarget] = Field(default_factory=list, max_length=8)
+    native_timings: list[NativeTimingTarget] = Field(default_factory=list,max_length=8)
     exact_trace_fields: bool = False
     trace_refusal: TraceRefusalTarget | None = None
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
@@ -136,6 +157,9 @@ class Label(BaseModel):
         if self.outcome == PARTIAL_ANSWER and (not self.exact_trace_fields or self.trace_refusal is None
             or self.trace_refusal.run_id != self.trace_numbers[0].run_id or self.refusal_receipts):
             raise ValueError("A partial Trace answer requires exact metrics and a missing-field proof for the same run")
+        if self.native_timings and (self.outcome != "answered" or len({(row.run_id,row.basis,row.percentile,row.round)
+            for row in self.native_timings}) != len(self.native_timings)):
+            raise ValueError("Native timing targets require a complete answer with distinct timing observations")
         return self
 
 

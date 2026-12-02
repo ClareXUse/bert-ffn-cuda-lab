@@ -8,8 +8,8 @@ from .joint_evidence import (
 )
 from .runtime_tools import TOOLS
 from .scoped_evidence import (
-    ORIGIN, CrossComparison, ExactComparison, ProfileTrace, ScopedExperiment,
-    cross_comparison, exact_comparison, named_timing_cohort, profile_trace, scoped_experiment, timing_basis_requests,
+    ORIGIN, CrossComparison, ExactComparison, NativeTimingScope, ProfileTrace, ScopedExperiment,
+    cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, scoped_experiment, timing_basis_requests,
     timing_request_percentiles,
 )
 from .trace_documents import REQUESTS, ProfileDocumentation, profile_documentation
@@ -76,6 +76,7 @@ def scoped_route(case, max_tools):
     sources, allowed = set(case.required_sources), set(TOOLS)
     return (profile_documentation(question, cohort, version, sources, max_tools, allowed)
             or exact_comparison(question, cohort, sources, allowed)
+            or native_timing_scope(question, cohort, sources, allowed)
             or profile_trace(question, cohort, sources, allowed)
             or cross_comparison(question, cohort, sources, max_tools, allowed)
             or scoped_experiment(question, cohort, sources, max_tools, allowed, named=bool(named)))
@@ -89,7 +90,7 @@ def registered_candidates(case, max_tools):
 
     def candidates(trace, verifier):
         tool_events = [event for event in trace if event["event"] == "tool"]
-        if isinstance(route, (ExactComparison, ProfileTrace, ScopedExperiment)):
+        if isinstance(route, (ExactComparison, NativeTimingScope, ProfileTrace, ScopedExperiment)):
             return route.options([{**event, "origin": ORIGIN} for event in tool_events], verifier)
         comparison = comparison_in(tool_events, case.cohort, case.docs_version, sources, case.question)
         if comparison:
@@ -118,6 +119,12 @@ def registered_workflow(case, max_tools):
         trace = yield tool_call(route.start())
         for step in route.followups(trace):
             yield tool_call(step)
+        return
+    if isinstance(route, NativeTimingScope):
+        result = yield tool_call(route.start())
+        if not route.run_id:
+            for step in route.followups(result.model_dump(mode="json")):
+                yield tool_call(step)
         return
     if isinstance(route, (ExactComparison, ProfileTrace)):
         yield tool_call(route.start())

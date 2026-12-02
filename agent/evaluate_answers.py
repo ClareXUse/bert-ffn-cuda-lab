@@ -33,7 +33,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 16
+EVAL_VERSION = 17
 
 
 def dump(path, value):
@@ -50,7 +50,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
     details = model.describe()
     files = [SOURCE_ROOT / name for name in (
         "evaluate_answers.py", "eval_freeze.py", "eval_overlap.py", "observability.py", "reviewed_cases.json", "review_cases.py",
-        "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
+        "runtime.py", "runtime_tools.py", "native_baseline.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
         "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
         "claim_verification.py", "ollama_local.py", "frozen_receipts.py", "trace_requests.py", "blind_review.py")]
@@ -171,6 +171,9 @@ def score(label, result):
         and item["unit"] == target.unit and item["value"] == target.value
         for claim in checked for item in claim.get("trace_metrics", ())
     )} for target in label.trace_numbers]
+    native = [{"round":target.round,"basis":target.basis,"percentile":target.percentile,"passed":any(
+        claim["claim"].get("run_id") == target.run_id and item == target.model_dump(exclude={"run_id"})
+        for claim in checked for item in claim.get("native_metrics", ())) } for target in label.native_timings]
     refusal = any(matches_refusal(target, result["trace"]) for target in label.refusal_receipts)
     gap_check = checked_trace_gap if label.outcome == PARTIAL_ANSWER else checked_trace_refusal
     trace_refusal = (gap_check(result, target.run_id, target.missing_metrics,
@@ -196,6 +199,9 @@ def score(label, result):
     if traces:
         result["trace_checks"] = traces
         result["deterministic_gate"] &= all(item["passed"] for item in traces)
+    if native:
+        result["native_timing_checks"] = native
+        result["deterministic_gate"] &= all(row["passed"] for row in native)
     if trace_field_scope is not None:
         result["trace_field_scope"] = trace_field_scope
         result["deterministic_gate"] &= trace_field_scope
@@ -231,11 +237,14 @@ def summarize(rows):
             "totals": {key: sum(row[key] for row in rows) for key in ("tool_calls", "model_calls", "input_tokens", "output_tokens")},
             "independent_review_count": 0}
     trace_checks = [item["passed"] for row in rows for item in row.get("trace_checks", ())]
+    native_checks = [item["passed"] for row in rows for item in row.get("native_timing_checks", ())]
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
     trace_refusals = [row["trace_refusal_evidence"] for row in rows if "trace_refusal_evidence" in row]
     trace_fields = [row["trace_field_scope"] for row in rows if "trace_field_scope" in row]
     if trace_checks:
         result["trace_values_and_units"] = fraction(trace_checks)
+    if native_checks:
+        result["native_timing_values_and_units"] = fraction(native_checks)
     if refusals:
         result["refusal_evidence"] = fraction(refusals)
     if trace_refusals:
@@ -249,7 +258,7 @@ def summarize(rows):
 
 
 def evaluate(args, model, config, retrieval):
-    from .audit_eval_numbers import audit, audit_trace_refusals, audit_traces
+    from .audit_eval_numbers import audit, audit_native_timings, audit_trace_refusals, audit_traces
     from .evidence import EvidenceCatalog
 
     workspace_args = (args.root, args.db, args.corpus)
@@ -277,6 +286,7 @@ def evaluate(args, model, config, retrieval):
     if discrepancies:
         raise ValueError("Numeric targets disagree with registered raw timing data. Audit the labels before running.")
     audit_traces(catalog, labels.values())
+    audit_native_timings(catalog, labels.values())
     audit_trace_refusals(catalog, labels.values())
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):

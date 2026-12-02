@@ -10,9 +10,10 @@ from httpx import HTTPError
 from pydantic import TypeAdapter
 
 from .assemble_development import assemble, write_json
-from .audit_eval_numbers import audit as audit_numbers, audit_trace_refusals, audit_traces
+from .audit_eval_numbers import audit as audit_numbers, audit_native_timings, audit_trace_refusals, audit_traces
 from .audit_evidence_rebuild import PROBES
 from .audit_laptop_evidence import audit as audit_laptop
+from .audit_native_evidence import audit as audit_native
 from .claim_verification import official_facts
 from .eval_freeze import FreezeError, Label, hash_bytes, read_bundle
 from .eval_overlap import registered_coverage
@@ -96,6 +97,7 @@ def verify_release(root, output, *, check_model=False, service_url=None):
     labels = TypeAdapter(list[Label]).validate_json((output / "development/labels.json").read_bytes())
     differences, _ = audit_numbers(catalog, labels)
     trace_targets = audit_traces(catalog, labels)
+    native_targets = audit_native_timings(catalog, labels)
     trace_refusals = audit_trace_refusals(catalog, labels)
     *_, development_evidence = read_bundle(output / "development/questions.json", output / "development/labels.json", "development")
     held_source_coverage = registered_coverage(catalog.list_runs(), development_evidence, official_facts())
@@ -107,6 +109,7 @@ def verify_release(root, output, *, check_model=False, service_url=None):
               "partial_trace_answers_verified": sum(label.outcome == PARTIAL_ANSWER for label in labels),
               "holdout_evidence_coverage": held_source_coverage,
               "laptop_diagnostic": audit_laptop(catalog, workspace[2]),
+              "native_baseline": audit_native(catalog, workspace[2]), "native_targets_verified": len(native_targets),
               "tool_receipts": receipts,
               "evaluation_config_sha256": hash_bytes(config_raw), "rubric_sha256": hash_bytes(rubric),
               "portable_source_snapshot": config["source_snapshot"], "evaluator_version": config["evaluator_version"],

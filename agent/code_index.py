@@ -12,12 +12,15 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidence import EvidenceCatalog, EvidenceError, GITHUB, LAPTOP_PROTOCOL, RunRequest
+from .evidence import EvidenceCatalog, EvidenceError, GITHUB, LAPTOP_PROTOCOL, NATIVE_PROTOCOLS, RunRequest
+from .native_baseline import BASELINES
 from .ranking import bm25
 
 FILES = ("scripts/round2_probe.py", "scripts/timing_protocol.py", "scripts/run_round2.py",
          "scripts/round2_analysis.py", "scripts/summarize.py", "scripts/profile_utils.py",
          "scripts/analyze_ffn_trace.py")
+NATIVE_FILE = "scripts/benchmark.py"
+NATIVE_COMMITS = {value[1] for value in BASELINES.values()}
 
 
 class CodeRequest(BaseModel):
@@ -60,10 +63,11 @@ def build_code_index(db_path: Path, git_root: Path, catalog: EvidenceCatalog):
         for commit in commits:
             if not re.fullmatch(r"[0-9a-f]{40}", commit):
                 raise EvidenceError("invalid_version", "Expected a full source commit")
+            registered_files = (NATIVE_FILE,) if commit in NATIVE_COMMITS else FILES
             available = set(subprocess.check_output(
-                ["git", "ls-tree", "-r", "--name-only", commit, "--", *FILES], cwd=git_root,
+                ["git", "ls-tree", "-r", "--name-only", commit, "--", *registered_files], cwd=git_root,
                 text=True, timeout=15).splitlines())
-            for file in sorted(available.intersection(FILES)):
+            for file in sorted(available.intersection(registered_files)):
                 raw = subprocess.check_output(["git", "show", f"{commit}:{file}"], cwd=git_root, timeout=15)
                 for symbol, lo, hi, body in python_chunks(raw.decode("utf-8")):
                     key = f"{commit}:{file}:{symbol}:{lo}"
@@ -81,9 +85,10 @@ def search_code(db_path: Path, catalog: EvidenceCatalog, request: CodeRequest):
     record = catalog.get_run_config(RunRequest(run_id=request.run_id))
     config = record["config"]
     commit = config["source_commit"]
-    if record["run"]["protocol"] == LAPTOP_PROTOCOL and config["source_dirty"]:
+    if record["run"]["protocol"] in {LAPTOP_PROTOCOL, *NATIVE_PROTOCOLS.values()} and config["source_dirty"]:
         raise EvidenceError("source_version_missing", "The recorded commit does not identify this modified worktree")
-    if request.file and request.file not in FILES:
+    registered_files = (NATIVE_FILE,) if commit in NATIVE_COMMITS else FILES
+    if request.file and request.file not in registered_files:
         raise EvidenceError("source_not_allowed", "File is not registered for code retrieval")
     with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         table = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='code_chunks'").fetchone()

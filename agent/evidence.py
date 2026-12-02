@@ -29,6 +29,9 @@ LAPTOP_CAPTURE_COMMITS = {LAPTOP_ENCODER_COMMIT, LAPTOP_ENCODER_CAPTURE}
 LAPTOP_SCRIPT = "e7ecf2cf3bf02659a2dbf6800d0cb1ca13dabf4485cbd9434f9b789f6382de0e"
 LAPTOP_LIMIT = ("RTX 4070 Laptop diagnostic with background GPU activity and process-to-process variation. "
                 "Treat timing as an observation; it cannot establish optimization gains or attribute the variation.")
+NATIVE_WINDOWS = "3090-windows-20261201-01"
+NATIVE_WSL = "3090-wsl-20261201-01"
+NATIVE_PROTOCOLS = {NATIVE_WINDOWS: "native-windows-eager-v1", NATIVE_WSL: "native-wsl-eager-v1"}
 
 
 class EvidenceError(Exception):
@@ -268,6 +271,10 @@ class EvidenceCatalog:
 
     def get_run_config(self, request: RunRequest) -> dict:
         run = self._run(request.run_id)
+        if run.cohort in NATIVE_PROTOCOLS:
+            from .native_baseline import run_config
+
+            return run_config(self, run)
         ref, meta = self._json(run, "metadata.json")
         result = {"run": run.model_dump(), "config": meta, "source": ref.model_dump(),
                   "protocol_limit": PROTOCOL_LIMITS.get(run.protocol)}
@@ -281,6 +288,10 @@ class EvidenceCatalog:
 
     def summarize_trace(self, request: RunRequest) -> dict:
         run = self._run(request.run_id)
+        if run.cohort in NATIVE_PROTOCOLS:
+            from .native_baseline import profile_summary
+
+            return profile_summary(self, run)
         refs = {}
         summaries = {}
         for name in ("gaps.json", "kernels.json", "ffn-layers.json"):
@@ -301,6 +312,8 @@ class EvidenceCatalog:
 
     def compare_runs(self, request: CompareRequest) -> dict:
         inputs = [self._run(request.baseline_id), self._run(request.treatment_id)]
+        if any(run.cohort in NATIVE_PROTOCOLS for run in inputs):
+            raise EvidenceError("config_conflict", "Native baselines record eager conditions without a matched treatment; query each run's own timing")
         if any(run.mode not in ("eager", "graph") for run in inputs):
             raise EvidenceError("config_conflict", "Comparison requires two timing run IDs")
         if any(run.protocol == LAPTOP_PROTOCOL for run in inputs) and inputs[0].cohort != inputs[1].cohort:

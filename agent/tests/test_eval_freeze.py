@@ -120,6 +120,12 @@ class FreezeTests(unittest.TestCase):
         self.assertGreaterEqual(report["flags"][0]["lexical_similarity"], report["lexical_threshold"])
         self.assertEqual(commitment(*self.paths)["holdout"]["count"], 1)
 
+    def test_native_slices_from_the_same_precision_csv_share_an_evidence_group(self):
+        cohort = "3090-windows-20261201-01"
+        self.set_labels({"source_ids":[f"{cohort}/001-ffn-b1-s128-fp32-eager-w10-p0/raw.csv"]},
+                        {"source_ids":[f"{cohort}/005-encoder-b8-s512-fp32-eager-w10-p0/summary.csv"]})
+        self.assert_evidence_blockers("native_publication_slice")
+
     def test_development_merge_deduplicates_identical_members_and_preserves_held_group_checks(self):
         dev_pair, held_pair = self.paths[:2], self.paths[2:4]
         out = self.root / "assembled"
