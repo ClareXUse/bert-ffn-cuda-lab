@@ -79,6 +79,44 @@ class ServiceTests(unittest.TestCase):
             self.assertGreater(int(limited.headers["Retry-After"]), 0)
             self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
 
+    def test_session_queue_limit_uses_configured_error_and_flag_precedence(self):
+        data = self.path / "fixture.sqlite"
+        data.touch()
+        argv = ["service", "--store", str(self.store.path), "--root", str(self.path),
+                "--db", str(data), "--corpus", str(data)]
+        for flags, expected in (([], 8), (["--session-queue-limit", "0"], 0)):
+            with patch("sys.argv", argv + flags), patch.dict("os.environ", {"PROFILER_SESSION_QUEUE_LIMIT": "8"}), \
+                 patch("agent.service.create_app") as create, patch("agent.service.uvicorn.run"):
+                main()
+                self.assertEqual(create.call_args.kwargs["session_queue_limit"], expected)
+        with patch("sys.argv", argv + ["--session-queue-limit", "17"]), redirect_stderr(StringIO()), \
+             self.assertRaises(SystemExit) as stopped:
+            main()
+        self.assertEqual(stopped.exception.code, 2)
+
+        started, release = threading.Event(), threading.Event()
+
+        def worker(owner, task):
+            started.set()
+            if not release.wait(5):
+                raise RuntimeError("The active task was not released")
+            return self.store.cancel(owner, task)
+
+        with TestClient(create_app(self.store, None, worker, session_queue_limit=1),
+                        base_url="http://127.0.0.1:8765") as client:
+            owner, other = self.auth(client), self.auth(client)
+            paths = [f"/v1/tasks/{self.new_task(client, auth, name)}/resume"
+                     for auth, name in ((owner, "active"), (owner, "surplus"), (other, "second"))]
+            try:
+                client.post(paths[0], headers=owner).raise_for_status()
+                self.assertTrue(started.wait(2))
+                surplus = client.post(paths[1], headers=owner)
+                self.assertEqual((surplus.status_code, surplus.json()["error"]["code"], surplus.headers["Retry-After"]),
+                                 (429, "session_queue_full", "1"))
+                self.assertTrue(client.post(paths[2], headers=other).raise_for_status().json()["scheduled"])
+            finally:
+                release.set()
+
     def test_fifo_is_bounded_idempotent_and_skips_cancelled_tasks(self):
         started = threading.Event()
         unblock = threading.Event()

@@ -65,7 +65,7 @@ def admit(client, path, sequence, attempts, deadline, fifo):
             delay = min(2.5, .65 + .35 * len(attempts)) + .1 * (sequence % 4)
         elif response.status_code == 503 and code in {"queue_full", "store_busy"}:
             delay = int(response.headers["Retry-After"])
-        elif response.status_code == 429 and code == "rate_limited":
+        elif response.status_code == 429 and code in {"rate_limited", "session_queue_full"}:
             delay = int(response.headers["Retry-After"])
             if delay < 1:
                 raise RuntimeError("Invalid rate-limit delay")

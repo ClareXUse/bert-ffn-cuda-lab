@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 import json
@@ -114,6 +115,33 @@ class DurableTaskTests(unittest.TestCase):
         self.assertEqual([event["kind"] for event in expired["events"]], ["created", "dispatch_requested", "queue_wait_timeout"])
         self.assertEqual(reopened.enqueue(self.a, short, 1, queue_wait_seconds=10), ("failed", False))
         self.assertEqual(reopened.pending_dispatch()[1], next_task)
+
+    def test_session_limit_is_atomic_across_store_instances(self):
+        tasks = [self.store.create(self.a, self.spec, f"parallel-{index}")["task_id"] for index in range(4)]
+        stores = [TaskStore(self.path) for _ in tasks]
+        ready = threading.Barrier(len(tasks))
+
+        def enqueue(store, task):
+            ready.wait(timeout=3)
+            try:
+                store.enqueue(self.a, task, 3, session_limit=2)
+            except TaskError as exc:
+                return exc.code
+            return "scheduled"
+
+        with ThreadPoolExecutor(max_workers=len(tasks)) as workers:
+            statuses = list(workers.map(enqueue, stores, tasks))
+        self.assertCountEqual(statuses, ["scheduled"] * 2 + ["session_queue_full"] * 2)
+        admitted = tasks[statuses.index("scheduled")]
+        refused = tasks[statuses.index("session_queue_full")]
+        self.assertEqual(self.store.enqueue(self.a, admitted, 3, session_limit=2), ("queued", True))
+        second = self.store.create(self.b, self.spec, "second-session")["task_id"]
+        self.assertEqual(self.store.enqueue(self.b, second, 3, session_limit=2), ("queued", True))
+        with self.assertRaises(TaskError) as full:
+            self.store.enqueue(self.a, refused, 3, session_limit=2)
+        self.assertEqual(full.exception.code, "queue_full")
+        self.store.cancel(self.a, admitted)
+        self.assertEqual(self.store.enqueue(self.a, refused, 3, session_limit=2), ("queued", True))
 
     def test_acquire_rejects_due_deadline_and_removes_it_for_active_lease(self):
         now = [100.0]

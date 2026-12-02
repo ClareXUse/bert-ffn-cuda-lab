@@ -28,6 +28,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 提交持久排队时，可以调用 `POST /v1/tasks/{task_id}/resume?queue_wait_seconds=5` 给本次入队设置等待上限，范围为 0.1 到 300 秒。超出上限仍未开始的任务会结束为 `failed`，结果与 SSE 中可查到 `queue_wait_timeout`。重复 `/resume` 使用原入队记录，开始运行后的任务使用自己的执行预算。省略等待上限继续使用原排队行为。[突发入队对照](P39_QUEUE_WAIT_LIMIT.md)
 
+共享服务可设 `PROFILER_SESSION_QUEUE_LIMIT=8`，给每个会话限定最多 8 个持久队列条目，包括已从该队列开始执行、尚未结束的任务。本地服务等价参数为 `--session-queue-limit 8`。设置范围为 0 到 16，0 表示只使用全局容量上限。会话容量用尽时返回 `429 session_queue_full` 和 `Retry-After: 1`，全局容量用尽时返回 `503 queue_full`。接纳后的任务按原 FIFO 顺序执行。[双会话突发对照](P40_SESSION_QUEUE_LIMIT.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。
