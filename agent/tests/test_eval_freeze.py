@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from agent.assemble_development import assemble
 from agent.eval_freeze import FreezeError, commitment
 
 
@@ -47,3 +48,20 @@ class FreezeTests(unittest.TestCase):
         self.labeled()
         with self.assertRaisesRegex(FreezeError, "exact normalized question"):
             commitment(*self.paths)
+
+    def test_development_merge_deduplicates_identical_members_and_preserves_held_group_checks(self):
+        dev_pair, held_pair = self.paths[:2], self.paths[2:4]
+        out = self.root / "assembled"
+        self.assertEqual(assemble([dev_pair, dev_pair, held_pair], out)["count"], 2)
+        with self.assertRaisesRegex(FreezeError, "share a case ID, leakage group"):
+            commitment(out / "questions.json", out / "labels.json", *held_pair, *self.paths[4:])
+
+    def test_development_merge_rejects_conflicts_before_writing_output(self):
+        changed = {**self.dev, "question": "Explain the launch mechanism."}
+        conflict = self.root / "conflicting-question.json"
+        conflict.write_text(json.dumps([changed]), encoding="utf-8")
+        before, labels = self.paths[:2]
+        output = self.root / "unwritten"
+        with self.assertRaisesRegex(FreezeError, "Conflicting development questions"):
+            assemble([(before, labels), (conflict, labels)], output)
+        self.assertFalse(output.exists())

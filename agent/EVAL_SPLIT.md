@@ -5,3 +5,17 @@ runtime_smokes.json 和 M1 的 dev_retrieval.json 都是开发集。只读索引
 P11 进入评测前，由独立审查端标注和保管留出题，先按题型、实验族和近重复划分，再记录题目与规则的 SHA256 以及冻结时间。模型版本、提示词、检索配置、预算和评分规则随评测提交锁定。开发端在交付固定配置之前保持留出题和答案不可见。现阶段独立留出集仍待标注和冻结。
 
 审查端可使用 `python -m agent.eval_freeze freeze`，传入 `--dev-questions`、`--dev-labels`、`--holdout-questions`、`--holdout-labels`、`--config`、`--rubric` 和 `--manifest`。同一命令将 `freeze` 换成 `verify` 即可核验。题目和标签为 JSON 数组，使用相同 ID。每道题填写 template 和 document 或 experiment 的泄漏分组，标注记录应回答还是拒答、可接受的来源 ID 和独立人工检查项。评审模板见[冻结评测口径](eval/RUBRIC.md)。
+
+冻结前可将开发过程中实际使用的题目合成一个清单。每个 `--member` 后依次给出一套公开题目及对应标签。组装时合并完全相同的题目和标签，并报告 ID 冲突、重复题面及成员文件摘要。审查端冻结合并后的 `questions.json` 与 `labels.json`，从 `assembly.json` 核对纳入的文件和各自哈希。
+
+```bash
+python -m agent.assemble_development \
+  --member agent/eval/development-questions.json agent/eval/development-labels-v2.json \
+  --member agent/eval/guided-questions.json agent/eval/guided-labels-v2.json \
+  --member agent/eval/repair-questions.json agent/eval/repair-labels-v2.json \
+  --member agent/eval/rerank-questions.json agent/eval/rerank-labels-v2.json \
+  --member agent/eval/expanded-questions.json agent/eval/expanded-labels-v2.json \
+  --output tmp/unified-development
+```
+
+有新的公开开发题时把它们加入上述清单。留出题按照独立评审流程另行保管和核验。

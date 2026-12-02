@@ -1,0 +1,73 @@
+{
+  "crossed": {
+    "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+    "error": "config_conflict",
+    "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+  },
+  "missing_graph_at_w10": [
+    {
+      "id": "3090-round02-20261201-01/007-ffn-b1-s128-eager-w10-p0",
+      "mode": "eager"
+    },
+    {
+      "id": "3090-round02-20261201-01/013-ffn-b1-s128-eager-w10-p1",
+      "mode": "eager"
+    },
+    {
+      "id": "3090-round02-20261201-01/025-ffn-b1-s128-eager-w10-p2",
+      "mode": "eager"
+    }
+  ],
+  "numeric_audit": [
+    {
+      "baseline_p50": 9.92563247680664,
+      "case": "encoder-b1-s512",
+      "cohort": "3090-round02-20261201-01",
+      "inputs": {
+        "eager": [
+          {
+            "p50_ms": 9.92563247680664,
+            "samples": 200,
+            "sha256": "09bbd19848b52ada3992cda141876ef29945f12c37df14b504f6a5da6e49f14e",
+            "source_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv"
+          },
+          {
+            "p50_ms": 10.568032264709473,
+            "samples": 200,
+            "sha256": "fd5c226bdc8dad27fddb70f16722fbe776dcfa8cf9084d5ab54513b431153a13",
+            "source_id": "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv"
+          },
+          {
+            "p50_ms": 9.248767852783203,
+            "samples": 200,
+            "sha256": "7cd252ec938a688155623f3c79c189e456e197cd3d9f4fdb4e83eb23b9eda51c",
+            "source_id": "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv"
+          }
+        ],
+        "graph": [
+          {
+            "p50_ms": 8.994815826416016,
+            "samples": 200,
+            "sha256": "6a5e2fee9b248398255cb2035f90efb93b2dbca34852b73663f6944e9c2f1bc0",
+            "source_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv"
+          },
+          {
+            "p50_ms": 9.998335838317871,
+            "samples": 200,
+            "sha256": "1698004d1d6269404f025e968371f16d28843ffcac4760f4c4e8623e7ab88162",
+            "source_id": "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv"
+          },
+          {
+            "p50_ms": 9.469951629638672,
+            "samples": 200,
+            "sha256": "df8103e02ae9e606dab8de52b9255ab7b098204d5194ac6f0edf5aff836d30aa",
+            "source_id": "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv"
+          }
+        ]
+      },
+      "relative_change_percent": -4.5909502314614645,
+      "treatment_p50": 9.469951629638672,
+      "warmup": 100
+    }
+  ]
+}
