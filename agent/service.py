@@ -1,0 +1,360 @@
+"""Loopback HTTP, SSE and MCP entry point for the profiler agent."""
+
+import argparse
+import asyncio
+from collections import deque
+from contextlib import asynccontextmanager
+from functools import partial
+import json
+import logging
+from pathlib import Path
+import re
+import time
+from typing import Annotated
+
+import anyio
+from fastapi import FastAPI, Header, Request, Security
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.security import HTTPBearer
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecuritySettings
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from starlette.datastructures import Headers
+from starlette.routing import Mount
+import uvicorn
+
+from .evidence import EvidenceRequest
+from .ollama_local import ModelFailure
+from .runtime import ToolTransport
+from .runtime_tools import ToolResult, failure, schemas, validate_call
+from .task_store import TERMINAL, TaskError, TaskSpec, TaskStore
+from .tasks import run_local
+
+LOG = logging.getLogger(__name__)
+MAX_BODY = 16 * 1024
+HOSTS = ["127.0.0.1", "localhost", "[::1]"]
+HOST = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", re.ASCII)
+AUTH = re.compile(r"Bearer ([a-zA-Z0-9_-]{43})", re.IGNORECASE | re.ASCII)
+BEARER = HTTPBearer(auto_error=False, scheme_name="SessionToken")
+SESSION = "/v1/sessions"
+ERROR_STATUS = {
+    "unauthorized": 401, "not_found": 404, "unknown_tool": 404,
+    "idempotency_conflict": 409, "already_running": 409,
+    "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422,
+    "worker_busy": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
+    "unknown_evidence": 404,
+}
+
+
+def error_response(code, message, *, status=None, headers=None):
+    if code == "unauthorized":
+        headers = {"WWW-Authenticate": "Bearer"}
+    return JSONResponse({"error": {"code": code, "message": message}},
+                        status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
+
+
+class RequestGate:
+    def __init__(self, app, store, request_limit):
+        self.app = app
+        self.store = store
+        self.request_limit = request_limit
+        self.buckets = {}
+
+    def admit(self, key, limit):
+        now = time.monotonic()
+        for old in list(self.buckets):
+            if self.buckets[old][-1] <= now - 60:
+                del self.buckets[old]
+        times = self.buckets.setdefault(key, deque())
+        while times and times[0] <= now - 60:
+            times.popleft()
+        if len(times) == limit:
+            return max(1, int(times[0] + 61 - now))
+        times.append(now)
+        return None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def respond(code, message, **kwargs):
+            await error_response(code, message, **kwargs)(scope, receive, send)
+
+        headers = Headers(scope=scope)
+        host = headers.get("host", "")
+        origin = headers.get("origin")
+        if not HOST.fullmatch(host) or (origin is not None and origin != f"http://{host}"):
+            await respond("forbidden_origin", "Use the local service origin", status=403)
+            return
+
+        path = scope["path"]
+        mint = path == SESSION and scope["method"] == "POST"
+        protected = (path.startswith("/v1/") and not mint) or path == "/mcp" or path.startswith("/mcp/")
+        if protected or mint:
+            retry = self.admit("mint" if mint else "ingress", 12 if mint else 4 * self.request_limit)
+            if retry:
+                await respond("rate_limited", "Retry after the request limit resets", status=429,
+                              headers={"Retry-After": str(retry)})
+                return
+        if protected:
+            match = AUTH.fullmatch(headers.get("authorization", ""))
+            if not match:
+                await respond("unauthorized", "A valid session credential is required")
+                return
+            bearer = match[1]
+            try:
+                owner = await anyio.to_thread.run_sync(self.store.authenticate, bearer)
+            except TaskError as exc:
+                await respond(exc.code, str(exc))
+                return
+            retry = self.admit(owner, self.request_limit)
+            if retry:
+                await respond("rate_limited", "Retry after the request limit resets", status=429,
+                              headers={"Retry-After": str(retry)})
+                return
+            scope.setdefault("state", {})["bearer"] = bearer
+
+        if scope["method"] == "POST":
+            length = headers.get("content-length")
+            if length is not None and not re.fullmatch(r"[0-9]{1,20}", length):
+                await respond("invalid_request", "Invalid Content-Length")
+                return
+            if length is not None and int(length) > MAX_BODY:
+                await respond("body_too_large", "Request body exceeds 16 KiB", status=413)
+                return
+            body = bytearray()
+            try:
+                with anyio.fail_after(5):
+                    while True:
+                        message = await receive()
+                        if message["type"] == "http.disconnect":
+                            return
+                        chunk = message.get("body", b"")
+                        if len(body) + len(chunk) > MAX_BODY:
+                            await respond("body_too_large", "Request body exceeds 16 KiB", status=413)
+                            return
+                        body.extend(chunk)
+                        if not message.get("more_body"):
+                            break
+            except TimeoutError:
+                await respond("body_timeout", "Request body deadline exceeded", status=408)
+                return
+
+            async def replay():
+                nonlocal body
+                if body is None:
+                    return await receive()
+                payload, body = bytes(body), None
+                return {"type": "http.request", "body": payload, "more_body": False}
+
+            await self.app(scope, replay, send)
+            return
+        await self.app(scope, receive, send)
+
+
+class Submission(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    request_id: str = Field(min_length=1, max_length=128)
+    spec: TaskSpec
+
+    @field_validator("spec", mode="before")
+    @classmethod
+    def validate_spec(cls, value):
+        if isinstance(value, dict):
+            return TaskSpec.model_validate_json(json.dumps(value))
+        return value
+
+
+class EventStream(StreamingResponse):
+    def __init__(self, content, slots):
+        super().__init__(content, media_type="text/event-stream",
+                         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+        self.slots = slots
+
+    async def __call__(self, scope, receive, send):
+        if self.slots.locked():
+            response = error_response("worker_busy", "All event stream slots are busy; retry shortly")
+            await response(scope, receive, send)
+            return
+        async with self.slots:
+            await super().__call__(scope, receive, send)
+
+
+def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30):
+    workers = {}
+    tool_slots = anyio.CapacityLimiter(4)
+    stream_slots = asyncio.Semaphore(16)
+    mcp_server = Server("bert-ffn-profiler", version="1.0.0")
+    definitions = (item["function"] for item in schemas())
+    tool_list = [types.Tool(name=t["name"], description=t["description"], inputSchema=t["parameters"])
+                 for t in definitions]
+
+    async def invoke_tool(name, arguments):
+        request = validate_call(name, arguments)
+        if isinstance(request, ToolResult):
+            return request
+        try:
+            tool_slots.acquire_nowait()
+        except anyio.WouldBlock:
+            return failure("tool_busy", "All tool slots are busy; retry shortly")
+        try:
+            return await anyio.to_thread.run_sync(transport.invoke, name, request.model_dump(exclude_none=True), 8)
+        finally:
+            tool_slots.release()
+
+    @mcp_server.list_tools()
+    async def list_tools():
+        return tool_list
+
+    @mcp_server.call_tool(validate_input=False)
+    async def mcp_tool(name, arguments):
+        result = await invoke_tool(name, arguments)
+        return types.CallToolResult(content=[types.TextContent(type="text", text=result.model_dump_json())],
+                                    structuredContent=result.model_dump(mode="json"), isError=result.status == "error")
+
+    manager = StreamableHTTPSessionManager(
+        mcp_server, stateless=True, json_response=True, max_request_body_size=MAX_BODY,
+        security_settings=TransportSecuritySettings(allowed_hosts=[*HOSTS, *(h + ":*" for h in HOSTS)],
+                                                     allowed_origins=["http://" + h for h in HOSTS] +
+                                                     ["http://" + h + ":*" for h in HOSTS]))
+
+    @asynccontextmanager
+    async def lifespan(app):
+        async with manager.run():
+            yield
+            if workers:
+                await asyncio.gather(*workers.values(), return_exceptions=True)
+
+    app = FastAPI(title="BERT FFN Profiler Agent", version="1.0.0", lifespan=lifespan,
+                  docs_url=None, redoc_url=None)
+    app.add_middleware(RequestGate, store=store, request_limit=request_limit)
+    app.router.routes.append(Mount("/mcp", app=manager.handle_request))
+
+    def session(request: Request, _credentials=Security(BEARER)):
+        return request.state.bearer
+
+    Session = Annotated[str, Security(session)]
+
+    @app.exception_handler(TaskError)
+    async def task_error(request, exc):
+        return error_response(exc.code, str(exc))
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(request, exc):
+        return error_response("invalid_request", "Request does not match the endpoint schema")
+
+    @app.get("/health")
+    async def health():
+        return {"status": "ok"}
+
+    @app.post(SESSION, status_code=201, description="Create a loopback session. Save the token securely.")
+    def new_session():
+        return JSONResponse({"token": store.new_session()}, status_code=201, headers={"Cache-Control": "no-store"})
+
+    @app.post("/v1/tasks", status_code=201, description="Register a task without starting the model.")
+    def create_task(payload: Submission, token: Session):
+        return store.create(token, payload.spec, payload.request_id)
+
+    @app.get("/v1/tasks/{task_id}")
+    def get_task(task_id: str, token: Session):
+        return store.status(token, task_id)
+
+    @app.post("/v1/tasks/{task_id}/cancel")
+    def cancel(task_id: str, token: Session):
+        return store.cancel(token, task_id)
+
+    async def run_worker(token, task_id):
+        try:
+            await anyio.to_thread.run_sync(run_task, token, task_id)
+        except (TaskError, ModelFailure) as exc:
+            await anyio.to_thread.run_sync(store.worker_error, token, task_id, exc.code)
+        except Exception as exc:
+            LOG.error("Profiler worker failed with %s", type(exc).__name__)
+            await anyio.to_thread.run_sync(store.worker_error, token, task_id, "worker_failed")
+        finally:
+            workers.pop(task_id, None)
+
+    @app.post("/v1/tasks/{task_id}/resume", status_code=202,
+              description="Start a queued task or retry a recoverable task. The status and result are read separately.")
+    async def resume(task_id: str, token: Session):
+        current = await anyio.to_thread.run_sync(store.status, token, task_id)
+        if task_id in workers:
+            return {"task_id": task_id, "status": current["status"], "scheduled": True}
+        if current["status"] in {"failed", "cancelled"}:
+            return {"task_id": task_id, "status": current["status"], "scheduled": False}
+        if workers:
+            raise TaskError("worker_busy", "The model worker is busy; retry shortly")
+        workers[task_id] = asyncio.create_task(run_worker(token, task_id))
+        return {"task_id": task_id, "status": current["status"], "scheduled": True}
+
+    @app.get("/v1/tasks/{task_id}/events", response_class=StreamingResponse,
+             responses={200: {"content": {"text/event-stream": {}}}},
+             description="Follow task events. On disconnect send the last received ID in Last-Event-ID.")
+    async def events(task_id: str, token: Session, last_event_id: Annotated[str | None, Header()] = None):
+        if last_event_id is not None and (not re.fullmatch(r"[0-9]{1,19}", last_event_id)
+                                          or int(last_event_id) >= 2**63):
+            raise TaskError("invalid_cursor", "Last-Event-ID must be a nonnegative event ID")
+        after = int(last_event_id or 0)
+        first_page = await anyio.to_thread.run_sync(store.event_page, token, task_id, after)
+
+        async def stream():
+            cursor = after
+            status, page = first_page
+            deadline = time.monotonic() + stream_seconds
+            heartbeat = time.monotonic() + 8
+            while True:
+                for event in page:
+                    cursor = event["id"]
+                    yield f"id: {cursor}\nevent: {event['kind']}\ndata: {json.dumps(event)}\n\n"
+                if time.monotonic() >= deadline:
+                    break
+                if len(page) < 128:
+                    if status in TERMINAL:
+                        break
+                    if time.monotonic() >= heartbeat:
+                        yield ": keepalive\n\n"
+                        heartbeat = time.monotonic() + 8
+                    await anyio.sleep(0.2)
+                status, page = await anyio.to_thread.run_sync(store.event_page, token, task_id, cursor)
+
+        return EventStream(stream(), stream_slots)
+
+    async def http_tool(name, arguments):
+        result = await invoke_tool(name, arguments)
+        if result.status == "error":
+            return error_response(result.error.code, result.error.message)
+        return result
+
+    @app.post("/v1/tools/{name}", response_model=ToolResult)
+    async def tool(name: str, arguments: dict, token: Session):
+        return await http_tool(name, arguments)
+
+    @app.get("/v1/evidence", response_model=ToolResult)
+    async def evidence(evidence_id: Annotated[str, Field(min_length=1, max_length=300)], token: Session):
+        return await http_tool("get_evidence", EvidenceRequest(evidence_id=evidence_id).model_dump())
+
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", choices=("127.0.0.1", "::1"), default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    for arg in ("store", "root", "db", "corpus"):
+        parser.add_argument("--" + arg, required=True, type=Path)
+    args = parser.parse_args()
+    if not args.root.is_dir() or not args.db.is_file() or not args.corpus.is_file():
+        parser.error("The operator must provide an existing evidence root and both indexes")
+    store = TaskStore(args.store)
+    locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
+    app = create_app(store, ToolTransport(**locations), partial(run_local, store, **locations))
+    uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
+                limit_concurrency=64, timeout_graceful_shutdown=12)
+
+
+if __name__ == "__main__":
+    main()

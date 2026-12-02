@@ -43,20 +43,20 @@ def source_snapshot(root, catalog, corpus):
     return digest.hexdigest()
 
 
-def run_local(args, store, bearer):
-    row = store.inspect(bearer, args.task_id)
+def run_local(store, bearer, task_id, *, root, db, corpus):
+    row = store.status(bearer, task_id)
     if row["status"] in {"failed", "cancelled"}:
-        return store.acquire(bearer, args.task_id, None)
+        return store.acquire(bearer, task_id, None)
     model = Ollama(output_tokens=850)
     resident = model.resident()
     if any(name != model.model for name in resident):
         raise TaskError("model_busy", "Another local model is resident")
     details = json.dumps(model.describe(), sort_keys=True).encode()
-    transport = ToolTransport(args.root, args.db, args.corpus)
+    transport = ToolTransport(root, db, corpus)
     # This shared task entry point leaves Ollama's bounded idle lease in place.
     # An explicit unload here could interfere with another authenticated task.
-    return execute(store, bearer, args.task_id, model, transport, lambda: sha256(
-        source_snapshot(args.root, args.db, args.corpus).encode() + details).hexdigest())
+    return execute(store, bearer, task_id, model, transport, lambda: sha256(
+        source_snapshot(root, db, corpus).encode() + details).hexdigest())
 
 
 def main():
@@ -83,7 +83,7 @@ def main():
         elif args.action == "create":
             output = store.create(bearer, TaskSpec.model_validate_json(args.spec.read_bytes()), args.request_id)
         elif args.action == "run":
-            output = run_local(args, store, bearer)
+            output = run_local(store, bearer, args.task_id, root=args.root, db=args.db, corpus=args.corpus)
         else:
             operation = store.inspect if args.action == "inspect" else store.cancel
             output = operation(bearer, args.task_id)
