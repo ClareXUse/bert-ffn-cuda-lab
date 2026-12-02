@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from round2_analysis import load_probe
+from timing_protocol import CASES as CONTROLLED_CASES, PROTOCOL
 
 CASES={
     'encoder-b1-s512':('encoder',1,512,'float32'),
@@ -24,16 +25,22 @@ def main():
     p.add_argument('--model',required=True)
     p.add_argument('--local-files-only',action='store_true')
     p.add_argument('--require-gpu-name',required=True)
-    p.add_argument('--cases',nargs='+',choices=CASES,default=list(CASES))
+    p.add_argument('--cases',nargs='+',choices=CASES)
     p.add_argument('--repeats',type=int,default=3)
     p.add_argument('--samples',type=int,default=200)
-    p.add_argument('--warmups',type=int,nargs='+',default=[10,100])
+    p.add_argument('--warmups',type=int,nargs='+')
+    p.add_argument('--controlled-timing',action='store_true',help='Run the fixed P00 retest matrix')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--skip-profile',action='store_true')
     p.add_argument('--skip-precision',action='store_true')
     p.add_argument('--idle-threshold',type=float,default=20.)
     p.add_argument('--allow-busy',action='store_true',help='Explicitly label this as a background-load diagnostic')
     a=p.parse_args()
+    if a.controlled_timing and (a.cases or a.warmups or a.allow_busy or
+                                a.samples != 200 or a.repeats != 3 or a.idle_threshold != 20):
+        p.error('P00 uses the fixed retest matrix and idle gate')
+    a.cases = a.cases or list(CONTROLLED_CASES if a.controlled_timing else CASES)
+    a.warmups = a.warmups or ([100] if a.controlled_timing else [10,100])
     if min([a.repeats,a.samples]+a.warmups)<1 or not 0<=a.idle_threshold<=100:p.error('Invalid counts or idle threshold')
     if len(set(a.cases))!=len(a.cases) or len(set(a.warmups))!=len(a.warmups):p.error('No duplicate cases or warmups')
     if a.out.exists() and any(a.out.iterdir()):p.error('Choose a new run directory')
@@ -45,15 +52,26 @@ def main():
             for warmup in a.warmups:
                 jobs.append(dict(case=case,mode='eager',warmup=warmup,repetition=repetition))
             jobs.append(dict(case=case,mode='graph',warmup=max(a.warmups),repetition=repetition))
-    random.Random(2026).shuffle(jobs)
-    for case in a.cases:
-        if not a.skip_precision:jobs.append(dict(case=case,mode='precision',warmup=max(a.warmups),repetition=0))
-        if not a.skip_profile:jobs.append(dict(case=case,mode='profile',warmup=max(a.warmups),repetition=0))
+    rng = random.Random(2026)
+    if a.controlled_timing:
+        ordered = []
+        for repetition in range(a.repeats):
+            block = [job for job in jobs if job['repetition'] == repetition]
+            rng.shuffle(block)
+            ordered.extend(block)
+        jobs = ordered
+    else:
+        rng.shuffle(jobs)
+        for case in a.cases:
+            if not a.skip_precision:jobs.append(dict(case=case,mode='precision',warmup=max(a.warmups),repetition=0))
+            if not a.skip_profile:jobs.append(dict(case=case,mode='profile',warmup=max(a.warmups),repetition=0))
     for i,job in enumerate(jobs):job['directory']=f'{i:03d}-{job["case"]}-{job["mode"]}-w{job["warmup"]}-p{job["repetition"]}'
     plan={'status':'running','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
           'gpu_requirement':a.require_gpu_name,'samples':a.samples,'repeats':a.repeats,'seed':2026,'jobs':jobs,
           'allow_busy':a.allow_busy,'idle_threshold_percent':a.idle_threshold,
           'started_unix':time.time(),'note':'Each job is a new process; jobs run serially. Profile/correctness are separate.'}
+    if a.controlled_timing:
+        plan['timing_protocol'] = PROTOCOL
     def save():
         (a.out/'plan.json').write_text(json.dumps(plan,indent=2)+'\n',encoding='utf-8')
     save()
@@ -94,6 +112,7 @@ def main():
                  '--batch',str(batch),'--sequence',str(seq),'--dtype',dtype,
                  '--samples',str(a.samples),'--warmup',str(job['warmup']),'--out',str(folder)]
             if a.local_files_only:cmd.append('--local-files-only')
+            if a.controlled_timing:cmd.append('--controlled-timing')
             job['command']=cmd
             job['started_unix']=time.time()
             print(f'[{index+1}/{len(jobs)}] {job["directory"]}',flush=True)
