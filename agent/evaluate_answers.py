@@ -14,10 +14,11 @@ from pydantic import TypeAdapter
 from .claim_verification import CONTROLLED, LEGACY, rounded
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
+from .frozen_receipts import FrozenTransport, load_receipts, tool_rows
 from .observability import replay
 from .ollama_local import Ollama
 from .review_cases import DEFAULT_CASES, CaseLibrary
-from .registered_workflow import fixed_workflow, registered_workflow
+from .registered_workflow import fixed_workflow, registered_candidates, registered_workflow
 from .runtime import Budget, ToolTransport, run
 from .runtime_tools import TOOLS
 from .tasks import source_snapshot
@@ -25,11 +26,12 @@ from .tasks import source_snapshot
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
 GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"}
-LOCAL_ARMS = (*BASE_ARMS, "workflow_registered", "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
+REGISTERED_ARMS = ("workflow_registered", "workflow_registered_schema", "workflow_registered_candidates")
+LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 4
+EVAL_VERSION = 5
 
 
 def dump(path, value):
@@ -48,7 +50,8 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
-        "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py")]
+        "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
+        "claim_verification.py", "ollama_local.py", "frozen_receipts.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
               "source_snapshot_scheme": "portable-index/1",
@@ -62,7 +65,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
 
 def run_case(case, arm, model, transport, library):
     guided = arm == "agent_guided"
-    if arm == "workflow_registered":
+    if arm in REGISTERED_ARMS:
         workflow = registered_workflow(case, BUDGET.max_tools)
     else:
         workflow = fixed_workflow(case, arm != "rag") if arm in ("rag", "workflow", "agent_guided") else None
@@ -77,7 +80,10 @@ def run_case(case, arm, model, transport, library):
                scoped_experiments=arm in (GROUNDED_ARMS | {"agent_scoped"}), grounded_diagnostics=arm in GROUNDED_ARMS,
                recover_docs=arm in {"agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"},
                bind_explicit_runs=arm in {"agent_bound_comparisons", "agent_trace_documents"},
-               bind_trace_docs=arm == "agent_trace_documents")
+               bind_trace_docs=arm == "agent_trace_documents",
+               fixed_candidates=registered_candidates(case, BUDGET.max_tools)
+               if arm == "workflow_registered_candidates" else None,
+               constrain_declarations=arm == "workflow_registered_schema")
 
 
 class HybridTransport:
@@ -231,6 +237,11 @@ def evaluate(args, model, config, retrieval):
         raise ValueError("Each arm may be selected once")
     identity = {"split": args.split, "bundle": split, "arms": list(arms), "configuration": config,
                 "result_manifest_required": True}
+    frozen = None
+    if getattr(args, "replay_receipts", None):
+        if args.split != "development" or not set(arms).issubset(REGISTERED_ARMS):
+            raise ValueError("Frozen receipts are only supported for registered development arms")
+        identity["receipt_replay"], frozen = load_receipts(args.replay_receipts, split, config)
     if args.manifest:
         identity["freeze_sha256"] = hash_bytes(inputs[args.manifest])
     args.output.mkdir(parents=True, exist_ok=True)
@@ -260,7 +271,16 @@ def evaluate(args, model, config, retrieval):
             out = args.output / f"{case.id}.{arm}.json"
             previous = out.read_bytes() if out.exists() else None
             cached = json.loads(previous) if previous is not None else None
-            result = cached["result"] if cached is not None else run_case(case, arm, model, transports[arm], library)
+            if cached is not None:
+                result = cached["result"]
+                if frozen is not None and tool_rows(result) != frozen[case.id]:
+                    raise ValueError("Saved evaluation cell differs from the frozen receipt sequence")
+            elif frozen is not None:
+                transport = FrozenTransport(frozen[case.id])
+                result = run_case(case, arm, model, transport, library)
+                transport.verify(result)
+            else:
+                result = run_case(case, arm, model, transports[arm], library)
             metric = score(labels[case.id], result)
             cell = {"case_id": case.id, "arm": arm, "score": metric, "result": result}
             if cached is not None:
@@ -296,12 +316,15 @@ def main():
         parser.add_argument("--" + name, type=Path)
     parser.add_argument("--retrieval-command", type=Path, help="Operator-owned JSON argv for the hybrid worker")
     parser.add_argument("--vector-db", type=Path)
+    parser.add_argument("--replay-receipts", type=Path, help="Sealed public development run for fixed tool replay")
     parser.add_argument("--retrieval-models", type=Path)
     parser.add_argument("--arms", choices=LOCAL_ARMS, nargs="+", default=list(BASE_ARMS))
     parser.add_argument("--split", choices=("development", "holdout"), default="development")
     args = parser.parse_args()
     if args.write_config is None and not (args.questions and args.labels and args.output):
         parser.error("--questions, --labels and --output are required when running an evaluation")
+    if args.replay_receipts and args.write_config:
+        parser.error("--replay-receipts requires running a development evaluation")
     retrieval = None
     if any(arm in HYBRID_METHOD for arm in args.arms):
         if not (args.retrieval_command and args.vector_db and args.retrieval_models):

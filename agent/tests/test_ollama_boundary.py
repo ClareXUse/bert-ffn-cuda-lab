@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from agent.ollama_local import Ollama
-from agent.runtime import Budget, main, run
+from agent.runtime import Budget, DECLARATION_ENVELOPE, main, run
 
 
 class NoTools:
@@ -20,6 +20,20 @@ class NoTools:
 
 
 class OllamaBoundaryTests(unittest.TestCase):
+    def test_schema_limits_the_envelope_and_unverified_claims_still_fail(self):
+        malformed = {"role": "assistant", "content": '{"status":"answered","claims":[{"kind":"bogus"}]}'}
+        with patch.object(Ollama, "request", return_value={"message": malformed}) as request:
+            result = run("A fixed comparison", Ollama(), NoTools(), verify_claims=True,
+                         workflow=(item for item in ()), constrain_declarations=True)
+        self.assertEqual(result["stop_reason"], "invalid_final_response")
+        self.assertEqual(request.call_count, 2)
+        for call in request.call_args_list:
+            self.assertEqual(call.args[1]["format"], DECLARATION_ENVELOPE)
+            self.assertEqual(call.args[1]["tools"], [])
+        with patch.object(Ollama, "request", return_value={"message": malformed}) as request:
+            Ollama().chat([], [], 1)
+        self.assertNotIn("format", request.call_args.args[1])
+
     def test_slow_interleaved_headers_and_body_obey_absolute_deadline(self):
         for phase in ("headers", "body"):
             with self.subTest(phase=phase):
