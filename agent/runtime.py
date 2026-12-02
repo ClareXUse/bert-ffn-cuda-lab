@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from typing_extensions import TypedDict
 
 from .claim_verification import ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, document_prompt, render
-from .joint_evidence import checked_options, comparison_in, supplemental_calls
+from .joint_evidence import checked_options, comparison_call, comparison_in, starting_call, supplemental_calls
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
@@ -416,6 +416,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if origin == "required_source_completion":
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
+                if name == "list_runs" and "compare_runs" in allowed:
+                    queue = comparison_call(result)
             elif not prefetching:
                 message = {"role": "tool", "tool_name": name, "content": json_text(view)}
                 if isinstance(pending, dict) and isinstance(pending.get("id"), str):
@@ -481,6 +483,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     if workflow is not None:
         initial["pending"] = workflow_call()
         initial["prefetching"] = bool(initial["pending"])
+        initial["next_node"] = next_node(initial)
+    elif not (durability and durability.resume_state) and complete_sources and verify_claims and {"list_runs", "compare_runs"} <= allowed:
+        initial["pending"] = starting_call(question, cohort, docs_version, required_sources, budget.max_tools)
         initial["next_node"] = next_node(initial)
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
     reply = result["answer"]

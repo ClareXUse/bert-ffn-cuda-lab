@@ -8,9 +8,52 @@ REQUIRED = {"experiment", "code", "official_docs"}
 GRAPH_QUERY = "Why CUDA Graphs cudaGraphLaunch CPU overhead"
 
 
+def allows_completion(question, cohort, version, required):
+    return (cohort in {LEGACY, CONTROLLED} and version == "2.7" and required == REQUIRED
+            and re.search(r"(?i)(cuda\s*graph|graph\s*replay|cudaGraphLaunch|图重放)", question))
+
+
+def requested_condition(question):
+    prompt = question.lower()
+    scopes = set(re.findall(r"\b(encoder|ffn)\b", prompt))
+    shapes = set(re.findall(r"\bb(\d+)\s*[/ -]\s*s(\d+)\b", prompt))
+    warmups = {int(next(value for value in parts if value)) for parts in
+               re.findall(r"(\d+)\s*次(?:正式)?预热|warmup[ =-]*(\d+)|\bw(\d+)\b", prompt)}
+    if len(scopes) == len(shapes) == len(warmups) == 1:
+        scope, (batch, length), warmup = scopes.pop(), shapes.pop(), warmups.pop()
+        if 1 <= warmup <= 1000:
+            return (f"{scope}-b{batch}-s{length}" + ("-fp16" if "fp16" in prompt else ""), warmup)
+    return None
+
+
+def planned_call(name, args):
+    return {"function": {"name": name, "arguments": args}, "origin": "required_source_completion"}
+
+
+def starting_call(question, cohort, version, required, slots):
+    if (not allows_completion(question, cohort, version, required)
+        or not re.search(r"(?i)(compar|相对|对比|比较)", question)
+        or slots < (5 if cohort == LEGACY else 6)):
+        return []
+    requested = requested_condition(question)
+    if requested is None:
+        return []
+    case, warmup = requested
+    return [planned_call("list_runs", {"cohort": cohort, "case": case, "warmup": warmup})]
+
+
+def comparison_call(listing):
+    if listing.status != "ok":
+        return []
+    runs = listing.data["runs"]
+    ids = {mode: next((row["id"] for row in runs if row["mode"] == mode), None) for mode in ("eager", "graph")}
+    if not all(ids.values()):
+        return []
+    return [planned_call("compare_runs", {"baseline_id": ids["eager"], "treatment_id": ids["graph"]})]
+
+
 def comparison_in(trace, cohort, version, required, question):
-    if (cohort not in {LEGACY, CONTROLLED} or version != "2.7" or required != REQUIRED
-        or not re.search(r"(?i)(cuda\s*graph|graph\s*replay|cudaGraphLaunch|图重放)", question)):
+    if not allows_completion(question, cohort, version, required):
         return None
     comparisons = [event for event in trace if event.get("name") == "compare_runs" and event.get("receipt")
                    and event["result"]["status"] == "ok"]
@@ -24,15 +67,9 @@ def comparison_in(trace, cohort, version, required, question):
         for event in comparisons
     ):
         return None
-    prompt = question.lower()
-    scope = re.search(r"\b(encoder|ffn)\b", prompt)
-    shape = re.search(r"\bb(\d+)\s*[/ -]\s*s(\d+)\b", prompt)
-    warmup = re.search(r"(\d+)\s*次(?:正式)?预热|warmup[ =-]*(\d+)|\bw(\d+)\b", prompt)
-    if scope and shape and warmup:
-        case = f"{scope[1]}-b{shape[1]}-s{shape[2]}" + ("-fp16" if "fp16" in prompt else "")
-        if condition["case"] == case and condition["warmup"] == int(next(value for value in warmup.groups() if value)):
-            return comparisons[-1]
-    ids = set(re.findall(r"[a-z0-9-]+/[0-9]{3}-[a-z0-9-]+", prompt))
+    if requested_condition(question) == (condition["case"], condition["warmup"]):
+        return comparisons[-1]
+    ids = set(re.findall(r"[a-z0-9-]+/[0-9]{3}-[a-z0-9-]+", question.lower()))
     chosen = arguments(comparisons[-1])
     if ids != {chosen["baseline_id"], chosen["treatment_id"]}:
         return None
@@ -97,8 +134,7 @@ def supplemental_calls(comparison, verifier, trace, slots):
         event.get("name") == name and all(arguments(event).get(key) == value for key, value in args.items())
         for event in trace if event.get("event") == "tool" and isinstance(arguments(event), dict)
     )]
-    return [{"function": {"name": name, "arguments": args}, "origin": "required_source_completion"}
-            for name, args in calls[:max(0, slots)]]
+    return [planned_call(name, args) for name, args in calls[:max(0, slots)]]
 
 
 def checked_options(comparison, verifier):
