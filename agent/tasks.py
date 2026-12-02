@@ -10,11 +10,20 @@ import sqlite3
 
 from pydantic import ValidationError
 
-from .evidence import Artifact, inside, verify
+from .evidence import Artifact, EvidenceError, inside
 from .evaluation_snapshot import PORTABLE_INDEX_SCHEME, portable_indexes
 from .ollama_local import ModelFailure, Ollama
 from .runtime import ToolTransport
 from .task_store import TaskError, TaskSpec, TaskStore, execute
+
+
+def artifact_fingerprint(path):
+    digest, size = sha256(), 0
+    with path.open("rb") as artifact:
+        for chunk in iter(lambda: artifact.read(256 * 1024), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    return size, digest.digest()
 
 
 def source_snapshot(root, catalog, corpus, *, portable=False):
@@ -31,17 +40,34 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         digest.update(f"profiler-{PORTABLE_INDEX_SCHEME}\0".encode())
         for data in portable_indexes(catalog, corpus):
             update(data)
-        for row in artifacts:
-            update(verify(root, Artifact.model_validate_json(row)))
     else:
         for index in (catalog, corpus):
             update(index.read_bytes())
-        for row in artifacts:
-            path = inside(root, json.loads(row)["file"])
+
+    # Multiple registered timing slices can reference the same physical CSV.
+    # Keep the logical row order and re-read every unique file on each invocation.
+    fingerprints = {}
+    for row in artifacts:
+        ref = Artifact.model_validate_json(row) if portable else None
+        file = ref.file if ref is not None else json.loads(row)["file"]
+        if file not in fingerprints:
+            path = inside(root, file)
             try:
-                update(path.read_bytes())
-            except FileNotFoundError:
-                digest.update(b"\x00")
+                fingerprints[file] = artifact_fingerprint(path)
+            except OSError as exc:
+                if ref is not None:
+                    raise EvidenceError("file_missing", f"Evidence unavailable: {ref.id}") from exc
+                if not isinstance(exc, FileNotFoundError):
+                    raise
+                fingerprints[file] = None
+        fingerprint = fingerprints[file]
+        if fingerprint is None:
+            digest.update(b"\x00")
+            continue
+        size, content = fingerprint
+        if ref is not None and (ref.bytes != size or ref.sha256 != content.hex()):
+            raise EvidenceError("integrity_error", f"Evidence hash or size differs: {ref.id}")
+        digest.update(b"\x01" + content)
 
     code = Path(__file__).parent
     implementation = [code / name for name in (

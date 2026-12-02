@@ -1,14 +1,16 @@
 from contextlib import closing
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from agent.evaluation_snapshot import portable_indexes
 from agent.evidence import EvidenceError
-from agent.tasks import source_snapshot
+from agent.tasks import artifact_fingerprint, source_snapshot
 
 
 def build(root, stamp, reverse):
@@ -42,6 +44,39 @@ def build(root, stamp, reverse):
 
 
 class EvaluationSnapshotTests(unittest.TestCase):
+    def test_shared_artifact_is_read_once_per_invocation_and_hashed_again_after_an_edit(self):
+        with TemporaryDirectory() as path:
+            root = Path(path) / "fixture"
+            catalog, corpus = build(root, "stamp", False)
+            with closing(sqlite3.connect(catalog)) as db, db:
+                raw = db.execute("SELECT payload FROM artifacts WHERE id='a'").fetchone()[0]
+                db.execute("INSERT INTO artifacts VALUES ('x',?)", (json.dumps(json.loads(raw) | {"id": "x"}),))
+            with patch("agent.tasks.artifact_fingerprint", wraps=artifact_fingerprint) as hashed:
+                before = source_snapshot(root, catalog, corpus)
+                source_snapshot(root, catalog, corpus, portable=True)
+                self.assertEqual([call.args[0].name for call in hashed.call_args_list], ["a", "b", "a", "b"])
+            artifact = root / "a"
+            stat = artifact.stat()
+            artifact.write_bytes(b"x content")
+            os.utime(artifact, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            self.assertEqual((artifact.stat().st_size, artifact.stat().st_mtime_ns), (stat.st_size, stat.st_mtime_ns))
+            self.assertNotEqual(source_snapshot(root, catalog, corpus), before)
+            with self.assertRaisesRegex(EvidenceError, "hash or size"):
+                source_snapshot(root, catalog, corpus, portable=True)
+
+    def test_portable_snapshot_checks_each_shared_reference_against_its_own_pin(self):
+        with TemporaryDirectory() as path:
+            root = Path(path) / "fixture"
+            catalog, corpus = build(root, "stamp", False)
+            with closing(sqlite3.connect(catalog)) as db, db:
+                raw = db.execute("SELECT payload FROM artifacts WHERE id='a'").fetchone()[0]
+                db.execute("INSERT INTO artifacts VALUES ('x',?)",
+                           (json.dumps(json.loads(raw) | {"id": "x", "sha256": "0" * 64}),))
+            with patch("agent.tasks.artifact_fingerprint", wraps=artifact_fingerprint) as hashed:
+                with self.assertRaisesRegex(EvidenceError, "hash or size differs: x"):
+                    source_snapshot(root, catalog, corpus, portable=True)
+                self.assertEqual(hashed.call_count, 2)
+
     def test_download_hash_drift_is_ignored_only_for_pinned_articles(self):
         with TemporaryDirectory() as path:
             catalog, corpus = build(Path(path) / "fixture", "stamp", False)
