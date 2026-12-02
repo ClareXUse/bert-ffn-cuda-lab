@@ -7,6 +7,7 @@ from agent.blind_review import attach, export, json_bytes
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_results import FILE, result_manifest
 from agent.review_evaluation import report
+from agent.runtime_tools import ToolResult
 
 
 class BlindReviewTests(unittest.TestCase):
@@ -24,12 +25,17 @@ class BlindReviewTests(unittest.TestCase):
         (self.run / "run.json").write_bytes(run)
         (self.run / "summary.json").write_bytes(summary)
         self.cells = {}
+        self.source = {"source_id": "trace-record", "url": "https://example.org/evidence",
+                       "title": "Measured trace", "sha256": "a" * 64, "kind": "experiment"}
+        receipt = ToolResult(status="ok", data={"internal": "orchestrator"}, sources=[self.source])
         for arm in ("hidden-arm-a", "hidden-arm-b"):
-            result = {"question": "Which trace measured the claim?", "tokens": {"input": 900},
-                      "trace": [{"orchestrator": arm}], "answer": {
+            result = {"question": "Which trace measured the claim?", "tokens": {"input": 0, "output": 0},
+                      "stop_reason": "answered", "claim_verification": True, "tool_calls": 1,
+                      "trace": [{"event": "tool", "name": "summarize_trace", "reference_ids": ["E1"],
+                                 "result": receipt.model_dump(mode="json"), "orchestrator": arm}], "answer": {
                           "status": "answered", "answer": "Recorded trace value.", "citations": ["E1"],
                           "claims": [{"text": "Recorded trace value.", "citations": ["E1"], "some_id": arm}],
-                          "references": [{"id": "E1", "url": "https://example.org/evidence", "internal": arm}],
+                          "references": [{"id": "E1", **self.source}],
                           "refusal_evidence": {"code": "invalid_scope", "tool": arm, "trace_index": 0}}}
             key = ("private-test-case", arm)
             raw = json_bytes({"case_id": key[0], "arm": arm, "result": result, "score": {"deterministic_gate": True}})
@@ -55,7 +61,7 @@ class BlindReviewTests(unittest.TestCase):
         for internal in (b"hidden-arm", b"private-test-case", b"orchestrator", b"deterministic_gate", b"trace_index"):
             self.assertNotIn(internal, raw)
         packet = json.loads(raw)
-        self.assertEqual(packet["items"][0]["response"]["references"], [{"id": "E1", "url": "https://example.org/evidence"}])
+        self.assertEqual(packet["items"][0]["response"]["references"], [{"id": "E1", **self.source}])
         first, second = self.grades(one), self.grades(two)
         self.assertFalse({row["item_id"] for row in first["grades"]} & {row["item_id"] for row in second["grades"]})
         mapped = attach(self.run, one, json_bytes(first), "development_human")
@@ -99,3 +105,18 @@ class BlindReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "rubric and commitment"):
                 export(self.run, rubric, freeze, path)
             self.assertFalse(path.exists())
+
+    def test_resealed_reference_mismatch_cannot_enter_the_reviewer_packet(self):
+        key = next(iter(self.cells))
+        path = self.run / f"{key[0]}.{key[1]}.json"
+        cell = json.loads(path.read_bytes())
+        cell["result"]["answer"]["references"][0]["url"] = "https://example.org/different"
+        raw = json_bytes(cell)
+        path.write_bytes(raw)
+        self.cells[key] = hash_bytes(raw)
+        run = (self.run / "run.json").read_bytes()
+        summary = (self.run / "summary.json").read_bytes()
+        (self.run / FILE).write_bytes(json_bytes(result_manifest(run, summary, self.cells)))
+        with self.assertRaisesRegex(ValueError, "references differ from the cited tool sources"):
+            self.issue("blind")
+        self.assertFalse((self.root / "blind").exists())

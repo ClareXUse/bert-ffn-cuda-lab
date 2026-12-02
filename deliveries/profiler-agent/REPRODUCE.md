@@ -52,7 +52,7 @@ $private = 'D:\review-private'
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --output "$private/blind-assignment"
 ```
 
-评审包的发送范围、回填和摘要见[盲评说明](../../agent/P32_BLIND_REVIEW.md)。独立题目、原始答案和密钥保存在审查端。
+评分及盲评导出会核对引用与已保存的工具回执。独立评审仍需逐条判断来源能否支持对应主张。评审包的发送范围、回填和摘要见[盲评说明](../../agent/P32_BLIND_REVIEW.md)。独立题目、原始答案和密钥保存在审查端。[引用回放审计](../../agent/P37_CITATION_REPLAY.md)
 
 ## P13 开发演示与测试
 

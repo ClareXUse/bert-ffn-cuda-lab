@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .eval_freeze import hash_bytes
 from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
+from .observability import replay
 from .review_evaluation import Rating, ReviewSheet
 
 
@@ -73,6 +74,7 @@ def sealed_packet(run_dir, rubric, secret):
         if hash_bytes(raw) != digest:
             raise ValueError("A sealed result changed during review preparation")
         result = json.loads(raw)["result"]
+        replay(result, require_references=True)
         identity = f"cell\0{run_hash}\0{case}\0{arm}\0{digest}".encode()
         item_id = hmac.digest(secret, identity, "sha256").hex()[:32]
         scope = only(result, ("required_sources", "cohort", "document_version"))
