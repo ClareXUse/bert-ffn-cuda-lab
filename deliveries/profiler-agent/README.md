@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 导师 CPU 基础任务 | Ryzen 9 8945HS / WSL2 上复现 Bias + ReLU，四种形状、两轮共 400 条样本。输入、汇总和原始 CSV 均保留。 | 同一实现的初始基线，误差与性能统计按原任务定义。[CPU 报告](../../reports/week01-cpu-8945hs-wsl/REPORT.md) |
 | RTX 3090 GPU 扩展 | 旧批 45 个计时进程、9,000 条采样。P00 两批正式协议复测共 24 个进程、4,800 条采样，第二批 2,400 条进入 Agent 索引。 | 旧批有额外 Graph replay 预热，采样内夹有检查和写入。P00 统一了正式预热并把检查和写入移出采样。模式准备仍有区别，单卡计时记录不支持算子融合收益。[旧批](../../reports/round02/3090-validation/REPORT.md) · [P00 报告与数据](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/REPORT.md) |
-| Profiler Agent | 从两批中构建 67 个已登记任务、57 个计时进程、11,400 条计时采样的索引，保留固定提交的源码索引与文档校验。 | 首轮开发对照有 11 道不同开发题、89 次真实模型运行。独立语义评审和留出准确率仍待测。[评测报告](../../agent/P11_EVALUATION.md) |
+| Profiler Agent | 索引登记 89 条运行、75 个计时进程和 13,200 条采样，包含 RTX 4070 Laptop 的两个历史诊断实验族。源码和文档继续按固定版本核对。 | 公开开发题覆盖 7 个登记实验族。独立语义评审和留出准确率仍待测。[候选证据接入](../../agent/P49_LAPTOP_EVIDENCE_RESERVE.md) · [评测报告](../../agent/P11_EVALUATION.md) |
 
 ## 演示
 

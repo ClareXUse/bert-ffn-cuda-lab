@@ -13,7 +13,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.prepare_demo --docs-via-curl --output tmp/release-data
 ```
 
-准备命令从固定 Git 提交读取两批测量发布和源码，构建 SQLite 证据索引和文档库。四份 PyTorch 2.7 页面按正文、标题与锚点核对。如果有一份由已验证在线重建产生的 `doc-cache/`，可将最后一行换为 `python -m agent.prepare_demo --doc-cache <缓存目录> --offline-docs --output tmp/release-data`。Windows 命令中的 `python` 可用已创建的 `$py`。输出目录须为新目录。Linux 可用 Python 3.12，执行 `python3.12 -m venv tmp/release-venv` 后使用 `tmp/release-venv/bin/python` 安装同一份依赖并运行命令。
+准备命令从固定 Git 提交读取 RTX 3090 两批测量和 RTX 4070 Laptop 历史诊断发布及对应源码，构建 SQLite 证据索引和文档库。四份 PyTorch 2.7 页面按正文、标题与锚点核对。如果有一份由已验证在线重建产生的 `doc-cache/`，可将最后一行换为 `python -m agent.prepare_demo --doc-cache <缓存目录> --offline-docs --output tmp/release-data`。Windows 命令中的 `python` 可用已创建的 `$py`。输出目录须为新目录。Linux 可用 Python 3.12，执行 `python3.12 -m venv tmp/release-venv` 后使用 `tmp/release-venv/bin/python` 安装同一份依赖并运行命令。
 
 ## 生成并核对公开评测包
 

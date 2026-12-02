@@ -192,6 +192,9 @@ def dispatch(catalog, corpus, name, argument):
             data = {k: config[k] for k in ("source_commit", "model_commit", "timer", "correctness_note") if k in config}
             data["protocol"] = result["run"]["protocol"]
             data["protocol_limit"] = result["protocol_limit"]
+            if "device" in result:
+                data["device"] = result["device"]
+                data["source_dirty"] = config["source_dirty"]
             data["args"] = {k: config["args"][k] for k in ("mode", "scope", "batch", "sequence", "dtype", "warmup", "samples")}
             data["stages"] = [{k: v for k, v in stage.items() if k not in
                                {"started_unix", "finished_unix", "elapsed_seconds"}}
@@ -217,6 +220,8 @@ def dispatch(catalog, corpus, name, argument):
             data["gaps_within_kernel_span_us"] = gaps.get("gaps_within_kernel_span_us")
             data["kernel_duration_sum_us"] = result["summaries"].get("kernels.json", {}).get("total_kernel_us")
             data["notes"] = "Kernel interval/union statistics are distinct from end-to-end latency."
+            if "study_context" in result:
+                data["study_context"] = result["study_context"]
             refs = [artifact(x) for x in result["sources"].values()]
         return ToolResult(status="ok", data=data, sources=refs)
     except EvidenceError as exc:

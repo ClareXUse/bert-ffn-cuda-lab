@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidence import EvidenceCatalog, EvidenceError, GITHUB, RunRequest
+from .evidence import EvidenceCatalog, EvidenceError, GITHUB, LAPTOP_PROTOCOL, RunRequest
 from .ranking import bm25
 
 FILES = ("scripts/round2_probe.py", "scripts/timing_protocol.py", "scripts/run_round2.py",
@@ -78,7 +78,11 @@ def build_code_index(db_path: Path, git_root: Path, catalog: EvidenceCatalog):
 
 
 def search_code(db_path: Path, catalog: EvidenceCatalog, request: CodeRequest):
-    commit = catalog.get_run_config(RunRequest(run_id=request.run_id))["config"]["source_commit"]
+    record = catalog.get_run_config(RunRequest(run_id=request.run_id))
+    config = record["config"]
+    commit = config["source_commit"]
+    if record["run"]["protocol"] == LAPTOP_PROTOCOL and config["source_dirty"]:
+        raise EvidenceError("source_version_missing", "The recorded commit does not identify this modified worktree")
     if request.file and request.file not in FILES:
         raise EvidenceError("source_not_allowed", "File is not registered for code retrieval")
     with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:

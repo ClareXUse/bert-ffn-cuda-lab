@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import re
 
 from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, TRACE_ARTIFACTS, render
+from .evidence import LAPTOP_COHORT
 from .joint_evidence import (
     arguments, pair_proofs, protocol_claim, protocol_queries, timing_claims, verified_options,
 )
@@ -355,12 +356,12 @@ def profile_trace(question, cohort, sources, allowed):
     if len(ids) == 1 and re.search(r"profiler|trace|kernel|跟踪", question, re.IGNORECASE):
         run_id = ids.pop()
         batch = run_id.split("/", 1)[0]
-        if batch in {LEGACY, CONTROLLED} and (cohort is None or cohort == batch):
+        if batch in {LEGACY, CONTROLLED, LAPTOP_COHORT} and (cohort is None or cohort == batch):
             return ProfileTrace(run_id)
 
 
 def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False):
-    if not cohort or (cohort not in {LEGACY, CONTROLLED} and not named):
+    if not cohort or (cohort not in {LEGACY, CONTROLLED, LAPTOP_COHORT} and not named):
         return None
     text = question.casefold()
     if re.search(r"\b(?:why|caus\w*|prove)\b|归因|原因|导致|证明", text, re.ASCII):

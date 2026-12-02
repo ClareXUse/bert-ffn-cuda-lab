@@ -12,6 +12,7 @@ from pydantic import TypeAdapter
 from .assemble_development import assemble, write_json
 from .audit_eval_numbers import audit as audit_numbers, audit_trace_refusals, audit_traces
 from .audit_evidence_rebuild import PROBES
+from .audit_laptop_evidence import audit as audit_laptop
 from .claim_verification import official_facts
 from .eval_freeze import FreezeError, Label, hash_bytes, read_bundle
 from .eval_overlap import registered_coverage
@@ -105,6 +106,7 @@ def verify_release(root, output, *, check_model=False, service_url=None):
               "exact_trace_answer_labels_verified": sum(label.exact_trace_fields for label in labels),
               "partial_trace_answers_verified": sum(label.outcome == PARTIAL_ANSWER for label in labels),
               "holdout_evidence_coverage": held_source_coverage,
+              "laptop_diagnostic": audit_laptop(catalog, workspace[2]),
               "tool_receipts": receipts,
               "evaluation_config_sha256": hash_bytes(config_raw), "rubric_sha256": hash_bytes(rubric),
               "portable_source_snapshot": config["source_snapshot"], "evaluator_version": config["evaluator_version"],

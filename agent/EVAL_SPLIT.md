@@ -38,7 +38,7 @@ python -m agent.assemble_development \
 
 完成留出评测并封存原始结果后，由审查端使用盲评工具生成评审包。评分人使用随机条目编号填写评分，审查端再将评分绑定到原记录。原始题目、标签、结果和映射密钥继续由审查端保管。[盲评与回填](P32_BLIND_REVIEW.md)
 
-P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题。P45 加入 5 道 Trace 问法对照。P47 新增两道混合 Trace 题，复用已有证据族。100 道公开题沿用原标注。留出候选保留 RAG、固定登记证据流程和 Agent 三种对照策略。P48 在冻结和运行前检查登记证据是否跨集复用，并在预检中统计开发题已经使用的证据族。历史标签可用于复算当时的结果。[留出候选配置](p48-evidence/evaluation-config.json) · [留出证据隔离](P48_HOLDOUT_EVIDENCE_ISOLATION.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
+P34 增加 5 道公开分位数题。P35 再加入 4 道同步墙钟及混合口径题。P45 加入 5 道 Trace 问法对照。P47 新增两道混合 Trace 题，复用已有证据族。100 道公开题沿用原标注。留出候选保留 RAG、固定登记证据流程和 Agent 三种对照策略。P48 在冻结和运行前检查登记证据是否跨集复用。P49 接入两个未进入公开开发题的实验族，并在预检记录证据覆盖。历史标签可用于复算当时的结果。[留出候选配置](p49-evidence/evaluation-config.json) · [候选证据接入](P49_LAPTOP_EVIDENCE_RESERVE.md) · [留出发布核验](P38_REVIEW_QUORUM.md)
 
 当前交付用一次预检生成 100 道公开题、候选配置和评分口径的可冻结副本。历史分步命令仍可用于重放对应版本。[预检与留出运行](../deliveries/profiler-agent/REPRODUCE.md#生成并核对公开评测包)
 

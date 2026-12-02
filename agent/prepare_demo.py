@@ -12,10 +12,14 @@ import tarfile
 from .claim_verification import official_facts, snapshot_digests
 from .code_index import build_code_index
 from .corpus import DEFAULT, DOC_URL, digest, passages, update
-from .evidence import EvidenceCatalog, Publication, ROUND_TWO, index, inside
+from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
 
 CONTROLLED = Publication(root="reports/protocol-retest-20261202", commit="cc6703e5b621d5d30a3e3b7b9178a198086d5f7e",
                          cohort="3090-p00-20261202-02", prefix="3090-p00-20261202-02")
+LAPTOP = tuple(Publication(root="reports/round02/4070-validation", commit=ROUND_TWO.commit,
+                          cohort=LAPTOP_COHORT, prefix=shape, protocol_override=LAPTOP_PROTOCOL)
+               for shape in ("encoder-b1-s512", "ffn-b1-s128"))
+PUBLICATIONS = (ROUND_TWO, CONTROLLED, *LAPTOP)
 ARTICLE_PINS = Path(__file__).with_name("corpus-article-pins.json")
 
 
@@ -75,10 +79,14 @@ def download_with_curl(cache, specs):
 def prepare(repo, output, cache, offline, docs_via_curl=False):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    for publication in (ROUND_TWO, CONTROLLED):
-        archive_publication(repo, output, publication)
+    archived = set()
+    for publication in PUBLICATIONS:
+        key = publication.commit, publication.root
+        if key not in archived:
+            archive_publication(repo, output, publication)
+            archived.add(key)
     evidence = output / "evidence.sqlite"
-    counts = index(output, evidence, [ROUND_TWO, CONTROLLED])
+    counts = index(output, evidence, PUBLICATIONS)
     code = build_code_index(evidence, repo, EvidenceCatalog(output, evidence))
     spec = json.loads(DEFAULT.read_bytes())
     sources = output / "corpus-input"
@@ -99,7 +107,7 @@ def prepare(repo, output, cache, offline, docs_via_curl=False):
                       ("url", "version", "revision_id", "source_digest", "observed_source_digest", "article_sha256")}
                      for row in docs["documents"] if row["kind"] == "official_docs"]
     result = {**counts, **code, "verified_document_sources": documents, "verified_claim_paragraphs": proofs,
-              "publications": [item.model_dump() for item in (ROUND_TWO, CONTROLLED)],
+              "publications": [item.model_dump(exclude_none=True) for item in PUBLICATIONS],
               "fetched_live_docs": not offline, "verified_articles": source_hashes}
     (output / "prepare-summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     return result

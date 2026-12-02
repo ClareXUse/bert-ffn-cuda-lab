@@ -1,0 +1,291 @@
+{
+  "development_bundle": {
+    "count": 100,
+    "group_count": 57,
+    "labels_sha256": "0e5d565a184b98e362ccdd47f8e09bab7f631818cf6c2f5848e10e29ca442809",
+    "questions_sha256": "30b09c8734e8963e2c242895c16034962cd45da679a6744c7f2b014915303182"
+  },
+  "evaluation_config_sha256": "fa431d8bf5f5e1c3284b71f7a671f05f223c7b8a124006f8d4310a69ca4d768a",
+  "evaluator_version": 16,
+  "exact_trace_answer_labels_verified": 17,
+  "holdout_evidence_coverage": {
+    "documentation_facts": {
+      "outside_development": [],
+      "total": 4,
+      "used_in_development": 4
+    },
+    "experiment_families": {
+      "outside_development": [
+        [
+          "4070-round02-20261201-01",
+          "encoder-b1-s512"
+        ],
+        [
+          "4070-round02-20261201-01",
+          "ffn-b1-s128"
+        ]
+      ],
+      "total": 9,
+      "used_in_development": 7
+    },
+    "registered_runs": 89
+  },
+  "laptop_diagnostic": {
+    "cohort": "4070-round02-20261201-01",
+    "comparative_protocol": "round02-laptop-diagnostic-v1",
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "modes": {
+      "eager": 12,
+      "graph": 6,
+      "precision": 2,
+      "profile": 2
+    },
+    "representative_receipts": [
+      {
+        "arguments": {
+          "run_id": "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0"
+        },
+        "error": null,
+        "sha256": "2d933dac19070075fea79c3da8a0a0fd29718f039d4f9c3c6dbead59038a44f4",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "query": "perf_counter_ns",
+          "run_id": "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0"
+        },
+        "error": "source_version_missing",
+        "sha256": "bac5a41038e11852228005a7bef50f008e0d918e60b498acd7b9b3e051a44550",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "query": "perf_counter_ns",
+          "run_id": "4070-round02-20261201-01/000-encoder-b1-s512-eager-w100-p2"
+        },
+        "error": null,
+        "sha256": "c67a4f7e83fece4979345b97adde6f6a33c50141ae339e3e653785820480ecd3",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "baseline_id": "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0",
+          "treatment_id": "4070-round02-20261201-01/002-ffn-b1-s128-graph-w100-p0"
+        },
+        "error": "config_conflict",
+        "sha256": "4a44bec4eb04735e1f13db6918e072490a0aceea7e8d97a7019d2385fb47b3ba",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+          "treatment_id": "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0"
+        },
+        "error": "config_conflict",
+        "sha256": "b0682ea7ac57e1bb7c450b23c3fd9df8c18428902f194d485ee3be04c737b60d",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "4070-round02-20261201-01/000-encoder-b1-s512-eager-w100-p2",
+          "treatment_id": "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0"
+        },
+        "error": null,
+        "sha256": "2c1c0a1db81b24be1263ac8e5de3223c3c7ecfa5a3373db460979ff4c0c507d0",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0"
+        },
+        "error": null,
+        "sha256": "e88e2d7091cc624cd1708413c71bcb13ffe90665ef1975852e127097de0d4def",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "run_id": "4070-round02-20261201-01/010-ffn-b1-s128-profile-w100-p0"
+        },
+        "error": null,
+        "sha256": "9f1fa31df746bf7bdb4c2980e48b6d0ba5218717ac0112d871f13196d7e2712d",
+        "tool": "summarize_trace"
+      }
+    ],
+    "runs": 22,
+    "timing_samples": 1800,
+    "trace_summaries": [
+      {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 80194.57500000001
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 80194.5673828125
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "unit": "us",
+            "value": 16183.3212890625
+          }
+        ],
+        "original_trace_sha256": "454adb61e4203aa40f57abedbe5567dc9c0eae0876e40128a91c90c7a4272c68",
+        "run_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0"
+      },
+      {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 579.272
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 579.2705078125
+          },
+          {
+            "field": "gaps_within_kernel_span_us",
+            "unit": "us",
+            "value": 257.78515625
+          }
+        ],
+        "original_trace_sha256": "cba0a6843f3c752ee8ef3161ceb43857d10c5df78e772a6f641e68b9af7279d2",
+        "run_id": "4070-round02-20261201-01/010-ffn-b1-s128-profile-w100-p0"
+      }
+    ]
+  },
+  "live_model_config_verified": true,
+  "partial_trace_answers_verified": 4,
+  "portable_source_snapshot": "f50a03346add0b0b807970d556ac2c05be030aa6b1a1af6cc4998a4a627cd9fe",
+  "rubric_sha256": "155cde13f70223dceb5c17a67b5ce818faeb49f338c6e3e99ef2d817b93d6dcf",
+  "service_verified": false,
+  "timing_targets_verified": 75,
+  "tool_receipts": [
+    {
+      "arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "shape": "encoder-b1-s128",
+        "warmup": 100
+      },
+      "error": null,
+      "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+      "status": "ok",
+      "tool": "list_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": null,
+      "sha256": "9eb772069469b2ebd9be845633dbe9b7a33fb428f72e8a3f1ec21aa1b613c7dd",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "b7eb02e3f744f2f83eae8b3c542b43ca616801cdb31432fcc05408cd61225a51",
+      "status": "ok",
+      "tool": "get_run_config"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+      "status": "ok",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": "config_conflict",
+      "sha256": "09989a899c1b719691a51a3ad7dd82ae1c89cde1d8cde8076f1924f47033c931",
+      "status": "error",
+      "tool": "compare_runs"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      },
+      "error": null,
+      "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+      "status": "ok",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "error": "evidence_unavailable",
+      "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+      "status": "error",
+      "tool": "summarize_trace"
+    },
+    {
+      "arguments": {
+        "evidence_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json"
+      },
+      "error": null,
+      "sha256": "b15b36846ba58fd2f5f8a86242442c75cb8bc2cd3489b5d8912f802f778cc93b",
+      "status": "ok",
+      "tool": "get_evidence"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.7"
+      },
+      "error": null,
+      "sha256": "9cdf9327a7aadd4f54d42f912fb7b416d6d1c1ca30d5a9bb69f97c1ce0896940",
+      "status": "ok",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "cudaGraphLaunch Why CUDA Graphs",
+        "version": "2.5"
+      },
+      "error": "source_version_missing",
+      "sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627",
+      "status": "error",
+      "tool": "search_docs"
+    },
+    {
+      "arguments": {
+        "file": "scripts/timing_protocol.py",
+        "query": "formal_warmup sampling",
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "error": null,
+      "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+      "status": "ok",
+      "tool": "search_code"
+    }
+  ],
+  "trace_refusal_targets_verified": 18,
+  "trace_targets_verified": 49
+}
