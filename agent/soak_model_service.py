@@ -53,7 +53,7 @@ def register_with_retry(client, case, sequence, attempts):
 
 
 def admit(client, path, sequence, attempts, deadline, fifo):
-    params = {"queued": "true"} if fifo else {}
+    params = {} if fifo else {"queued": "false"}
     while perf_counter() < deadline:
         response = client.post(path + "/resume", params=params)
         if response.status_code == 202 and response.json()["scheduled"]:

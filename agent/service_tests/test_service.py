@@ -75,7 +75,8 @@ class ServiceTests(unittest.TestCase):
             active, skipped, first, last = [self.new_task(client, auth, f"fifo-{i}")
                                             for i, auth in enumerate((a, b, a, b))]
             def post(task, auth, queued=True):
-                return client.post(f"/v1/tasks/{task}/resume", params={"queued": str(queued).lower()}, headers=auth)
+                params = {} if queued else {"queued": "false"}
+                return client.post(f"/v1/tasks/{task}/resume", params=params, headers=auth)
 
             self.assertEqual(post(active, a, queued=False).status_code, 202)
             try:
@@ -286,10 +287,10 @@ class ServiceTests(unittest.TestCase):
                 auth = self.auth(client)
                 first = "/v1/tasks/" + self.new_task(client, auth, "first")
                 second = "/v1/tasks/" + self.new_task(client, auth, "second")
-                self.assertTrue(client.post(first + "/resume", headers=auth).json()["scheduled"])
+                self.assertTrue(client.post(first + "/resume", params={"queued": "false"}, headers=auth).json()["scheduled"])
                 self.assertTrue(active.wait(2))
-                self.assertTrue(client.post(first + "/resume", headers=auth).json()["scheduled"])
-                self.assertEqual(client.post(second + "/resume", headers=auth).status_code, 503)
+                self.assertTrue(client.post(first + "/resume", params={"queued": "false"}, headers=auth).json()["scheduled"])
+                self.assertEqual(client.post(second + "/resume", params={"queued": "false"}, headers=auth).status_code, 503)
                 self.assertEqual(client.get(second, headers=auth).json()["status"], "queued")
             finally:
                 release.set()

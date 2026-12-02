@@ -68,14 +68,14 @@ def exercise(port, cases, labels, rounds, output):
             foreign = next(other for other in clients if other is not client)
             isolated = foreign.get(path).status_code
             timestamp = perf_counter()
-            admitted = client.post(path + "/resume").raise_for_status().json()
+            admitted = client.post(path + "/resume", params={"queued": "false"}).raise_for_status().json()
             if not admitted["scheduled"]:
                 raise RuntimeError("A registered task was not scheduled")
             deferred = None
             if index + 1 < len(jobs):
                 _, _, next_client, next_id = jobs[index + 1]
                 next_path = f"/v1/tasks/{next_id}"
-                attempted = next_client.post(next_path + "/resume")
+                attempted = next_client.post(next_path + "/resume", params={"queued": "false"})
                 queued = next_client.get(next_path).raise_for_status().json()["status"]
                 deferred = {"status": attempted.status_code, "queued_after_attempt": queued}
                 if attempted.status_code != 202:

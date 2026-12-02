@@ -380,13 +380,13 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 await queue_changed.wait()
 
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,
-              description="Start or retry a task. Set queued=true to request durable FIFO dispatch.")
-    async def resume(task_id: str, token: Session, queued: bool = False):
+              description="Request durable FIFO dispatch. Set queued=false to try immediate dispatch.")
+    async def resume(task_id: str, token: Session, queued: bool = True):
         async with dispatch_lock:
             current = await anyio.to_thread.run_sync(store.status, token, task_id)
             if task_id in workers:
                 return {"task_id": task_id, "status": current["status"], "scheduled": True}
-            if queued:
+            if queued and current["status"] not in TERMINAL:
                 status, scheduled = await anyio.to_thread.run_sync(store.enqueue, token, task_id, QUEUE_LIMIT)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
