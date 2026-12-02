@@ -25,7 +25,7 @@ def source_snapshot(root, catalog, corpus):
                      for row in db.execute("SELECT payload FROM artifacts ORDER BY id")]
     code = Path(__file__).parent
     implementation = [code / name for name in (
-        "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
+        "tasks.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "corpus-observed.json", "official-claim-proofs.json")]
     for path in [catalog, corpus, *artifacts, *implementation]:
@@ -53,16 +53,10 @@ def run_local(args, store, bearer):
         raise TaskError("model_busy", "Another local model is resident")
     details = json.dumps(model.describe(), sort_keys=True).encode()
     transport = ToolTransport(args.root, args.db, args.corpus)
-    try:
-        return execute(store, bearer, args.task_id, model, transport, lambda: sha256(
-            source_snapshot(args.root, args.db, args.corpus).encode() + details).hexdigest())
-    finally:
-        if not resident and row["status"] != "answered":
-            try:
-                model.release_and_confirm()
-            except ModelFailure:
-                # Local lease expires after 60s even if explicit unload is unconfirmed.
-                pass
+    # This shared task entry point leaves Ollama's bounded idle lease in place.
+    # An explicit unload here could interfere with another authenticated task.
+    return execute(store, bearer, args.task_id, model, transport, lambda: sha256(
+        source_snapshot(args.root, args.db, args.corpus).encode() + details).hexdigest())
 
 
 def main():
