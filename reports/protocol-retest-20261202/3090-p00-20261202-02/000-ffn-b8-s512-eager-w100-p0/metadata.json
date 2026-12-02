@@ -1,0 +1,166 @@
+{
+  "status": "completed",
+  "args": {
+    "model": "models/bert-base-uncased",
+    "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "local_files_only": true,
+    "require_gpu_name": "3090",
+    "mode": "eager",
+    "scope": "ffn",
+    "batch": 8,
+    "sequence": 512,
+    "dtype": "float32",
+    "warmup": 100,
+    "samples": 200,
+    "controlled_timing": true,
+    "seed": 2026,
+    "atol": 0.02,
+    "rtol": 0.02,
+    "out": "results/3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+  },
+  "source_commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+  "source_dirty": false,
+  "script_sha256": "9fe7fc783c05a2aee9b179c515bf7b4916dd4ccac26ecd308b3a3b89b530309b",
+  "environment_before": {
+    "python": "3.12.16 (main, Nov 24 2026, 16:58:06) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "torch": "2.7.1+cu126",
+      "transformers": "4.57.6",
+      "safetensors": "0.8.0"
+    },
+    "nvidia_smi": {
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 3090, 596.49, 24576 MiB"
+    },
+    "gpu_runtime_state": {
+      "returncode": 0,
+      "stdout": "pstate, power.draw [W], power.limit [W], temperature.gpu, utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz]\nP2, 127.17 W, 350.00 W, 55, 8 %, 1695 MHz, 9501 MHz"
+    },
+    "nvcc": {
+      "available": false
+    },
+    "torch_cuda_build": "12.6",
+    "cuda_available": true,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 3090",
+        "capability": [
+          8,
+          6
+        ]
+      }
+    ]
+  },
+  "started_unix": 1796191212.021707,
+  "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+  "precision_tolerance_note": "Exploratory elementwise tolerance, not NLP task accuracy or candidate acceptance.",
+  "torch_threads": {
+    "intraop": 16,
+    "interop": 16
+  },
+  "timing_protocol": "p00-controlled-v1",
+  "correctness_note": "Pre/post measurement untimed invocations checked; timed outputs were not inspected.",
+  "stages": [
+    {
+      "name": "model_and_input_setup",
+      "started_unix": 1796191212.023628,
+      "status": "completed",
+      "elapsed_seconds": 2.6114925450000044,
+      "finished_unix": 1796191214.635126
+    },
+    {
+      "name": "common_prepare",
+      "started_unix": 1796191214.635201,
+      "encoder_input_capture_invocations": 1,
+      "reference_invocations": 1,
+      "status": "completed",
+      "elapsed_seconds": 0.1987628229999956,
+      "finished_unix": 1796191214.8339705
+    },
+    {
+      "name": "mode_setup",
+      "started_unix": 1796191214.834009,
+      "graph_captures": 0,
+      "validation_invocations": 1,
+      "status": "completed",
+      "elapsed_seconds": 0.042838603999996394,
+      "finished_unix": 1796191214.8768508
+    },
+    {
+      "name": "formal_warmup",
+      "started_unix": 1796191214.876862,
+      "invocations": 100,
+      "mode": "eager",
+      "status": "completed",
+      "elapsed_seconds": 0.296844286999999,
+      "finished_unix": 1796191215.1737106
+    },
+    {
+      "name": "sampling",
+      "started_unix": 1796191215.1737247,
+      "requested": 200,
+      "status": "completed",
+      "elapsed_seconds": 0.5770244590000004,
+      "finished_unix": 1796191215.7507527
+    },
+    {
+      "name": "post_measurement_check",
+      "started_unix": 1796191215.7507625,
+      "invocations": 1,
+      "status": "completed",
+      "elapsed_seconds": 0.003467607000004591,
+      "finished_unix": 1796191215.7542324
+    },
+    {
+      "name": "write_csv",
+      "started_unix": 1796191215.7542396,
+      "rows": 200,
+      "status": "completed",
+      "elapsed_seconds": 0.4756457740000002,
+      "finished_unix": 1796191216.229888
+    }
+  ],
+  "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+  "weight_sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+  "pre_measurement_check": {
+    "finite": true,
+    "repeat_max_abs": 0.0
+  },
+  "post_measurement_check": {
+    "finite": true,
+    "repeat_max_abs": 0.0
+  },
+  "environment_after": {
+    "python": "3.12.16 (main, Nov 24 2026, 16:58:06) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "packages": {
+      "torch": "2.7.1+cu126",
+      "transformers": "4.57.6",
+      "safetensors": "0.8.0"
+    },
+    "nvidia_smi": {
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 3090, 596.49, 24576 MiB"
+    },
+    "gpu_runtime_state": {
+      "returncode": 0,
+      "stdout": "pstate, power.draw [W], power.limit [W], temperature.gpu, utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz]\nP2, 262.86 W, 350.00 W, 58, 3 %, 1920 MHz, 9501 MHz"
+    },
+    "nvcc": {
+      "available": false
+    },
+    "torch_cuda_build": "12.6",
+    "cuda_available": true,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 3090",
+        "capability": [
+          8,
+          6
+        ]
+      }
+    ]
+  },
+  "finished_unix": 1796191216.3527038
+}

@@ -1,6 +1,7 @@
 """One fresh-process BERT timing probe, profile, or cross-precision comparison."""
 import argparse
 import csv
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ import time
 from environment import collect
 from profile_utils import ffn_ranges, kernel_summary, operator_summary
 from round2_analysis import load_probe, trace_gaps
+from timing_protocol import PROTOCOL, measure, stage
 
 REVISION='86b5e0934494bd15c9632b12f734a8a67f723594'
 
@@ -26,6 +28,7 @@ def parse_args():
     p.add_argument('--dtype',choices=['float32','float16'],default='float32')
     p.add_argument('--warmup',type=int,default=100)
     p.add_argument('--samples',type=int,default=200)
+    p.add_argument('--controlled-timing',action='store_true')
     p.add_argument('--seed',type=int,default=2026)
     p.add_argument('--atol',type=float,default=.02)
     p.add_argument('--rtol',type=float,default=.02)
@@ -33,7 +36,61 @@ def parse_args():
     a=p.parse_args()
     if min(a.batch,a.sequence,a.warmup,a.samples)<1 or a.sequence>512:
         p.error('Positive dimensions and sample counts required; sequence <=512')
+    if a.controlled_timing and a.mode not in {'eager','graph'}:
+        p.error('Controlled timing applies to eager and graph modes only')
     return a
+
+
+def controlled_timing(a, torch, fn, ref, meta):
+    def check(output):
+        torch.cuda.synchronize()
+        finite = bool(torch.isfinite(output).all().item())
+        error = (output.float() - ref.float()).abs().max().item()
+        if not finite:
+            raise ValueError("Nonfinite output")
+        torch.testing.assert_close(output, ref,
+                                   rtol=1e-4 if a.dtype == 'float32' else 1e-2,
+                                   atol=1e-5 if a.dtype == 'float32' else 1e-3)
+        return {"finite": finite, "repeat_max_abs": error}
+
+    def prepare_mode():
+        if a.mode == 'eager':
+            invoke = fn
+        else:
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph):
+                graph_output = fn()
+
+            def invoke():
+                graph.replay()
+                return graph_output
+
+        meta["pre_measurement_check"] = check(invoke())
+        return invoke
+
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+
+    output = None
+
+    def sample(invoke):
+        nonlocal output
+        begin = time.perf_counter_ns()
+        start.record()
+        output = invoke()
+        end.record()
+        end.synchronize()
+        wall_ms = (time.perf_counter_ns() - begin) / 1e6
+        return start.elapsed_time(end), wall_ms
+
+    def write_rows(rows):
+        with (a.out / 'raw.csv').open('w', newline='', encoding='utf-8') as file:
+            writer = csv.writer(file)
+            writer.writerow(['trial', 'gpu_ms', 'wall_ms'])
+            writer.writerows(rows)
+
+    measure(meta, prepare_mode, torch.cuda.synchronize, sample, check, write_rows,
+            mode=a.mode, warmup=a.warmup, samples=a.samples)
 
 
 def run(a):
@@ -53,45 +110,63 @@ def run(a):
           'timer':'CUDA event stream interval and synchronized wall; profiler excluded',
           'precision_tolerance_note':'Exploratory elementwise tolerance, not NLP task accuracy or candidate acceptance.'}
     meta['torch_threads']={'intraop':torch.get_num_threads(),'interop':torch.get_num_interop_threads()}
+    if a.controlled_timing:
+        meta['timing_protocol'] = PROTOCOL
+        meta['correctness_note'] = 'Pre/post measurement untimed invocations checked; timed outputs were not inspected.'
 
     def save():
         (a.out/'metadata.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     save()
     try:
-        torch.manual_seed(a.seed)
-        torch.cuda.manual_seed_all(a.seed)
-        torch.backends.cuda.matmul.allow_tf32=False
-        torch.backends.cudnn.allow_tf32=False
-        # Always load FP32 first for the precision reference; timing uses requested dtype.
-        model=BertModel.from_pretrained(a.model,revision=a.revision,local_files_only=a.local_files_only,
-                                       attn_implementation='eager',add_pooling_layer=False).eval().cuda()
-        source=Path(a.model)/'SOURCE.json'
-        local=json.loads(source.read_text()) if source.is_file() else {}
-        meta['model_commit']=getattr(model.config,'_commit_hash',None) or local.get('revision')
-        if meta['model_commit']!=a.revision:
-            raise RuntimeError('Pinned model revision not resolved; local model needs SOURCE.json')
-        if source.is_file():
-            weights=Path(a.model)/'model.safetensors'
-            with weights.open('rb') as f:
-                sha=hashlib.file_digest(f,'sha256').hexdigest()
-            meta['weight_sha256']=sha
-            if sha!='68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3':
-                raise RuntimeError('Weight hash mismatch')
-        ids=torch.randint(0,model.config.vocab_size,(a.batch,a.sequence),device='cuda')
-        mask=torch.ones_like(ids)
+        with stage(meta, 'model_and_input_setup') if a.controlled_timing else nullcontext():
+            torch.manual_seed(a.seed)
+            torch.cuda.manual_seed_all(a.seed)
+            torch.backends.cuda.matmul.allow_tf32=False
+            torch.backends.cudnn.allow_tf32=False
+            # Always load FP32 first for the precision reference; timing uses requested dtype.
+            model=BertModel.from_pretrained(a.model,revision=a.revision,local_files_only=a.local_files_only,
+                                           attn_implementation='eager',add_pooling_layer=False).eval().cuda()
+            source=Path(a.model)/'SOURCE.json'
+            local=json.loads(source.read_text()) if source.is_file() else {}
+            meta['model_commit']=getattr(model.config,'_commit_hash',None) or local.get('revision')
+            if meta['model_commit']!=a.revision:
+                raise RuntimeError('Pinned model revision not resolved; local model needs SOURCE.json')
+            if source.is_file():
+                weights=Path(a.model)/'model.safetensors'
+                with weights.open('rb') as f:
+                    sha=hashlib.file_digest(f,'sha256').hexdigest()
+                meta['weight_sha256']=sha
+                if sha!='68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3':
+                    raise RuntimeError('Weight hash mismatch')
+            ids=torch.randint(0,model.config.vocab_size,(a.batch,a.sequence),device='cuda')
+            mask=torch.ones_like(ids)
         layer=model.encoder.layer[0]
         with torch.inference_mode():
-            captured=[]
-            hook=layer.intermediate.register_forward_pre_hook(lambda _m,inputs:captured.append(inputs[0].detach()))
-            model(input_ids=ids,attention_mask=mask)
-            hook.remove()
-            hidden=captured.pop()
-            captured.clear()
+            with stage(meta, 'common_prepare', encoder_input_capture_invocations=1 + int(a.dtype != 'float32'),
+                       reference_invocations=1) if a.controlled_timing else nullcontext():
+                captured=[]
+                hook=layer.intermediate.register_forward_pre_hook(lambda _m,inputs:captured.append(inputs[0].detach()))
+                model(input_ids=ids,attention_mask=mask)
+                hook.remove()
+                hidden=captured.pop()
+                captured.clear()
 
-            def ffn():return layer.output(layer.intermediate(hidden),hidden)
-            def encoder():return model(input_ids=ids,attention_mask=mask).last_hidden_state
-            fn=ffn if a.scope=='ffn' else encoder
-            if a.mode=='precision':
+                def ffn():return layer.output(layer.intermediate(hidden),hidden)
+                def encoder():return model(input_ids=ids,attention_mask=mask).last_hidden_state
+                fn=ffn if a.scope=='ffn' else encoder
+                if a.controlled_timing:
+                    model.to(dtype=getattr(torch, a.dtype))
+                    if a.dtype != 'float32':
+                        hook = layer.intermediate.register_forward_pre_hook(
+                            lambda _module, inputs: captured.append(inputs[0].detach()))
+                        model(input_ids=ids, attention_mask=mask)
+                        hook.remove()
+                        hidden = captured.pop()
+                    ref = fn().clone()
+                    torch.cuda.synchronize()
+            if a.controlled_timing:
+                controlled_timing(a, torch, fn, ref, meta)
+            elif a.mode=='precision':
                 ref=fn().float().clone()
                 model.half()
                 hidden=hidden.half()
