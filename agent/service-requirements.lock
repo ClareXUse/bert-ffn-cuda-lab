@@ -488,7 +488,18 @@ mcp==1.30.0 \
 opentelemetry-api==1.45.3 \
     --hash=sha256:3b8b2769fffe5118a310c93639da9c02cbbcfde488866c721b0e7bc0d67a4ab5 \
     --hash=sha256:7b9fcabfdfda5167446caa86641f085915fc1eb7ea9cbd23038c861f6a3c02bf
-    # via fastapi
+    # via
+    #   fastapi
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+opentelemetry-sdk==1.45.3 \
+    --hash=sha256:0d6b4bbcdbc9ef2c1bda5dfcbdd7a57e9a7d2ed36318e31ac7df48bfb46f235d \
+    --hash=sha256:59c446f0e5468b6b009abc6b256514a19fab8f1e57c876b21f7576392979c37e
+    # via -r agent/service-requirements.in
+opentelemetry-semantic-conventions==0.66b3 \
+    --hash=sha256:4577d01d9310ac84eba75eee1a5d8ed8ba98c5381606b5eed8d463a095971fb1 \
+    --hash=sha256:49efda5c92de23ea4e4b52307ec920eebbcab5b77a1b036321371f5a6f75f005
+    # via opentelemetry-sdk
 orjson==3.13.0 \
     --hash=sha256:0526a3456db67b264c6d661b5f090077f326b6cd074d0ef53a72763595dec5d7 \
     --hash=sha256:08bf722f923d2100bc5e5a5dcf72c656db557049c1bea26582fdd5dd9d5395a1 \
@@ -1037,6 +1048,8 @@ typing-extensions==4.16.0 \
     #   langsmith
     #   mcp
     #   opentelemetry-api
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
     #   pydantic
     #   pydantic-core
     #   pyjwt

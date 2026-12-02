@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, JsonValue, Validatio
 from .code_index import CodeRequest, search_code
 from .evidence import CompareRequest, EvidenceCatalog, EvidenceError, EvidenceRequest, RunRequest
 from .retrieval import SearchRequest, search_docs
+from .telemetry import collect_worker_stages, phase, ranked_fields
 
 
 class ListRequest(BaseModel):
@@ -125,7 +126,9 @@ def dispatch(catalog, corpus, name, argument):
         if name == "search_docs":
             result = search_docs(corpus, None, None, SearchRequest(**request.model_dump(), method="bm25"))
         elif name == "search_code":
-            result = search_code(catalog.db_path, catalog, request)
+            with phase("retrieval.code") as metrics:
+                result = search_code(catalog.db_path, catalog, request)
+                ranked_fields(metrics, [(hit["id"], None) for hit in result["hits"]])
         elif name == "list_runs":
             filters = request.model_dump(exclude={"limit"}, exclude_none=True)
             matching = [row for row in catalog.list_runs() if all(row[k] == v for k, v in filters.items())]
@@ -194,10 +197,16 @@ def main():
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("--corpus", required=True, type=Path)
+    parser.add_argument("--timing", action="store_true")
     paths = parser.parse_args()
     payload = json.load(sys.stdin)
-    response = dispatch(EvidenceCatalog(paths.root, paths.db), paths.corpus,
-                        payload["name"], payload["arguments"])
+    catalog = EvidenceCatalog(paths.root, paths.db)
+    if paths.timing:
+        with collect_worker_stages() as phases:
+            response = dispatch(catalog, paths.corpus, payload["name"], payload["arguments"])
+        print("PROFILER_STAGES " + json.dumps(phases, ensure_ascii=True), file=sys.stderr)
+    else:
+        response = dispatch(catalog, paths.corpus, payload["name"], payload["arguments"])
     print(response.model_dump_json())
 
 

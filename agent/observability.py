@@ -1,0 +1,214 @@
+"""Summarize profiler traces and replay their saved tool receipts offline."""
+
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+import math
+import os
+from pathlib import Path
+import re
+
+from .runtime_tools import TOOLS, ToolResult
+from .task_store import TaskError, TaskStore
+
+KINDS = {"official_docs", "experiment", "code", "experiment_report", "review_case"}
+ATTEMPT_ERRORS = {
+    "model_timeout", "model_unavailable", "model_busy", "model_response_invalid", "model_http_error",
+    "model_transport_error", "model_context_error", "model_integrity_error", "model_response_too_large",
+    "unknown_tool", "invalid_arguments", "document_version_conflict", "source_version_missing",
+    "tool_timeout", "tool_failed", "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
+    "unknown_run", "config_conflict", "evidence_unavailable", "cohort_conflict", "integrity_error",
+    "path_outside_root", "model_digest_mismatch", "worker_failed", "model_not_installed",
+    "model_tools_unavailable", "model_version_conflict",
+    "claim_verification_failed", "source_coverage_missing",
+}
+OUTCOMES = {
+    "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
+    "tool_budget_exhausted", "time_budget_exhausted", "context_budget_exhausted",
+    "claim_verification_failed", "source_coverage_missing", "invalid_final_response",
+}
+
+
+class ReplayError(ValueError):
+    pass
+
+
+def digest(value):
+    payload = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return sha256(payload.encode("ascii")).hexdigest()
+
+
+def error_code(value):
+    return value if isinstance(value, str) and value in ATTEMPT_ERRORS else "other_failure"
+
+
+def argument_view(arguments):
+    result = {"sha256": digest(arguments)}
+    if not isinstance(arguments, dict):
+        return result
+    known = {}
+    for name in ("limit", "warmup"):
+        value = arguments.get(name)
+        if type(value) is int and 0 <= value <= 1000:
+            known[name] = value
+    for name, values in (
+        ("unit", {"ms"}), ("kind", KINDS), ("mode", {"eager", "graph", "profile", "precision"}),
+    ):
+        value = arguments.get(name)
+        if isinstance(value, str) and value in values:
+            known[name] = value
+    version = arguments.get("version")
+    if isinstance(version, str) and re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,4}){1,2}", version):
+        known["version"] = version
+    for name in ("query", "cohort", "case", "run_id", "baseline_id", "treatment_id", "evidence_id", "file", "symbol"):
+        value = arguments.get(name)
+        if isinstance(value, str):
+            known[name] = {"sha256": digest(value), "bytes": len(value.encode("utf-8", errors="replace"))}
+    return {**result, "safe_parameters": known}
+
+
+def milliseconds(value):
+    if type(value) in (float, int) and math.isfinite(value) and 0 <= value < 86400:
+        return round(value * 1000, 3)
+    return None
+
+
+def count(value):
+    return value if type(value) is int and 0 <= value < 100_000_000 else None
+
+
+def category(reason, codes):
+    if reason in {"answered", "cancelled"}:
+        return reason
+    if reason.endswith("_budget_exhausted"):
+        return "budget_exhausted"
+    if reason == "source_changed":
+        return reason
+    if reason == "model_timeout" or "tool_timeout" in codes:
+        return "timeout"
+    if {"document_version_conflict", "source_version_missing"} & codes:
+        return "wrong_version"
+    if {"invalid_arguments", "unknown_tool", "duplicate_tool_call", "cohort_conflict"} & codes:
+        return "tool_misuse"
+    if {"no_match", "no_runs", "unknown_evidence"} & codes or reason == "no_new_evidence":
+        return "retrieval_miss"
+    if reason in {"insufficient_evidence", "source_coverage_missing"}:
+        return "insufficient_evidence"
+    if reason == "claim_verification_failed":
+        return "claim_verification"
+    if reason.startswith("model_"):
+        return "model_failure"
+    return "other_failure"
+
+
+def replay(result):
+    """Resolve historical tool receipts and verify counts, citations and terminal metadata."""
+    if not isinstance(result, dict) or not isinstance(result.get("trace"), list):
+        raise ReplayError("Missing the saved agent trace")
+    by_source = {}
+    steps = []
+    tokens = Counter(input=0, output=0)
+    codes = set()
+    attempts = Counter()
+    for item in result["trace"]:
+        if not isinstance(item, dict):
+            raise ReplayError("Malformed agent trace event")
+        kind = item.get("event")
+        if kind == "tool":
+            try:
+                receipt = ToolResult.model_validate_json(json.dumps(item["result"]), strict=True)
+            except (KeyError, ValueError):
+                raise ReplayError("Invalid saved tool receipt") from None
+            candidates, ids = [], []
+            for source in receipt.sources:
+                source_key = digest(source.source_id)
+                evidence_id = by_source.setdefault(source_key, f"E{len(by_source) + 1}")
+                ids.append(evidence_id)
+                candidates.append({"id": evidence_id, "source_id_sha256": source_key, "kind": source.kind})
+            if item.get("reference_ids", []) != ids:
+                raise ReplayError("Tool receipt evidence IDs do not match the recorded references")
+            code = error_code(receipt.error.code) if receipt.error else None
+            if code:
+                codes.add(code)
+            name = item.get("name")
+            steps.append({"step": "tool", "name": name if isinstance(name, str) and name in TOOLS else "unknown_tool",
+                          "status": receipt.status, "code": code, "arguments": argument_view(
+                              item.get("effective_arguments", item.get("arguments"))),
+                          "candidates": candidates, "elapsed_ms": milliseconds(item.get("elapsed_seconds")),
+                          "receipt_sha256": digest(receipt.model_dump(mode="json"))})
+            attempts["tool"] += 1
+        elif kind in {"model", "model_error"}:
+            attempt = count(item.get("attempt"))
+            attempts["model"] += 1
+            attempts["retry"] += int(attempt is not None and attempt > 1)
+            prompt = count(item.get("prompt_eval_count"))
+            completion = count(item.get("eval_count"))
+            if kind == "model":
+                tokens["input"] += prompt or 0
+                tokens["output"] += completion or 0
+            code = error_code(item.get("code")) if kind == "model_error" else None
+            if code:
+                codes.add(code)
+            steps.append({"step": kind, "attempt": attempt, "code": code,
+                          "elapsed_ms": milliseconds(item.get("wall_seconds")), "input_tokens": prompt,
+                          "output_tokens": completion, "context_bytes": count(item.get("context_bytes"))})
+        elif kind == "answer_check":
+            code = error_code(item.get("code"))
+            codes.add(code)
+            steps.append({"step": "answer_check", "code": code})
+    if count(result.get("tool_calls")) != attempts["tool"] or result.get("tokens") != dict(tokens):
+        raise ReplayError("Trace counts do not reconcile with the saved summary")
+    answer = result.get("answer")
+    if answer is None and result.get("stop_reason") == "cancelled":
+        answer = {"status": "cancelled", "citations": []}
+    if not isinstance(answer, dict) or answer.get("status") not in {"answered", "insufficient_evidence", "cancelled"}:
+        raise ReplayError("Invalid recorded answer status")
+    citations = answer.get("citations")
+    if not isinstance(citations, list) or any(not isinstance(c, str) or c not in by_source.values() for c in citations):
+        raise ReplayError("Answer refers to evidence absent from the tool receipts")
+    reason = result.get("stop_reason")
+    if not isinstance(reason, str):
+        raise ReplayError("Missing stop reason")
+    return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts",
+            "outcome": {"status": answer["status"], "stop_reason": reason if reason in OUTCOMES else error_code(reason),
+                        "failure_category": category(reason, codes), "citations": citations},
+            "metrics": {"duration_ms": milliseconds(result.get("elapsed_seconds")), "input_tokens": tokens["input"],
+                        "output_tokens": tokens["output"], "tool_calls": attempts["tool"], "model_calls": attempts["model"],
+                        "model_retries": attempts["retry"],
+                        "model_ms": round(sum(step["elapsed_ms"] or 0 for step in steps
+                                              if step["step"] in {"model", "model_error"}), 3),
+                        "tool_ms": round(sum(step["elapsed_ms"] or 0 for step in steps if step["step"] == "tool"), 3)},
+            "steps": steps}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--receipt", type=Path, help="Operator-owned JSON file with a saved runtime result")
+    source.add_argument("--store", type=Path, help="Private task database")
+    parser.add_argument("--task-id")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if bool(args.store) != bool(args.task_id):
+        parser.error("--store and --task-id must be used together")
+    try:
+        if args.store:
+            task = TaskStore(args.store).status(os.environ.get("PROFILER_SESSION_TOKEN"), args.task_id)
+            output = replay(task["result"])
+            output["task_id"] = task["task_id"]
+        else:
+            receipt = json.loads(args.receipt.read_bytes())
+            if isinstance(receipt, dict) and "task_id" in receipt and "result" in receipt:
+                receipt = receipt["result"]
+            output = replay(receipt)
+    except TaskError as exc:
+        parser.exit(2, f"{exc.code}\n")
+    except (OSError, ValueError) as exc:
+        message = str(exc) if isinstance(exc, ReplayError) else "Unable to read the saved agent receipt"
+        parser.exit(2, message + "\n")
+    args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

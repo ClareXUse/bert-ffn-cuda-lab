@@ -5,6 +5,7 @@ from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
+import re
 import sqlite3
 import struct
 import time
@@ -15,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .corpus import passages
 from .evidence import EvidenceError, inside
 from .ranking import bm25
+from .telemetry import phase, ranked_fields, telemetry_file
 
 DIMENSIONS = 384
 VECTOR = struct.Struct("<" + "f" * DIMENSIONS)
@@ -130,25 +132,39 @@ def rrf(rankings, smoothing=60):
 
 def search_docs(path, vectors, models, request: SearchRequest):
     started = time.perf_counter()
-    hits = {hit["id"]: hit for hit in passages(path, request.version, request.kind)}
+    with phase("retrieval.resolve_version") as metrics:
+        if request.version and re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,4}){1,2}", request.version):
+            metrics["requested_version"] = request.version
+        hits = {hit["id"]: hit for hit in passages(path, request.version, request.kind)}
+        metrics["passages"] = len(hits)
+        if not hits:
+            metrics["error"] = "source_version_missing"
     if not hits:
         return {"status": "source_version_missing", "hits": [], "candidates": {},
                 "latency_ms": (time.perf_counter() - started) * 1000}
     texts = {key: represent(hit, request.chunking) for key, hit in hits.items()}
     candidates = {}
     if request.method in ("bm25", "rrf", "rerank"):
-        candidates["bm25"] = bm25(request.query, texts)[:20]
+        with phase("retrieval.bm25") as metrics:
+            candidates["bm25"] = bm25(request.query, texts)[:20]
+            ranked_fields(metrics, candidates["bm25"])
     if request.method in ("dense", "rrf", "rerank"):
         if not models or not vectors:
             raise EvidenceError("model_unavailable", "Dense retrieval requires the pinned model and vector store")
-        query = models.encode([request.query], query=True)[0]
-        candidates["dense"] = vectors.rank(models.fingerprint, query, texts)[:20]
+        with phase("retrieval.dense") as metrics:
+            query = models.encode([request.query], query=True)[0]
+            candidates["dense"] = vectors.rank(models.fingerprint, query, texts)[:20]
+            ranked_fields(metrics, candidates["dense"])
     if request.method in ("rrf", "rerank"):
-        candidates["rrf"] = rrf([candidates["bm25"], candidates["dense"]])
+        with phase("retrieval.fusion") as metrics:
+            candidates["rrf"] = rrf([candidates["bm25"], candidates["dense"]])
+            ranked_fields(metrics, candidates["rrf"])
     if request.method == "rerank":
-        keys = [key for key, _ in candidates["rrf"][:10]]
-        logits = models.rerank(request.query, [texts[key] for key in keys])
-        candidates["rerank"] = sorted(zip(keys, logits, strict=True), key=lambda row: (-row[1], row[0]))
+        with phase("retrieval.rerank") as metrics:
+            keys = [key for key, _ in candidates["rrf"][:10]]
+            logits = models.rerank(request.query, [texts[key] for key in keys])
+            candidates["rerank"] = sorted(zip(keys, logits, strict=True), key=lambda row: (-row[1], row[0]))
+            ranked_fields(metrics, candidates["rerank"])
     ranked = candidates[request.method]
     top = [{**hits[key], "score": score} for key, score in ranked[:request.limit]]
     return {"status": "ok" if top else "no_match", "hits": top, "candidates": candidates,
@@ -160,6 +176,7 @@ def main():
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--vectors", type=Path)
     parser.add_argument("--models", type=Path)
+    parser.add_argument("--telemetry-file", type=Path)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--build", action="store_true")
     group.add_argument("--search", help="SearchRequest JSON object")
@@ -174,7 +191,8 @@ def main():
         result = {"texts": len(texts), "new_vectors": vectors.prepare(models, texts),
                   "dimensions": DIMENSIONS, "model_fingerprint": models.fingerprint}
     else:
-        result = search_docs(args.corpus, vectors, models, SearchRequest.model_validate_json(args.search))
+        with telemetry_file(args.telemetry_file), phase("retrieval.request"):
+            result = search_docs(args.corpus, vectors, models, SearchRequest.model_validate_json(args.search))
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

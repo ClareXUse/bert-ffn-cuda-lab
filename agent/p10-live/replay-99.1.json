@@ -1,0 +1,62 @@
+{
+  "task_id": "75ac1ac3613a8f5bab9de657229634cd",
+  "format": "profiler-agent-replay/1",
+  "origin": "saved_tool_receipts",
+  "outcome": {
+    "status": "insufficient_evidence",
+    "stop_reason": "insufficient_evidence",
+    "failure_category": "wrong_version",
+    "citations": []
+  },
+  "metrics": {
+    "duration_ms": 9540.832,
+    "input_tokens": 2835,
+    "output_tokens": 47,
+    "tool_calls": 1,
+    "model_calls": 2,
+    "model_retries": 0,
+    "model_ms": 8590.388,
+    "tool_ms": 290.324
+  },
+  "steps": [
+    {
+      "step": "model",
+      "attempt": 1,
+      "code": null,
+      "elapsed_ms": 7874.746,
+      "input_tokens": 1382,
+      "output_tokens": 35,
+      "context_bytes": 6491
+    },
+    {
+      "step": "tool",
+      "name": "search_docs",
+      "status": "error",
+      "code": "source_version_missing",
+      "arguments": {
+        "sha256": "b872e81adb716129f240c2bbf36a1a1f10bb382fbb738a37d11866cb28e2e076",
+        "safe_parameters": {
+          "limit": 2,
+          "kind": "official_docs",
+          "version": "99.1",
+          "query": {
+            "sha256": "e15adfacaa6663b32e1c4d5f642a28c5094dbd5bcd2b03e92a33ae82e942fddf",
+            "bytes": 17
+          }
+        }
+      },
+      "candidates": [],
+      "elapsed_ms": 290.324,
+      "receipt_sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627"
+    },
+    {
+      "step": "model",
+      "attempt": 1,
+      "code": null,
+      "elapsed_ms": 715.642,
+      "input_tokens": 1453,
+      "output_tokens": 12,
+      "context_bytes": 6918
+    }
+  ]
+}
