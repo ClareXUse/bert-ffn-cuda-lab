@@ -141,6 +141,8 @@ class TaskStore:
         self.lease_seconds = lease_seconds
         self.heartbeat_seconds = heartbeat_seconds
         self.clock = clock
+        self.event_listener = None
+        self._pending_event_tasks = None
         with closing(self._connect()) as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
@@ -185,6 +187,9 @@ class TaskStore:
     def _write(self):
         if not self._writer.acquire(timeout=BUSY_WAIT_SECONDS):
             raise TaskError("store_busy", "The task store is busy; retry shortly")
+        listener = self.event_listener
+        changed = set() if listener is not None else None
+        self._pending_event_tasks = changed
         try:
             with closing(self._connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
@@ -194,11 +199,16 @@ class TaskStore:
                 raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
             raise
         finally:
+            self._pending_event_tasks = None
             self._writer.release()
+        if changed:
+            listener(changed)
 
     def _event(self, db, task, kind, detail=None):
         db.execute("INSERT INTO task_events(task,at,kind,detail) VALUES (?,?,?,?)",
                    (task, self.clock(), kind, dump(detail or {})))
+        if self._pending_event_tasks is not None:
+            self._pending_event_tasks.add(task)
 
     def _owner(self, db, bearer):
         if isinstance(bearer, StoredOwner):

@@ -30,6 +30,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 共享服务可设 `PROFILER_SESSION_QUEUE_LIMIT=8`，给每个会话限定最多 8 个持久队列条目，包括已从该队列开始执行、尚未结束的任务。本地服务等价参数为 `--session-queue-limit 8`。设置范围为 0 到 16，0 表示只使用全局容量上限。会话容量用尽时返回 `429 session_queue_full` 和 `Retry-After: 1`，全局容量用尽时返回 `503 queue_full`。接纳后的任务按原 FIFO 顺序执行。[双会话突发对照](P40_SESSION_QUEUE_LIMIT.md)
 
+SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒还会读取一次 SQLite，以获取其他进程提交的事件。重连时使用该任务最近收到的 `Last-Event-ID`，服务从已保存记录继续发送。[空闲读取与重连对照](P41_SSE_NOTIFICATIONS.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。

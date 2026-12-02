@@ -31,6 +31,8 @@ jobs:
         run: python -m agent.audit_citation_replay --output citation-replay-audit.json
       - name: Rehearse independent review quorum on sealed development results
         run: python -m agent.audit_review_quorum --output review-quorum-audit.json
+      - name: Check subscribed task events and bounded idle reads
+        run: python -m agent.sse_notification_probe --workdir . --output sse-notification-audit.json
 
   compose-smoke:
     runs-on: ubuntu-latest

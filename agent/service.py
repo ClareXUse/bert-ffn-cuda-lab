@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import time
 from typing import Annotated
+from weakref import WeakValueDictionary
 
 import anyio
 from fastapi import FastAPI, Header, Query, Request, Security
@@ -43,6 +44,7 @@ TOOL_SLOTS = 4
 QUEUE_LIMIT = 16
 TASK_LEASE_SECONDS = 12
 TASK_HEARTBEAT_SECONDS = 2
+EVENT_FALLBACK_SECONDS = 1
 HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", re.ASCII)
 AUTH = re.compile(r"Bearer ([a-zA-Z0-9_-]{43})", re.IGNORECASE | re.ASCII)
@@ -226,6 +228,16 @@ class EventStream(StreamingResponse):
             await super().__call__(scope, receive, send)
 
 
+class TaskEventSignal:
+    def __init__(self):
+        self.changed = asyncio.Event()
+
+    def notify(self):
+        previous = self.changed
+        self.changed = asyncio.Event()
+        previous.set()
+
+
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
                run_evidence_task=None, session_queue_limit=0):
     workers = {}
@@ -236,6 +248,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     tool_slots = anyio.CapacityLimiter(TOOL_SLOTS)
     tool_pool = ToolWorkers(transport.command, TOOL_SLOTS) if reuse_tool_workers else None
     stream_slots = asyncio.Semaphore(16)
+    task_signals = WeakValueDictionary()
     mcp_server = Server("bert-ffn-profiler", version="1.0.0")
     definitions = (item["function"] for item in schemas())
     tool_list = [types.Tool(name=t["name"], description=t["description"], inputSchema=t["parameters"])
@@ -276,17 +289,35 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     async def lifespan(app):
         nonlocal stopping, dispatch_lock, queue_changed
         dispatch_lock, queue_changed = asyncio.Lock(), asyncio.Event()
+        loop = asyncio.get_running_loop()
+
+        def notify_tasks(task_ids):
+            for task_id in task_ids:
+                if signal := task_signals.get(task_id):
+                    signal.notify()
+
+        def task_events_committed(task_ids):
+            try:
+                loop.call_soon_threadsafe(notify_tasks, task_ids)
+            except RuntimeError:
+                if not loop.is_closed():
+                    raise
+
         async with manager.run(), (tool_pool if tool_pool is not None else nullcontext()):
             stopping = False
+            store.event_listener = task_events_committed
             dispatcher = asyncio.create_task(dispatch_queue())
             try:
                 yield
             finally:
                 stopping = True
                 queue_changed.set()
-                await dispatcher
-                if workers:
-                    await asyncio.gather(*workers.values(), return_exceptions=True)
+                try:
+                    await dispatcher
+                    if workers:
+                        await asyncio.gather(*workers.values(), return_exceptions=True)
+                finally:
+                    store.event_listener = None
 
     app = FastAPI(title="BERT FFN Profiler Agent", version="1.0.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None)
@@ -435,10 +466,15 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                                           or int(last_event_id) >= 2**63):
             raise TaskError("invalid_cursor", "Last-Event-ID must be a nonnegative event ID")
         after = int(last_event_id or 0)
+        signal = task_signals.get(task_id)
+        if signal is None:
+            signal = task_signals[task_id] = TaskEventSignal()
+        first_signal = signal.changed
         first_page = await anyio.to_thread.run_sync(store.event_page, token, task_id, after)
 
         async def stream():
             cursor = after
+            observed = first_signal
             status, page = first_page
             window = stream_seconds if wait_seconds is None else min(stream_seconds, wait_seconds)
             deadline = time.monotonic() + window
@@ -455,7 +491,11 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     if time.monotonic() >= heartbeat:
                         yield ": keepalive\n\n"
                         heartbeat = time.monotonic() + 8
-                    await anyio.sleep(0.2)
+                    with anyio.move_on_after(min(EVENT_FALLBACK_SECONDS, max(0, deadline - time.monotonic()))):
+                        await observed.wait()
+                    if time.monotonic() >= deadline:
+                        break
+                observed = signal.changed
                 status, page = await anyio.to_thread.run_sync(store.event_page, token, task_id, cursor)
 
         return EventStream(stream(), stream_slots)

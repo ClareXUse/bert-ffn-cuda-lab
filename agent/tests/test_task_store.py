@@ -97,6 +97,22 @@ class DurableTaskTests(unittest.TestCase):
         self.spec = TaskSpec(question="Find evidence", verify_claims=False)
         self.task = self.store.create(self.a, self.spec, "request-1")["task_id"]
 
+    def test_event_listener_observes_committed_batches_only(self):
+        delivered = []
+
+        def listener(tasks):
+            self.assertEqual(tasks, {self.task})
+            delivered.append([item["kind"] for item in self.store.inspect(self.a, self.task)["events"]])
+
+        self.store.event_listener = listener
+        with self.assertRaisesRegex(ValueError, "rollback"):
+            with self.store._write() as db:
+                self.store._event(db, self.task, "uncommitted")
+                raise ValueError("rollback")
+        self.assertEqual(delivered, [])
+        self.store.cancel(self.a, self.task)
+        self.assertEqual(delivered, [["created", "cancel_requested", "cancelled"]])
+
     def test_admission_deadline_survives_reopen_and_duplicate_enqueue(self):
         now = [100.0]
         store = TaskStore(self.path, clock=lambda: now[0])
