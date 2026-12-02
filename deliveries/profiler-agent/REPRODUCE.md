@@ -49,7 +49,7 @@ $private = 'D:\review-private'
 & $py -m agent.reviewer_preflight --root tmp/release-data --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --report "$private/intake.json"
 # 完成人工核对后生成冻结承诺。
 & $py -m agent.reviewer_preflight --root tmp/release-data --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --report "$private/intake-final.json" --freeze "$private/freeze.json"
-& $py -m agent.evaluate_answers --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --split holdout --questions "$private/questions.json" --labels "$private/labels.json" --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json" --output "$private/run" --arms rag workflow_registered agent_trace_documents
+& $py -m agent.evaluate_answers --root tmp/release-data --db tmp/release-data/evidence.sqlite --corpus tmp/release-data/corpus.sqlite --split holdout --questions "$private/questions.json" --labels "$private/labels.json" --dev-questions "$preflight/development/questions.json" --dev-labels "$preflight/development/labels.json" --rubric "$preflight/rubric.md" --manifest "$private/freeze.json" --output "$private/run"
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-a --origin independent_human --output "$private/blind-a"
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-b --origin independent_human --output "$private/blind-b"
 ```
