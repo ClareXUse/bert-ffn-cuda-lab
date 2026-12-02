@@ -1,0 +1,232 @@
+{
+  "case_id": "docs-profiler-activity-selection",
+  "arm": "agent_grounded",
+  "score": {
+    "answer_status": "insufficient_evidence",
+    "expected_status": "answered",
+    "answer_or_refusal": false,
+    "citation_identity": false,
+    "fact_ids": false,
+    "numeric_checks": [],
+    "deterministic_gate": false,
+    "doc_retrieval": {
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0,
+      "returned_source_ids": [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:15"
+      ]
+    },
+    "failure_category": "claim_verification",
+    "duration_ms": 7621.06,
+    "input_tokens": 8236,
+    "output_tokens": 135,
+    "tool_calls": 1,
+    "model_calls": 4,
+    "model_retries": 0,
+    "model_ms": 7321.704,
+    "tool_ms": 290.781
+  },
+  "result": {
+    "question": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+    "started_utc": "2026-12-02T12:35:52.088011+00:00",
+    "elapsed_seconds": 7.621060199991916,
+    "langgraph": "1.2.24",
+    "budget": {
+      "max_tools": 8,
+      "total_seconds": 85,
+      "tool_timeout": 12,
+      "model_timeout": 40,
+      "model_retries": 1,
+      "context_bytes": 23000
+    },
+    "tokens": {
+      "input": 8236,
+      "output": 135
+    },
+    "required_sources": [
+      "official_docs"
+    ],
+    "cohort": null,
+    "claim_verification": true,
+    "document_version": "2.7",
+    "case_hints": [],
+    "tool_calls": 1,
+    "stop_reason": "claim_verification_failed",
+    "answer": {
+      "status": "insufficient_evidence",
+      "answer": "本次证据不足，无法给出可核对的结论。",
+      "claims": [],
+      "citations": [],
+      "references": []
+    },
+    "trace": [
+      {
+        "event": "model",
+        "attempt": 1,
+        "context_bytes": 8713,
+        "done_reason": "stop",
+        "prompt_eval_count": 1791,
+        "eval_count": 39,
+        "load_duration": 50451000,
+        "total_duration": 2560606300,
+        "prompt_eval_duration": 905514400,
+        "eval_duration": 1599175000,
+        "wall_seconds": 2.5868052000005264,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_j419105g",
+              "function": {
+                "index": 0,
+                "name": "search_docs",
+                "arguments": {
+                  "kind": "official_docs",
+                  "query": "profiler activity CPU CUDA",
+                  "version": "2.7"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "event": "tool",
+        "name": "search_docs",
+        "arguments": {
+          "kind": "official_docs",
+          "query": "profiler activity CPU CUDA",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 0.2907807000010507,
+        "result": {
+          "status": "ok",
+          "data": [
+            {
+              "version": "2.7",
+              "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))"
+            },
+            {
+              "version": "2.7",
+              "excerpt": "toggle_collection_dynamic(enable, activities)[source][source]\n\nToggle collection of activities on/off at any point of collection. Currently supports toggling Torch Ops (CPU) and CUDA activity supported in Kineto"
+            }
+          ],
+          "sources": [
+            {
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic",
+              "title": "Parameters",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "kind": "official_docs"
+            },
+            {
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:15",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic",
+              "title": "toggle_collection_dynamic(enable, activities)[source][source]",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "kind": "official_docs"
+            }
+          ],
+          "error": null
+        },
+        "reference_ids": [
+          "E1",
+          "E2"
+        ],
+        "effective_arguments": {
+          "query": "profiler activity CPU CUDA",
+          "version": "2.7",
+          "kind": "official_docs",
+          "limit": 2
+        },
+        "receipt": "T1"
+      },
+      {
+        "event": "model",
+        "attempt": 1,
+        "context_bytes": 10202,
+        "done_reason": "stop",
+        "prompt_eval_count": 2098,
+        "eval_count": 32,
+        "load_duration": 52918300,
+        "total_duration": 1579296400,
+        "prompt_eval_duration": 389451700,
+        "eval_duration": 1130736000,
+        "wall_seconds": 1.5805077999975765,
+        "message": {
+          "role": "assistant",
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_activity_selection\",\"version\":\"2.7\",\"citations\":[\"E1\"]}]}"
+        }
+      },
+      {
+        "event": "answer_check",
+        "code": "claim_verification_failed",
+        "issues": [
+          {
+            "claim": 1,
+            "code": "irrelevant_citation",
+            "message": "E1 is outside the section registered for this documentation fact"
+          }
+        ]
+      },
+      {
+        "event": "model",
+        "attempt": 1,
+        "context_bytes": 10477,
+        "done_reason": "stop",
+        "prompt_eval_count": 2150,
+        "eval_count": 32,
+        "load_duration": 50977300,
+        "total_duration": 1805908800,
+        "prompt_eval_duration": 459292400,
+        "eval_duration": 1290751100,
+        "wall_seconds": 1.8185509000031743,
+        "message": {
+          "role": "assistant",
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_activity_selection\",\"version\":\"2.7\",\"citations\":[\"E2\"]}]}"
+        }
+      },
+      {
+        "event": "answer_check",
+        "code": "claim_verification_failed",
+        "issues": [
+          {
+            "claim": 1,
+            "code": "irrelevant_citation",
+            "message": "E2 is outside the section registered for this documentation fact"
+          }
+        ]
+      },
+      {
+        "event": "model",
+        "attempt": 1,
+        "context_bytes": 10752,
+        "done_reason": "stop",
+        "prompt_eval_count": 2197,
+        "eval_count": 32,
+        "load_duration": 50666000,
+        "total_duration": 1316115100,
+        "prompt_eval_duration": 121857100,
+        "eval_duration": 1138328900,
+        "wall_seconds": 1.335840100000496,
+        "message": {
+          "role": "assistant",
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_activity_selection\",\"version\":\"2.7\",\"citations\":[\"E1\"]}]}"
+        }
+      },
+      {
+        "event": "answer_check",
+        "code": "claim_verification_failed",
+        "issues": [
+          {
+            "claim": 1,
+            "code": "irrelevant_citation",
+            "message": "E1 is outside the section registered for this documentation fact"
+          }
+        ]
+      }
+    ]
+  }
+}

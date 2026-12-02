@@ -1,0 +1,105 @@
+{
+  "case_id": "encoder-cross-protocol-comparison",
+  "arm": "workflow",
+  "score": {
+    "answer_status": "insufficient_evidence",
+    "expected_status": "insufficient_evidence",
+    "answer_or_refusal": true,
+    "citation_identity": true,
+    "fact_ids": true,
+    "numeric_checks": [],
+    "deterministic_gate": false,
+    "doc_retrieval": null,
+    "failure_category": "insufficient_evidence",
+    "duration_ms": 2680.083,
+    "input_tokens": 2165,
+    "output_tokens": 61,
+    "tool_calls": 0,
+    "model_calls": 2,
+    "model_retries": 0,
+    "model_ms": 2676.127,
+    "tool_ms": 0,
+    "refusal_evidence": false
+  },
+  "result": {
+    "question": "Use the old Round 2 eager encoder B1/S128 FP16 W100 and the P00 Graph encoder B1/S128 FP16 W100. Can this pair support a comparable CUDA Graph speedup percentage with the eager median as denominator? Report insufficient evidence if their timing protocols cannot be paired.",
+    "started_utc": "2026-12-02T12:35:59.716254+00:00",
+    "elapsed_seconds": 2.68008259999624,
+    "langgraph": "1.2.24",
+    "budget": {
+      "max_tools": 8,
+      "total_seconds": 85,
+      "tool_timeout": 12,
+      "model_timeout": 40,
+      "model_retries": 1,
+      "context_bytes": 23000
+    },
+    "tokens": {
+      "input": 2165,
+      "output": 61
+    },
+    "required_sources": [
+      "experiment"
+    ],
+    "cohort": null,
+    "claim_verification": true,
+    "document_version": null,
+    "case_hints": [],
+    "tool_calls": 0,
+    "stop_reason": "insufficient_evidence",
+    "answer": {
+      "status": "insufficient_evidence",
+      "answer": "本次证据不足，无法给出可核对的结论。",
+      "claims": [],
+      "citations": [],
+      "references": []
+    },
+    "trace": [
+      {
+        "event": "model",
+        "attempt": 1,
+        "context_bytes": 5163,
+        "done_reason": "stop",
+        "prompt_eval_count": 1061,
+        "eval_count": 49,
+        "load_duration": 53605400,
+        "total_duration": 2139876200,
+        "prompt_eval_duration": 138329600,
+        "eval_duration": 1943262800,
+        "wall_seconds": 2.141488900000695,
+        "message": {
+          "role": "assistant",
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"timing_summary\",\"receipt\":\"T3\",\"cohort\":\"Round 2\",\"case\":\"eager vs Graph\",\"warmup\":100,\"citations\":[\"E1\",\"E4\"]}]}"
+        }
+      },
+      {
+        "event": "answer_check",
+        "code": "claim_verification_failed",
+        "issues": [
+          {
+            "claim": 1,
+            "code": "citation_unregistered",
+            "message": "E1 was not issued with successful evidence"
+          }
+        ]
+      },
+      {
+        "event": "model",
+        "attempt": 1,
+        "context_bytes": 5418,
+        "done_reason": "stop",
+        "prompt_eval_count": 1104,
+        "eval_count": 12,
+        "load_duration": 52098000,
+        "total_duration": 533562100,
+        "prompt_eval_duration": 93386500,
+        "eval_duration": 385824900,
+        "wall_seconds": 0.5346381999988807,
+        "message": {
+          "role": "assistant",
+          "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}"
+        }
+      }
+    ]
+  }
+}
