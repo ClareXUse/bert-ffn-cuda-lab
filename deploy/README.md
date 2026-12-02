@@ -36,6 +36,18 @@ SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒�
 
 启用服务的 `--telemetry-file` 后，运行 `python -m agent.request_health --spans tmp/release-agent-spans.jsonl` 查看 HTTP 请求状态、拒绝原因和各路由耗时。Compose 中的追踪位于 `/state/agent-spans.jsonl`。`--since` 按请求 span 的结束时间过滤，默认读取整份文件的完整记录。旧版缺少结束时间的记录另行计数。[HTTP 拒绝原因实测](P43_REQUEST_HEALTH.md)
 
+## 备份和恢复任务库
+
+服务运行期间可用 SQLite 备份接口复制同一个读快照。备份包中的数据库包含已提交的任务、会话、队列和事件。工具检查 SQLite 结构和外键并记录 SHA256。把 `tasks.sqlite` 和 `manifest.json` 一起保存在受访问控制的位置。包中含任务文本、结果和会话凭据摘要。
+
+```bash
+python -m agent.task_backup backup --store tmp/release-tasks.sqlite --output tmp/private-task-snapshot
+python -m agent.task_backup verify --snapshot tmp/private-task-snapshot
+python -m agent.task_backup restore --snapshot tmp/private-task-snapshot --output tmp/recovered-tasks.sqlite
+```
+
+Compose 可在服务容器里运行同一命令。当前任务库路径是 `/state/tasks.sqlite`，备份包可先写入该卷中的新目录。恢复地址使用支持硬链接的本地文件系统，目标库及其 SQLite 伴随文件须为空闲新路径。恢复后用原来的证据和模型配置启动检查实例，让服务的 `--store` 指向恢复库。切换处理流量前停止旧实例。租约、任务预算和排队期限仍以原记录为准。数据库快照之外的证据和模型文件按各自部署流程保管。[恢复实测](P56_TASK_BACKUP.md)
+
 ## 向量后端验证
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。
