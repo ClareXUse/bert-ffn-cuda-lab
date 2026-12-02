@@ -1,0 +1,64 @@
+{
+  "split": "development",
+  "bundle": {
+    "count": 23,
+    "group_count": 26,
+    "questions_sha256": "d0dc35896f1fed5c920a75067b83ffc79d72dce55b1120ca22a3292d60c7f0dc",
+    "labels_sha256": "44eaf9bc81c837cdc7be001c10164d3d0ae4053e2e79282197572a86394aced7"
+  },
+  "arms": [
+    "agent_scoped",
+    "agent_grounded"
+  ],
+  "configuration": {
+    "evaluator_version": 2,
+    "arms": [
+      "agent_scoped",
+      "agent_grounded"
+    ],
+    "model": {
+      "name": "qwen3:32b",
+      "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+      "ollama_version": "0.23.0",
+      "format": "gguf",
+      "quantization": "Q4_K_M",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "sampling": {
+        "num_ctx": 8192,
+        "num_predict": 850,
+        "seed": 2026,
+        "temperature": 0
+      },
+      "think": false,
+      "keep_alive": "60s"
+    },
+    "budget": {
+      "max_tools": 8,
+      "total_seconds": 85,
+      "tool_timeout": 12,
+      "model_timeout": 40,
+      "model_retries": 1,
+      "context_bytes": 23000
+    },
+    "source_snapshot": "1aa61c6c527178f57f3d8f01a29ee6bbb8cc26d230ceecf2272142ef4e7f1453",
+    "implementation": {
+      "evaluate_answers.py": "182c991443b5444609e35cc4af1305ba24794024ee178b47ff4de8bbffcfcc18",
+      "eval_freeze.py": "dc11be929c65dda4b552e84ae45e30d6c6529c9463edf2fc026cbaffe0a674b2",
+      "observability.py": "1a321e6be005e533f724aeb0aeed64434fd456c3c6603e236e4646bcf5a5635e",
+      "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+      "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+      "runtime.py": "52dd2144167ee93c1db90e8c655d9280601b1e29802bf07bf78dcbdee8c039ad",
+      "runtime_tools.py": "62c14a77aaf3826cfd8f12cd463407781dcfb7f295e6ab6d446bae55f9e5aec6",
+      "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+      "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+      "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+      "audit_eval_numbers.py": "160f0b5f6cf0303cca56e46de9f6be92f0e2a236635bdcdaba526c89a948c234",
+      "joint_evidence.py": "aeb1c1121f86b281445023846464debed91f67c29a1e1f1cd6a1df782b23c851",
+      "scoped_evidence.py": "9687a55d8010d893b929c094c680ad5800e2f23143dcc12fbaceac762a6eda6a"
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "bundle": {
+    "count": 23,
+    "group_count": 26,
+    "labels_sha256": "44eaf9bc81c837cdc7be001c10164d3d0ae4053e2e79282197572a86394aced7",
+    "questions_sha256": "d0dc35896f1fed5c920a75067b83ffc79d72dce55b1120ca22a3292d60c7f0dc"
+  },
+  "busy_with_queued_task": 5,
+  "elapsed_seconds": 11.634607200001483,
+  "evaluation": {
+    "citation_identity": {
+      "passed": 6,
+      "total": 6
+    },
+    "deterministic_gate": {
+      "passed": 6,
+      "total": 6
+    },
+    "expected_refusal": {
+      "passed": 4,
+      "total": 4
+    },
+    "failure_categories": {
+      "answered": 2,
+      "insufficient_evidence": 4
+    },
+    "independent_review_count": 0,
+    "latency_ms": {
+      "p50": 1193.9775,
+      "p95_nearest_rank": 1866.65
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 0,
+        "total": 0
+      },
+      "unit": {
+        "passed": 0,
+        "total": 0
+      },
+      "value": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "questions": 6,
+    "refusal_evidence": {
+      "passed": 4,
+      "total": 4
+    },
+    "retrieval": {
+      "mean_recall_at_5": null,
+      "mrr": null,
+      "questions": 0
+    },
+    "status_decision": {
+      "passed": 6,
+      "total": 6
+    },
+    "totals": {
+      "input_tokens": 3070,
+      "model_calls": 2,
+      "output_tokens": 22,
+      "tool_calls": 10
+    },
+    "trace_values_and_units": {
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_unchanged": true,
+  "sessions": 3,
+  "tasks": [
+    {
+      "case": "encoder-cross-protocol-comparison",
+      "client_ms": 1929.377,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "001-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "bebd195a1262ed1fc9246f3b1191542a68a49857f927d4c5ed7fdcacdbf26dbc",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1336.599,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 913.303
+      },
+      "sequence": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "case": "trace-large-encoder-cumulative",
+      "client_ms": 2446.07,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "002-trace-large-encoder-cumulative.json",
+      "raw_sha256": "39c6d7db42d941b6759a5ec9c60a8a3c42ed17e7fea5a77dc1f30c9205696825",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1866.65,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1535,
+        "model_calls": 1,
+        "model_ms": 1044.723,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 303.026,
+        "trace_checks": [
+          {
+            "field": "kernel_events",
+            "passed": true
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 2,
+      "status": "answered"
+    },
+    {
+      "case": "trace-ordinary-eager-no-summary",
+      "client_ms": 1029.942,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "003-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "fba6765fa5e8d38b0ca62ea978b31371e17b4eb0d3bc5c2a05166a2d8fe051f7",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 499.358,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 299.887
+      },
+      "sequence": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "case": "encoder-cross-protocol-comparison",
+      "client_ms": 1878.114,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "004-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "adf5348c8df4bbff774ae7001f1ca0585d691687ba4dfaa93b211a75673a9d3d",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1370.339,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 933.886
+      },
+      "sequence": 4,
+      "status": "insufficient_evidence"
+    },
+    {
+      "case": "trace-large-encoder-cumulative",
+      "client_ms": 1479.513,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": {
+        "code": "worker_busy",
+        "queued_after_attempt": "queued",
+        "status": 503
+      },
+      "raw_file": "005-trace-large-encoder-cumulative.json",
+      "raw_sha256": "fbb7f0c5bca4da58901d77e4f4b29694b6572594a598203579d9ab2312e92901",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1004.434,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1535,
+        "model_calls": 1,
+        "model_ms": 471.532,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 11,
+        "tool_calls": 1,
+        "tool_ms": 284.444,
+        "trace_checks": [
+          {
+            "field": "kernel_events",
+            "passed": true
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 5,
+      "status": "answered"
+    },
+    {
+      "case": "trace-ordinary-eager-no-summary",
+      "client_ms": 1565.006,
+      "foreign_status": 404,
+      "health_status": 200,
+      "overlapping_admission": null,
+      "raw_file": "006-trace-ordinary-eager-no-summary.json",
+      "raw_sha256": "0f77231e56322c2029335101aba0965c395852eb5b7493442ec34081a36852bd",
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1051.356,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 1,
+        "tool_ms": 286.946
+      },
+      "sequence": 6,
+      "status": "insufficient_evidence"
+    }
+  ],
+  "verified_utc": "2026-12-02T11:53:28.242838+00:00"
+}
