@@ -1,0 +1,500 @@
+{
+  "case": "joint-p00",
+  "passed": true,
+  "stop_reason": "answered",
+  "injected_fault": null,
+  "tool_origins": [
+    "list_runs",
+    "compare_runs",
+    "search_docs",
+    "search_code",
+    "get_run_config",
+    "get_run_config"
+  ],
+  "raw_sha256": "2e1dd098d112c57103cc423be9753e876dfc7e41ad1b3809974197da9bd6ad80",
+  "answer": {
+    "answer": "测量事实：eager 的进程 GPU Event P50 中位数为 2.7197 ms。graph 的进程 GPU Event P50 中位数为 1.3097 ms。相对变化 -51.8449%，分母为 eager 中位数 2.7197 ms。两种模式的准备和执行路径不同。该差异是计时观察结果。\n协议事实：这两条 P00 路径各正式预热 100 次。Graph 模式准备额外执行一次捕获，后验输出检查和 CSV 写入均在整段采样之后。\n文档事实：PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E9",
+      "E10",
+      "E11",
+      "E7"
+    ],
+    "claims": [
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "claim": {
+          "case": "encoder-b1-s128-fp16",
+          "citations": [
+            "E1",
+            "E4"
+          ],
+          "cohort": "3090-p00-20261202-02",
+          "kind": "timing_summary",
+          "receipt": "T2",
+          "warmup": 100
+        },
+        "comparison_condition": {
+          "batch": 1,
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-p00-20261202-02",
+          "dtype": "float16",
+          "model": "86b5e0934494bd15c9632b12f734a8a67f723594",
+          "protocol": "p00-controlled-v1",
+          "scope": "encoder",
+          "sequence": 128,
+          "source_commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+          "warmup": 100
+        },
+        "measurements": [
+          {
+            "case": "encoder-b1-s128-fp16",
+            "citations": [
+              "E1"
+            ],
+            "cohort": "3090-p00-20261202-02",
+            "denominator_ms": null,
+            "display": "2.7197",
+            "field": "baseline_p50",
+            "kind": "measurement",
+            "reading": "observed_only",
+            "receipt": "T2",
+            "unit": "ms",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "citations": [
+              "E4"
+            ],
+            "cohort": "3090-p00-20261202-02",
+            "denominator_ms": null,
+            "display": "1.3097",
+            "field": "treatment_p50",
+            "kind": "measurement",
+            "reading": "observed_only",
+            "receipt": "T2",
+            "unit": "ms",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "citations": [
+              "E1",
+              "E4"
+            ],
+            "cohort": "3090-p00-20261202-02",
+            "denominator_ms": "2.7197",
+            "display": "-51.8449",
+            "field": "relative_change_percent",
+            "kind": "measurement",
+            "reading": "observed_only",
+            "receipt": "T2",
+            "unit": "%",
+            "warmup": 100
+          }
+        ],
+        "protocol_limit": "Mode setup and execution paths differ. Interpret this as an observed timing contrast.",
+        "semantic_review": "pending_human_review",
+        "text": "eager 的进程 GPU Event P50 中位数为 2.7197 ms。graph 的进程 GPU Event P50 中位数为 1.3097 ms。相对变化 -51.8449%，分母为 eager 中位数 2.7197 ms。两种模式的准备和执行路径不同。该差异是计时观察结果。"
+      },
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E9",
+          "E10",
+          "E11"
+        ],
+        "claim": {
+          "citations": [
+            "E9",
+            "E10",
+            "E11"
+          ],
+          "cohort": "3090-p00-20261202-02",
+          "fact": "controlled_sequence",
+          "kind": "protocol"
+        },
+        "semantic_review": "pending_human_review",
+        "text": "这两条 P00 路径各正式预热 100 次。Graph 模式准备额外执行一次捕获，后验输出检查和 CSV 写入均在整段采样之后。"
+      },
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E7"
+        ],
+        "claim": {
+          "citations": [
+            "E7"
+          ],
+          "fact": "cuda_graph_launch",
+          "kind": "documentation",
+          "version": "2.7"
+        },
+        "semantic_review": "pending_human_review",
+        "text": "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。"
+      }
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "kind": "experiment",
+        "sha256": "0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143",
+        "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv"
+      },
+      {
+        "id": "E2",
+        "kind": "experiment",
+        "sha256": "63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628",
+        "source_id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv"
+      },
+      {
+        "id": "E3",
+        "kind": "experiment",
+        "sha256": "da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0",
+        "source_id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      },
+      {
+        "id": "E4",
+        "kind": "experiment",
+        "sha256": "0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9",
+        "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      },
+      {
+        "id": "E5",
+        "kind": "experiment",
+        "sha256": "5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789",
+        "source_id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv"
+      },
+      {
+        "id": "E6",
+        "kind": "experiment",
+        "sha256": "78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2",
+        "source_id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      },
+      {
+        "id": "E9",
+        "kind": "code",
+        "sha256": "9337e5ec865b07fbaabd21f74d9af1fae370ed0c05a05a39d40c5721b38b1768",
+        "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27",
+        "title": "scripts/timing_protocol.py:measure",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46"
+      },
+      {
+        "id": "E10",
+        "kind": "experiment",
+        "sha256": "5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3",
+        "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json"
+      },
+      {
+        "id": "E11",
+        "kind": "experiment",
+        "sha256": "70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e",
+        "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json"
+      },
+      {
+        "id": "E7",
+        "kind": "official_docs",
+        "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+        "title": "Why CUDA Graphs?",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs"
+      }
+    ],
+    "status": "answered"
+  },
+  "sse_kinds": [
+    "created",
+    "started",
+    "tool",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "finished"
+  ],
+  "replay": {
+    "format": "profiler-agent-replay/1",
+    "origin": "saved_tool_receipts",
+    "outcome": {
+      "status": "answered",
+      "stop_reason": "answered",
+      "failure_category": "answered",
+      "citations": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E9",
+        "E10",
+        "E11",
+        "E7"
+      ]
+    },
+    "metrics": {
+      "duration_ms": 6700.9,
+      "input_tokens": 3743,
+      "output_tokens": 17,
+      "tool_calls": 6,
+      "model_calls": 1,
+      "model_retries": 0,
+      "model_ms": 3681.827,
+      "tool_ms": 1737.015
+    },
+    "steps": [
+      {
+        "step": "tool",
+        "name": "list_runs",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "8cab5b60e867b2cfa10f61ce93e70f8efa1575ddcd301cdb3652c90f18e1327b",
+          "safe_parameters": {
+            "limit": 12,
+            "warmup": 100,
+            "cohort": {
+              "sha256": "941bf7e44269a4a2a764275a4aee9ecbb64afca1312665df116d912eb000ccdc",
+              "bytes": 20
+            },
+            "case": {
+              "sha256": "181235884d747c19670b0caf9f38a7c01892c2a7437ee84cf7b6717e3f14a1c3",
+              "bytes": 20
+            }
+          }
+        },
+        "candidates": [],
+        "elapsed_ms": 289.917,
+        "receipt_sha256": "00c666e66034f49f7b3e00848ec07dd1fcbef66685389adeaf34ab2ec2e7a7c7"
+      },
+      {
+        "step": "tool",
+        "name": "compare_runs",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "7799fcd7f582f3556612b06a814794fbbfeb2ac57e5d615f5d6b291ca735c086",
+          "safe_parameters": {
+            "unit": "ms",
+            "baseline_id": {
+              "sha256": "c3588879486b8d0d649f0d0a659b231872b6ba4dd519e3b226590c518e6ab57f",
+              "bytes": 59
+            },
+            "treatment_id": {
+              "sha256": "0ce0f91a6781f5c360c62fdfc0f300ce73c4fa3784d61199ee89e44cd89aa2ec",
+              "bytes": 59
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E1",
+            "source_id_sha256": "913e1cae95fb4ab0bad20eae02f6656c1cb866947d46696e13939df5a8570903",
+            "kind": "experiment"
+          },
+          {
+            "id": "E2",
+            "source_id_sha256": "091709491acc7d718ef5e22be96837a46fc26c2f988133bb06e3c53f632a6610",
+            "kind": "experiment"
+          },
+          {
+            "id": "E3",
+            "source_id_sha256": "11e8398bf69b91c95bb7397c8c55ea47bed758132cf7ffdef0a516c1ba38e575",
+            "kind": "experiment"
+          },
+          {
+            "id": "E4",
+            "source_id_sha256": "e080792299d02837e91cc2dedc47308f850ef3c3e4486ab77e7b7c9aca9b58f7",
+            "kind": "experiment"
+          },
+          {
+            "id": "E5",
+            "source_id_sha256": "166030aabb53d4f5c72427edacfd2b648112b87b316a7f79880ae5ee96f993dc",
+            "kind": "experiment"
+          },
+          {
+            "id": "E6",
+            "source_id_sha256": "4f3c6f3ea15d70a9d32351a26399b21b322b36b1438bd398412bcca2664cdd95",
+            "kind": "experiment"
+          }
+        ],
+        "elapsed_ms": 299.317,
+        "receipt_sha256": "06d4a8f051b776f7ac17b4446115894b4aa5e9e9d89013da68f34d31fcafd93b"
+      },
+      {
+        "step": "answer_check",
+        "code": "source_completion_scheduled"
+      },
+      {
+        "step": "tool",
+        "name": "search_docs",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "2f601fd5b493c7faf0a8f0d5997fd78dd85d764eb370bd234bfbb61f5778cd90",
+          "safe_parameters": {
+            "limit": 2,
+            "kind": "official_docs",
+            "version": "2.7",
+            "query": {
+              "sha256": "ea96bfd864eb826b1299d23885f6a0e96dfed6ae8b88e82676ba5a2ad7e5d72b",
+              "bytes": 44
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E7",
+            "source_id_sha256": "32093253cdf80cf83106e2824e0eae5f115ef44a821af8887bfb7e8d1e20350c",
+            "kind": "official_docs"
+          },
+          {
+            "id": "E8",
+            "source_id_sha256": "3c3db47d501fa25dedb14b2d552e1cb785b6b177d697181ecdf526759da8a0d4",
+            "kind": "official_docs"
+          }
+        ],
+        "elapsed_ms": 293.782,
+        "receipt_sha256": "514dd3487e9b3585b10bc37341a7755ee2c438b030253188b2fa5178e6ef9d1e"
+      },
+      {
+        "step": "tool",
+        "name": "search_code",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "80782f7ff54ee871cfb16d3230b8357bad507c0297dc7d412f15b23827f4e6cf",
+          "safe_parameters": {
+            "limit": 3,
+            "query": {
+              "sha256": "88d8dd6baefb7616a907c920e919ce1470cb5ea5253c88dc46afd3304cf8f1ea",
+              "bytes": 55
+            },
+            "run_id": {
+              "sha256": "0ce0f91a6781f5c360c62fdfc0f300ce73c4fa3784d61199ee89e44cd89aa2ec",
+              "bytes": 59
+            },
+            "file": {
+              "sha256": "f5895a966d1bfd5274506e5e79eb40af8d01349bf82579bf0a868e1f3f25ea67",
+              "bytes": 26
+            },
+            "symbol": {
+              "sha256": "84d112783f0ebd0297725834aa3c55095b3800e24d892f4850c9ab9e2ddee661",
+              "bytes": 7
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E9",
+            "source_id_sha256": "ef19a780efe96f2036a07b31259086dde119949615d01b453f19ab657f87a2da",
+            "kind": "code"
+          }
+        ],
+        "elapsed_ms": 285.838,
+        "receipt_sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2"
+      },
+      {
+        "step": "tool",
+        "name": "get_run_config",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "3f1eeaaaac354554349bf4c22e8bb83e682f25d667b815db630b0fd2cda62a72",
+          "safe_parameters": {
+            "run_id": {
+              "sha256": "c3588879486b8d0d649f0d0a659b231872b6ba4dd519e3b226590c518e6ab57f",
+              "bytes": 59
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E10",
+            "source_id_sha256": "3825934f32c06f2d5bd92d9ae1adb179035d7e3a48a46aa2feda3a752dba9461",
+            "kind": "experiment"
+          }
+        ],
+        "elapsed_ms": 285.78,
+        "receipt_sha256": "75d9dba1f375c8a28bc92fe137305fa419b555aae1672a72981c33c9cc6cc76e"
+      },
+      {
+        "step": "tool",
+        "name": "get_run_config",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "ad408af9792af56d04b583928334f48fd9c04723b8e3c8007ea5b41ec7a24a86",
+          "safe_parameters": {
+            "run_id": {
+              "sha256": "0ce0f91a6781f5c360c62fdfc0f300ce73c4fa3784d61199ee89e44cd89aa2ec",
+              "bytes": 59
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E11",
+            "source_id_sha256": "688da58ad85cb4251456d0b852513e55b22f52e19e4fa95269a25a46229db72b",
+            "kind": "experiment"
+          }
+        ],
+        "elapsed_ms": 282.381,
+        "receipt_sha256": "481d419c3b062b0feb841125c58c8ddce05a90bc9e99f926e7f3d6e85677b0f6"
+      },
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 3681.827,
+        "input_tokens": 3743,
+        "output_tokens": 17,
+        "context_bytes": 14229
+      },
+      {
+        "step": "answer_check",
+        "code": "joint_candidate_selection"
+      }
+    ]
+  }
+}

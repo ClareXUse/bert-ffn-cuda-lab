@@ -6,7 +6,9 @@
 
 报告入口：[3090 WSL 实验与分析](reports/home-3090-wsl-20261201/REPORT.md)、[3090 Windows 基线](reports/home-3090-windows-20261201/REPORT.md)、[4070 流程验证](reports/4070-local-validation/REPORT.md)、[第一周 CPU 基线](reports/week01-cpu-8945hs-wsl/REPORT.md)。进度见 [当前状态](reports/STATUS.md)。第二轮的[验证方案](reports/round02/PLAN.md)与[4070 流程实测](reports/round02/4070-validation/REPORT.md)分别记录；[3090 正式复测](reports/round02/3090-validation/REPORT.md)已完成 55 个独立子进程、9000 条计时采样、5 组跨精度比较与 5 份 CUDA trace。
 
-12 月 2 日代码复核发现，两条计时路径的正式预热历史不一致，输出检查和 CSV 写入也穿插在采样间。第二轮 Graph/eager 差异保留为探索观察，不能据此量化执行路径的收益。下一步优先修正协议并复测关键配置，见[复核与修正方案](reports/protocol-review-20261202/REVIEW.md)。
+12 月 2 日代码复核发现，两条计时路径的正式预热历史不一致，输出检查和 CSV 写入也穿插在采样间。第二轮 Graph/eager 差异保留为探索观察。P00 已统一正式预热并将检查和写入移出计时区间，完成两批共 4,800 条采样。[复核与修正方案](reports/protocol-review-20261202/REVIEW.md) · [修正后报告与数据](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/REPORT.md)
+
+[Profiler Agent 交付报告](deliveries/profiler-agent/README.md)包含已验证的诊断场景、部署与最小复现命令，以及开发评测仍暴露的限制。
 
 本周提交材料：[两页实验报告（PDF）](output/pdf/week01-report.pdf)、[代码与数据说明](reports/week01-delivery/README.md)。
 
