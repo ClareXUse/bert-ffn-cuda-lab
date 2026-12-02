@@ -1,0 +1,87 @@
+{
+  "arms": {
+    "agent_trace_documents": {
+      "all_labeled_evidence_groups": {
+        "passed": 40,
+        "total": 40
+      },
+      "all_required_source_kinds": {
+        "passed": 40,
+        "total": 40
+      },
+      "deterministic_gate_given_labeled_evidence": {
+        "passed": 40,
+        "total": 40
+      },
+      "replayed_cells": 60,
+      "stop_reasons_given_labeled_evidence": {
+        "answered": 40
+      },
+      "tool_calls_before_first_model": 129,
+      "tools": {
+        "compare_runs": 21,
+        "get_run_config": 18,
+        "list_runs": 28,
+        "search_code": 24,
+        "search_docs": 24,
+        "summarize_trace": 20
+      },
+      "verification_issues_in_failed_cases_given_labeled_evidence": {}
+    },
+    "rag": {
+      "all_labeled_evidence_groups": {
+        "passed": 4,
+        "total": 40
+      },
+      "all_required_source_kinds": {
+        "passed": 4,
+        "total": 40
+      },
+      "deterministic_gate_given_labeled_evidence": {
+        "passed": 4,
+        "total": 4
+      },
+      "replayed_cells": 60,
+      "stop_reasons_given_labeled_evidence": {
+        "answered": 4
+      },
+      "tool_calls_before_first_model": 60,
+      "tools": {
+        "search_docs": 60
+      },
+      "verification_issues_in_failed_cases_given_labeled_evidence": {}
+    },
+    "workflow": {
+      "all_labeled_evidence_groups": {
+        "passed": 11,
+        "total": 40
+      },
+      "all_required_source_kinds": {
+        "passed": 26,
+        "total": 40
+      },
+      "deterministic_gate_given_labeled_evidence": {
+        "passed": 11,
+        "total": 11
+      },
+      "replayed_cells": 60,
+      "stop_reasons_given_labeled_evidence": {
+        "answered": 11
+      },
+      "tool_calls_before_first_model": 110,
+      "tools": {
+        "compare_runs": 20,
+        "get_run_config": 39,
+        "list_runs": 26,
+        "search_docs": 25
+      },
+      "verification_issues_in_failed_cases_given_labeled_evidence": {}
+    }
+  },
+  "bundle": {
+    "count": 60,
+    "group_count": 32,
+    "labels_sha256": "ac0851aa0e4b588ec880df9afbad600d4aef22a7800eeb924e78fb9406a3056e",
+    "questions_sha256": "e3a616a71e0da4039d84032770b861c23250b7ed337e3b775d699c6ccb9d5cfc"
+  }
+}
