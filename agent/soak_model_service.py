@@ -52,10 +52,10 @@ def register_with_retry(client, case, sequence, attempts):
         sleep(delay)
 
 
-def admit(client, path, sequence, attempts):
-    deadline = perf_counter() + 75
+def admit(client, path, sequence, attempts, deadline, fifo):
+    params = {} if fifo else {"queued": "false"}
     while perf_counter() < deadline:
-        response = client.post(path + "/resume")
+        response = client.post(path + "/resume", params=params)
         if response.status_code == 202 and response.json()["scheduled"]:
             return
         error = response.json().get("error") or {}
@@ -63,6 +63,8 @@ def admit(client, path, sequence, attempts):
         attempts.append({"status": response.status_code, "code": code})
         if response.status_code == 503 and code == "worker_busy":
             delay = min(2.5, .65 + .35 * len(attempts)) + .1 * (sequence % 4)
+        elif response.status_code == 503 and code in {"queue_full", "store_busy"}:
+            delay = int(response.headers["Retry-After"])
         elif response.status_code == 429 and code == "rate_limited":
             delay = int(response.headers["Retry-After"])
             if delay < 1:
@@ -76,7 +78,26 @@ def admit(client, path, sequence, attempts):
     raise TimeoutError("Queued task exceeded the client admission deadline")
 
 
-def run_job(port, tokens, case, label, sequence, offered, started, output):
+def wait_for_dispatch(client, task_id, initial, deadline):
+    events = list(initial)
+    while perf_counter() < deadline:
+        window = max(.1, min(20, deadline - perf_counter()))
+        page = read_events(client, task_id, events[-1]["id"], first_only=True, wait_seconds=window)
+        if not page:
+            continue
+        event = page[0]
+        if event["id"] <= events[-1]["id"]:
+            raise RuntimeError("The event stream repeated or reordered events")
+        events.append(event)
+        if event["kind"] in {"started", "resumed"}:
+            return events
+        if event["kind"] in {"worker_error", "cancelled", "source_changed", "finished"}:
+            raise RuntimeError("Task stopped before acquiring a model slot")
+    client.post(f"/v1/tasks/{task_id}/cancel").raise_for_status()
+    raise TimeoutError("Queued task exceeded the client admission deadline")
+
+
+def run_job(port, tokens, case, label, sequence, offered, started, output, fifo):
     owner = (sequence - 1) % len(tokens)
     queued = perf_counter()
     row = {"sequence": sequence, "case": case.id, "session": owner + 1, "offered_seconds": offered,
@@ -89,7 +110,10 @@ def run_job(port, tokens, case, label, sequence, offered, started, output):
             initial = read_events(client, task_id, first_only=True)
             if not initial or initial[0]["kind"] != "created":
                 raise RuntimeError("Expected the initial created event")
-            admit(client, path, sequence, row["attempt_failures"])
+            deadline = perf_counter() + 75
+            admit(client, path, sequence, row["attempt_failures"], deadline, fifo)
+            if fifo:
+                initial = wait_for_dispatch(client, task_id, initial, deadline)
             admitted = perf_counter()
             row["health_status"] = client.get("/health").status_code
             terminal, events = watch(client, task_id, initial)
@@ -143,7 +167,8 @@ def exercise(args, cases, labels):
                 rejected.append({"sequence": sequence, "offered_seconds": offset, "case": case.id,
                                  "status": "client_backlog_full"})
             else:
-                jobs.append(pool.submit(run_job, args.port, tokens, case, labels[case.id], sequence, offset, started, args.output))
+                jobs.append(pool.submit(run_job, args.port, tokens, case, labels[case.id], sequence, offset, started,
+                                        args.output, args.fifo))
     elapsed = perf_counter() - started
     rows = sorted([job.result() for job in jobs] + rejected, key=lambda row: row["sequence"])
     completed = [row for row in rows if "score" in row]
@@ -152,6 +177,7 @@ def exercise(args, cases, labels):
     return {"verified_utc": datetime.now(timezone.utc).isoformat(), "elapsed_seconds": elapsed,
             "schedule": {"seconds": args.seconds, "interval_seconds": args.interval, "burst_every": args.burst_every,
                          "cases": [case.id for case in cases], "sessions": SESSIONS, "client_slots": MAX_PENDING},
+            "dispatch_mode": "fifo" if args.fifo else "retry",
             "offered": len(rows), "completed": len(completed), "admission_attempt_failures": dict(attempts),
             "registration_attempt_failures": dict(registrations),
             "end_to_end": latency(row["end_to_end_ms"] for row in completed),
@@ -163,6 +189,7 @@ def exercise(args, cases, labels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--fifo", action="store_true", help="Request server-owned FIFO dispatch")
     parser.add_argument("--seconds", type=int, default=480)
     parser.add_argument("--interval", type=int, default=6)
     parser.add_argument("--burst-every", type=int, default=8)

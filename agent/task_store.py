@@ -28,6 +28,14 @@ class TaskError(Exception):
         self.code = code
 
 
+def contention(exc):
+    # SQLite exceptions expose result codes starting in Python 3.11.
+    code = getattr(exc, "sqlite_errorcode", None)
+    if code is None:
+        return str(exc) in {"database is locked", "database table is locked", "database schema is locked"}
+    return (code & 0xff) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
+
+
 class TaskSpec(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     question: str = Field(min_length=1, max_length=1500, pattern=r"\S")
@@ -56,6 +64,13 @@ def decode_state(raw):
     state = json.loads(raw)
     state["seen_calls"] = {tuple(item) for item in state["seen_calls"]}
     return state
+
+
+@dataclass(frozen=True)
+class StoredOwner:
+    """Internal task identity for dispatch after the submitting session disconnects."""
+
+    id: str
 
 
 @dataclass
@@ -101,6 +116,9 @@ class TaskStore:
                     at REAL NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS task_events_task_seq ON task_events(task, seq);
+                CREATE TABLE IF NOT EXISTS task_queue(
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT NOT NULL UNIQUE REFERENCES tasks(id)
+                );
             """)
 
     def _connect(self):
@@ -118,10 +136,7 @@ class TaskStore:
                 db.execute("BEGIN IMMEDIATE")
                 yield db
         except sqlite3.OperationalError as exc:
-            code = getattr(exc, "sqlite_errorcode", None)
-            locked = code is not None and (code & 0xff) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
-            # SQLite exceptions only expose result codes starting in Python 3.11.
-            if locked or str(exc) in {"database is locked", "database table is locked", "database schema is locked"}:
+            if contention(exc):
                 raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
             raise
         finally:
@@ -132,6 +147,8 @@ class TaskStore:
                    (task, self.clock(), kind, dump(detail or {})))
 
     def _owner(self, db, bearer):
+        if isinstance(bearer, StoredOwner):
+            return bearer.id
         if not isinstance(bearer, str) or len(bearer) != 43:
             raise TaskError("unauthorized", "A valid session credential is required")
         row = db.execute("SELECT id FROM sessions WHERE token_hash=?", (hash_value(bearer),)).fetchone()
@@ -206,15 +223,44 @@ class TaskStore:
                                           "ORDER BY seq LIMIT 128", (task_id, after))]
             return row["status"], events
 
+    def enqueue(self, bearer, task_id, limit):
+        with self._write() as db:
+            row = self._task(db, self._owner(db, bearer), task_id)
+            if row["status"] in TERMINAL:
+                return row["status"], False
+            if not db.execute("SELECT 1 FROM task_queue WHERE task=?", (task_id,)).fetchone():
+                if db.execute("SELECT COUNT(*) FROM task_queue").fetchone()[0] >= limit:
+                    raise TaskError("queue_full", "The task queue is full; retry shortly")
+                db.execute("INSERT INTO task_queue(task) VALUES (?)", (task_id,))
+                self._event(db, task_id, "dispatch_requested")
+            return row["status"], True
+
+    def pending_dispatch(self):
+        try:
+            with closing(self._connect()) as db:
+                row = db.execute(
+                    "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
+                    "ORDER BY q.seq LIMIT 1"
+                ).fetchone()
+        except sqlite3.OperationalError as exc:
+            if contention(exc):
+                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
+            raise
+        if row is None:
+            return None
+        return StoredOwner(row["owner"]), row["id"], row["lease_until"]
+
     def worker_error(self, bearer, task_id, code):
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             self._event(db, row["id"], "worker_error", {"code": code})
+            db.execute("DELETE FROM task_queue WHERE task=?", (task_id,))
 
     def _stop(self, db, row, reason, status):
         result = dump({"stop_reason": reason, "answer": None})
         db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
                    (status, result, row["id"]))
+        db.execute("DELETE FROM task_queue WHERE task=?", (row["id"],))
         self._event(db, row["id"], reason)
         return self._view(self._task(db, row["owner"], row["id"]))
 
@@ -304,6 +350,7 @@ class TaskStore:
                 status = "failed" if result["stop_reason"].startswith("model_") else result["answer"]["status"]
             db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
                        (status, dump(result), lease.task_id))
+            db.execute("DELETE FROM task_queue WHERE task=?", (lease.task_id,))
             self._event(db, lease.task_id, "finished", {"reason": result["stop_reason"], "status": status})
             return self._view(self._task(db, lease.owner, lease.task_id))
 
@@ -321,7 +368,8 @@ def execute(store, bearer, task_id, adapter, transport, snapshot):
     try:
         result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
                      cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
-                     durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True)
+                     durability=acquired, complete_sources=True, scoped_experiments=True, grounded_diagnostics=True,
+                     recover_docs=True)
         return store.finish(acquired, result, snapshot())
     except Exception:
         store.release_after_error(acquired)

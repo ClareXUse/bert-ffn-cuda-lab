@@ -27,6 +27,8 @@ from .scoped_evidence import (
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 
+DOC_RECOVERY = "documentation_recovery"
+
 PROMPT = """You answer questions about BERT timing and PyTorch using only the tools' evidence.
 Choose tools dynamically. Use just the sources the question calls for. Traceable numbers come from
 compare_runs, never from guessing or mental calculation. For cohort comparisons, use list_runs with
@@ -144,6 +146,26 @@ class State(TypedDict, total=False):
     next_node: str
 
 
+def wider_document_lookup(proposal, issues, trace):
+    rejected = [proposal.claims[issue["claim"] - 1] for issue in issues
+                if "claim" in issue and issue["code"] in {"irrelevant_citation", "mechanism_evidence_missing"}]
+    versions = {claim.version for claim in rejected if claim.kind == "documentation"}
+    if not versions or any(event.get("origin") == DOC_RECOVERY for event in trace):
+        return []
+    for event in reversed(trace):
+        if event.get("name") != "search_docs" or event["result"]["status"] != "ok":
+            continue
+        arguments = event.get("effective_arguments", event["arguments"])
+        if arguments.get("version") not in versions or arguments.get("kind") != "official_docs":
+            continue
+        expanded = {**arguments, "limit": 3}
+        if any(other.get("effective_arguments", other.get("arguments")) == expanded
+               for other in trace if other.get("name") == "search_docs"):
+            return []
+        return [{"function": {"name": "search_docs", "arguments": expanded}, "origin": DOC_RECOVERY}]
+    return []
+
+
 def json_text(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
@@ -182,7 +204,8 @@ def apply_cohort(name, arguments, cohort):
 
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
-        guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False):
+        guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,
+        recover_docs=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -340,8 +363,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                         return stop("claim_verification_failed", trace)
                     hint = ("Correct rejected claims using evidence. Remove optional claims without support. "
                             "Do not invent reference IDs. Issues: ") + json_text(issues)
+                    pending = []
+                    if (recover_docs and not fixed and "search_docs" in allowed
+                        and state["tool_calls"] < budget.max_tools):
+                        pending = wider_document_lookup(proposal, issues, trace)
+                    if pending:
+                        trace.append({"event": "answer_check", "code": "document_window_expanded"})
                     return {"messages": [*state["messages"], {"role": "user", "content": hint}],
-                            "coverage_repairs": state["coverage_repairs"] + 1, "pending": [], "trace": trace}
+                            "coverage_repairs": state["coverage_repairs"] + 1, "pending": pending, "trace": trace}
                 answer = render(proposal.status, claims)
             else:
                 answer = parse_answer(message.get("content", ""), state["evidence"])
@@ -436,14 +465,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "tool", "name": name, "arguments": arguments, "elapsed_seconds": elapsed,
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
             origin = pending.get("origin") if isinstance(pending, dict) else None
-            if origin in {"required_source_completion", SCOPED_ORIGIN}:
+            if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
                 trace[-1]["origin"] = origin
             if canonical != arguments and not isinstance(effective, ToolResult):
                 trace[-1]["effective_arguments"] = canonical
             if verify_claims and result.status == "ok":
                 view["receipt"] = trace[-1]["receipt"] = f"T{count}"
                 view["data"] = compact_receipt(name, view["data"], refs)
-            if origin in {"required_source_completion", SCOPED_ORIGIN}:
+            if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
                 if name == "list_runs":
@@ -573,7 +602,8 @@ def main():
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
                      cohort=args.cohort, verify_claims=args.verify_claims, docs_version=args.docs_version,
-                     case_hints=hints, scoped_experiments=args.verify_claims, grounded_diagnostics=args.verify_claims)
+                     case_hints=hints, scoped_experiments=args.verify_claims, grounded_diagnostics=args.verify_claims,
+                     recover_docs=args.verify_claims)
     except ModelFailure as exc:
         elapsed = time.perf_counter() - startup
         result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,

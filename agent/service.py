@@ -13,7 +13,7 @@ import time
 from typing import Annotated
 
 import anyio
-from fastapi import FastAPI, Header, Request, Security
+from fastapi import FastAPI, Header, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer
@@ -39,6 +39,7 @@ from .tool_workers import ToolWorkers
 LOG = logging.getLogger(__name__)
 MAX_BODY = 16 * 1024
 TOOL_SLOTS = 4
+QUEUE_LIMIT = 16
 HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", re.ASCII)
 AUTH = re.compile(r"Bearer ([a-zA-Z0-9_-]{43})", re.IGNORECASE | re.ASCII)
@@ -48,7 +49,7 @@ ERROR_STATUS = {
     "unauthorized": 401, "not_found": 404, "unknown_tool": 404,
     "idempotency_conflict": 409, "already_running": 409,
     "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422,
-    "worker_busy": 503, "store_busy": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
+    "worker_busy": 503, "store_busy": 503, "queue_full": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
     "unknown_evidence": 404,
 }
 
@@ -56,7 +57,7 @@ ERROR_STATUS = {
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
-    elif code == "store_busy":
+    elif code in {"store_busy", "queue_full"}:
         headers = {"Retry-After": "1"}
     return JSONResponse({"error": {"code": code, "message": message}},
                         status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
@@ -224,6 +225,9 @@ class EventStream(StreamingResponse):
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False):
     workers = {}
+    dispatch_lock = asyncio.Lock()
+    queue_changed = asyncio.Event()
+    stopping = False
     tool_slots = anyio.CapacityLimiter(TOOL_SLOTS)
     tool_pool = ToolWorkers(transport.command, TOOL_SLOTS) if reuse_tool_workers else None
     stream_slots = asyncio.Semaphore(16)
@@ -265,10 +269,19 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
 
     @asynccontextmanager
     async def lifespan(app):
+        nonlocal stopping, dispatch_lock, queue_changed
+        dispatch_lock, queue_changed = asyncio.Lock(), asyncio.Event()
         async with manager.run(), (tool_pool if tool_pool is not None else nullcontext()):
-            yield
-            if workers:
-                await asyncio.gather(*workers.values(), return_exceptions=True)
+            stopping = False
+            dispatcher = asyncio.create_task(dispatch_queue())
+            try:
+                yield
+            finally:
+                stopping = True
+                queue_changed.set()
+                await dispatcher
+                if workers:
+                    await asyncio.gather(*workers.values(), return_exceptions=True)
 
     app = FastAPI(title="BERT FFN Profiler Agent", version="1.0.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None)
@@ -306,8 +319,10 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         return store.status(token, task_id)
 
     @app.post("/v1/tasks/{task_id}/cancel")
-    def cancel(task_id: str, token: Session):
-        return store.cancel(token, task_id)
+    async def cancel(task_id: str, token: Session):
+        result = await anyio.to_thread.run_sync(store.cancel, token, task_id)
+        queue_changed.set()
+        return result
 
     async def run_worker(token, task_id):
         with phase("agent.task", {"task.id": task_id}) as metrics:
@@ -344,24 +359,49 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 await anyio.to_thread.run_sync(store.worker_error, token, task_id, "worker_failed")
             finally:
                 workers.pop(task_id, None)
+                queue_changed.set()
+
+    async def dispatch_queue():
+        while not stopping:
+            queue_changed.clear()
+            async with dispatch_lock:
+                if not workers and not stopping:
+                    try:
+                        pending = await anyio.to_thread.run_sync(store.pending_dispatch)
+                    except TaskError as exc:
+                        if exc.code != "store_busy":
+                            raise
+                        pending = None
+                    if pending is not None:
+                        owner, task_id, lease_until = pending
+                        if not stopping and (lease_until is None or lease_until <= store.clock()):
+                            workers[task_id] = asyncio.create_task(run_worker(owner, task_id))
+            with anyio.move_on_after(.5):
+                await queue_changed.wait()
 
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,
-              description="Start a queued task or retry a recoverable task. The status and result are read separately.")
-    async def resume(task_id: str, token: Session):
-        current = await anyio.to_thread.run_sync(store.status, token, task_id)
-        if task_id in workers:
+              description="Request durable FIFO dispatch. Set queued=false to try immediate dispatch.")
+    async def resume(task_id: str, token: Session, queued: bool = True):
+        async with dispatch_lock:
+            current = await anyio.to_thread.run_sync(store.status, token, task_id)
+            if task_id in workers:
+                return {"task_id": task_id, "status": current["status"], "scheduled": True}
+            if queued and current["status"] not in TERMINAL:
+                status, scheduled = await anyio.to_thread.run_sync(store.enqueue, token, task_id, QUEUE_LIMIT)
+                queue_changed.set()
+                return {"task_id": task_id, "status": status, "scheduled": scheduled}
+            if current["status"] in {"failed", "cancelled"}:
+                return {"task_id": task_id, "status": current["status"], "scheduled": False}
+            if workers or await anyio.to_thread.run_sync(store.pending_dispatch) is not None:
+                raise TaskError("worker_busy", "The model worker is busy; retry shortly")
+            workers[task_id] = asyncio.create_task(run_worker(token, task_id))
             return {"task_id": task_id, "status": current["status"], "scheduled": True}
-        if current["status"] in {"failed", "cancelled"}:
-            return {"task_id": task_id, "status": current["status"], "scheduled": False}
-        if workers:
-            raise TaskError("worker_busy", "The model worker is busy; retry shortly")
-        workers[task_id] = asyncio.create_task(run_worker(token, task_id))
-        return {"task_id": task_id, "status": current["status"], "scheduled": True}
 
     @app.get("/v1/tasks/{task_id}/events", response_class=StreamingResponse,
              responses={200: {"content": {"text/event-stream": {}}}},
              description="Follow task events. On disconnect send the last received ID in Last-Event-ID.")
-    async def events(task_id: str, token: Session, last_event_id: Annotated[str | None, Header()] = None):
+    async def events(task_id: str, token: Session, last_event_id: Annotated[str | None, Header()] = None,
+                     wait_seconds: Annotated[float | None, Query(ge=.1, le=30)] = None):
         if last_event_id is not None and (not re.fullmatch(r"[0-9]{1,19}", last_event_id)
                                           or int(last_event_id) >= 2**63):
             raise TaskError("invalid_cursor", "Last-Event-ID must be a nonnegative event ID")
@@ -371,7 +411,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         async def stream():
             cursor = after
             status, page = first_page
-            deadline = time.monotonic() + stream_seconds
+            window = stream_seconds if wait_seconds is None else min(stream_seconds, wait_seconds)
+            deadline = time.monotonic() + window
             heartbeat = time.monotonic() + 8
             while True:
                 for event in page:

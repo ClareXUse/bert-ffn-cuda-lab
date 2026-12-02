@@ -57,6 +57,108 @@ class ServiceTests(unittest.TestCase):
             self.assertGreater(int(limited.headers["Retry-After"]), 0)
             self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
 
+    def test_fifo_is_bounded_idempotent_and_skips_cancelled_tasks(self):
+        started = threading.Event()
+        unblock = threading.Event()
+        execution = []
+
+        def worker(owner, task_id):
+            execution.append(task_id)
+            if len(execution) == 1:
+                started.set()
+                if not unblock.wait(5):
+                    raise RuntimeError("Test did not release the running task")
+            return self.store.cancel(owner, task_id)
+
+        with patch("agent.service.QUEUE_LIMIT", 2), self.client(worker=worker) as client:
+            a, b = self.auth(client), self.auth(client)
+            active, skipped, first, last = [self.new_task(client, auth, f"fifo-{i}")
+                                            for i, auth in enumerate((a, b, a, b))]
+            def post(task, auth, queued=True):
+                params = {} if queued else {"queued": "false"}
+                return client.post(f"/v1/tasks/{task}/resume", params=params, headers=auth)
+
+            self.assertEqual(post(active, a, queued=False).status_code, 202)
+            try:
+                self.assertTrue(started.wait(2))
+                self.assertEqual(post(skipped, a).status_code, 404)
+                self.assertTrue(post(skipped, b).json()["scheduled"])
+                self.assertTrue(post(first, a).json()["scheduled"])
+                self.assertTrue(post(first, a).json()["scheduled"])
+                full = post(last, b)
+                self.assertEqual((full.status_code, full.json()["error"]["code"]), (503, "queue_full"))
+                self.assertEqual(full.headers["Retry-After"], "1")
+                self.assertEqual(post(last, b, queued=False).json()["error"]["code"], "worker_busy")
+                client.post(f"/v1/tasks/{skipped}/cancel", headers=b).raise_for_status()
+                self.assertTrue(post(last, b).json()["scheduled"])
+            finally:
+                unblock.set()
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                if client.get(f"/v1/tasks/{last}", headers=b).json()["status"] == "cancelled":
+                    break
+                time.sleep(.02)
+            self.assertEqual(execution, [active, first, last])
+            first_events = self.events(client.get(f"/v1/tasks/{first}/events", headers=a))
+            self.assertEqual(sum(event["kind"] == "dispatch_requested" for event in first_events), 1)
+            self.assertIsNone(self.store.pending_dispatch())
+
+    def test_fifo_recovers_after_transient_queue_read_contention(self):
+        token = self.store.new_session()
+        task = self.store.create(token, TaskSpec(question="Dispatch recovery"), "read")["task_id"]
+        self.store.enqueue(token, task, 16)
+        dispatched = threading.Event()
+        read_attempts = []
+        original = self.store.pending_dispatch
+
+        def briefly_busy():
+            read_attempts.append(True)
+            if len(read_attempts) == 1:
+                raise TaskError("store_busy", "Injected read lock")
+            return original()
+
+        def worker(owner, task_id):
+            result = self.store.cancel(owner, task_id)
+            dispatched.set()
+            return result
+
+        with patch.object(self.store, "pending_dispatch", side_effect=briefly_busy), self.client(worker=worker):
+            self.assertTrue(dispatched.wait(2))
+        self.assertGreaterEqual(len(read_attempts), 2)
+        self.assertEqual(self.store.status(token, task)["status"], "cancelled")
+
+    def test_fifo_recovers_oldest_lease_after_restart(self):
+        self.store = TaskStore(self.store.path, lease_seconds=5, clock=lambda: 10)
+        token = self.store.new_session()
+        first, second = [self.store.create(token, TaskSpec(question="Restart probe"), str(i))["task_id"]
+                         for i in range(2)]
+        self.store.enqueue(token, first, 16)
+        self.store.enqueue(token, second, 16)
+        self.store.acquire(token, first, "fixture")
+        now = [11]
+        self.store = TaskStore(self.store.path, clock=lambda: now[0])
+        execution = []
+        finish = threading.Event()
+
+        def worker(owner, task_id):
+            self.store.acquire(owner, task_id, "fixture")
+            execution.append(task_id)
+            # Cancel after the simulated lease holder has stopped, preserving the actual backing rows.
+            now[0] += self.store.lease_seconds + 1
+            result = self.store.cancel(owner, task_id)
+            if task_id == second:
+                finish.set()
+            return result
+
+        with self.client(worker=worker) as client:
+            headers = {"Authorization": "Bearer " + token}
+            self.assertFalse(finish.wait(.1))
+            self.assertEqual(client.get(f"/v1/tasks/{second}", headers=headers).json()["status"], "queued")
+            now[0] = 16
+            self.assertTrue(finish.wait(2))
+            self.assertEqual(execution, [first, second])
+            self.assertIsNone(self.store.pending_dispatch())
+
     def test_busy_task_registration_can_retry_same_request(self):
         payload = {"request_id": "busy-retry", "spec": {"question": "Explain CUDA Graphs"}}
         with self.client() as client:
@@ -185,10 +287,10 @@ class ServiceTests(unittest.TestCase):
                 auth = self.auth(client)
                 first = "/v1/tasks/" + self.new_task(client, auth, "first")
                 second = "/v1/tasks/" + self.new_task(client, auth, "second")
-                self.assertTrue(client.post(first + "/resume", headers=auth).json()["scheduled"])
+                self.assertTrue(client.post(first + "/resume", params={"queued": "false"}, headers=auth).json()["scheduled"])
                 self.assertTrue(active.wait(2))
-                self.assertTrue(client.post(first + "/resume", headers=auth).json()["scheduled"])
-                self.assertEqual(client.post(second + "/resume", headers=auth).status_code, 503)
+                self.assertTrue(client.post(first + "/resume", params={"queued": "false"}, headers=auth).json()["scheduled"])
+                self.assertEqual(client.post(second + "/resume", params={"queued": "false"}, headers=auth).status_code, 503)
                 self.assertEqual(client.get(second, headers=auth).json()["status"], "queued")
             finally:
                 release.set()

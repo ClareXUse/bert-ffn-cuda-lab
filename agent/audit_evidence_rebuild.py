@@ -17,7 +17,6 @@ GRAPH = f"{CONTROLLED}/002-encoder-b1-s128-fp16-graph-w100-p0"
 OLD_EAGER = f"{LEGACY}/010-encoder-b1-s128-fp16-eager-w100-p2"
 TRACE = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
 DOC = {"query": "cudaGraphLaunch Why CUDA Graphs", "version": "2.7", "kind": "official_docs"}
-ARMS = ["rag", "workflow", "agent_grounded"]
 PROBES = (
     ("list_runs", {"cohort": CONTROLLED, "shape": "encoder-b1-s128", "warmup": 100}, None),
     ("get_run_config", {"run_id": EAGER}, None),
@@ -33,12 +32,13 @@ PROBES = (
 )
 
 
-def audit(roots):
+def audit(roots, agent_arm):
+    arms = ["rag", "workflow", agent_arm]
     reference = None
     observations = []
     for root in roots:
         workspace = (root, root / "evidence.sqlite", root / "corpus.sqlite")
-        _, config = model_and_config(*workspace, ARMS)
+        _, config = model_and_config(*workspace, arms)
         catalog = EvidenceCatalog(*workspace[:2])
         receipts = []
         for name, arguments, expected_error in PROBES:
@@ -61,12 +61,13 @@ def audit(roots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, action="append", required=True)
+    parser.add_argument("--agent-arm", choices=("agent_grounded", "agent_docs_recovery"), default="agent_grounded")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--write-config", type=Path, required=True)
     args = parser.parse_args()
     if len({root.resolve() for root in args.root}) < 2 or args.write_config.exists() or args.output.exists():
         parser.error("Choose multiple rebuilt workspaces and unused output paths")
-    config, report = audit(args.root)
+    config, report = audit(args.root, args.agent_arm)
     dump(args.write_config, config)
     report["configuration_sha256"] = sha256(args.write_config.read_bytes()).hexdigest()
     write_json(args.output, report)
