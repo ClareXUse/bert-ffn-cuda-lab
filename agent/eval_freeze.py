@@ -34,19 +34,45 @@ class Case(BaseModel):
         return self
 
 
+class NumberTarget(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    field: Literal["baseline_p50", "treatment_p50", "relative_change_percent"]
+    cohort: str
+    case: str
+    warmup: int = Field(ge=1)
+    value: str = Field(pattern=r"^-?[0-9]+\.[0-9]{6,16}$")
+    unit: Literal["ms", "%"]
+    denominator_ms: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]{6,16}$")
+
+    @model_validator(mode="after")
+    def measured_units(self):
+        if self.field == "relative_change_percent":
+            if self.unit != "%" or self.denominator_ms is None:
+                raise ValueError("Relative change needs percent and the baseline denominator")
+        elif self.unit != "ms" or self.denominator_ms is not None:
+            raise ValueError("A latency target needs milliseconds")
+        return self
+
+
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
     outcome: Literal["answered", "insufficient_evidence"]
     source_ids: list[str] = Field(default_factory=list, max_length=30)
+    evidence_groups: list[list[str]] = Field(default_factory=list, max_length=12)
+    retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
+    numbers: list[NumberTarget] = Field(default_factory=list, max_length=6)
+    facts: list[str] = Field(default_factory=list, max_length=6)
     reviewer_checks: list[str] = Field(min_length=1, max_length=12)
 
     @model_validator(mode="after")
     def required_evidence(self):
         if self.outcome == "answered" and not self.source_ids:
             raise ValueError("Answered cases require acceptable evidence IDs")
-        if any(not entry.strip() for entry in [*self.source_ids, *self.reviewer_checks]):
+        if any(not entry.strip() for entry in [*self.source_ids, *self.retrieval_ids, *self.facts, *self.reviewer_checks]):
             raise ValueError("Evidence IDs and reviewer checks must contain text")
+        if any(not group or not set(group).issubset(self.source_ids) for group in self.evidence_groups):
+            raise ValueError("Evidence groups must be nonempty and use acceptable source IDs")
         return self
 
 

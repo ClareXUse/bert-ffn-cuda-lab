@@ -21,7 +21,7 @@ ATTEMPT_ERRORS = {
     "unknown_run", "config_conflict", "evidence_unavailable", "cohort_conflict", "integrity_error",
     "path_outside_root", "model_digest_mismatch", "worker_failed", "model_not_installed",
     "model_tools_unavailable", "model_version_conflict",
-    "claim_verification_failed", "source_coverage_missing",
+    "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
 }
 OUTCOMES = {
     "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
@@ -89,7 +89,8 @@ def category(reason, codes):
         return "timeout"
     if {"document_version_conflict", "source_version_missing"} & codes:
         return "wrong_version"
-    if {"invalid_arguments", "unknown_tool", "duplicate_tool_call", "cohort_conflict"} & codes:
+    if {"invalid_arguments", "unknown_tool", "duplicate_tool_call", "cohort_conflict",
+        "tool_disallowed", "workflow_model_tool_request"} & codes:
         return "tool_misuse"
     if {"no_match", "no_runs", "unknown_evidence"} & codes or reason == "no_new_evidence":
         return "retrieval_miss"

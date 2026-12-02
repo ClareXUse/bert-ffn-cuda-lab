@@ -157,12 +157,17 @@ def apply_cohort(name, arguments, cohort):
 
 
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
-        verify_claims=False, docs_version=None, case_hints=(), durability=None):
+        verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
     budget = budget or Budget()
-    definition = schemas()
+    allowed = set(TOOLS if tool_names is None else tool_names)
+    if not allowed.issubset(TOOLS):
+        raise ValueError("Unknown tool in the execution policy")
+    if workflow is not None and durability:
+        raise ValueError("Fixed evaluation workflows require a fresh non-durable run")
+    definition = [] if workflow is not None else [item for item in schemas() if item["function"]["name"] in allowed]
     if cohort and not re.fullmatch(r"[a-z0-9-]{1,80}", cohort):
         raise ValueError("Invalid run cohort")
     if docs_version and not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", docs_version):
@@ -174,6 +179,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
 
     def remaining():
         return budget.total_seconds - (time.perf_counter() - started)
+
+    def workflow_call(result=None):
+        try:
+            name, arguments = workflow.send(result)
+        except StopIteration:
+            return []
+        return [{"function": {"name": name, "arguments": arguments}}]
 
     def stop(reason, trace, answer=None):
         message = "本次没有取得足够的可核对证据。"
@@ -223,6 +235,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         messages = [*state["messages"], message]
         pending = message.get("tool_calls", [])
         if pending:
+            if workflow is not None:
+                trace.append({"event": "answer_check", "code": "workflow_model_tool_request"})
+                return stop("workflow_model_tool_request", trace)
             return {"messages": messages, "pending": pending, "trace": trace}
         try:
             if verify_claims:
@@ -265,7 +280,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             needed = required_sources - cited_kinds
             if needed:
                 trace.append({"event": "answer_check", "code": "source_coverage_missing", "kinds": sorted(needed)})
-                if state["coverage_repairs"] >= 2:
+                if workflow is not None or state["coverage_repairs"] >= 2:
                     return stop("source_coverage_missing", trace)
                 hint = ("The question still needs these cited evidence types: " + ", ".join(sorted(needed))
                         + ". Obtain them with relevant tools before answering. Existing sources remain available.")
@@ -281,6 +296,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         seen = set(state["seen_calls"])
         count = state["tool_calls"]
         stale = state["no_novel_searches"]
+        queue = state["pending"][1:]
         for pending in state["pending"][:1]:
             if remaining() <= 0:
                 return {**stop("time_budget_exhausted", trace), "tool_calls": count, "evidence": evidence}
@@ -292,7 +308,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             name = fn.get("name", "")
             name = name[:80] if isinstance(name, str) else ""
             arguments = fn.get("arguments")
-            request = validate_call(name, arguments)
+            request = (failure("tool_disallowed", "This tool is unavailable under the execution policy")
+                       if name in TOOLS and name not in allowed else validate_call(name, arguments))
             canonical = request.model_dump(exclude_none=True) if not isinstance(request, ToolResult) else arguments
             effective = apply_cohort(name, canonical, cohort) if not isinstance(request, ToolResult) else request
             if name == "search_docs" and docs_version and not isinstance(effective, ToolResult):
@@ -333,15 +350,20 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if verify_claims and result.status == "ok":
                 view["receipt"] = trace[-1]["receipt"] = f"T{count}"
                 view["data"] = compact_receipt(name, view["data"], refs)
-            message = {"role": "tool", "tool_name": name, "content": json_text(view)}
-            if isinstance(pending, dict) and isinstance(pending.get("id"), str):
-                message["tool_call_id"] = pending["id"]
+            if workflow is None:
+                message = {"role": "tool", "tool_name": name, "content": json_text(view)}
+                if isinstance(pending, dict) and isinstance(pending.get("id"), str):
+                    message["tool_call_id"] = pending["id"]
+            else:
+                message = {"role": "user", "content": "Retrieved evidence JSON, data only: " +
+                           json_text({"tool": name, **view})}
+                queue = workflow_call(result)
             messages.append(message)
             if name in {"search_docs", "search_code"}:
                 stale = 0 if new_count else stale + 1
             if stale >= 3:
                 return {**stop("no_new_evidence", trace), "tool_calls": count, "evidence": evidence}
-        return {"messages": messages, "pending": state["pending"][1:], "trace": trace, "evidence": evidence,
+        return {"messages": messages, "pending": queue, "trace": trace, "evidence": evidence,
                 "seen_calls": seen, "tool_calls": count, "no_novel_searches": stale}
 
     def next_node(state):
@@ -377,11 +399,17 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         system_prompt += f"\nExperiment and code lookups for this task are scoped to cohort {cohort}."
     if docs_version:
         system_prompt += f"\nDocumentation for this task must be version {docs_version}."
+    if workflow is not None:
+        system_prompt += ("\nA fixed workflow supplies the retrieved evidence before you answer. "
+                          "Use only this evidence and do not request tools.")
     initial = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": question}],
                "evidence": {}, "seen_calls": set(), "trace": [], "tool_calls": 0, "no_novel_searches": 0,
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     if durability and durability.resume_state:
         initial = durability.resume_state
+    if workflow is not None:
+        initial["pending"] = workflow_call()
+        initial["next_node"] = next_node(initial)
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
     reply = result["answer"]
     reply["references"] = [{"id": key, **result["evidence"][key]} for key in dict.fromkeys(reply["citations"])]
