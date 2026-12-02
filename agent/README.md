@@ -43,3 +43,7 @@ mkdir -p tmp
 - 二轮 Graph 的额外 replay 预热位于旧探针的 `run`，与公共预热在同一片段里。[旧预热源码](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L117-L148)
 - 二轮采样间有 CSV 写入和 GPU 数值检查，工具将两部分标记为旧协议限制。[旧采样源码](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L143-L174)
 - P00 对应新版 `measure` 函数，实际阶段次数由同一运行的 metadata 提供。[修正后源码](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46)
+
+## 混合检索
+
+`python -m agent.retrieval` 提供 `search_docs` 的本地入口，支持 BM25、向量、RRF 和可选重排。开发集结果、模型清单、运行方式和限制见 [检索对照报告](RETRIEVAL_EVALUATION.md)。
