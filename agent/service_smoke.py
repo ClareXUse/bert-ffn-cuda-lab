@@ -26,9 +26,11 @@ def check(condition, label):
         raise RuntimeError(f"Smoke check failed: {label}")
 
 
-def read_events(client, task_id, cursor=0, first_only=False):
+def read_events(client, task_id, cursor=0, first_only=False, wait_seconds=None):
     events = []
-    with client.stream("GET", f"/v1/tasks/{task_id}/events", headers={"Last-Event-ID": str(cursor)}) as stream:
+    params = {} if wait_seconds is None else {"wait_seconds": wait_seconds}
+    with client.stream("GET", f"/v1/tasks/{task_id}/events", params=params,
+                       headers={"Last-Event-ID": str(cursor)}) as stream:
         stream.raise_for_status()
         check(stream.headers["content-type"].startswith("text/event-stream"), "SSE content type")
         event_id = kind = data = None
