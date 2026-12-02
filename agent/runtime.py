@@ -103,6 +103,7 @@ class State(TypedDict, total=False):
     last_error: str | None
     answer: dict
     stop_reason: str
+    next_node: str
 
 
 def json_text(data):
@@ -142,8 +143,8 @@ def apply_cohort(name, arguments, cohort):
 
 
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
-        verify_claims=False, docs_version=None, case_hints=()):
-    started = time.perf_counter()
+        verify_claims=False, docs_version=None, case_hints=(), durability=None):
+    started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
     budget = budget or Budget()
@@ -155,7 +156,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
-    started_utc = datetime.now(timezone.utc).isoformat()
+    started_utc = durability.started_utc if durability else datetime.now(timezone.utc).isoformat()
 
     def remaining():
         return budget.total_seconds - (time.perf_counter() - started)
@@ -176,6 +177,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if len(json_text([state["messages"], definition]).encode()) > budget.context_bytes:
             return stop("context_budget_exhausted", trace)
         for attempt in range(budget.model_retries + 1):
+            if durability and durability.cancel_requested():
+                return stop("cancelled", trace)
             if remaining() <= 0:
                 return stop("time_budget_exhausted", trace)
             call_start = time.perf_counter()
@@ -254,7 +257,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         seen = set(state["seen_calls"])
         count = state["tool_calls"]
         stale = state["no_novel_searches"]
-        for pending in state["pending"]:
+        for pending in state["pending"][:1]:
             if remaining() <= 0:
                 return {**stop("time_budget_exhausted", trace), "tool_calls": count, "evidence": evidence}
             if count >= budget.max_tools:
@@ -314,15 +317,33 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 stale = 0 if new_count else stale + 1
             if stale >= 3:
                 return {**stop("no_new_evidence", trace), "tool_calls": count, "evidence": evidence}
-        return {"messages": messages, "pending": [], "trace": trace, "evidence": evidence,
+        return {"messages": messages, "pending": state["pending"][1:], "trace": trace, "evidence": evidence,
                 "seen_calls": seen, "tool_calls": count, "no_novel_searches": stale}
 
+    def next_node(state):
+        return END if "stop_reason" in state else ("tools" if state["pending"] else "model")
+
+    def step(node):
+        def execute(state):
+            if durability and durability.cancel_requested():
+                update = stop("cancelled", list(state["trace"]))
+            else:
+                update = node(state)
+            merged = {**state, **update}
+            if durability:
+                update["next_node"] = next_node(merged)
+                durability.save({**merged, "next_node": update["next_node"]},
+                                time.perf_counter() - started)
+            return update
+        return execute
+
     graph = StateGraph(State)
-    graph.add_node("model", chat)
-    graph.add_node("tools", tools)
-    graph.add_edge(START, "model")
-    graph.add_conditional_edges("model", lambda s: END if "stop_reason" in s else ("tools" if s["pending"] else "model"))
-    graph.add_conditional_edges("tools", lambda s: END if "stop_reason" in s else "model")
+    graph.add_node("model", step(chat))
+    graph.add_node("tools", step(tools))
+    routes = {"model": "model", "tools": "tools", END: END}
+    graph.add_conditional_edges(START, lambda state: state.get("next_node", "model"), routes)
+    graph.add_conditional_edges("model", next_node, routes)
+    graph.add_conditional_edges("tools", next_node, routes)
     system_prompt = PROMPT
     if verify_claims:
         system_prompt = PROMPT.split("When finished,", 1)[0] + SCHEMA
@@ -335,6 +356,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     initial = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": question}],
                "evidence": {}, "seen_calls": set(), "trace": [], "tool_calls": 0, "no_novel_searches": 0,
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
+    if durability and durability.resume_state:
+        initial = durability.resume_state
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
     reply = result["answer"]
     reply["references"] = [{"id": key, **result["evidence"][key]} for key in dict.fromkeys(reply["citations"])]

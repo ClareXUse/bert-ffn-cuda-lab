@@ -1,0 +1,263 @@
+"""SQLite task ownership, bounded leases and durable graph checkpoints."""
+
+from contextlib import closing, contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import secrets
+import sqlite3
+import time
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from .runtime import Budget, run
+
+TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
+KINDS = Literal["experiment", "official_docs", "code", "review_case", "experiment_report"]
+
+
+class TaskError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+class TaskSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    question: str = Field(min_length=1, max_length=1500, pattern=r"\S")
+    cohort: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,80}$")
+    docs_version: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$", max_length=24)
+    required_sources: list[KINDS] = Field(default_factory=list, max_length=5)
+    verify_claims: bool = True
+    budget: Budget = Field(default_factory=Budget)
+
+
+def dump(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def hash_value(value):
+    return sha256(value.encode()).hexdigest()
+
+
+def encode_state(state):
+    return dump({**state, "seen_calls": sorted(state["seen_calls"])})
+
+
+def decode_state(raw):
+    if not raw:
+        return None
+    state = json.loads(raw)
+    state["seen_calls"] = {tuple(item) for item in state["seen_calls"]}
+    return state
+
+
+@dataclass
+class Lease:
+    store: "TaskStore"
+    task_id: str
+    owner: str
+    key: str
+    spec: TaskSpec
+    resume_state: dict | None
+    elapsed_before: float
+    started_utc: str
+
+    def cancel_requested(self):
+        return self.store.lease_cancelled(self)
+
+    def save(self, state, elapsed):
+        self.store.checkpoint(self, state, elapsed)
+
+
+class TaskStore:
+    def __init__(self, path: Path, *, lease_seconds=180.0, clock=time.time):
+        self.path = path
+        self.lease_seconds = lease_seconds
+        self.clock = clock
+        with closing(self._connect()) as db:
+            db.executescript("""
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS sessions(
+                    id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE
+                );
+                CREATE TABLE IF NOT EXISTS tasks(
+                    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES sessions,
+                    idempotency_key TEXT NOT NULL, request TEXT NOT NULL,
+                    status TEXT NOT NULL, started REAL, elapsed REAL NOT NULL DEFAULT 0,
+                    cancelled INTEGER NOT NULL DEFAULT 0, lease TEXT, lease_until REAL,
+                    snapshot TEXT, checkpoint TEXT, result TEXT,
+                    UNIQUE(owner, idempotency_key)
+                );
+                CREATE TABLE IF NOT EXISTS task_events(
+                    seq INTEGER PRIMARY KEY, task TEXT NOT NULL REFERENCES tasks,
+                    at REAL NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL
+                );
+            """)
+
+    def _connect(self):
+        db = sqlite3.connect(self.path, timeout=3)
+        db.execute("PRAGMA foreign_keys=ON")
+        db.row_factory = sqlite3.Row
+        return db
+
+    @contextmanager
+    def _write(self):
+        with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            yield db
+
+    def _event(self, db, task, kind, detail=None):
+        db.execute("INSERT INTO task_events(task,at,kind,detail) VALUES (?,?,?,?)",
+                   (task, self.clock(), kind, dump(detail or {})))
+
+    def _owner(self, db, bearer):
+        if not isinstance(bearer, str) or len(bearer) != 43:
+            raise TaskError("unauthorized", "A valid session credential is required")
+        row = db.execute("SELECT id FROM sessions WHERE token_hash=?", (hash_value(bearer),)).fetchone()
+        if not row:
+            raise TaskError("unauthorized", "A valid session credential is required")
+        return row[0]
+
+    @staticmethod
+    def _task(db, owner, task_id):
+        row = db.execute("SELECT * FROM tasks WHERE id=? AND owner=?", (task_id, owner)).fetchone()
+        if not row:
+            raise TaskError("not_found", "Task not found")
+        return row
+
+    @staticmethod
+    def _view(row):
+        return {"task_id": row["id"], "status": row["status"], "cancel_requested": bool(row["cancelled"]),
+                "elapsed_seconds": row["elapsed"],
+                "result": json.loads(row["result"]) if row["result"] else None}
+
+    def new_session(self):
+        token = secrets.token_urlsafe(32)
+        with self._write() as db:
+            db.execute("INSERT INTO sessions VALUES (?,?)", (secrets.token_hex(16), hash_value(token)))
+        return token
+
+    def create(self, bearer, spec: TaskSpec, request_id):
+        if not isinstance(request_id, str) or not 1 <= len(request_id) <= 128:
+            raise TaskError("invalid_request_id", "Use a request ID of 1 to 128 characters")
+        payload = dump(spec.model_dump(mode="json"))
+        with self._write() as db:
+            owner = self._owner(db, bearer)
+            row = db.execute("SELECT * FROM tasks WHERE owner=? AND idempotency_key=?",
+                             (owner, hash_value(request_id))).fetchone()
+            if row:
+                if row["request"] != payload:
+                    raise TaskError("idempotency_conflict", "Request ID is already bound to different arguments")
+                self._event(db, row["id"], "duplicate_request")
+                return self._view(row)
+            key = secrets.token_hex(16)
+            db.execute("INSERT INTO tasks(id,owner,idempotency_key,request,status) VALUES (?,?,?,?,'queued')",
+                       (key, owner, hash_value(request_id), payload))
+            self._event(db, key, "created")
+            return self._view(self._task(db, owner, key))
+
+    def inspect(self, bearer, task_id):
+        with closing(self._connect()) as db:
+            row = self._task(db, self._owner(db, bearer), task_id)
+            status = self._view(row)
+            status["events"] = [{"kind": e["kind"], "at": e["at"], "detail": json.loads(e["detail"])}
+                                for e in db.execute("SELECT kind,at,detail FROM task_events WHERE task=? ORDER BY seq",
+                                                    (task_id,))]
+            return status
+
+    def _stop(self, db, row, reason, status):
+        result = dump({"stop_reason": reason, "answer": None})
+        db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
+                   (status, result, row["id"]))
+        self._event(db, row["id"], reason)
+        return self._view(self._task(db, row["owner"], row["id"]))
+
+    def cancel(self, bearer, task_id):
+        with self._write() as db:
+            row = self._task(db, self._owner(db, bearer), task_id)
+            if row["status"] in TERMINAL:
+                if row["status"] == "answered" and row["snapshot"] != snapshot:
+                    raise TaskError("source_changed", "Saved result is historical; submit a new task for the new sources")
+                return self._view(row)
+            if not row["cancelled"]:
+                db.execute("UPDATE tasks SET cancelled=1 WHERE id=?", (task_id,))
+                self._event(db, task_id, "cancel_requested")
+            if not row["lease"] or row["lease_until"] <= self.clock():
+                return self._stop(db, row, "cancelled", "cancelled")
+            return self._view(self._task(db, row["owner"], task_id))
+
+    def acquire(self, bearer, task_id, snapshot):
+        with self._write() as db:
+            row = self._task(db, self._owner(db, bearer), task_id)
+            if row["status"] in TERMINAL:
+                self._event(db, task_id, "terminal_result_reused")
+                return self._view(row)
+            now = self.clock()
+            if row["lease"] and row["lease_until"] > now:
+                raise TaskError("already_running", "A worker already holds the task lease")
+            if row["cancelled"]:
+                return self._stop(db, row, "cancelled", "cancelled")
+            if row["snapshot"] and row["snapshot"] != snapshot:
+                return self._stop(db, row, "source_changed", "failed")
+            state = decode_state(row["checkpoint"])
+            key = secrets.token_hex(16)
+            started = row["started"] if row["started"] is not None else now
+            db.execute("UPDATE tasks SET started=?,snapshot=?,lease=?,lease_until=?,status='running' WHERE id=?",
+                       (started, snapshot, key, now + self.lease_seconds, task_id))
+            self._event(db, task_id, "resumed" if row["started"] is not None else "started",
+                        {"cached_tool_attempts": state["tool_calls"] if state else 0,
+                         "next_node": state.get("next_node") if state else "model"})
+            return Lease(self, task_id, row["owner"], key, TaskSpec.model_validate_json(row["request"]),
+                         state, max(row["elapsed"], now-started), datetime.fromtimestamp(started, timezone.utc).isoformat())
+
+    def _leased(self, db, lease):
+        row = self._task(db, lease.owner, lease.task_id)
+        if row["lease"] != lease.key or row["lease_until"] <= self.clock():
+            raise TaskError("lease_lost", "This worker no longer holds the task lease")
+        return row
+
+    def lease_cancelled(self, lease):
+        with closing(self._connect()) as db:
+            return bool(self._leased(db, lease)["cancelled"])
+
+    def checkpoint(self, lease, state, elapsed):
+        with self._write() as db:
+            row = self._leased(db, lease)
+            db.execute("UPDATE tasks SET checkpoint=?,elapsed=?,lease_until=? WHERE id=?",
+                       (encode_state(state), max(row["elapsed"], elapsed), self.clock() + self.lease_seconds, lease.task_id))
+            self._event(db, lease.task_id, "checkpoint",
+                        {"next_node": state["next_node"], "tool_attempts": state["tool_calls"]})
+
+    def finish(self, lease, result, snapshot):
+        with self._write() as db:
+            row = self._leased(db, lease)
+            if row["snapshot"] != snapshot:
+                return self._stop(db, row, "source_changed", "failed")
+            if row["cancelled"] or result["stop_reason"] == "cancelled":
+                result = {**result, "stop_reason": "cancelled", "answer": None}
+                status = "cancelled"
+            else:
+                status = "failed" if result["stop_reason"].startswith("model_") else result["answer"]["status"]
+            db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
+                       (status, dump(result), lease.task_id))
+            self._event(db, lease.task_id, "finished", {"reason": result["stop_reason"]})
+            return self._view(self._task(db, lease.owner, lease.task_id))
+
+
+def execute(store, bearer, task_id, adapter, transport, snapshot):
+    # Reject cross-session requests before reading any shared evidence.
+    current = store.inspect(bearer, task_id)
+    if current["status"] in TERMINAL:
+        return store.acquire(bearer, task_id, snapshot() if current["status"] == "answered" else None)
+    acquired = store.acquire(bearer, task_id, snapshot())
+    if not isinstance(acquired, Lease):
+        return acquired
+    spec = acquired.spec
+    result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
+                 cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
+                 durability=acquired)
+    return store.finish(acquired, result, snapshot())
