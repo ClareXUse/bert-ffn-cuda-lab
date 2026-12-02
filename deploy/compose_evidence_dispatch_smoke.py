@@ -1,6 +1,7 @@
 """Exercise the optional evidence worker, overload and named volume in Compose."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -73,6 +74,16 @@ def confirm_refusal(result, field):
     assert not any(step["event"] in {"model", "model_error"} for step in result["trace"])
 
 
+def cancel_fillers(paths, owner):
+    statuses = [http(path + "/cancel", owner, post=True)["status"] for path in paths]
+    assert all(status == "cancelled" for status in statuses)
+    return statuses
+
+
+def fingerprint(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
 def scenario(separate):
     env = command(*DEPLOY, "exec", "-T", "profiler", "printenv", SETTING).stdout.strip()
     assert env == str(int(separate))
@@ -117,12 +128,10 @@ def scenario(separate):
             resume(normal["first"], owner)
             http(normal["first"] + "/cancel", foreign, post=True, expected=404, parse=False)
             fillers = [normal[name] for name in specs if name.startswith("filler-")]
-            for path in fillers[:2]:
-                assert http(path + "/cancel", owner, post=True)["status"] == "cancelled"
+            cancelled = cancel_fillers(fillers[:2], owner)
             for task in evidence.values():
                 resume(task, owner)
-            for path in fillers[2:]:
-                assert http(path + "/cancel", owner, post=True)["status"] == "cancelled"
+            cancelled.extend(cancel_fillers(fillers[2:], owner))
             if separate:
                 for name, task in evidence.items():
                     confirm_refusal(wait_result(task, owner, "insufficient_evidence"), EVIDENCE[name][1])
@@ -153,29 +162,35 @@ def scenario(separate):
     assert state(DEPLOY, "profiler")["StartedAt"] == started
     receipts = {name: {"status": expected[name], "result": results[name], "events": traces[name]} for name in tasks}
     return {"setting": env, "queue_capacity": QUEUE_CAPACITY, "saturation": saturated,
-            "fillers_cancelled": len(fillers), "foreign_cancel": 404, "duplicate_admission_events": 1,
+            "cancelled_fillers": cancelled, "foreign_cancel": 404, "duplicate_admission_events": 1,
             "evidence_while_blocked": before, "evidence_before_failed_model": early,
             "model_calls": model_calls, "tasks": receipts}, owner, tasks, started
 
 
 def check_after_recreate(owner, tasks, receipts, started):
     command(*DEPLOY, "up", "--force-recreate", "--wait", "--wait-timeout", "60", "profiler")
-    assert state(DEPLOY, "profiler")["StartedAt"] != started
+    new_start = state(DEPLOY, "profiler")["StartedAt"]
+    assert new_start != started
     assert command(*DEPLOY, "exec", "-T", "profiler", "printenv", SETTING).stdout.strip() == "1"
     assert http(API + "/health") == {"status": "ok"}
     require_down(MODEL + "/api/version")
     foreign = http(API + "/v1/sessions", post=True, expected=201)["token"]
+    retained = {}
     for name, task in tasks.items():
         row = http(task, owner)
         previous = receipts["tasks"][name]
+        stream = history(task, owner)
         assert (row["status"], row["result"]) == (previous["status"], previous["result"])
-        assert history(task, owner) == previous["events"]
+        assert stream == previous["events"]
         http(task, foreign, expected=404, parse=False)
+        retained[name] = {"status": row["status"], "result_sha256": fingerprint(row["result"]),
+                          "stream_sha256": fingerprint(stream), "foreign_status": 404}
     renewed = create(owner, "after-recreate", f"For profiler trace {RUN}, report the measured SM occupancy.")
     resume(renewed, owner)
-    confirm_refusal(wait_result(renewed, owner, "insufficient_evidence"), "sm_occupancy")
-    return {"profiler_recreated": True, "persisted_task_results": len(tasks), "persisted_event_streams": len(tasks),
-            "foreign_statuses": [404] * len(tasks), "fresh_evidence_refusal": True}
+    refusal = wait_result(renewed, owner, "insufficient_evidence")
+    confirm_refusal(refusal, "sm_occupancy")
+    return {"previous_container_started_at": started, "new_container_started_at": new_start,
+            "retained": retained, "fresh_evidence_refusal": refusal}
 
 
 def main():
