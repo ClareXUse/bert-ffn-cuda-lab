@@ -2,15 +2,23 @@
 
 import argparse
 from collections import defaultdict
+from itertools import chain, combinations
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
+import unicodedata
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from .eval_freeze import CaseId, hash_bytes
 from .evaluate_answers import dump, fraction
 from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
+
+
+ORIGINS = ("independent_human", "development_human", "model")
+INDEPENDENT_REVIEWERS = 2
+ReviewerId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")]
+ReviewOrigin = Literal["independent_human", "development_human", "model"]
 
 
 class Rating(BaseModel):
@@ -30,8 +38,9 @@ class Review(Rating):
 class ReviewSheet(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     run_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
-    origin: Literal["independent_human", "development_human", "model"]
+    origin: ReviewOrigin
     reviewer: str = Field(min_length=1, max_length=80, pattern=r"\S")
+    reviewer_id: ReviewerId | None = None
     grades: list[Review] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -41,7 +50,24 @@ class ReviewSheet(BaseModel):
         return self
 
 
-def report(run_dir: Path, sheets, *, summary_only=False):
+def disagrees(entries):
+    return len({(row["citations_support"], row["attribution"], row["completeness"]) for row in entries}) > 1
+
+
+def compare_ready_arms(ready):
+    pairs = []
+    outcomes = {(True, True): "both_pass", (True, False): "left_only",
+                (False, True): "right_only", (False, False): "neither_pass"}
+    for left, right in combinations(ready, 2):
+        counts = {"both_pass": 0, "left_only": 0, "right_only": 0, "neither_pass": 0}
+        for case, left_pass in ready[left].items():
+            counts[outcomes[left_pass, ready[right][case]]] += 1
+        pairs.append({"left_arm": left, "right_arm": right, "cases": len(ready[left]), **counts})
+    return pairs
+
+
+def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
+    """Use only sheets reattached from their custody packages for the completion gate."""
     run = (run_dir / "run.json").read_bytes()
     identity = json.loads(run)
     run_hash = hash_bytes(run)
@@ -52,11 +78,14 @@ def report(run_dir: Path, sheets, *, summary_only=False):
     rows = defaultdict(list)
     grades = []
     seen = set()
-    for sheet in sheets:
+    for sheet, attached in chain(((sheet, False) for sheet in sheets), ((sheet, True) for sheet in assigned_sheets)):
         if sheet.run_sha256 != run_hash:
             raise ValueError("Reviewer sheet belongs to a different evaluation")
+        assigned = attached and sheet.reviewer_id is not None
+        name = " ".join(unicodedata.normalize("NFKC", sheet.reviewer).casefold().split())
+        reviewer = sheet.reviewer_id if assigned else name
         for grade in sheet.grades:
-            key = (sheet.origin, sheet.reviewer, grade.arm, grade.case_id)
+            key = (sheet.origin, assigned, reviewer, grade.arm, grade.case_id)
             if key in seen:
                 raise ValueError("Duplicate reviewer grade")
             seen.add(key)
@@ -72,6 +101,7 @@ def report(run_dir: Path, sheets, *, summary_only=False):
                 raise ValueError("Reviewed cell identity does not match")
             corroborated = (grade.citations_support and grade.completeness and grade.attribution != "fail")
             row = grade.model_dump() | {"origin": sheet.origin, "reviewer": sheet.reviewer,
+                                       "reviewer_id": sheet.reviewer_id, "assignment_verified": assigned,
                                        "full_gate": corroborated and cell["score"]["deterministic_gate"]}
             rows[(sheet.origin, grade.arm)].append(row)
             grades.append(row)
@@ -86,24 +116,36 @@ def report(run_dir: Path, sheets, *, summary_only=False):
             "complete_with_evidence": fraction([row["full_gate"] for row in items]),
         }
     independent = {}
+    ready = {}
     for arm in identity["arms"]:
         reviewed = defaultdict(list)
+        eligible = defaultdict(list)
         for item in rows[("independent_human", arm)]:
             reviewed[item["case_id"]].append(item)
+            if item["assignment_verified"]:
+                eligible[item["case_id"]].append(item)
         expected = sum(item_arm == arm for _, item_arm in manifested) if manifested is not None else None
-        disagreements = sum(len({(r["citations_support"], r["attribution"], r["completeness"])
-                                 for r in entries}) > 1 for entries in reviewed.values())
+        conflicted = {case for case, entries in eligible.items() if disagrees(entries)}
+        ready[arm] = {case: all(row["full_gate"] for row in entries) for case, entries in eligible.items()
+                      if len(entries) >= INDEPENDENT_REVIEWERS and case not in conflicted}
         independent[arm] = {
             "expected_cells": expected, "reviewed_cells": len(reviewed),
             "unreviewed_cells": expected - len(reviewed) if expected is not None else None,
-            "disputed_cells": disagreements,
+            "reported_disputed_cells": sum(disagrees(entries) for entries in reviewed.values()),
             "all_received_grades_pass": fraction([all(r["full_gate"] for r in entries)
                                                   for entries in reviewed.values()]),
+            "eligible_reviewed_cells": len(eligible),
+            "without_eligible_review": expected - len(eligible) if expected is not None else None,
+            "single_review_cells": sum(len(entries) == 1 for entries in eligible.values()),
+            "disputed_cells": len(conflicted), "ready_cells": len(ready[arm]),
+            "independent_consensus_pass": fraction(list(ready[arm].values())),
         }
     complete = (manifested is not None and bool(independent)
-                and all(not row["unreviewed_cells"] and not row["disputed_cells"] for row in independent.values()))
+                and all(row["ready_cells"] == row["expected_cells"] for row in independent.values()))
     output = {"split": identity["split"], "run_sha256": run_hash, "results": by_source,
+              "minimum_independent_reviewers": INDEPENDENT_REVIEWERS,
               "independent_coverage": independent, "independent_coverage_complete": complete,
+              "holdout_pairwise_comparison": compare_ready_arms(ready) if complete and identity["split"] == "holdout" else None,
               "result_manifest_verified": manifested is not None}
     if not summary_only:
         output["reviews"] = grades
@@ -114,11 +156,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, type=Path)
     parser.add_argument("--reviews", default=[], type=Path, nargs="+")
+    parser.add_argument("--blind-review", action="append", nargs=3, default=[], metavar=("EXPORT", "GRADES", "ORIGIN"),
+                        help="Reattach a returned blind review to its original custody package")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--summary-only", action="store_true", help="Omit reviewer identities, private case IDs and notes")
+    parser.add_argument("--require-complete", action="store_true", help="After writing the summary, exit 3 if quorum is pending")
     args = parser.parse_args()
-    sheets = [ReviewSheet.model_validate_json(path.read_bytes()) for path in args.reviews]
-    dump(args.output, report(args.run, sheets, summary_only=args.summary_only))
+    from .blind_review import attach
+
+    if any(origin not in ORIGINS for _, _, origin in args.blind_review):
+        parser.error("Unknown blind review origin")
+    try:
+        sheets = [ReviewSheet.model_validate_json(path.read_bytes()) for path in args.reviews]
+        assigned = [attach(args.run, Path(exported), Path(grades).read_bytes(), origin)
+                    for exported, grades, origin in args.blind_review]
+        summary = report(args.run, sheets, assigned_sheets=assigned, summary_only=args.summary_only)
+        dump(args.output, summary)
+    except (OSError, ValueError, KeyError, TypeError):
+        parser.exit(2, "Review summary failed. Check the sealed run, reviewer identities and returned ratings.\n")
+    if args.require_complete and not summary["independent_coverage_complete"]:
+        parser.exit(3, "Independent review coverage is pending.\n")
 
 
 if __name__ == "__main__":

@@ -120,3 +120,19 @@ class BlindReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "references differ from the cited tool sources"):
             self.issue("blind")
         self.assertFalse((self.root / "blind").exists())
+
+    def test_custody_binds_reviewer_id_and_origin_without_revealing_either(self):
+        target = self.root / "assigned"
+        export(self.run, self.rubric, self.freeze, target, reviewer_id="private-rater-2", reviewer_origin="model")
+        for file in (target / "share").iterdir():
+            self.assertNotIn(b"private-rater-2", file.read_bytes())
+        ratings = json_bytes(self.grades(target))
+        self.assertEqual(attach(self.run, target, ratings, "model").reviewer_id, "private-rater-2")
+        with self.assertRaisesRegex(ValueError, "origin differs"):
+            attach(self.run, target, ratings, "independent_human")
+        custody = target / "private/key.json"
+        key = json.loads(custody.read_bytes())
+        key["reviewer_id"] = "different-rater"
+        custody.write_bytes(json_bytes(key))
+        with self.assertRaisesRegex(ValueError, "no longer matches"):
+            attach(self.run, target, ratings, "model")
