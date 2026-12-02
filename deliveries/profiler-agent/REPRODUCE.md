@@ -54,13 +54,13 @@ $private = 'D:\review-private'
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-b --origin independent_human --output "$private/blind-b"
 ```
 
-将各自包中的 `share/` 交给对应的审查人。收到两份评分后，审查端保留原发包目录，复核评分并生成不含私有内容的汇总。
+将各自包中的 `share/` 交给对应的审查人。收到评分后，审查端保留原发包目录，重放封存结果及其证据，再附回评分并生成聚合汇总。
 
 ```powershell
-& $py -m agent.review_evaluation --run "$private/run" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --summary-only --require-complete --output "$private/review-summary.json"
+& $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"
 ```
 
-汇总将每份答案的缺评、单评和分歧列出，留出对照在每份答案达到人工共识后生成。`--require-complete` 在等待评分或解决分歧时保留汇总并返回退出码 3。审查端核实参与者和来源。独立题目、原始答案和密钥保存在审查端。[留出发布核验](../../agent/P38_REVIEW_QUORUM.md) · [引用回放审计](../../agent/P37_CITATION_REPLAY.md)
+汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。三种策略在每道题都获得共识后，汇总生成成对对照，双方都失败的题也计入分母。`--require-ready` 在未达到计划的 40 道题或人工共识未完成时保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源并留存原始数据，发布前检查 `release_ready`。[发布重放审计](../../agent/P52_HOLDOUT_RELEASE_AUDIT.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
 
 ## P13 开发演示与测试
 
