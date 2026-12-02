@@ -44,7 +44,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
     files = [SOURCE_ROOT / name for name in (
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
-        "hybrid_documents.py")]
+        "hybrid_documents.py", "audit_eval_numbers.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus),
               "implementation": {path.name: hash_bytes(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}}
@@ -195,6 +195,9 @@ def summarize(rows):
 
 
 def evaluate(args, model, config, retrieval):
+    from .audit_eval_numbers import audit
+    from .evidence import EvidenceCatalog
+
     split, *_ = read_bundle(args.questions, args.labels, args.split)
     config_bytes = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if args.split == "holdout":
@@ -207,6 +210,9 @@ def evaluate(args, model, config, retrieval):
             raise ValueError("Holdout input or current configuration does not match the frozen commitment")
     cases = TypeAdapter(list[Case]).validate_json(args.questions.read_bytes())
     labels = {item.id: item for item in TypeAdapter(list[Label]).validate_json(args.labels.read_bytes())}
+    discrepancies, _ = audit(EvidenceCatalog(args.root, args.db), labels.values())
+    if discrepancies:
+        raise ValueError("Numeric targets disagree with registered raw timing data. Audit the labels before running.")
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):
         raise ValueError("Each arm may be selected once")

@@ -1,0 +1,66 @@
+{
+  "split": "development",
+  "bundle": {
+    "count": 10,
+    "group_count": 15,
+    "questions_sha256": "e52ebbe2712740ce9b5b1f6719df44530d854de078e6dfc66966c246a91f6722",
+    "labels_sha256": "08c87f9f6ed90bf70223a813ea08ac5c40b391205172013133598265931d490a"
+  },
+  "arms": [
+    "rag",
+    "workflow",
+    "agent",
+    "agent_no_code",
+    "agent_case_memory"
+  ],
+  "configuration": {
+    "evaluator_version": 1,
+    "arms": [
+      "rag",
+      "workflow",
+      "agent",
+      "agent_no_code",
+      "agent_case_memory"
+    ],
+    "model": {
+      "name": "qwen3:32b",
+      "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+      "ollama_version": "0.23.0",
+      "format": "gguf",
+      "quantization": "Q4_K_M",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "sampling": {
+        "num_ctx": 8192,
+        "num_predict": 850,
+        "seed": 2026,
+        "temperature": 0
+      },
+      "think": false,
+      "keep_alive": "60s"
+    },
+    "budget": {
+      "max_tools": 8,
+      "total_seconds": 85,
+      "tool_timeout": 12,
+      "model_timeout": 40,
+      "model_retries": 1,
+      "context_bytes": 23000
+    },
+    "source_snapshot": "a89b3228b9907151ffa85d6a8c5fcd1ad55bd24717d1b58c7be10f4cfe6bbb3b",
+    "implementation": {
+      "evaluate_answers.py": "cae496839d0159566425a61479a8494b1f5df9d3b206498ff8dda1a014d0a674",
+      "eval_freeze.py": "c1ad06224136e0cda8920bbc28b980b7e98812bfdeccad64cf88a621b9c3627b",
+      "observability.py": "346888aba5726bb33a105d950fb7a7131789ae9dbe39d6109797a1014d3ba72d",
+      "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+      "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+      "runtime.py": "75a8abbcdffd55e5c1c862e71eb705d2e681d30f103d722587c312c61630bb79",
+      "runtime_tools.py": "f604296041cf14e41c5fe0f88915bd39329fa97114225cd2220ad20eb338de97",
+      "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+      "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4"
+    }
+  }
+}
