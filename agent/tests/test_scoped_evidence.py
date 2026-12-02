@@ -3,10 +3,16 @@ import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
-from agent.scoped_evidence import scoped_experiment
+from agent.scoped_evidence import profile_trace, scoped_experiment
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_profile_id_accepts_sentence_punctuation_and_rejects_file_names(self):
+        run_id = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
+        self.assertEqual(profile_trace(f"Summarize the trace for {run_id}.", LEGACY, {"experiment"}, set(TOOLS)).run_id,
+                         run_id)
+        self.assertIsNone(profile_trace(f"Summarize the trace for {run_id}.json", LEGACY, {"experiment"}, set(TOOLS)))
+
     def test_shape_without_precision_does_not_guess_a_case_suffix(self):
         question = "Compare encoder B1/S512 eager and Graph P50 at warmup 100."
         plan = scoped_experiment(question, LEGACY, {"experiment"}, 8, set(TOOLS))

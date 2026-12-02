@@ -24,7 +24,7 @@ ATTEMPT_ERRORS = {
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "joint_candidate_selection", "scoped_candidate_selection",
-    "scoped_evidence_unavailable",
+    "scoped_evidence_unavailable", "cross_protocol_refusal",
 }
 OUTCOMES = {
     "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",

@@ -22,7 +22,9 @@ from .joint_evidence import checked_options, comparison_call, comparison_in, sta
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
-from .scoped_evidence import ORIGIN as SCOPED_ORIGIN, scoped_experiment
+from .scoped_evidence import (
+    ORIGIN as SCOPED_ORIGIN, CrossComparison, ProfileTrace, cross_comparison, profile_trace, scoped_experiment,
+)
 from .telemetry import accept_worker_stages, active, phase, source_key
 
 PROMPT = """You answer questions about BERT timing and PyTorch using only the tools' evidence.
@@ -180,7 +182,7 @@ def apply_cohort(name, arguments, cohort):
 
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
-        guided=False, complete_sources=False, scoped_experiments=False):
+        guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False):
     started = time.perf_counter() - (durability.elapsed_before if durability else 0)
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
@@ -201,8 +203,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     required_sources = set(required_sources)
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
-    scoped = (scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed)
-              if scoped_experiments and verify_claims and workflow is None else None)
+    scoped = None
+    if verify_claims and workflow is None:
+        if grounded_diagnostics:
+            scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
+                      or profile_trace(question, cohort, required_sources, allowed))
+        if scoped is None and scoped_experiments:
+            scoped = scoped_experiment(question, cohort, required_sources, budget.max_tools, allowed)
     started_utc = durability.started_utc if durability else datetime.now(timezone.utc).isoformat()
 
     def remaining():
@@ -229,13 +236,21 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if remaining() <= 0:
             return stop("time_budget_exhausted", trace)
         options = []
+        if isinstance(scoped, CrossComparison):
+            answer = scoped.refusal(trace)
+            trace.append({"event": "answer_check",
+                          "code": "cross_protocol_refusal" if answer else "scoped_evidence_unavailable"})
+            return stop("insufficient_evidence", trace, answer)
         if scoped:
             verifier = VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version)
             options = scoped.options(trace, verifier)
             if not options:
                 trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
                 answer = render("insufficient_evidence", [])
-                answer["answer"] = "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
+                answer["answer"] = (
+                    "所指定的运行缺少可核验的 Profiler 摘要。" if isinstance(scoped, ProfileTrace) else
+                    "所选批次、形状和预热条件下，未取得唯一的 eager 与 Graph 配对及所需的可核验记录。"
+                )
                 return stop("insufficient_evidence", trace, answer)
         elif complete_sources and verify_claims and not fixed:
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
@@ -433,7 +448,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                            json_text({"tool": name, **view})}
                 if name == "list_runs":
                     if origin == SCOPED_ORIGIN and scoped:
-                        queue = scoped.followups(result.model_dump(mode="json"))
+                        queue = scoped.followups(result.model_dump(mode="json"), trace)
                     elif "compare_runs" in allowed:
                         queue = comparison_call(result)
             elif not prefetching:
@@ -558,7 +573,7 @@ def main():
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
                                    tool_timeout=args.tool_timeout), required_sources=args.require_source,
                      cohort=args.cohort, verify_claims=args.verify_claims, docs_version=args.docs_version,
-                     case_hints=hints, scoped_experiments=args.verify_claims)
+                     case_hints=hints, scoped_experiments=args.verify_claims, grounded_diagnostics=args.verify_claims)
     except ModelFailure as exc:
         elapsed = time.perf_counter() - startup
         result = {"question": args.question, "elapsed_seconds": elapsed, "stop_reason": exc.code,

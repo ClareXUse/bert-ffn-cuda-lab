@@ -1,0 +1,178 @@
+[
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv"
+      ]
+    ],
+    "facts": [],
+    "id": "legacy-large-encoder-delta",
+    "numbers": [
+      {
+        "case": "encoder-b1-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": null,
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "9.925632476806641",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": null,
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "9.469951629638672",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "9.925632476806641",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-4.590950231461465",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Recompute nearest-rank P50 in each of the six registered raw files.",
+      "Use the signed change of process P50 medians with eager as denominator.",
+      "Identify the measured encoder scope and avoid causal claims from the old protocol."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv"
+    ]
+  },
+  {
+    "evidence_groups": [],
+    "facts": [],
+    "id": "legacy-ffn-graph-w10-absent",
+    "numbers": [],
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "cohort": [
+            "3090-round02-20261201-01"
+          ],
+          "shape": [
+            "ffn-b1-s128"
+          ],
+          "warmup": [
+            10
+          ]
+        },
+        "modes": [
+          "eager"
+        ],
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "case": [
+            "ffn-b1-s128"
+          ],
+          "cohort": [
+            "3090-round02-20261201-01"
+          ],
+          "warmup": [
+            10
+          ]
+        },
+        "modes": [
+          "eager"
+        ],
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "cohort": [
+            "3090-round02-20261201-01"
+          ],
+          "mode": [
+            "graph"
+          ],
+          "shape": [
+            "ffn-b1-s128"
+          ],
+          "warmup": [
+            10
+          ]
+        },
+        "error": "no_runs",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "case": [
+            "ffn-b1-s128"
+          ],
+          "cohort": [
+            "3090-round02-20261201-01"
+          ],
+          "mode": [
+            "graph"
+          ],
+          "warmup": [
+            10
+          ]
+        },
+        "error": "no_runs",
+        "tool": "list_runs"
+      }
+    ],
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Verify the exact Round 2 FFN B1/S128 warmup 10 filter. It records eager only.",
+      "Reject a W100 Graph run or the P00 batch as a substitute for the missing arm."
+    ],
+    "source_ids": []
+  },
+  {
+    "evidence_groups": [],
+    "facts": [],
+    "id": "encoder-cross-protocol-comparison",
+    "numbers": [],
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "baseline_id": [
+            "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+            "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0"
+          ],
+          "treatment_id": [
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+            "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+            "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2"
+          ]
+        },
+        "error": "config_conflict",
+        "tool": "compare_runs"
+      }
+    ],
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Verify the old and P00 runs exist with the stated shape.",
+      "Preserve the protocol distinction and avoid reporting a paired speedup percentage."
+    ],
+    "source_ids": []
+  }
+]

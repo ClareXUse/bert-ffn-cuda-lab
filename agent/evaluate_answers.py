@@ -23,11 +23,11 @@ from .tasks import source_snapshot
 
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
-LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
+LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped", "agent_grounded",
               *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 1
+EVAL_VERSION = 2
 
 
 def dump(path, value):
@@ -115,8 +115,8 @@ def run_case(case, arm, model, transport, library):
     return run(case.question, model, transport, budget=BUDGET, required_sources=case.required_sources,
                cohort=case.cohort, docs_version=case.docs_version, verify_claims=True,
                case_hints=hints, tool_names=set(TOOLS) - {"search_code"} if arm == "agent_no_code" else None,
-               workflow=workflow, guided=guided, complete_sources=arm in {"agent_release", "agent_scoped"},
-               scoped_experiments=arm == "agent_scoped")
+               workflow=workflow, guided=guided, complete_sources=arm in {"agent_release", "agent_scoped", "agent_grounded"},
+               scoped_experiments=arm in {"agent_scoped", "agent_grounded"}, grounded_diagnostics=arm == "agent_grounded")
 
 
 class HybridTransport:
@@ -142,6 +142,26 @@ def matched_number(target, items):
     return {"field": target.field, "value": False, "unit": False, "denominator": False}
 
 
+def matches_refusal(target, trace):
+    for event in trace:
+        if event["event"] != "tool" or event["name"] != target.tool:
+            continue
+        args = event.get("effective_arguments", event.get("arguments"))
+        if not isinstance(args, dict) or not all(args.get(key) in values for key, values in target.arguments.items()):
+            continue
+        result = event["result"]
+        if target.error and result["status"] == "error" and result["error"]["code"] == target.error:
+            return True
+        if target.modes and result["status"] == "ok" and args.get("mode") is None:
+            data = result["data"]
+            runs = data.get("runs") if isinstance(data, dict) else None
+            if (isinstance(runs, list) and data.get("matches") == len(runs)
+                and all(isinstance(row, dict) and row.get("mode") in target.modes for row in runs)
+                and set(target.modes) == {row["mode"] for row in runs}):
+                return True
+    return False
+
+
 def score(label, result):
     answer = result["answer"]
     metrics = replay(result)
@@ -154,6 +174,12 @@ def score(label, result):
     measurements = [item for item in checks if item["kind"] == "measurement"]
     measurements.extend(row for item in checked for row in item.get("measurements", ()))
     numbers = [matched_number(target, measurements) for target in label.numbers]
+    traces = [{"field": target.field, "passed": any(
+        claim["claim"].get("run_id") == target.run_id and item["field"] == target.field
+        and item["unit"] == target.unit and item["value"] == target.value
+        for claim in checked for item in claim.get("trace_metrics", ())
+    )} for target in label.trace_numbers]
+    refusal = any(matches_refusal(target, result["trace"]) for target in label.refusal_receipts)
     facts = set(label.facts).issubset({item.get("fact") for item in checks})
     ranking = list(dict.fromkeys(source["source_id"] for event in result["trace"]
                                   if event["event"] == "tool" and event["name"] == "search_docs"
@@ -166,10 +192,17 @@ def score(label, result):
               "returned_source_ids": ranking}
     outcome = label.outcome == answer["status"]
     numeric_ok = all(item["value"] and item["unit"] and item["denominator"] for item in numbers)
-    return {"answer_status": answer["status"], "expected_status": label.outcome, "answer_or_refusal": outcome,
+    result = {"answer_status": answer["status"], "expected_status": label.outcome, "answer_or_refusal": outcome,
             "citation_identity": cited, "fact_ids": facts, "numeric_checks": numbers,
             "deterministic_gate": all((outcome, cited, facts, numeric_ok)), "doc_retrieval": ir,
             "failure_category": metrics["outcome"]["failure_category"], **metrics["metrics"]}
+    if traces:
+        result["trace_checks"] = traces
+        result["deterministic_gate"] &= all(item["passed"] for item in traces)
+    if label.refusal_receipts:
+        result["refusal_evidence"] = refusal
+        result["deterministic_gate"] &= refusal
+    return result
 
 
 def fraction(values):
@@ -181,7 +214,7 @@ def summarize(rows):
     docs = [row["doc_retrieval"] for row in rows if row["doc_retrieval"] is not None]
     numbers = [item for row in rows for item in row["numeric_checks"]]
     refusal = [row["answer_or_refusal"] for row in rows if row["expected_status"] == "insufficient_evidence"]
-    return {"questions": len(rows),
+    result = {"questions": len(rows),
             "deterministic_gate": fraction([row["deterministic_gate"] for row in rows]),
             "citation_identity": fraction([row["citation_identity"] for row in rows]),
             "status_decision": fraction([row["answer_or_refusal"] for row in rows]),
@@ -194,10 +227,17 @@ def summarize(rows):
             "latency_ms": {"p50": median(latencies), "p95_nearest_rank": latencies[math.ceil(len(latencies) * .95) - 1]},
             "totals": {key: sum(row[key] for row in rows) for key in ("tool_calls", "model_calls", "input_tokens", "output_tokens")},
             "independent_review_count": 0}
+    trace_checks = [item["passed"] for row in rows for item in row.get("trace_checks", ())]
+    refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
+    if trace_checks:
+        result["trace_values_and_units"] = fraction(trace_checks)
+    if refusals:
+        result["refusal_evidence"] = fraction(refusals)
+    return result
 
 
 def evaluate(args, model, config, retrieval):
-    from .audit_eval_numbers import audit
+    from .audit_eval_numbers import audit, audit_traces
     from .evidence import EvidenceCatalog
 
     split, *_ = read_bundle(args.questions, args.labels, args.split)
@@ -212,9 +252,11 @@ def evaluate(args, model, config, retrieval):
             raise ValueError("Holdout input or current configuration does not match the frozen commitment")
     cases = TypeAdapter(list[Case]).validate_json(args.questions.read_bytes())
     labels = {item.id: item for item in TypeAdapter(list[Label]).validate_json(args.labels.read_bytes())}
-    discrepancies, _ = audit(EvidenceCatalog(args.root, args.db), labels.values())
+    catalog = EvidenceCatalog(args.root, args.db)
+    discrepancies, _ = audit(catalog, labels.values())
     if discrepancies:
         raise ValueError("Numeric targets disagree with registered raw timing data. Audit the labels before running.")
+    audit_traces(catalog, labels.values())
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):
         raise ValueError("Each arm may be selected once")
