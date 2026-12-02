@@ -5,6 +5,7 @@ import unittest
 
 from agent.assemble_development import assemble
 from agent.eval_freeze import FreezeError, commitment, verify_commitment
+from agent.inspect_eval_overlap import inspect
 
 
 class FreezeTests(unittest.TestCase):
@@ -59,6 +60,65 @@ class FreezeTests(unittest.TestCase):
         self.labeled()
         with self.assertRaisesRegex(FreezeError, "exact normalized question"):
             commitment(*self.paths)
+
+    def set_labels(self, development=None, holdout=None):
+        for path, additions in ((self.paths[1], development), (self.paths[3], holdout)):
+            if additions:
+                label, = json.loads(path.read_bytes())
+                label.update(additions)
+                path.write_text(json.dumps([label]), encoding="utf-8")
+
+    def assert_evidence_blockers(self, *expected):
+        report = inspect(*self.paths[:4])
+        self.assertEqual(report["blocked_pairs"], 1)
+        self.assertEqual(set(report["flags"][0]["freeze_blockers"]), set(expected))
+        self.assertNotIn(self.held["question"], json.dumps(report, ensure_ascii=False))
+        with self.assertRaisesRegex(FreezeError, "reuse a registered evidence identity"):
+            commitment(*self.paths)
+
+    def test_trace_refusal_without_sources_cannot_reuse_the_registered_run(self):
+        run = "round02/046-encoder-b1-s512-profile-w100-p0"
+        self.held["question"] = "这个跟踪有没有记录显存峰值？"
+        self.labeled()
+        self.set_labels({"source_ids": [run + "/kernels.json"]}, {"source_ids": [], "outcome": "insufficient_evidence",
+            "trace_refusal": {"run_id": run, "missing_metrics": ["peak_gpu_memory"], "original_trace_sha256": "a" * 64}})
+        self.assert_evidence_blockers("registered_run", "experiment_family")
+
+    def test_renamed_experiment_cannot_reuse_the_same_shape_through_another_mode(self):
+        shape = "ffn-b8-s512"
+        self.set_labels({"numbers": [{"field":"baseline_p95", "cohort":"registered-cohort", "case":shape,
+            "warmup":100, "value":"4.810000", "unit":"ms"}]},
+            {"source_ids": [f"registered-cohort/008-{shape}-graph-w10-p1/metadata.json"]})
+        self.assert_evidence_blockers("experiment_family")
+
+    def test_two_registered_names_for_one_original_trace_cannot_cross_splits(self):
+        digest = "b" * 64
+        for path, cohort in ((self.paths[1], "cohort-a"), (self.paths[3], "cohort-b")):
+            label, = json.loads(path.read_bytes())
+            label.update(outcome="insufficient_evidence", source_ids=[], trace_refusal={
+                "run_id": f"{cohort}/005-encoder-b8-s32-profile-w100-p0", "missing_metrics":["sm_occupancy"],
+                "original_trace_sha256": digest})
+            path.write_text(json.dumps([label]), encoding="utf-8")
+        self.assert_evidence_blockers("original_trace_digest")
+
+    def test_same_pinned_document_fact_blocks_a_translated_question(self):
+        self.held["question"] = "用一条命令提交图回放的机制是什么？"
+        self.labeled()
+        self.set_labels({"facts":["cuda_graph_launch"],"source_ids":["dev-passage"]},
+                        {"facts":["cuda_graph_launch"],"source_ids":["held-passage"]})
+        self.assert_evidence_blockers("registered_document_fact")
+
+    def test_untyped_shared_source_and_similar_wording_remain_review_flags(self):
+        self.dev["question"] = "Explain the synchronization operation after completion of a registered kernel invocation."
+        self.held["question"] = "Explain the synchronization operation after completion of a registered host invocation."
+        self.labeled()
+        self.set_labels({"source_ids":["cohort-a/001-ffn-b1-s128-eager-w100-p0/raw.csv", "shared-code"]},
+                        {"source_ids":["cohort-a/007-ffn-b8-s512-eager-w100-p0/raw.csv", "shared-code"]})
+        report = inspect(*self.paths[:4])
+        self.assertEqual(report["blocked_pairs"], 0)
+        self.assertEqual(report["flags"][0]["shared_source_count"], 1)
+        self.assertGreaterEqual(report["flags"][0]["lexical_similarity"], report["lexical_threshold"])
+        self.assertEqual(commitment(*self.paths)["holdout"]["count"], 1)
 
     def test_development_merge_deduplicates_identical_members_and_preserves_held_group_checks(self):
         dev_pair, held_pair = self.paths[:2], self.paths[2:4]

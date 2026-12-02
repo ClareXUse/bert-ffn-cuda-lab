@@ -10,7 +10,8 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
-from .claim_verification import TimingBasis, TimingField
+from .claim_verification import TimingBasis, TimingField, official_facts
+from .eval_overlap import evidence_keys
 from .trace_requests import MEASUREMENTS, PARTIAL_ANSWER
 
 CaseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
@@ -170,7 +171,10 @@ def parse_bundle(question_data, label_data, split):
         raise FreezeError(f"Empty or exact normalized duplicate questions in {split} split")
     summary = {"count": len(ids), "group_count": len(groups), "questions_sha256": hash_bytes(question_data),
                "labels_sha256": hash_bytes(label_data)}
-    return summary, ids, groups, set(normalized)
+    by_id = {label.id: label for label in gold}
+    document_facts = official_facts()
+    keyed = {case.id: evidence_keys(case, by_id[case.id], document_facts) for case in cases}
+    return summary, ids, groups, set(normalized), keyed
 
 
 def commitment(dev_questions, dev_labels, holdout_questions, holdout_labels, config, rubric):
@@ -180,10 +184,12 @@ def commitment(dev_questions, dev_labels, holdout_questions, holdout_labels, con
 
 
 def build_commitment(development_bundle, held_bundle, config_bytes, rubric_bytes):
-    development, dev_ids, dev_groups, dev_text = development_bundle
-    holdout, held_ids, held_groups, held_text = held_bundle
+    development, dev_ids, dev_groups, dev_text, dev_evidence = development_bundle
+    holdout, held_ids, held_groups, held_text, held_evidence = held_bundle
     if dev_ids & held_ids or dev_groups & held_groups or dev_text & held_text:
         raise FreezeError("Development and holdout share a case ID, leakage group or exact normalized question")
+    if set().union(*dev_evidence.values()) & set().union(*held_evidence.values()):
+        raise FreezeError("Development and holdout reuse a registered evidence identity; inspect the pairs in the private overlap report")
     if not config_bytes.strip() or not rubric_bytes.strip():
         raise FreezeError("Model configuration and rubric must be nonempty")
     return {"format": "profiler-agent-evaluation-freeze/1", "configuration_sha256": hash_bytes(config_bytes),

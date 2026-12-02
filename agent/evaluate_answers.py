@@ -33,7 +33,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 14
+EVAL_VERSION = 15
 
 
 def dump(path, value):
@@ -49,7 +49,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         raise RuntimeError("Another local model is resident")
     details = model.describe()
     files = [SOURCE_ROOT / name for name in (
-        "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
+        "evaluate_answers.py", "eval_freeze.py", "eval_overlap.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
         "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
