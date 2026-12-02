@@ -25,6 +25,8 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: python -m unittest discover -s agent/tests
       - run: python -m unittest discover -s agent/service_tests
+      - name: Rehearse blind review on sealed development results
+        run: python agent/p32-evidence/rehearse.py --output blind-review-rehearsal.json
 
   compose-smoke:
     runs-on: ubuntu-latest

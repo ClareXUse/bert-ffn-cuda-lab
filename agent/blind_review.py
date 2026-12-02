@@ -1,0 +1,159 @@
+"""Export blinded evaluations and attach returned ratings to sealed results."""
+
+import argparse
+import hmac
+import json
+from pathlib import Path
+from secrets import token_bytes
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from .eval_freeze import hash_bytes
+from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
+from .review_evaluation import Rating, ReviewSheet
+
+
+FORMAT = "profiler-agent-blind-review/1"
+Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+ORIGINS = ("independent_human", "development_human", "model")
+
+
+class CustodyKey(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    format: Literal[FORMAT]
+    secret: Digest
+    run_sha256: Digest
+    result_manifest_sha256: Digest
+    packet_sha256: Digest
+
+
+class BlindRating(Rating):
+    item_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+
+
+class ReturnedGrades(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    format: Literal[FORMAT]
+    packet_sha256: Digest
+    reviewer: str = Field(min_length=1, max_length=80, pattern=r"\S")
+    grades: list[BlindRating] = Field(min_length=1)
+
+
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+
+
+def only(value, fields):
+    return {field: value[field] for field in fields if field in value}
+
+
+def reviewer_answer(result):
+    answer = result["answer"]
+    response = only(answer, ("status", "answer", "citations"))
+    response["claims"] = [only(row, ("text", "citations")) for row in answer.get("claims", ())]
+    response["references"] = [only(row, ("id", "source_id", "url", "title", "sha256", "kind"))
+                              for row in answer.get("references", ())]
+    if refusal := answer.get("refusal_evidence"):
+        response["refusal_evidence"] = only(refusal, (
+            "code", "run_id", "original_trace_sha256", "missing_metrics", "available_metrics",
+            "baseline_id", "treatment_id", "unit", "version", "kind",
+        ))
+    return response
+
+
+def sealed_packet(run_dir, rubric, secret):
+    run = (run_dir / "run.json").read_bytes()
+    manifest = (run_dir / RESULT_MANIFEST).read_bytes()
+    cells = verify_results(run_dir, run)
+    run_hash, manifest_hash = hash_bytes(run), hash_bytes(manifest)
+    rows, mapping = {}, {}
+    for (case, arm), digest in cells.items():
+        raw = (run_dir / f"{case}.{arm}.json").read_bytes()
+        if hash_bytes(raw) != digest:
+            raise ValueError("A sealed result changed during review preparation")
+        result = json.loads(raw)["result"]
+        identity = f"cell\0{run_hash}\0{case}\0{arm}\0{digest}".encode()
+        item_id = hmac.digest(secret, identity, "sha256").hex()[:32]
+        scope = only(result, ("required_sources", "cohort", "document_version"))
+        rows[item_id] = {"item_id": item_id, "question": result["question"], "scope": scope,
+                         "response": reviewer_answer(result)}
+        mapping[item_id] = {"case_id": case, "arm": arm, "cell_sha256": digest}
+    if len(rows) != len(cells):
+        raise ValueError("Colliding blind item identifiers")
+    if (run_dir / "run.json").read_bytes() != run or (run_dir / RESULT_MANIFEST).read_bytes() != manifest:
+        raise ValueError("Evaluation run changed during review preparation")
+    packet = {"format": FORMAT, "rubric_sha256": hash_bytes(rubric), "items": [rows[item] for item in sorted(rows)]}
+    packet_raw = json_bytes(packet)
+    key = CustodyKey(format=FORMAT, secret=secret.hex(), run_sha256=run_hash,
+                     result_manifest_sha256=manifest_hash, packet_sha256=hash_bytes(packet_raw))
+    return packet_raw, key, mapping
+
+
+def export(run_dir, rubric, freeze, output):
+    run = (run_dir / "run.json").read_bytes()
+    identity = json.loads(run)
+    if identity["split"] == "holdout":
+        commitment = json.loads(freeze) if freeze is not None else None
+        if (not isinstance(commitment, dict) or hash_bytes(freeze) != identity.get("freeze_sha256")
+            or commitment.get("rubric_sha256") != hash_bytes(rubric)):
+            raise ValueError("Holdout review needs the rubric and commitment used by the sealed run")
+    packet, key, mapping = sealed_packet(run_dir, rubric, token_bytes(32))
+    if hash_bytes(run) != key.run_sha256:
+        raise ValueError("Evaluation run changed during review preparation")
+    output.mkdir()
+    private, share = output / "private", output / "share"
+    private.mkdir(mode=0o700)
+    share.mkdir()
+    (private / "key.json").write_bytes(json_bytes(key.model_dump()))
+    (share / "rubric.md").write_bytes(rubric)
+    (share / "packet.json").write_bytes(packet)
+    (share / "grades-template.json").write_bytes(json_bytes({"format": FORMAT, "packet_sha256": key.packet_sha256,
+        "reviewer": "", "grades": [{"item_id": item, "citations_support": None, "attribution": None,
+                                     "completeness": None, "note": ""} for item in sorted(mapping)]}))
+
+
+def attach(run_dir, exported, grades, origin):
+    key = CustodyKey.model_validate_json((exported / "private/key.json").read_bytes())
+    share = exported / "share"
+    delivered = (share / "packet.json").read_bytes()
+    returned = ReturnedGrades.model_validate_json(grades)
+    if hash_bytes(delivered) != key.packet_sha256 or returned.packet_sha256 != key.packet_sha256:
+        raise ValueError("Ratings or packet belong to a different review export")
+    packet, expected, mapping = sealed_packet(run_dir, (share / "rubric.md").read_bytes(), bytes.fromhex(key.secret))
+    if key != expected or delivered != packet:
+        raise ValueError("Review export no longer matches the sealed run or rubric")
+    ids = [row.item_id for row in returned.grades]
+    if len(set(ids)) != len(ids) or not set(ids).issubset(mapping):
+        raise ValueError("Blind ratings contain duplicate or unknown item IDs")
+    rows = [mapping[row.item_id] | row.model_dump(exclude={"item_id"}) for row in returned.grades]
+    return ReviewSheet(run_sha256=key.run_sha256, origin=origin, reviewer=returned.reviewer, grades=rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    issue = commands.add_parser("export")
+    bind = commands.add_parser("attach")
+    for command in (issue, bind):
+        for name in ("run", "output"):
+            command.add_argument(f"--{name}", required=True, type=Path)
+    issue.add_argument("--rubric", required=True, type=Path)
+    issue.add_argument("--freeze", type=Path, help="Commitment required for a sealed holdout run")
+    bind.add_argument("--exported", required=True, type=Path, help="Custodian's original export directory")
+    bind.add_argument("--grades", required=True, type=Path)
+    bind.add_argument("--origin", required=True, choices=ORIGINS, help="Rating provenance verified by the custodian")
+    args = parser.parse_args()
+    try:
+        if args.command == "export":
+            export(args.run, args.rubric.read_bytes(), args.freeze.read_bytes() if args.freeze else None, args.output)
+        else:
+            sheet = attach(args.run, args.exported, args.grades.read_bytes(), args.origin)
+            with args.output.open("xb") as output:
+                output.write(json_bytes(sheet.model_dump()))
+    except (OSError, ValueError, KeyError, TypeError):
+        parser.exit(2, "Blind review failed. Check the sealed result, rubric, returned grades and output paths.\n")
+
+
+if __name__ == "__main__":
+    main()
