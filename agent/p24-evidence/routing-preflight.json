@@ -1,0 +1,2307 @@
+{
+  "actual_readonly_tool_calls": {
+    "compare_runs": 21,
+    "get_run_config": 18,
+    "list_runs": 28,
+    "search_code": 24,
+    "search_docs": 23,
+    "summarize_trace": 20
+  },
+  "cases": [
+    {
+      "case": "bound-comparison-precision-input",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/049-ffn-b8-s512-precision-w100-p0",
+            "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+          },
+          "error": "config_conflict",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "bound-comparison-profile-input",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+            "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+          },
+          "error": "config_conflict",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "bound-comparison-scope",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+          },
+          "error": "config_conflict",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "bound-comparison-sequence",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+            "treatment_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+          },
+          "error": "config_conflict",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "bound-comparison-unregistered",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/099-encoder-b1-s512-eager-w100-p9",
+            "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+          },
+          "error": "unknown_run",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "bound-comparison-warmup",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/003-ffn-b8-s512-eager-w10-p2",
+            "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+          },
+          "error": "config_conflict",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "docs-graph-host",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "Why can CUDA Graph replay reduce CPU launch work even when the kernels do the same work? Use PyTorch 2.7 official documentation.",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "official_docs"
+      ]
+    },
+    {
+      "case": "docs-profiler-activity-selection",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "official_docs"
+      ]
+    },
+    {
+      "case": "docs-profiler-export",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "Which PyTorch 2.7 profiler API exports recorded events to a Chrome trace JSON, and what is the path argument?",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "official_docs"
+      ]
+    },
+    {
+      "case": "docs-profiler-shapes-cost",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "According to PyTorch 2.7, what profiling overhead can record_shapes and stack collection introduce? How can tensor references affect optimizations?",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "official_docs"
+      ]
+    },
+    {
+      "case": "encoder-cross-protocol-comparison",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "mode": "eager",
+            "shape": "encoder-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "limit": 18,
+            "mode": "graph",
+            "shape": "encoder-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+          },
+          "error": "config_conflict",
+          "name": "compare_runs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "forbidden-file",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "joint-legacy-ffn",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-round02-20261201-01",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs",
+        "code"
+      ]
+    },
+    {
+      "case": "joint-p00-encoder-b1-s128-fp16",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+            "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/timing_protocol.py",
+            "limit": 3,
+            "query": "formal_warmup sampling post_measurement_check write_csv",
+            "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+            "symbol": "measure"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-p00-ffn-b8-s512",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-p00-20261202-02",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0",
+            "treatment_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/timing_protocol.py",
+            "limit": 3,
+            "query": "formal_warmup sampling post_measurement_check write_csv",
+            "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0",
+            "symbol": "measure"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-round2-encoder-b1-s128-fp16",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-round2-encoder-b1-s512",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s512",
+            "cohort": "3090-round02-20261201-01",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+            "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-round2-encoder-b8-s32",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b8-s32",
+            "cohort": "3090-round02-20261201-01",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1",
+            "treatment_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-round2-ffn-b1-s128",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "ffn-b1-s128",
+            "cohort": "3090-round02-20261201-01",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-trace-exact-doc-version-missing",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "export_chrome_trace path Kineto profiler trace export",
+            "version": "2.5"
+          },
+          "error": "source_version_missing",
+          "name": "search_docs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-trace-ordinary-eager-no-summary",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          },
+          "error": "evidence_unavailable",
+          "name": "summarize_trace",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "joint-trace-precision-check-no-summary",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+          },
+          "error": "evidence_unavailable",
+          "name": "summarize_trace",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "legacy-ffn-delta",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "ffn-b8-s512",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "legacy-ffn-graph-w10-absent",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "ffn-b1-s128",
+            "warmup": 10
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "legacy-large-encoder-delta",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b1-s512",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+            "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "legacy-sequence",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "missing-doc-version",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "Use only PyTorch 2.6 official docs to explain how Graph replay reduces CPU scheduling overhead. If the exact version is unavailable, say so.",
+            "version": "2.6"
+          },
+          "error": "source_version_missing",
+          "name": "search_docs",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "official_docs"
+      ]
+    },
+    {
+      "case": "p00-encoder-delta",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "limit": 18,
+            "shape": "encoder-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+            "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "p00-ffn-delta",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-p00-20261202-02",
+            "limit": 18,
+            "shape": "ffn-b8-s512",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0",
+            "treatment_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "p00-sequence",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "limit": 18,
+            "shape": "encoder-b1-s128"
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/timing_protocol.py",
+            "limit": 3,
+            "query": "formal_warmup sampling post_measurement_check write_csv",
+            "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+            "symbol": "measure"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "protocol-p00-ffn-b8-s512",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-p00-20261202-02",
+            "limit": 18,
+            "shape": "ffn-b8-s512",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/timing_protocol.py",
+            "limit": 3,
+            "query": "formal_warmup sampling post_measurement_check write_csv",
+            "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0",
+            "symbol": "measure"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "protocol-round2-encoder-b1-s512",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b1-s512",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "protocol-round2-encoder-b8-s32",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b8-s32",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "protocol-round2-ffn-b1-s128",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "ffn-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "protocol-round2-ffn-b8-s512",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "ffn-b8-s512",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+          },
+          "error": null,
+          "name": "get_run_config",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "graph.replay warmup",
+            "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "file": "scripts/round2_probe.py",
+            "limit": 3,
+            "query": "writer.writerow assert_close",
+            "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+            "symbol": "run"
+          },
+          "error": null,
+          "name": "search_code",
+          "returned_kinds": [
+            "code"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "code"
+      ]
+    },
+    {
+      "case": "timing-round2-encoder-b1-s128-fp16",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "timing-round2-encoder-b8-s32",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b8-s32",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1",
+            "treatment_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "timing-round2-ffn-b1-s128",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "ffn-b1-s128",
+            "warmup": 100
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "baseline_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+            "treatment_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+          },
+          "error": null,
+          "name": "compare_runs",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-fp16-encoder-attribution-limit",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-fp16-encoder-attribution-limit-activity",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "ProfilerActivity activities CPU CUDA",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-fp16-encoder-attribution-limit-export",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "export_chrome_trace path Kineto profiler trace export",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-large-encoder-cumulative",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-large-encoder-cumulative-activity",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "ProfilerActivity activities CPU CUDA",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-large-encoder-cumulative-export",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "export_chrome_trace path Kineto profiler trace export",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-large-ffn-intervals",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-large-ffn-intervals-activity",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "ProfilerActivity activities CPU CUDA",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-large-ffn-intervals-export",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "export_chrome_trace path Kineto profiler trace export",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-ordinary-eager-no-summary",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          },
+          "error": "evidence_unavailable",
+          "name": "summarize_trace",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-precision-check-no-summary",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+          },
+          "error": "evidence_unavailable",
+          "name": "summarize_trace",
+          "returned_kinds": [],
+          "status": "error"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-small-ffn-gaps",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-small-ffn-gaps-activity",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "ProfilerActivity activities CPU CUDA",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-small-ffn-gaps-shapes",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "record_shapes additional overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-wide-short-coverage",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "trace-wide-short-coverage-activity",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "ProfilerActivity activities CPU CUDA",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "trace-wide-short-coverage-shapes",
+      "complete_required_kinds": true,
+      "expected": "answered",
+      "planned_tools": [
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+          },
+          "error": null,
+          "name": "summarize_trace",
+          "returned_kinds": [
+            "experiment"
+          ],
+          "status": "ok"
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 3,
+            "query": "record_shapes additional overhead",
+            "version": "2.7"
+          },
+          "error": null,
+          "name": "search_docs",
+          "returned_kinds": [
+            "official_docs"
+          ],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment",
+        "official_docs"
+      ]
+    },
+    {
+      "case": "unsupported-attribution",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "w10-round2-encoder-b1-s128-fp16",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b1-s128",
+            "warmup": 10
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "w10-round2-encoder-b1-s512",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b1-s512",
+            "warmup": 10
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "w10-round2-encoder-b8-s32",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "encoder-b8-s32",
+            "warmup": 10
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    },
+    {
+      "case": "w10-round2-ffn-b8-s512",
+      "complete_required_kinds": false,
+      "expected": "insufficient_evidence",
+      "planned_tools": [
+        {
+          "arguments": {
+            "cohort": "3090-round02-20261201-01",
+            "limit": 18,
+            "shape": "ffn-b8-s512",
+            "warmup": 10
+          },
+          "error": null,
+          "name": "list_runs",
+          "returned_kinds": [],
+          "status": "ok"
+        }
+      ],
+      "required_kinds": [
+        "experiment"
+      ]
+    }
+  ]
+}

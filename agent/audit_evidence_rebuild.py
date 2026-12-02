@@ -32,8 +32,8 @@ PROBES = (
 )
 
 
-def audit(roots, agent_arm):
-    arms = ["rag", "workflow", agent_arm]
+def audit(roots, agent_arm, workflow_arm="workflow"):
+    arms = ["rag", workflow_arm, agent_arm]
     reference = None
     observations = []
     for root in roots:
@@ -62,12 +62,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, action="append", required=True)
     parser.add_argument("--agent-arm", choices=("agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"), default="agent_grounded")
+    parser.add_argument("--workflow-arm", choices=("workflow", "workflow_registered"), default="workflow")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--write-config", type=Path, required=True)
     args = parser.parse_args()
     if len({root.resolve() for root in args.root}) < 2 or args.write_config.exists() or args.output.exists():
         parser.error("Choose multiple rebuilt workspaces and unused output paths")
-    config, report = audit(args.root, args.agent_arm)
+    config, report = audit(args.root, args.agent_arm, args.workflow_arm)
     dump(args.write_config, config)
     report["configuration_sha256"] = sha256(args.write_config.read_bytes()).hexdigest()
     write_json(args.output, report)

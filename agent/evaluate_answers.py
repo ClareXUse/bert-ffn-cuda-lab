@@ -7,7 +7,6 @@ from decimal import Decimal
 import json
 import math
 from pathlib import Path
-import re
 from statistics import fmean, median
 
 from pydantic import TypeAdapter
@@ -18,6 +17,7 @@ from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify
 from .observability import replay
 from .ollama_local import Ollama
 from .review_cases import DEFAULT_CASES, CaseLibrary
+from .registered_workflow import fixed_workflow, registered_workflow
 from .runtime import Budget, ToolTransport, run
 from .runtime_tools import TOOLS
 from .tasks import source_snapshot
@@ -25,7 +25,7 @@ from .tasks import source_snapshot
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
 GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"}
-LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
+LOCAL_ARMS = (*BASE_ARMS, "workflow_registered", "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
@@ -48,7 +48,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "trace_documents.py",
-        "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py")]
+        "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
               "source_snapshot_scheme": "portable-index/1",
@@ -60,58 +60,12 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
     return model, config
 
 
-def fixed_workflow(case, with_experiment):
-    if not with_experiment or "official_docs" in case.required_sources or not case.required_sources:
-        docs = {"query": case.question[:500], "kind": "official_docs", "limit": 3}
-        if case.docs_version:
-            docs["version"] = case.docs_version
-        yield "search_docs", docs
-    if not with_experiment or "experiment" not in case.required_sources:
-        return
-    question = case.question.lower()
-    explicit = list(dict.fromkeys(re.findall(r"[a-z0-9-]+/[0-9]{3}-[a-z0-9-]+", question)))
-    comparisons = re.search(r"compare|difference|relative|denominator|对比|比较|相对|分母", question)
-    if explicit:
-        if comparisons and len(explicit) == 2:
-            eager = next((rid for rid in explicit if "-eager-" in rid), None)
-            graph = next((rid for rid in explicit if "-graph-" in rid), None)
-            if eager and graph:
-                yield "compare_runs", {"baseline_id": eager, "treatment_id": graph}
-                return
-        for rid in explicit[:2]:
-            yield "get_run_config", {"run_id": rid}
-        return
-    scope = re.search(r"\b(encoder|ffn)\b", question)
-    shape = re.search(r"\bb(\d+)\s*[/ -]\s*s(\d+)\b", question)
-    warmup = re.search(r"(\d+)\s*次(?:正式)?预热|warmup[ =-]*(\d+)|\bw(\d+)\b", question)
-    if not (case.cohort and scope and shape):
-        return
-    config = f"{scope[1]}-b{shape[1]}-s{shape[2]}"
-    if "fp16" in question:
-        config += "-fp16"
-    selectors = {"cohort": case.cohort, "case": config}
-    if warmup:
-        selectors["warmup"] = int(next(value for value in warmup.groups() if value))
-    listing = yield "list_runs", selectors
-    if listing.status != "ok":
-        return
-    rows = listing.data["runs"]
-    for eager in (row for row in rows if row["mode"] == "eager"):
-        graph = next((row for row in rows if row["mode"] == "graph" and row["warmup"] == eager["warmup"]), None)
-        if graph:
-            if comparisons:
-                yield "compare_runs", {"baseline_id": eager["id"], "treatment_id": graph["id"]}
-            else:
-                yield "get_run_config", {"run_id": eager["id"]}
-                yield "get_run_config", {"run_id": graph["id"]}
-            return
-    if rows:
-        yield "get_run_config", {"run_id": rows[0]["id"]}
-
-
 def run_case(case, arm, model, transport, library):
     guided = arm == "agent_guided"
-    workflow = fixed_workflow(case, arm != "rag") if arm in ("rag", "workflow", "agent_guided") else None
+    if arm == "workflow_registered":
+        workflow = registered_workflow(case, BUDGET.max_tools)
+    else:
+        workflow = fixed_workflow(case, arm != "rag") if arm in ("rag", "workflow", "agent_guided") else None
     hints = ()
     if arm == "agent_case_memory" and case.cohort in {LEGACY, CONTROLLED}:
         protocol = "round02-legacy" if case.cohort == LEGACY else "p00-controlled-v1"

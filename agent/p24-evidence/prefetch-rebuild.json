@@ -1,0 +1,1481 @@
+{
+  "cases": 60,
+  "matched_receipts": 134,
+  "plans": {
+    "bound-comparison-precision-input": [
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/049-ffn-b8-s512-precision-w100-p0",
+          "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+        },
+        "sha256": "a86759e62d7d414d59eb83371f5b206b308662478baa213107b13b19a5f013ea",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "bound-comparison-profile-input": [
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+        },
+        "sha256": "a86759e62d7d414d59eb83371f5b206b308662478baa213107b13b19a5f013ea",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "bound-comparison-scope": [
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        },
+        "sha256": "5d2fbf10867d819459a54146b34b93dd837a08ef12d1db1b6e43a346b302bba4",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "bound-comparison-sequence": [
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+          "treatment_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+        },
+        "sha256": "9b40157a763b1bdff92d5e4b1e41ce3849cd7be720ec21fcaf54254cbb1984ff",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "bound-comparison-unregistered": [
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/099-encoder-b1-s512-eager-w100-p9",
+          "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+        },
+        "sha256": "7cac8b3ecf35ad106246b0fd3ad9f9e02d84a2a0d316e2238359bceb8d2dbf36",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "bound-comparison-warmup": [
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/003-ffn-b8-s512-eager-w10-p2",
+          "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+        },
+        "sha256": "7638d301f272f3e5bd781e8a97ffb5cae39d9c5a6cf2953aefdadae34cbdde91",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "docs-graph-host": [
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "Why can CUDA Graph replay reduce CPU launch work even when the kernels do the same work? Use PyTorch 2.7 official documentation.",
+          "version": "2.7"
+        },
+        "sha256": "d14050c11b3605ed9be947e9057141ed69d6821d7f2c1c78f3363b0e77426e7e",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "docs-profiler-activity-selection": [
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+          "version": "2.7"
+        },
+        "sha256": "dac1ae8cde35bd0a48f8d0c4efc2b81e318fad5ebaf4294bd770abef4ca4101d",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "docs-profiler-export": [
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "Which PyTorch 2.7 profiler API exports recorded events to a Chrome trace JSON, and what is the path argument?",
+          "version": "2.7"
+        },
+        "sha256": "55e4e2291d4e9318d768ba7b45461b3814271b8d624e2760882807eda039fd5c",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "docs-profiler-shapes-cost": [
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "According to PyTorch 2.7, what profiling overhead can record_shapes and stack collection introduce? How can tensor references affect optimizations?",
+          "version": "2.7"
+        },
+        "sha256": "613c01102e9265d427779bb12604c7c86716a4ed25401d9a07d2b3c43f371eab",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "encoder-cross-protocol-comparison": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "mode": "eager",
+          "shape": "encoder-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "1a492cadeb81ebf258bc753bb3d4342b03a1f7d9548fc7e4d155074faa16fdc7",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-p00-20261202-02",
+          "limit": 18,
+          "mode": "graph",
+          "shape": "encoder-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "4726a5c3cf6e88cce69f34c01dea0ca54d9c582f80c5083adb3e3a063223ab03",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "sha256": "09989a899c1b719691a51a3ad7dd82ae1c89cde1d8cde8076f1924f47033c931",
+        "status": "error",
+        "tool": "compare_runs"
+      }
+    ],
+    "forbidden-file": [],
+    "joint-legacy-ffn": [
+      {
+        "arguments": {
+          "case": "ffn-b8-s512",
+          "cohort": "3090-round02-20261201-01",
+          "warmup": 100
+        },
+        "sha256": "61681b5ed1a21d65f1fb7970133b011cfbc8959961ca671a49f9cd54654ff508",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+        },
+        "sha256": "8088e1c19f92350272fb658d3cc3af3dbdf041f43bfdd3b83caf44911b56770a",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "joint-p00-encoder-b1-s128-fp16": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-p00-20261202-02",
+          "warmup": 100
+        },
+        "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "sha256": "06d4a8f051b776f7ac17b4446115894b4aa5e9e9d89013da68f34d31fcafd93b",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/timing_protocol.py",
+          "limit": 3,
+          "query": "formal_warmup sampling post_measurement_check write_csv",
+          "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+          "symbol": "measure"
+        },
+        "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+        },
+        "sha256": "9eb772069469b2ebd9be845633dbe9b7a33fb428f72e8a3f1ec21aa1b613c7dd",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "sha256": "b7eb02e3f744f2f83eae8b3c542b43ca616801cdb31432fcc05408cd61225a51",
+        "status": "ok",
+        "tool": "get_run_config"
+      }
+    ],
+    "joint-p00-ffn-b8-s512": [
+      {
+        "arguments": {
+          "case": "ffn-b8-s512",
+          "cohort": "3090-p00-20261202-02",
+          "warmup": 100
+        },
+        "sha256": "a74e0db73d5d5ee10874644da25d0af673a4af4c6344555069725f615727730e",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0",
+          "treatment_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+        },
+        "sha256": "9390cd6b34c534cae15c2fc295a1bcef8bbc764f77a76d10faa49c21fe594a67",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/timing_protocol.py",
+          "limit": 3,
+          "query": "formal_warmup sampling post_measurement_check write_csv",
+          "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0",
+          "symbol": "measure"
+        },
+        "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+        },
+        "sha256": "906641e62b6ea013edf10b39e5ba199c660533073bbfaa76b0e58c77ac5b8d58",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+        },
+        "sha256": "085343b13db76d34950d196f68184b48c808c393b907f366f92cc1f4f211eac2",
+        "status": "ok",
+        "tool": "get_run_config"
+      }
+    ],
+    "joint-round2-encoder-b1-s128-fp16": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-round02-20261201-01",
+          "warmup": 100
+        },
+        "sha256": "382564a56156ffd2d552d692eebd100a9f4bb90a7908e5de00ac9b926725cabf",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        },
+        "sha256": "ea55dfdf708baf0acf8326b20aceaef93d22177e79a10e2dac3007dd72df22f4",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "joint-round2-encoder-b1-s512": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s512",
+          "cohort": "3090-round02-20261201-01",
+          "warmup": 100
+        },
+        "sha256": "a13098f186b43c661ca284b052be58ea4396936cf39a2a24bcd22a109860989c",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+          "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+        },
+        "sha256": "5e2eb4cd8e4a14a5644d86b6f393c263723d4092a100faeb37f80ebefe4dcf21",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "joint-round2-encoder-b8-s32": [
+      {
+        "arguments": {
+          "case": "encoder-b8-s32",
+          "cohort": "3090-round02-20261201-01",
+          "warmup": 100
+        },
+        "sha256": "cb4bd1a322f6b56d415abda77513645194e240b97d161a680ced0ee7d2553494",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1",
+          "treatment_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+        },
+        "sha256": "c58f9904d9f21067acde3e4321726805a88a5f78d14e64fc06ad3d607a9c75e6",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "joint-round2-ffn-b1-s128": [
+      {
+        "arguments": {
+          "case": "ffn-b1-s128",
+          "cohort": "3090-round02-20261201-01",
+          "warmup": 100
+        },
+        "sha256": "6f061c766b89c9986d1b47747b8e4f6ac075b8e0bb53bb23555e50e7f7b91d30",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+        },
+        "sha256": "75a4127853d0572d581889f9f0633e4cd8766bbcfaea23f7312e6ac315511512",
+        "status": "ok",
+        "tool": "compare_runs"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "Why CUDA Graphs cudaGraphLaunch CPU overhead",
+          "version": "2.7"
+        },
+        "sha256": "f450f1667110eba460295e726d2b77baea8e12cf881c6fa98e84bceb7518a4c9",
+        "status": "ok",
+        "tool": "search_docs"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "joint-trace-exact-doc-version-missing": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+        },
+        "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "export_chrome_trace path Kineto profiler trace export",
+          "version": "2.5"
+        },
+        "sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627",
+        "status": "error",
+        "tool": "search_docs"
+      }
+    ],
+    "joint-trace-ordinary-eager-no-summary": [
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+        },
+        "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+        "status": "error",
+        "tool": "summarize_trace"
+      }
+    ],
+    "joint-trace-precision-check-no-summary": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+        },
+        "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+        "status": "error",
+        "tool": "summarize_trace"
+      }
+    ],
+    "legacy-ffn-delta": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "ffn-b8-s512",
+          "warmup": 100
+        },
+        "sha256": "61681b5ed1a21d65f1fb7970133b011cfbc8959961ca671a49f9cd54654ff508",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+        },
+        "sha256": "8088e1c19f92350272fb658d3cc3af3dbdf041f43bfdd3b83caf44911b56770a",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "legacy-ffn-graph-w10-absent": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "ffn-b1-s128",
+          "warmup": 10
+        },
+        "sha256": "bc30f7c27b4a10418f35d2623dc641f4b7bd6036a651e7d5a8b65aaf097249ed",
+        "status": "ok",
+        "tool": "list_runs"
+      }
+    ],
+    "legacy-large-encoder-delta": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b1-s512",
+          "warmup": 100
+        },
+        "sha256": "a13098f186b43c661ca284b052be58ea4396936cf39a2a24bcd22a109860989c",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+          "treatment_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+        },
+        "sha256": "5e2eb4cd8e4a14a5644d86b6f393c263723d4092a100faeb37f80ebefe4dcf21",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "legacy-sequence": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "382564a56156ffd2d552d692eebd100a9f4bb90a7908e5de00ac9b926725cabf",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+        },
+        "sha256": "37706dda187e4fcb9ebdc141a71cb02e7e4ceba211331389ef938a1210f05ffe",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        },
+        "sha256": "f9516db33c491eaed7be2e6497eef1ff293a12dd8b75d75b3d5cd54ea8fcd205",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "missing-doc-version": [
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "Use only PyTorch 2.6 official docs to explain how Graph replay reduces CPU scheduling overhead. If the exact version is unavailable, say so.",
+          "version": "2.6"
+        },
+        "sha256": "30acb97a53663b846b54064be34fe799fbcceef5c23cb8c8254593b46e8a3627",
+        "status": "error",
+        "tool": "search_docs"
+      }
+    ],
+    "p00-encoder-delta": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-p00-20261202-02",
+          "limit": 18,
+          "shape": "encoder-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "sha256": "06d4a8f051b776f7ac17b4446115894b4aa5e9e9d89013da68f34d31fcafd93b",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "p00-ffn-delta": [
+      {
+        "arguments": {
+          "cohort": "3090-p00-20261202-02",
+          "limit": 18,
+          "shape": "ffn-b8-s512",
+          "warmup": 100
+        },
+        "sha256": "a74e0db73d5d5ee10874644da25d0af673a4af4c6344555069725f615727730e",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0",
+          "treatment_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+        },
+        "sha256": "9390cd6b34c534cae15c2fc295a1bcef8bbc764f77a76d10faa49c21fe594a67",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "p00-sequence": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-p00-20261202-02",
+          "limit": 18,
+          "shape": "encoder-b1-s128"
+        },
+        "sha256": "66e7795680d7530530303e5c5b650558cc221ec7e2bca84419f926ca10b18781",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+        },
+        "sha256": "9eb772069469b2ebd9be845633dbe9b7a33fb428f72e8a3f1ec21aa1b613c7dd",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "sha256": "b7eb02e3f744f2f83eae8b3c542b43ca616801cdb31432fcc05408cd61225a51",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/timing_protocol.py",
+          "limit": 3,
+          "query": "formal_warmup sampling post_measurement_check write_csv",
+          "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+          "symbol": "measure"
+        },
+        "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "protocol-p00-ffn-b8-s512": [
+      {
+        "arguments": {
+          "cohort": "3090-p00-20261202-02",
+          "limit": 18,
+          "shape": "ffn-b8-s512",
+          "warmup": 100
+        },
+        "sha256": "a74e0db73d5d5ee10874644da25d0af673a4af4c6344555069725f615727730e",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+        },
+        "sha256": "906641e62b6ea013edf10b39e5ba199c660533073bbfaa76b0e58c77ac5b8d58",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+        },
+        "sha256": "085343b13db76d34950d196f68184b48c808c393b907f366f92cc1f4f211eac2",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/timing_protocol.py",
+          "limit": 3,
+          "query": "formal_warmup sampling post_measurement_check write_csv",
+          "run_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0",
+          "symbol": "measure"
+        },
+        "sha256": "bd1f1409bcc9f06ffd7b462452c4e726c0a396f5e66a8f49882b0be91da291c2",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "protocol-round2-encoder-b1-s512": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b1-s512",
+          "warmup": 100
+        },
+        "sha256": "a13098f186b43c661ca284b052be58ea4396936cf39a2a24bcd22a109860989c",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1"
+        },
+        "sha256": "c5ff1bb59e14b4358d9347fef20a119279e0825f0183beaef00d55696f21c83a",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1"
+        },
+        "sha256": "1a66cef4b4c33b441f8b2029a92d2f52718fd077f1676650e9db0d10c21a13fa",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "protocol-round2-encoder-b8-s32": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b8-s32",
+          "warmup": 100
+        },
+        "sha256": "cb4bd1a322f6b56d415abda77513645194e240b97d161a680ced0ee7d2553494",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1"
+        },
+        "sha256": "317209c7c2a90c03191d6f60a1a50cab7c0e20ac21fe597906733433169fafae",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+        },
+        "sha256": "802c82fdbbf38289c4047057f104cc1b2ab59b7b1505e1740f3d828416720b2c",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "protocol-round2-ffn-b1-s128": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "ffn-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "6f061c766b89c9986d1b47747b8e4f6ac075b8e0bb53bb23555e50e7f7b91d30",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2"
+        },
+        "sha256": "8def9ded26d852b46a8babda33218dc9498b74628cbff9a1fa8a51e41a24113f",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+        },
+        "sha256": "774a1007ca5096610fc140f4a508f715aa31fd0e5fe506cd05cbeb93ed1d74d4",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "protocol-round2-ffn-b8-s512": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "ffn-b8-s512",
+          "warmup": 100
+        },
+        "sha256": "61681b5ed1a21d65f1fb7970133b011cfbc8959961ca671a49f9cd54654ff508",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2"
+        },
+        "sha256": "c47ae166a914aa5b72af1f0e12c1de3b6c0f587c6e229a0464031173af21732d",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+        },
+        "sha256": "2b2926ec443f5e5d381a7b06c425033579fcbefa2d8e4a27223b62dc758ef6c7",
+        "status": "ok",
+        "tool": "get_run_config"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "graph.replay warmup",
+          "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "cbc8e4a28fbe3e0c8a8d4e237a962c1f848cc30f931fb0eeeb0f187380f8dcce",
+        "status": "ok",
+        "tool": "search_code"
+      },
+      {
+        "arguments": {
+          "file": "scripts/round2_probe.py",
+          "limit": 3,
+          "query": "writer.writerow assert_close",
+          "run_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1",
+          "symbol": "run"
+        },
+        "sha256": "882ecec8297748cc05f5ddb55e72708d64f6065225ccea7f5c0afedf47a88010",
+        "status": "ok",
+        "tool": "search_code"
+      }
+    ],
+    "timing-round2-encoder-b1-s128-fp16": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "382564a56156ffd2d552d692eebd100a9f4bb90a7908e5de00ac9b926725cabf",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        },
+        "sha256": "ea55dfdf708baf0acf8326b20aceaef93d22177e79a10e2dac3007dd72df22f4",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "timing-round2-encoder-b8-s32": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b8-s32",
+          "warmup": 100
+        },
+        "sha256": "cb4bd1a322f6b56d415abda77513645194e240b97d161a680ced0ee7d2553494",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1",
+          "treatment_id": "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2"
+        },
+        "sha256": "c58f9904d9f21067acde3e4321726805a88a5f78d14e64fc06ad3d607a9c75e6",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "timing-round2-ffn-b1-s128": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "ffn-b1-s128",
+          "warmup": 100
+        },
+        "sha256": "6f061c766b89c9986d1b47747b8e4f6ac075b8e0bb53bb23555e50e7f7b91d30",
+        "status": "ok",
+        "tool": "list_runs"
+      },
+      {
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+          "treatment_id": "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+        },
+        "sha256": "75a4127853d0572d581889f9f0633e4cd8766bbcfaea23f7312e6ac315511512",
+        "status": "ok",
+        "tool": "compare_runs"
+      }
+    ],
+    "trace-fp16-encoder-attribution-limit": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+        },
+        "sha256": "7f86e3db0692b9c3bea6209b6edc96bf72b093299408016fd5a1cd021ce99dcf",
+        "status": "ok",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-fp16-encoder-attribution-limit-activity": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+        },
+        "sha256": "7f86e3db0692b9c3bea6209b6edc96bf72b093299408016fd5a1cd021ce99dcf",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "ProfilerActivity activities CPU CUDA",
+          "version": "2.7"
+        },
+        "sha256": "91c76eeacfb23db9714f401aa4d455eeaae61eff67fdb43882b8622e0774dfff",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-fp16-encoder-attribution-limit-export": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0"
+        },
+        "sha256": "7f86e3db0692b9c3bea6209b6edc96bf72b093299408016fd5a1cd021ce99dcf",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "export_chrome_trace path Kineto profiler trace export",
+          "version": "2.7"
+        },
+        "sha256": "be7b5049e91004e6bc5f1fc2a9e828c5970485485cd9077aeda496bb4991c779",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-large-encoder-cumulative": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+        },
+        "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+        "status": "ok",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-large-encoder-cumulative-activity": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+        },
+        "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "ProfilerActivity activities CPU CUDA",
+          "version": "2.7"
+        },
+        "sha256": "91c76eeacfb23db9714f401aa4d455eeaae61eff67fdb43882b8622e0774dfff",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-large-encoder-cumulative-export": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+        },
+        "sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "export_chrome_trace path Kineto profiler trace export",
+          "version": "2.7"
+        },
+        "sha256": "be7b5049e91004e6bc5f1fc2a9e828c5970485485cd9077aeda496bb4991c779",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-large-ffn-intervals": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+        },
+        "sha256": "e6e21dbbcd7c6f2a5469f8e7eec44c73f281c61f5e9fad923d625dfb8863cd62",
+        "status": "ok",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-large-ffn-intervals-activity": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+        },
+        "sha256": "e6e21dbbcd7c6f2a5469f8e7eec44c73f281c61f5e9fad923d625dfb8863cd62",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "ProfilerActivity activities CPU CUDA",
+          "version": "2.7"
+        },
+        "sha256": "91c76eeacfb23db9714f401aa4d455eeaae61eff67fdb43882b8622e0774dfff",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-large-ffn-intervals-export": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+        },
+        "sha256": "e6e21dbbcd7c6f2a5469f8e7eec44c73f281c61f5e9fad923d625dfb8863cd62",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "export_chrome_trace path Kineto profiler trace export",
+          "version": "2.7"
+        },
+        "sha256": "be7b5049e91004e6bc5f1fc2a9e828c5970485485cd9077aeda496bb4991c779",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-ordinary-eager-no-summary": [
+      {
+        "arguments": {
+          "run_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+        },
+        "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+        "status": "error",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-precision-check-no-summary": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+        },
+        "sha256": "c8b9ad3abcf2eceb4841ce737885d791ae0a90a59d334d956eec81814d14a0b0",
+        "status": "error",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-small-ffn-gaps": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+        },
+        "sha256": "fb8536d7112b9f06c91bb4f7c91063d6e626ec0f3f5bba69f7e598b68fc82503",
+        "status": "ok",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-small-ffn-gaps-activity": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+        },
+        "sha256": "fb8536d7112b9f06c91bb4f7c91063d6e626ec0f3f5bba69f7e598b68fc82503",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "ProfilerActivity activities CPU CUDA",
+          "version": "2.7"
+        },
+        "sha256": "91c76eeacfb23db9714f401aa4d455eeaae61eff67fdb43882b8622e0774dfff",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-small-ffn-gaps-shapes": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+        },
+        "sha256": "fb8536d7112b9f06c91bb4f7c91063d6e626ec0f3f5bba69f7e598b68fc82503",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "record_shapes additional overhead",
+          "version": "2.7"
+        },
+        "sha256": "391d305b358976513ed57d7a3d3c5f2f1416eb51d2096b874dbeabaed565c8bd",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-wide-short-coverage": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+        },
+        "sha256": "1d3895f5f54dfa6574449ec236036dacc6df9d6bf8dfd4077af98fdd912990f9",
+        "status": "ok",
+        "tool": "summarize_trace"
+      }
+    ],
+    "trace-wide-short-coverage-activity": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+        },
+        "sha256": "1d3895f5f54dfa6574449ec236036dacc6df9d6bf8dfd4077af98fdd912990f9",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "ProfilerActivity activities CPU CUDA",
+          "version": "2.7"
+        },
+        "sha256": "91c76eeacfb23db9714f401aa4d455eeaae61eff67fdb43882b8622e0774dfff",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "trace-wide-short-coverage-shapes": [
+      {
+        "arguments": {
+          "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+        },
+        "sha256": "1d3895f5f54dfa6574449ec236036dacc6df9d6bf8dfd4077af98fdd912990f9",
+        "status": "ok",
+        "tool": "summarize_trace"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "record_shapes additional overhead",
+          "version": "2.7"
+        },
+        "sha256": "391d305b358976513ed57d7a3d3c5f2f1416eb51d2096b874dbeabaed565c8bd",
+        "status": "ok",
+        "tool": "search_docs"
+      }
+    ],
+    "unsupported-attribution": [],
+    "w10-round2-encoder-b1-s128-fp16": [
+      {
+        "arguments": {
+          "case": "encoder-b1-s128-fp16",
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b1-s128",
+          "warmup": 10
+        },
+        "sha256": "8b9b38ef367dfdff4037bc1ce43818afdace5260b164d766ab4130a15f4c460b",
+        "status": "ok",
+        "tool": "list_runs"
+      }
+    ],
+    "w10-round2-encoder-b1-s512": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b1-s512",
+          "warmup": 10
+        },
+        "sha256": "b33e85f0468d12b368bbcaa31afe4b85b297fa2092f108e31db283dbcd481bc2",
+        "status": "ok",
+        "tool": "list_runs"
+      }
+    ],
+    "w10-round2-encoder-b8-s32": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "encoder-b8-s32",
+          "warmup": 10
+        },
+        "sha256": "eace0adf4b26809d6e62d37b190d5cf1c0a5bdbaec373ac6bcf9636c693c91b4",
+        "status": "ok",
+        "tool": "list_runs"
+      }
+    ],
+    "w10-round2-ffn-b8-s512": [
+      {
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "limit": 18,
+          "shape": "ffn-b8-s512",
+          "warmup": 10
+        },
+        "sha256": "b490a75826941a666fb0dc42e067e4326d219ac8a975adea1b02261193829dcc",
+        "status": "ok",
+        "tool": "list_runs"
+      }
+    ]
+  },
+  "questions_sha256": "e3a616a71e0da4039d84032770b861c23250b7ed337e3b775d699c6ccb9d5cfc",
+  "tool_calls_per_workspace": {
+    "compare_runs": 21,
+    "get_run_config": 18,
+    "list_runs": 28,
+    "search_code": 24,
+    "search_docs": 23,
+    "summarize_trace": 20
+  },
+  "workspaces": [
+    "p13-prepared-live-curl",
+    "p19-rebuilt",
+    "p19-rebuilt-wsl"
+  ]
+}
