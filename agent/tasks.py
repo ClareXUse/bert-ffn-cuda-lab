@@ -10,19 +10,39 @@ import sqlite3
 
 from pydantic import ValidationError
 
-from .evidence import inside
+from .evidence import Artifact, inside, verify
+from .evaluation_snapshot import portable_indexes
 from .ollama_local import ModelFailure, Ollama
 from .runtime import ToolTransport
 from .task_store import TaskError, TaskSpec, TaskStore, execute
 
 
-def source_snapshot(root, catalog, corpus):
-    """Hash registered artifacts and the search indexes, including WAL data."""
+def source_snapshot(root, catalog, corpus, *, portable=False):
+    """Identify rebuilt evidence or retain a byte-exact guard for one workspace."""
     root = root.resolve()
     digest = sha256()
     with closing(sqlite3.connect(catalog.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        artifacts = [inside(root, json.loads(row[0])["file"])
-                     for row in db.execute("SELECT payload FROM artifacts ORDER BY id")]
+        artifacts = [row[0] for row in db.execute("SELECT payload FROM artifacts ORDER BY id")]
+
+    def update(data):
+        digest.update(b"\x01" + sha256(data).digest())
+
+    if portable:
+        digest.update(b"profiler-portable-index/1\0")
+        for data in portable_indexes(catalog, corpus):
+            update(data)
+        for row in artifacts:
+            update(verify(root, Artifact.model_validate_json(row)))
+    else:
+        for index in (catalog, corpus):
+            update(index.read_bytes())
+        for row in artifacts:
+            path = inside(root, json.loads(row)["file"])
+            try:
+                update(path.read_bytes())
+            except FileNotFoundError:
+                digest.update(b"\x00")
+
     code = Path(__file__).parent
     implementation = [code / name for name in (
         "tasks.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
@@ -30,18 +50,22 @@ def source_snapshot(root, catalog, corpus):
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json",
         "joint_evidence.py", "scoped_evidence.py", "telemetry.py")]
-    for path in [catalog, corpus, *artifacts, *implementation]:
+    if portable:
+        implementation.append(code / "evaluation_snapshot.py")
+    for path in implementation:
         try:
             data = path.read_bytes()
         except FileNotFoundError:
-            if path in (catalog, corpus):
+            if portable:
                 raise
-            data = None
-        digest.update(b"\x01" + sha256(data).digest() if data is not None else b"\x00")
-    for path in (catalog, corpus):
-        wal = path.with_name(path.name + "-wal")
-        if wal.exists() and wal.stat().st_size:
-            digest.update(sha256(wal.read_bytes()).digest())
+            digest.update(b"\x00")
+        else:
+            update(data.replace(b"\r\n", b"\n") if portable else data)
+    if not portable:
+        for path in (catalog, corpus):
+            wal = path.with_name(path.name + "-wal")
+            if wal.exists() and wal.stat().st_size:
+                digest.update(sha256(wal.read_bytes()).digest())
     return digest.hexdigest()
 
 

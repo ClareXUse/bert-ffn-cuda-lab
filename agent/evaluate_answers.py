@@ -27,7 +27,7 @@ LOCAL_ARMS = (*BASE_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", 
               *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 2
+EVAL_VERSION = 3
 
 
 def dump(path, value):
@@ -45,9 +45,11 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
     files = [SOURCE_ROOT / name for name in (
         "evaluate_answers.py", "eval_freeze.py", "observability.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "runtime-requirements.lock", "service-requirements.lock",
-        "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py")]
+        "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py",
+        "evaluation_snapshot.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
-              "source_snapshot": source_snapshot(root, db, corpus),
+              "source_snapshot": source_snapshot(root, db, corpus, portable=True),
+              "source_snapshot_scheme": "portable-index/1",
               "implementation": {path.name: hash_bytes(path.read_bytes().replace(b"\r\n", b"\n")) for path in files}}
     if retrieval:
         command, fingerprints = retrieval
@@ -240,6 +242,10 @@ def evaluate(args, model, config, retrieval):
     from .audit_eval_numbers import audit, audit_traces
     from .evidence import EvidenceCatalog
 
+    workspace_args = (args.root, args.db, args.corpus)
+    byte_snapshot = source_snapshot(*workspace_args)
+    if source_snapshot(*workspace_args, portable=True) != config["source_snapshot"]:
+        raise ValueError("Evidence differs from the evaluation configuration")
     split, *_ = read_bundle(args.questions, args.labels, args.split)
     config_bytes = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if args.split == "holdout":
@@ -294,7 +300,8 @@ def evaluate(args, model, config, retrieval):
                 dump(out, {"case_id": case.id, "arm": arm, "score": metric, "result": result})
                 print(case.id, arm, result["stop_reason"], flush=True)
             summaries[arm].append(metric)
-    if model.describe() != config["model"] or source_snapshot(args.root, args.db, args.corpus) != config["source_snapshot"]:
+    if (model.describe() != config["model"] or source_snapshot(*workspace_args) != byte_snapshot
+        or source_snapshot(*workspace_args, portable=True) != config["source_snapshot"]):
         raise ValueError("Model or evidence changed while the evaluation ran")
     results = {arm: summarize(scores) for arm, scores in summaries.items()}
     dump(args.output / "summary.json", {"split": args.split, "verified_utc": datetime.now(timezone.utc).isoformat(),
