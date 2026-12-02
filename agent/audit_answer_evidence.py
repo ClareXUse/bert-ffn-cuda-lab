@@ -32,13 +32,14 @@ def audit(directory, questions, labels):
     if {case_id for case_id, _ in cells} != qs.keys():
         raise ValueError("Sealed evaluation IDs do not match the verified bundle")
     rows = {arm: [] for arm in run["arms"]}
+    evaluator_version = run["configuration"].get("evaluator_version", 0)
     for (case_id, arm), digest in cells.items():
         raw = (directory / f"{case_id}.{arm}.json").read_bytes()
         if hash_bytes(raw) != digest:
             raise ValueError("An evaluation cell changed during the evidence audit")
         cell = json.loads(raw)
         result = cell["result"]
-        metric = score(gold[case_id], result)
+        metric = score(gold[case_id], result, evaluator_version=evaluator_version)
         case, label = qs[case_id], gold[case_id]
         if metric != cell["score"] or result["question"] != case.question:
             raise ValueError("Saved score or question differs from the verified data")

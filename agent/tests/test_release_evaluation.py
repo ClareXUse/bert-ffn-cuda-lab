@@ -7,7 +7,7 @@ from unittest.mock import patch
 from agent.assemble_development import write_json
 from agent.blind_review import export, json_bytes, sealed_packet
 from agent.eval_freeze import FreezeError, Label, commitment, hash_bytes, write_commitment
-from agent.evaluate_answers import BUDGET, score, summarize
+from agent.evaluate_answers import BUDGET, EVAL_VERSION, score, summarize
 from agent.evaluation_results import FILE, result_manifest
 from agent.release_evaluation import release_summary
 
@@ -31,7 +31,7 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.config = self.prepared / "evaluation-config.json"
         self.rubric = self.prepared / "rubric.md"
         self.rubric.write_bytes(b"Pinned rubric\n")
-        self.configuration = {"implementation": {}, "arms": ARMS, "budget": vars(BUDGET)}
+        self.configuration = {"implementation": {}, "arms": ARMS, "budget": vars(BUDGET), "evaluator_version": EVAL_VERSION}
         write_json(self.config, self.configuration)
         dev_questions, dev_labels = development / "questions.json", development / "labels.json"
         write_json(dev_questions, [self.question("public")])
@@ -60,7 +60,8 @@ class ReleaseEvaluationTests(unittest.TestCase):
                           "tool_calls": 0, "stop_reason": "insufficient_evidence", "trace": [],
                           "answer": {"status": "insufficient_evidence", "answer": "Fixture only.",
                                      "claims": [], "citations": [], "references": []}}
-                self.cells[(case, arm)] = {"case_id": case, "arm": arm, "score": score(Label(**self.label(case)), result),
+                self.cells[(case, arm)] = {"case_id": case, "arm": arm, "score": score(
+                    Label(**self.label(case)), result, evaluator_version=EVAL_VERSION),
                                            "result": result}
         self.summary = {"split": "holdout", "arms": {arm: summarize(
             [row["score"] for (_, row_arm), row in self.cells.items() if arm == row_arm]) for arm in ARMS}}
@@ -153,6 +154,18 @@ class ReleaseEvaluationTests(unittest.TestCase):
     def test_rejects_a_self_consistent_review_sealed_with_a_different_rubric(self):
         with self.assertRaisesRegex(ValueError, "different rubric"):
             self.publication(self.reviewer("wrong-rubric", foreign_rubric=True))
+
+    def test_operational_failure_stays_in_the_paired_denominator(self):
+        cell = self.cells["private-00", "rag"]
+        cell["result"]["stop_reason"] = "invalid_final_response"
+        cell["score"] = score(Label(**self.label("private-00")), cell["result"], evaluator_version=EVAL_VERSION)
+        self.summary["arms"]["rag"] = summarize([row["score"] for (_, arm), row in self.cells.items() if arm == "rag"])
+        self.seal()
+        result = self.publication(self.reviewer("review-a"), self.reviewer("review-b"))
+        self.assertTrue(result["release_ready"])
+        self.assertEqual(result["arm_metrics"]["rag"]["refusal_terminal_failures"], {"invalid_final_response": 1})
+        pair = result["review"]["holdout_pairwise_comparison"][0]
+        self.assertEqual((pair["cases"], pair["both_pass"], pair["right_only"]), (40, 39, 1))
 
 
 if __name__ == "__main__":
