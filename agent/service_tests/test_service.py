@@ -1,0 +1,146 @@
+from contextlib import closing
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from agent.ollama_local import ModelFailure
+from agent.runtime import ToolTransport
+from agent.service import MAX_BODY, create_app
+from agent.task_store import TaskSpec, TaskStore, execute
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name)
+        self.store = TaskStore(self.path / "tasks.sqlite")
+
+    def client(self, *, transport=None, worker=None, rate=120, stream_seconds=.05):
+        app = create_app(self.store, transport, worker, request_limit=rate, stream_seconds=stream_seconds)
+        return TestClient(app, base_url="http://127.0.0.1:8765")
+
+    def auth(self, client):
+        reply = client.post("/v1/sessions")
+        self.assertEqual(reply.status_code, 201)
+        self.assertEqual(reply.headers["Cache-Control"], "no-store")
+        return {"Authorization": "Bearer " + reply.json()["token"]}
+
+    def new_task(self, client, auth, request_id="t"):
+        payload = {"request_id": request_id, "spec": {"question": "Explain CUDA Graphs", "budget": {"max_tools": 2}}}
+        response = client.post("/v1/tasks", json=payload, headers=auth)
+        self.assertEqual(response.status_code, 201, response.text)
+        return response.json()["task_id"]
+
+    @staticmethod
+    def events(response):
+        return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+
+    def test_shared_rate_limit_across_http_and_mcp(self):
+        with self.client(rate=2) as client:
+            first, other = self.auth(client), self.auth(client)
+            self.assertEqual(client.get("/v1/tasks/absent", headers=first).status_code, 404)
+            self.assertNotEqual(client.get("/mcp/", headers=first).status_code, 429)
+            limited = client.get("/v1/tasks/absent", headers=first)
+            self.assertEqual(limited.status_code, 429)
+            self.assertGreater(int(limited.headers["Retry-After"]), 0)
+            self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
+
+    def test_session_creation_is_rate_limited(self):
+        with self.client() as client:
+            for _ in range(12):
+                self.auth(client)
+            self.assertEqual(client.post("/v1/sessions").status_code, 429)
+
+    def test_root_recheck_even_for_a_registered_id(self):
+        outside_path = self.path / "outside.json"
+        sentinel = b'{"secret":"SENTINEL-OUTSIDE-ROOT"}'
+        outside_path.write_bytes(sentinel)
+        root = self.path / "root"
+        root.mkdir()
+        indexed = self.path / "indexed.sqlite"
+        ref = {"id": "registered", "file": "../outside.json", "sha256": sha256(sentinel).hexdigest(),
+               "bytes": len(sentinel), "url": "https://example.com/registered"}
+        with closing(sqlite3.connect(indexed)) as db, db:
+            db.execute("CREATE TABLE artifacts(id TEXT PRIMARY KEY, payload TEXT)")
+            db.execute("INSERT INTO artifacts VALUES (?,?)", (ref["id"], json.dumps(ref)))
+        with self.client(transport=ToolTransport(root, indexed, indexed)) as client:
+            auth = self.auth(client)
+            response = client.get("/v1/evidence", params={"evidence_id": ref["id"]}, headers=auth)
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.json()["error"]["code"], "path_outside_root")
+            self.assertNotIn("SENTINEL-OUTSIDE-ROOT", response.text)
+
+    def test_auth_and_body_limit_before_tool_execution(self):
+        with self.client() as client:
+            auth = self.auth(client)
+            path = "/v1/tools/search_docs"
+            self.assertEqual(client.post(path, json={}).status_code, 401)
+            self.assertEqual(client.post(path, content=b"0" * (MAX_BODY + 1), headers=auth).status_code, 413)
+            response = client.post(path, json={"query": "graph", "path": "../outside"}, headers=auth)
+            self.assertEqual(response.json()["error"]["code"], "invalid_arguments")
+            self.assertEqual(client.post(path, json={"query": "graph", "limit": "1"}, headers=auth).status_code, 422)
+
+    def test_failed_setup_emits_a_resumable_error(self):
+        received = threading.Event()
+
+        def offline(token, task_id):
+            received.set()
+            raise ModelFailure("model_unavailable", "This text belongs only on the operator side")
+
+        with self.client(worker=offline) as client:
+            auth = self.auth(client)
+            task_id = self.new_task(client, auth)
+            url = f"/v1/tasks/{task_id}"
+            self.assertEqual(client.post(url + "/resume", headers=auth).status_code, 202)
+            self.assertTrue(received.wait(2))
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                response = client.get(url + "/events", headers=auth)
+                errors = [e["detail"] for e in self.events(response) if e["kind"] == "worker_error"]
+                if errors:
+                    break
+            self.assertEqual(errors, [{"code": "model_unavailable"}])
+            self.assertNotIn("operator side", response.text)
+            self.assertEqual(client.get(url, headers=auth).json()["status"], "queued")
+            client.post(url + "/cancel", headers=auth).raise_for_status()
+            after_error = {**auth, "Last-Event-ID": str(self.events(response)[-1]["id"])}
+            self.assertEqual([e["kind"] for e in self.events(client.get(url + "/events", headers=after_error))],
+                             ["cancel_requested", "cancelled"])
+
+    def test_background_worker_is_bounded_without_losing_tasks(self):
+        active, release = threading.Event(), threading.Event()
+
+        def block(token, task_id):
+            active.set()
+            release.wait(3)
+
+        with self.client(worker=block) as client:
+            try:
+                auth = self.auth(client)
+                first = "/v1/tasks/" + self.new_task(client, auth, "first")
+                second = "/v1/tasks/" + self.new_task(client, auth, "second")
+                self.assertTrue(client.post(first + "/resume", headers=auth).json()["scheduled"])
+                self.assertTrue(active.wait(2))
+                self.assertTrue(client.post(first + "/resume", headers=auth).json()["scheduled"])
+                self.assertEqual(client.post(second + "/resume", headers=auth).status_code, 503)
+                self.assertEqual(client.get(second, headers=auth).json()["status"], "queued")
+            finally:
+                release.set()
+
+    def test_unexpected_worker_exception_releases_only_its_lease(self):
+        token = self.store.new_session()
+        task_id = self.store.create(token, TaskSpec(question="Find evidence"), "retry")["task_id"]
+        with patch("agent.task_store.run", side_effect=RuntimeError("interrupted after acquiring a lease")):
+            with self.assertRaises(RuntimeError):
+                execute(self.store, token, task_id, None, None, lambda: "snapshot")
+        self.assertEqual(self.store.status(token, task_id)["status"], "queued")
+        self.assertEqual(self.store.acquire(token, task_id, "snapshot").task_id, task_id)

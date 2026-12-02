@@ -14,6 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .runtime import Budget, run
+from .runtime_tools import TOOLS
 
 TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
 KINDS = Literal["experiment", "official_docs", "code", "review_case", "experiment_report"]
@@ -96,6 +97,7 @@ class TaskStore:
                     seq INTEGER PRIMARY KEY, task TEXT NOT NULL REFERENCES tasks,
                     at REAL NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS task_events_task_seq ON task_events(task, seq);
             """)
 
     def _connect(self):
@@ -141,6 +143,10 @@ class TaskStore:
             db.execute("INSERT INTO sessions VALUES (?,?)", (secrets.token_hex(16), hash_value(token)))
         return token
 
+    def authenticate(self, bearer):
+        with closing(self._connect()) as db:
+            return self._owner(db, bearer)
+
     def create(self, bearer, spec: TaskSpec, request_id):
         if not isinstance(request_id, str) or not 1 <= len(request_id) <= 128:
             raise TaskError("invalid_request_id", "Use a request ID of 1 to 128 characters")
@@ -168,6 +174,27 @@ class TaskStore:
                                 for e in db.execute("SELECT kind,at,detail FROM task_events WHERE task=? ORDER BY seq",
                                                     (task_id,))]
             return status
+
+    def status(self, bearer, task_id):
+        with closing(self._connect()) as db:
+            return self._view(self._task(db, self._owner(db, bearer), task_id))
+
+    def event_page(self, bearer, task_id, after):
+        with closing(self._connect()) as db:
+            db.execute("BEGIN")
+            owner = self._owner(db, bearer)
+            row = db.execute("SELECT status FROM tasks WHERE id=? AND owner=?", (task_id, owner)).fetchone()
+            if row is None:
+                raise TaskError("not_found", "Task not found")
+            events = [{"id": e["seq"], "kind": e["kind"], "at": e["at"], "detail": json.loads(e["detail"])}
+                      for e in db.execute("SELECT seq,kind,at,detail FROM task_events WHERE task=? AND seq>? "
+                                          "ORDER BY seq LIMIT 128", (task_id, after))]
+            return row["status"], events
+
+    def worker_error(self, bearer, task_id, code):
+        with self._write() as db:
+            row = self._task(db, self._owner(db, bearer), task_id)
+            self._event(db, row["id"], "worker_error", {"code": code})
 
     def _stop(self, db, row, reason, status):
         result = dump({"stop_reason": reason, "answer": None})
@@ -229,8 +256,26 @@ class TaskStore:
             row = self._leased(db, lease)
             db.execute("UPDATE tasks SET checkpoint=?,elapsed=?,lease_until=? WHERE id=?",
                        (encode_state(state), max(row["elapsed"], elapsed), self.clock() + self.lease_seconds, lease.task_id))
-            self._event(db, lease.task_id, "checkpoint",
-                        {"next_node": state["next_node"], "tool_attempts": state["tool_calls"]})
+            detail = {"next_node": state["next_node"], "tool_attempts": state["tool_calls"]}
+            previous = json.loads(row["checkpoint"])["tool_calls"] if row["checkpoint"] else 0
+            if state["tool_calls"] > previous:
+                tool = next(event for event in reversed(state["trace"]) if event["event"] == "tool")
+                name = tool["name"] if tool["name"] in TOOLS else "unknown_tool"
+                result = tool["result"]
+                self._event(db, lease.task_id, "tool", {"name": name, "status": result["status"],
+                                                       "error_code": (result.get("error") or {}).get("code"),
+                                                       "attempt": state["tool_calls"]})
+            self._event(db, lease.task_id, "checkpoint", detail)
+
+    def release_after_error(self, lease):
+        with self._write() as db:
+            row = self._task(db, lease.owner, lease.task_id)
+            if row["lease"] != lease.key:
+                return
+            if row["cancelled"]:
+                self._stop(db, row, "cancelled", "cancelled")
+            else:
+                db.execute("UPDATE tasks SET status='queued',lease=NULL,lease_until=NULL WHERE id=?", (lease.task_id,))
 
     def finish(self, lease, result, snapshot):
         with self._write() as db:
@@ -244,13 +289,13 @@ class TaskStore:
                 status = "failed" if result["stop_reason"].startswith("model_") else result["answer"]["status"]
             db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
                        (status, dump(result), lease.task_id))
-            self._event(db, lease.task_id, "finished", {"reason": result["stop_reason"]})
+            self._event(db, lease.task_id, "finished", {"reason": result["stop_reason"], "status": status})
             return self._view(self._task(db, lease.owner, lease.task_id))
 
 
 def execute(store, bearer, task_id, adapter, transport, snapshot):
     # Reject cross-session requests before reading any shared evidence.
-    current = store.inspect(bearer, task_id)
+    current = store.status(bearer, task_id)
     if current["status"] in TERMINAL:
         reusable = current["status"] in {"answered", "insufficient_evidence"}
         return store.acquire(bearer, task_id, snapshot() if reusable else None)
@@ -258,7 +303,11 @@ def execute(store, bearer, task_id, adapter, transport, snapshot):
     if not isinstance(acquired, Lease):
         return acquired
     spec = acquired.spec
-    result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
-                 cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
-                 durability=acquired)
-    return store.finish(acquired, result, snapshot())
+    try:
+        result = run(spec.question, adapter, transport, budget=spec.budget, required_sources=spec.required_sources,
+                     cohort=spec.cohort, verify_claims=spec.verify_claims, docs_version=spec.docs_version,
+                     durability=acquired)
+        return store.finish(acquired, result, snapshot())
+    except Exception:
+        store.release_after_error(acquired)
+        raise

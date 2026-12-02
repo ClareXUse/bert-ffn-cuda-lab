@@ -1,0 +1,48 @@
+# P09 本地 HTTP、SSE 与 MCP 服务
+
+服务将同一套七个只读证据工具提供给 HTTP 和 MCP 客户端。服务端固定资料根和索引，客户端输入经过相同工具校验。模型任务沿用 SQLite 任务状态和恢复检查点。创建任务后调用 resume 启动，未获调度的任务保留为 queued。
+
+## 客户端验证
+
+Windows 使用真实资料索引启动 Uvicorn，由另外的进程通过网络调用。MCP Python SDK 1.30.0 协商协议 2025-11-25，发现七个工具。两个传输返回相同的 PyTorch 2.7 文档引用及 P00 数值比较。P00 对照使用序列长 128、批量 1、FP16、正式预热 100 次的编码器配置，eager 与 CUDA Graph 各三个进程、每进程 200 条原有采样。逐进程 P50 的中位数分别为 2.720 ms 与 1.310 ms，相对变化以 eager 为分母。系统将模式准备差别保留为协议限制。本项重新读取和计算历史数据。
+
+真实 Qwen3 32B 任务成功调用一次文档搜索。客户端接收 created 后断开，用 Last-Event-ID 续读 started、工具结果和 finished，无重复 ID。另一次验证取消了队列中任务。该文档题给出了目标章节，用于验证服务链路。HTTP 和 MCP 同样拒绝非法单位和未注册的穿越路径。服务测试另用故障注入覆盖注册记录中的越界路径、每会话限流、会话签发限流、后台并发上限、模型不可用事件和租约释放。完整记录在[验证目录](p09-live/)。
+
+## 启动
+
+按[数据工具说明](README.md)准备联合证据库、证据根及 PyTorch 2.7 文档库。模型任务需要本机 Ollama 和固定的 Qwen3 32B，见[本地模型配置](RUNTIME.md)。独立环境安装使用含哈希的锁文件。以下命令从仓库根执行。
+
+```powershell
+New-Item -ItemType Directory -Force tmp | Out-Null
+py -3.10 -m venv tmp/profiler-service
+$profilerPy = "tmp\profiler-service\Scripts\python.exe"
+& $profilerPy -m pip install --require-hashes -r agent/service-requirements.lock
+& $profilerPy -m agent.service --store tmp/service.sqlite --root tmp/evidence --db tmp/evidence.sqlite --corpus tmp/corpus.sqlite
+```
+
+Linux 可用 Python 3.12 建环境，并把解释器路径改为 tmp/profiler-service/bin/python。任务数据库的父目录需先创建。
+
+## 调用
+
+默认监听 127.0.0.1:8765，也可使用 IPv6 回环地址。OpenAPI 位于 /openapi.json。MCP 使用 Streamable HTTP，请求地址为 /mcp/，客户端为连接配置 Authorization Bearer。以下示例应在另一个终端运行。
+
+```powershell
+$profilerUrl = "http://127.0.0.1:8765"
+$session = Invoke-RestMethod -Method Post "$profilerUrl/v1/sessions"
+$headers = @{Authorization = "Bearer " + $session.token}
+$task = Invoke-RestMethod -Method Post "$profilerUrl/v1/tasks" -Headers $headers -ContentType "application/json" -Body '{"request_id":"graph-docs-01","spec":{"question":"How does cudaGraphLaunch reduce host overhead?","docs_version":"2.7","required_sources":["official_docs"]}}'
+$taskUrl = "$profilerUrl/v1/tasks/$($task.task_id)"
+Invoke-RestMethod -Method Post "$taskUrl/resume" -Headers $headers
+Invoke-RestMethod "$taskUrl" -Headers $headers
+```
+
+状态查询含该会话任务结果。取消调用 POST /v1/tasks/{task_id}/cancel。任务所有者可通过 GET /v1/tasks/{task_id}/events 读取 SSE。连接最多维持约 30 秒，断线后以 Authorization 和 Last-Event-ID 请求下一批，或省略 Last-Event-ID 从头读取。SSE 的 tool 事件含工具名、尝试序号、状态和错误码。worker_error 表示执行准备或后台故障，查询状态后可对 queued 任务再次调用 resume。进程中断的任务仍按此前租约约定恢复。证据可用 POST /v1/tools/{name} 调用工具，或以 evidence_id 查询 GET /v1/evidence。
+
+会话签发仅供本机调用，每分钟最多 12 次。HTTP 与 MCP 共享每会话每分钟 120 次请求限额，并设已认证和未认证请求共享的入口上限。单个请求体最多 16 KiB，单实例同时运行一个模型任务、四个直接工具调用和十六个 SSE 流。HTTP 通信依赖本机回环。外部部署需要另行确定身份签发、TLS、代理和跨进程限额，并完成多实例验收。当前版本支持本地共享证据与会话内私有任务。
+
+```powershell
+& $profilerPy -m unittest discover -s agent/tests
+& $profilerPy -m unittest discover -s agent/service_tests
+& $profilerPy -m agent.service_smoke --output tmp/service-smoke.json
+& $profilerPy -m agent.service_smoke --model --output tmp/service-model-smoke.json
+```
