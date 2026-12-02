@@ -1,17 +1,17 @@
 {
   "evaluation_config": {
-    "path": "agent/p46-evidence/evaluation-config.json",
-    "sha256": "b24febec971309f5de3ad306ac3cfdbee01f2b31284e92b3f27d0dade8436b42"
+    "path": "agent/p47-evidence/evaluation-config.json",
+    "sha256": "7991df43477fcce752fb4478574cd048010f3a98faca62bf862fa90b0520aa26"
   },
   "rubric": {
     "path": "agent/eval/RUBRIC.md",
-    "sha256": "82ab51c7393823ff7947d89d8183e6d8829e132b3839d776b1703bed368a379e"
+    "sha256": "8b2c5c55293a2f9087a7abae026244eac1b116a01244aa0687bb3f12d600ccae"
   },
   "development_bundle": {
-    "count": 98,
+    "count": 100,
     "group_count": 57,
-    "questions_sha256": "2d68f1b6128d3b872e331bf81f427e73e7eb22996d7208c2379f4be2e41a1c1d",
-    "labels_sha256": "62d289e9e7af21ea44fd118a1c38fee93eb30e0f744cd7ebe37d521f4c6404b1"
+    "questions_sha256": "30b09c8734e8963e2c242895c16034962cd45da679a6744c7f2b014915303182",
+    "labels_sha256": "0e5d565a184b98e362ccdd47f8e09bab7f631818cf6c2f5848e10e29ca442809"
   },
   "development_members": [
     [
@@ -48,7 +48,7 @@
     ],
     [
       "agent/eval/trace-coverage-questions.json",
-      "agent/eval/trace-coverage-labels-v3.json"
+      "agent/eval/trace-coverage-labels-v4.json"
     ],
     [
       "agent/eval/timing-percentile-questions.json",
@@ -61,6 +61,10 @@
     [
       "agent/eval/trace-phrasing-questions.json",
       "agent/eval/trace-phrasing-labels-v2.json"
+    ],
+    [
+      "agent/eval/trace-partial-questions.json",
+      "agent/eval/trace-partial-labels.json"
     ]
   ]
 }

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import ClaimError, TRACE_ARTIFACTS, TRACE_METRICS, render, trace_measurements
+from .claim_verification import ClaimError, TRACE_ARTIFACTS, TRACE_METRICS, VerifyClaims, render, trace_measurements
 from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
 
 
@@ -68,6 +68,7 @@ _METRIC = "(?:" + "|".join(_PATTERNS.values()) + ")"
 _METRIC_SEPARATOR = r"\s*(?:[,，、/]|\band\b|\bor\b|和|与|及)(?:\s*\b(?:and|or)\b)?\s*"
 SHORTHAND = re.compile(rf"{_METRIC}(?:{_METRIC_SEPARATOR}{_METRIC})*", re.IGNORECASE | re.ASCII)
 TRACE_REFUSAL_CODE = "requested_trace_measurement_unavailable"
+PARTIAL_ANSWER = "partial_answer"
 
 
 def trace_missing_scope(receipt, run_id, missing_metrics):
@@ -90,9 +91,14 @@ def trace_missing_scope(receipt, run_id, missing_metrics):
 
 def checked_trace_refusal(result, run_id, missing_metrics, *, original_trace_sha256=None):
     answer = result["answer"]
-    proof = answer.get("refusal_evidence")
-    if (answer["status"] != "insufficient_evidence" or answer.get("claims") or answer.get("references")
-        or not isinstance(proof, dict)):
+    if answer["status"] != "insufficient_evidence" or answer.get("claims") or answer.get("references"):
+        return False
+    return checked_trace_gap(result, run_id, missing_metrics, original_trace_sha256=original_trace_sha256)
+
+
+def checked_trace_gap(result, run_id, missing_metrics, *, original_trace_sha256=None):
+    proof = result["answer"].get("refusal_evidence")
+    if not isinstance(proof, dict):
         return False
     index = proof.get("trace_index")
     if type(index) is not int or not 0 <= index < len(result["trace"]):
@@ -151,16 +157,26 @@ class TraceRequest:
     available: tuple[str, ...]
     unavailable: tuple[str, ...]
 
-    def refusal(self, trace, verifier):
+    @property
+    def projection(self):
+        return (self.scope.run_id, self.available) if self.available else None
+
+    def resolve_gap(self, trace, verifier):
+        partial = bool(self.projection and verifier.trace_projection == self.projection)
         for index, event in enumerate(trace):
-            if not self.scope.checked_receipt(event, verifier):
+            verified = self.scope.checked_receipt(event, verifier)
+            if not verified:
                 continue
             receipt = event["result"]
             missing = [field for field in self.unavailable if receipt["data"].get(field) is None]
             if proof := trace_missing_scope(receipt, self.scope.run_id, missing):
-                answer = render("insufficient_evidence", [])
+                if partial and len(missing) == len(self.unavailable):
+                    answer = render(PARTIAL_ANSWER, verified)
+                else:
+                    answer = render("insufficient_evidence", [])
                 names = "、".join(MEASUREMENTS[field][1] for field in missing)
-                answer["answer"] = f"指定运行的登记 Profiler 摘要缺少所请求的字段：{names}。"
+                gap = f"指定运行的登记 Profiler 摘要缺少所请求的字段：{names}。"
+                answer["answer"] = f"{answer['answer']}\n{gap}" if answer["status"] == PARTIAL_ANSWER else gap
                 answer["refusal_evidence"] = {
                     "trace_index": index, "tool": "summarize_trace", "code": TRACE_REFUSAL_CODE,
                     **proof,
@@ -177,3 +193,21 @@ def trace_request(question, cohort, required_sources, allowed):
         return TraceRequest(scope, tuple(field for field in fields if field in TRACE_METRICS),
                             tuple(field for field in fields if field in MEASUREMENTS))
     return None
+
+
+def replay_trace_partial(result, sources):
+    """Rebuild both parts of the answer from one verified event and the saved request."""
+    if (result.get("claim_verification") is not True or result.get("stop_reason") != PARTIAL_ANSWER
+        or result["answer"].get("status") != PARTIAL_ANSWER
+        or not isinstance(result.get("question"), str)
+        or result.get("required_sources") not in ([], ["experiment"])):
+        return False
+    scope = trace_request(result["question"], result.get("cohort"), result["required_sources"], {"summarize_trace"})
+    if not scope or not scope.projection or not scope.unavailable:
+        return False
+    evidence = {key: {field: value for field, value in row.items() if field != "id"} for key, row in sources.items()}
+    trace = result["trace"]
+    verifier = VerifyClaims(evidence, trace, cohort=result.get("cohort"), trace_projection=scope.projection)
+    expected = scope.resolve_gap(trace, verifier)
+    answer = result["answer"]
+    return expected == {key: value for key, value in answer.items() if key != "references"}

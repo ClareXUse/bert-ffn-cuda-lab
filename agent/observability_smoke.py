@@ -8,6 +8,7 @@ import time
 import httpx
 
 from .observability import replay
+from .task_store import TERMINAL
 
 
 def run(client, version):
@@ -26,7 +27,7 @@ def run(client, version):
     deadline = time.monotonic() + 95
     while time.monotonic() < deadline:
         task = client.get(endpoint).raise_for_status().json()
-        if task["status"] in {"answered", "insufficient_evidence", "failed", "cancelled"}:
+        if task["status"] in TERMINAL:
             return {"task_id": task_id, **replay(task["result"])}
         time.sleep(1)
     raise RuntimeError("Live task did not finish within the smoke deadline")

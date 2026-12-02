@@ -26,6 +26,8 @@ Linux 可用 Python 3.12 建环境，并把解释器路径改为 tmp/profiler-se
 
 默认监听 127.0.0.1:8765，也可使用 IPv6 回环地址。OpenAPI 位于 /openapi.json。MCP 使用 Streamable HTTP，请求地址为 /mcp/，客户端为连接配置 Authorization Bearer。以下示例应在另一个终端运行。
 
+轮询任务时，`partial_answer` 是终态，SSE 最后发送 `finished`。在同一登记 Trace 请求中只得到部分指标时，`result.answer.claims` 与 `references` 给出核验过的部分，`refusal_evidence.missing_metrics` 指出缺少的指标。要求全部指标的客户端应检查终态和缺证字段。恢复请求可复用相同证据版本下的结果。[混合 Trace 请求](P47_PARTIAL_TRACE_ANSWER.md)
+
 ```powershell
 $profilerUrl = "http://127.0.0.1:8765"
 $session = Invoke-RestMethod -Method Post "$profilerUrl/v1/sessions"

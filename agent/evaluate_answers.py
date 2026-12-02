@@ -23,7 +23,7 @@ from .registered_workflow import fixed_workflow, registered_candidates, register
 from .runtime import Budget, ToolTransport, run
 from .runtime_tools import TOOLS
 from .tasks import source_snapshot
-from .trace_requests import checked_trace_refusal
+from .trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
 
 BASE_ARMS = ("rag", "workflow", "agent")
 HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
@@ -33,7 +33,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 13
+EVAL_VERSION = 14
 
 
 def dump(path, value):
@@ -139,7 +139,7 @@ def matches_refusal(target, trace):
 def checked_trace_answer(result, targets):
     answer = result["answer"]
     traces = [row for row in answer["claims"] if row["claim"]["kind"] == "trace_summary"]
-    if answer["status"] != "answered" or len(traces) != 1:
+    if answer["status"] not in {"answered", PARTIAL_ANSWER} or len(traces) != 1:
         return False
     target_run = targets[0].run_id
     target_fields = tuple(target.field for target in targets)
@@ -150,15 +150,15 @@ def checked_trace_answer(result, targets):
     except ValidationError:
         return False
     checked, issues = verifier.review(proposal)
-    return (not issues and checked == traces
-            and render("answered", answer["claims"])["answer"] == answer["answer"])
+    return (not issues and checked == traces and (answer["status"] == PARTIAL_ANSWER
+            or render("answered", answer["claims"])["answer"] == answer["answer"]))
 
 
 def score(label, result):
     answer = result["answer"]
     metrics = replay(result, require_references=True)
     refs = {entry["source_id"] for entry in answer["references"]}
-    required_answer = label.outcome == "answered"
+    required_answer = label.outcome in {"answered", PARTIAL_ANSWER}
     cited = (bool(refs) and refs.issubset(label.source_ids) and
              all(refs.intersection(group) for group in label.evidence_groups)) if required_answer else not refs
     checked = [item for item in answer.get("claims", ()) if item["check_status"] == "deterministic_checks_passed"]
@@ -172,7 +172,8 @@ def score(label, result):
         for claim in checked for item in claim.get("trace_metrics", ())
     )} for target in label.trace_numbers]
     refusal = any(matches_refusal(target, result["trace"]) for target in label.refusal_receipts)
-    trace_refusal = (checked_trace_refusal(result, target.run_id, target.missing_metrics,
+    gap_check = checked_trace_gap if label.outcome == PARTIAL_ANSWER else checked_trace_refusal
+    trace_refusal = (gap_check(result, target.run_id, target.missing_metrics,
                                            original_trace_sha256=target.original_trace_sha256)
                      if (target := label.trace_refusal) is not None else None)
     trace_field_scope = checked_trace_answer(result, label.trace_numbers) if label.exact_trace_fields else None
@@ -241,6 +242,9 @@ def summarize(rows):
         result["trace_refusal_evidence"] = fraction(trace_refusals)
     if trace_fields:
         result["trace_field_scope"] = fraction(trace_fields)
+    partial = [row["deterministic_gate"] for row in rows if row["expected_status"] == PARTIAL_ANSWER]
+    if partial:
+        result["partial_answers"] = fraction(partial)
     return result
 
 

@@ -19,10 +19,12 @@ from .ollama_local import ModelFailure, remaining_time
 from .runtime import Budget, evidence_worker_candidate, run
 from .runtime_tools import TOOLS
 from .telemetry import phase
+from .trace_requests import PARTIAL_ANSWER
 
 BUSY_WAIT_SECONDS = 3
 LOG = logging.getLogger(__name__)
-TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
+REUSABLE_RESULTS = {"answered", PARTIAL_ANSWER, "insufficient_evidence"}
+TERMINAL = REUSABLE_RESULTS | {"cancelled", "failed"}
 QUEUE_WAIT_TIMEOUT = "queue_wait_timeout"
 QUEUE_DEADLINE = ("FROM task_queue_deadlines d JOIN tasks t ON t.id=d.task "
                   "WHERE d.deadline<=?")
@@ -384,7 +386,7 @@ class TaskStore:
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             if row["status"] in TERMINAL:
-                if row["status"] in {"answered", "insufficient_evidence"} and row["snapshot"] != snapshot:
+                if row["status"] in REUSABLE_RESULTS and row["snapshot"] != snapshot:
                     raise TaskError("source_changed", "Saved result is historical; submit a new task for the new sources")
                 if record_reuse:
                     self._event(db, task_id, "terminal_result_reused")
@@ -537,7 +539,7 @@ class TaskStore:
 
 def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=False, evidence_only=False):
     def reuse(status):
-        reusable = status in {"answered", "insufficient_evidence"}
+        reusable = status in REUSABLE_RESULTS
         if reusable and bind_model:
             fingerprint = store.model_identity(bearer, task_id)
             if fingerprint and evidence_only:
@@ -553,7 +555,7 @@ def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=
     acquired = store.acquire(bearer, task_id, snapshot(), record_reuse=not bind_model)
     if not isinstance(acquired, Lease):
         # A different worker may have finished between the status read and the lease transaction.
-        if bind_model and acquired["status"] in {"answered", "insufficient_evidence"}:
+        if bind_model and acquired["status"] in REUSABLE_RESULTS:
             return reuse(acquired["status"])
         return acquired
     spec = acquired.spec
