@@ -79,3 +79,18 @@ class RuntimeTests(unittest.TestCase):
                      budget=Budget(max_tools=1))
         self.assertEqual(result["stop_reason"], "tool_budget_exhausted")
         self.assertEqual(len(tools.calls), 1)
+
+    def test_combined_answer_reopens_retrieval_if_a_requested_source_is_missing(self):
+        docs = Source(source_id="doc", url="https://docs.pytorch.org/docs/2.7/notes/cuda.html",
+                      title="CUDA", kind="official_docs")
+        code = Source(source_id="code", url="https://github.com/example/repository",
+                      title="Corresponding code", kind="code")
+        transport = RecordTools(ToolResult(status="ok", data={"text": "docs"}, sources=[docs]),
+                                ToolResult(status="ok", data={"text": "code"}, sources=[code]))
+        model = ScriptedModel(invoke("search_docs", {"query": "CUDA"}),
+                              {"content": '{"status":"answered","answer":"Partial.","citations":["E1"]}'},
+                              invoke("search_code", {"run_id": "registered", "query": "CUDA"}),
+                              {"content": '{"status":"answered","answer":"Both.","citations":["E1","E2"]}'})
+        result = run("Compare docs and code", model, transport, required_sources=["official_docs", "code"])
+        self.assertEqual(result["stop_reason"], "answered")
+        self.assertEqual([e["kinds"] for e in result["trace"] if e["event"] == "answer_check"], [["code"]])

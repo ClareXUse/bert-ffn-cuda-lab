@@ -31,9 +31,10 @@ If an attempt fails, correct the parameters or search another relevant source. D
 for ordinary information requests. If evidence remains unavailable, explain what is missing.
 When finished, return only JSON with status ("answered" or "insufficient_evidence"), answer (in the
 user's language), and citations (a list of only evidence IDs assigned by tools, such as ["E1"]).
-Do not put URLs in the answer. Cite all necessary source types for combined questions.
-Explain observed timing contrasts without claiming cause. If needed, quote relevant measured values
-with units and protocol limitations. Do not claim an optimization gain from a replay comparison."""
+Do not put URLs in the answer. Before finalizing a combined question, obtain and cite each requested
+kind of source. A protocol note returned with a timing statistic does not replace inspecting code.
+Report timing differences as observations with the measured units and protocol limitations. Do not
+claim statistical significance, an optimization gain or a causal result from replay comparisons."""
 
 
 class Answer(BaseModel):
@@ -92,7 +93,8 @@ class State(TypedDict, total=False):
     trace: list
     tool_calls: int
     no_novel_searches: int
-    repairs: int
+    format_repairs: int
+    coverage_repairs: int
     pending: list
     last_error: str | None
     answer: dict
@@ -117,11 +119,14 @@ def parse_answer(text, evidence):
     return result.model_dump()
 
 
-def run(question, adapter, transport, *, budget=None):
+def run(question, adapter, transport, *, budget=None, required_sources=()):
     if not question.strip() or len(question) > 1500:
         raise ValueError("Expected a question of 1–1500 characters")
     budget = budget or Budget()
     definition = schemas()
+    required_sources = set(required_sources)
+    if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
+        raise ValueError("Unknown required source kind")
     started = time.monotonic()
     started_utc = datetime.now(timezone.utc).isoformat()
 
@@ -164,12 +169,23 @@ def run(question, adapter, transport, *, budget=None):
         try:
             answer = parse_answer(message.get("content", ""), state["evidence"])
         except (ValueError, ValidationError):
-            if state["repairs"] == 1:
+            if state["format_repairs"]:
                 return stop("invalid_final_response", trace)
             hint = "Return only the required JSON. Use current evidence IDs or report insufficient evidence."
             return {"messages": [*messages, {"role": "user", "content": hint}],
-                    "repairs": 1, "pending": [], "trace": trace}
+                    "format_repairs": 1, "pending": [], "trace": trace}
         reason = "answered" if answer["status"] == "answered" else "insufficient_evidence"
+        if reason == "answered":
+            cited_kinds = {state["evidence"][key]["kind"] for key in answer["citations"]}
+            needed = required_sources - cited_kinds
+            if needed:
+                trace.append({"event": "answer_check", "code": "source_coverage_missing", "kinds": sorted(needed)})
+                if state["coverage_repairs"] >= 2:
+                    return stop("source_coverage_missing", trace)
+                hint = ("The question still needs these cited evidence types: " + ", ".join(sorted(needed))
+                        + ". Obtain them with relevant tools before answering. Existing sources remain available.")
+                return {"messages": [*messages, {"role": "user", "content": hint}],
+                        "coverage_repairs": state["coverage_repairs"] + 1, "pending": [], "trace": trace}
         return stop(reason, trace, answer)
 
     def tools(state):
@@ -238,7 +254,7 @@ def run(question, adapter, transport, *, budget=None):
     graph.add_conditional_edges("tools", lambda s: END if "stop_reason" in s else "model")
     initial = {"messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": question}],
                "evidence": {}, "seen_calls": set(), "trace": [], "tool_calls": 0, "no_novel_searches": 0,
-               "repairs": 0, "pending": []}
+               "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     result = graph.compile().invoke(initial, config={"recursion_limit": 2 * budget.max_tools + 8})
     reply = result["answer"]
     reply["references"] = [{"id": key, **result["evidence"][key]} for key in dict.fromkeys(reply["citations"])]
@@ -249,6 +265,7 @@ def run(question, adapter, transport, *, budget=None):
             tokens["output"] += event["eval_count"] or 0
     return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.monotonic() - started,
             "langgraph": version("langgraph"), "budget": vars(budget), "tokens": tokens,
+            "required_sources": sorted(required_sources),
             "tool_calls": result["tool_calls"], "stop_reason": result["stop_reason"],
             "answer": reply, "trace": result["trace"]}
 
@@ -263,6 +280,8 @@ def main():
     parser.add_argument("--model-timeout", default=100.0, type=float)
     parser.add_argument("--model-retries", default=1, type=int)
     parser.add_argument("--tool-timeout", default=8.0, type=float)
+    parser.add_argument("--require-source", action="append", default=[],
+                        choices=["official_docs", "experiment", "code", "review_case", "experiment_report"])
     args = parser.parse_args()
     model = Ollama()
     details = model.describe()
@@ -272,7 +291,7 @@ def main():
     try:
         result = run(args.question, model, ToolTransport(args.root, args.db, args.corpus),
                      budget=Budget(model_timeout=args.model_timeout, model_retries=args.model_retries,
-                                   tool_timeout=args.tool_timeout))
+                                   tool_timeout=args.tool_timeout), required_sources=args.require_source)
     finally:
         if not resident:
             try:
