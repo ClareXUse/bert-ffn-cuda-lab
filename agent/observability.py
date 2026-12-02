@@ -11,6 +11,7 @@ import re
 
 from .runtime_tools import TOOLS, ToolResult
 from .task_store import TaskError, TaskStore
+from .trace_requests import PARTIAL_ANSWER, replay_trace_partial
 
 KINDS = {"official_docs", "experiment", "code", "experiment_report", "review_case"}
 ATTEMPT_ERRORS = {
@@ -26,10 +27,10 @@ ATTEMPT_ERRORS = {
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
-    "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified",
+    "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
 }
 OUTCOMES = {
-    "answered", "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
+    "answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
     "tool_budget_exhausted", "time_budget_exhausted", "context_budget_exhausted",
     "claim_verification_failed", "source_coverage_missing", "invalid_final_response",
 }
@@ -84,7 +85,7 @@ def count(value):
 
 
 def category(reason, codes):
-    if reason in {"answered", "cancelled"}:
+    if reason in {"answered", PARTIAL_ANSWER, "cancelled"}:
         return reason
     if reason.endswith("_budget_exhausted"):
         return "budget_exhausted"
@@ -116,7 +117,7 @@ def verify_answer_links(answer, sources, *, verified_claims, require_references)
     if (require_references or verified_claims or "references" in answer) and answer.get("references") != expected:
         raise ReplayError("Answer references differ from the cited tool sources")
     claims = answer.get("claims", [])
-    if not isinstance(claims, list) or (verified_claims and (answer["status"] == "answered") != bool(claims)):
+    if not isinstance(claims, list) or (verified_claims and (answer["status"] in {"answered", PARTIAL_ANSWER}) != bool(claims)):
         raise ReplayError("Recorded claims do not match the answer status")
     if claims:
         linked = {}
@@ -192,13 +193,20 @@ def replay(result, *, require_references=False):
     answer = result.get("answer")
     if answer is None and result.get("stop_reason") == "cancelled":
         answer = {"status": "cancelled", "citations": [], "references": []}
-    if not isinstance(answer, dict) or answer.get("status") not in {"answered", "insufficient_evidence", "cancelled"}:
+    if not isinstance(answer, dict) or answer.get("status") not in {"answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled"}:
         raise ReplayError("Invalid recorded answer status")
     citations = verify_answer_links(answer, sources, verified_claims=result.get("claim_verification") is True,
                                     require_references=require_references)
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
+    if answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER:
+        try:
+            verified_partial = replay_trace_partial(result, sources)
+        except (KeyError, TypeError, ValueError):
+            verified_partial = False
+        if not verified_partial:
+            raise ReplayError("Partial answer differs from the requested fields or the saved Trace receipt")
     return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts",
             "outcome": {"status": answer["status"], "stop_reason": reason if reason in OUTCOMES else error_code(reason),
                         "failure_category": category(reason, codes), "citations": citations},

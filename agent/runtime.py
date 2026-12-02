@@ -32,7 +32,7 @@ from .scoped_evidence import (
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
-from .trace_requests import trace_request
+from .trace_requests import PARTIAL_ANSWER, trace_request
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -282,8 +282,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
     require_trace_refusal = bool(requested_trace and requested_trace.unavailable)
-    trace_projection = ((requested_trace.scope.run_id, requested_trace.available)
-                        if requested_trace and requested_trace.available and not require_trace_refusal else None)
+    trace_projection = requested_trace.projection if requested_trace and not require_trace_refusal else None
     scoped = None
     if verify_claims and workflow is None:
         if bind_trace_docs:
@@ -302,9 +301,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     def remaining():
         return budget.total_seconds - (time.perf_counter() - started)
 
-    def claims_verifier(state, trace):
+    def claims_verifier(state, trace, *, projection=trace_projection):
         return VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version,
-                            trace_projection=trace_projection)
+                            trace_projection=projection)
 
     def workflow_call(result=None):
         try:
@@ -344,11 +343,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "answer_check", "code": "trace_document_refusal"})
             return stop("insufficient_evidence", trace, answer)
         if require_trace_refusal:
-            verifier = claims_verifier(state, trace)
-            if answer := requested_trace.refusal(trace, verifier):
-                trace.append({"event": "answer_check", "code": "requested_trace_measurement_unavailable",
+            projection = requested_trace.projection if required_sources <= {"experiment"} else None
+            verifier = claims_verifier(state, trace, projection=projection)
+            if answer := requested_trace.resolve_gap(trace, verifier):
+                trace.append({"event": "answer_check", "code": "trace_partial_answer" if answer["status"] == PARTIAL_ANSWER
+                              else "requested_trace_measurement_unavailable",
                               "missing_metrics": answer["refusal_evidence"]["missing_metrics"]})
-                return stop("insufficient_evidence", trace, answer)
+                return stop(answer["status"], trace, answer)
         if scoped:
             verifier = claims_verifier(state, trace)
             options = scoped.options(trace, verifier)

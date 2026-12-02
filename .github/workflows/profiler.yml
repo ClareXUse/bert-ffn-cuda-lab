@@ -33,6 +33,8 @@ jobs:
         run: python -m agent.audit_trace_refusal_gate --output trace-refusal-audit.json
       - name: Check exact Trace field scope against sealed answers
         run: python -m agent.audit_trace_field_scope --output trace-field-scope-audit.json
+      - name: Check both parts of a mixed Trace question
+        run: python -m agent.audit_partial_trace --output partial-trace-audit.json
       - name: Rehearse independent review quorum on sealed development results
         run: python -m agent.audit_review_quorum --output review-quorum-audit.json
       - name: Check subscribed task events and bounded idle reads
@@ -105,7 +107,7 @@ jobs:
 
           report = json.loads(Path("tmp/compose-ci/task-health.json").read_bytes())
           assert report["queue_depth_all_tasks"] == 0
-          assert all(report["states"][status] > 0 for status in ("answered", "cancelled", "failed"))
+          assert all(report["states"][status] > 0 for status in ("answered", "partial_answer", "cancelled", "failed"))
           assert report["resumed_tasks"] > 0
           assert report["timings"]["dispatch_to_first_start"]["count"] > 0
           PY

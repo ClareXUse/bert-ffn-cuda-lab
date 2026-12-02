@@ -1,0 +1,30 @@
+[
+  {
+    "id": "trace-partial-bilingual-four",
+    "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，Kernel 事件数、区间并集、SM 占用率与显存带宽？",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-count",
+      "template:trace-coverage-union",
+      "template:trace-coverage-sm",
+      "template:trace-coverage-bandwidth",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ]
+  },
+  {
+    "id": "trace-partial-gap-power",
+    "question": "Trace 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0: kernel gap duration and GPU power draw?",
+    "cohort": "3090-round02-20261201-01",
+    "required_sources": [
+      "experiment"
+    ],
+    "leakage_groups": [
+      "template:trace-coverage-gap",
+      "template:trace-coverage-zh-power",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ]
+  }
+]

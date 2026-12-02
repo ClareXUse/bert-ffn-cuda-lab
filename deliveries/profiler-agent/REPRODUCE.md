@@ -21,7 +21,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
 ```
 
-命令将 98 道公开题的 12 份来源合并到 `development/`，核对数值标签、Trace 标签的应答字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检范围和结果。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。
+命令将 100 道公开题的 13 份来源合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检范围和结果。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。
 
 ## 验证正在运行的服务
 

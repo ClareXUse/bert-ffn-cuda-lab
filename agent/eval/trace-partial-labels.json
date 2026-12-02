@@ -1,0 +1,89 @@
+[
+  {
+    "id": "trace-partial-bilingual-four",
+    "outcome": "partial_answer",
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+    ],
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "trace_refusal": {
+      "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+      "missing_metrics": [
+        "memory_bandwidth",
+        "sm_occupancy"
+      ],
+      "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145"
+    },
+    "trace_numbers": [
+      {
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "field": "kernel_events",
+        "value": 639,
+        "unit": "count"
+      },
+      {
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "field": "kernel_union_us",
+        "value": 26333.232421875,
+        "unit": "us"
+      }
+    ],
+    "reviewer_checks": [
+      "Provide all requested fields supported by this run.",
+      "Explain which requested fields are absent from the same trace receipt."
+    ]
+  },
+  {
+    "id": "trace-partial-gap-power",
+    "outcome": "partial_answer",
+    "source_ids": [
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+    ],
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "trace_refusal": {
+      "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+      "missing_metrics": [
+        "gpu_power"
+      ],
+      "original_trace_sha256": "2b319ea9e89fa7b8eb9afd3d865cd37b510c276f7c3c2af532ecacdfc72fde2e"
+    },
+    "trace_numbers": [
+      {
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "field": "gaps_within_kernel_span_us",
+        "value": 245.0390625,
+        "unit": "us"
+      }
+    ],
+    "reviewer_checks": [
+      "Provide all requested fields supported by this run.",
+      "Explain which requested fields are absent from the same trace receipt."
+    ]
+  }
+]

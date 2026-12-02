@@ -5,14 +5,15 @@ from copy import deepcopy
 from agent.claim_verification import LEGACY, TRACE_ARTIFACTS, TRACE_METRICS, render
 from agent.eval_freeze import Label
 from agent.evaluate_answers import score
+from agent.observability import ReplayError, replay
 from agent.runtime import run
 from agent.runtime_tools import ToolResult
-from agent.trace_requests import checked_trace_refusal, requested_measurements, requested_trace_metrics
+from agent.trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal, requested_measurements, requested_trace_metrics
 
 
 RUN = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
 OTHER = f"{LEGACY}/048-encoder-b8-s32-profile-w100-p0"
-QUESTION = f"Report the kernel event count and measured SM occupancy for trace {RUN}."
+QUESTION = f"Report the measured SM occupancy for trace {RUN}."
 PHRASING_CONTROLS = {
     "short-en": (f"For trace {RUN}, SM occupancy?", ("sm_occupancy",)),
     "short-zh": (f"Trace {RUN}，SM 占用率？", ("sm_occupancy",)),
@@ -102,13 +103,49 @@ class TraceRequestTests(unittest.TestCase):
         changed["answer"]["claims"][0]["claim"]["receipt"] = "T8"
         self.assertFalse(score(label, changed)["trace_field_scope"])
 
-    def test_short_question_with_available_and_missing_metrics_still_needs_missing_evidence(self):
+    def test_short_question_with_available_and_missing_metrics_returns_a_verified_partial_answer(self):
         question = f"Trace {RUN}: kernel event count and SM occupancy?"
         self.assertEqual(requested_trace_metrics(question), ("kernel_events", "sm_occupancy"))
         result = run(question, UnexpectedModel(), TraceTransport(), required_sources={"experiment"},
                      verify_claims=True, grounded_diagnostics=True)
+        answer = result["answer"]
+        self.assertEqual(answer["status"], PARTIAL_ANSWER)
+        self.assertEqual(answer["claims"][0]["trace_metrics"], [{"field": "kernel_events", "value": 8, "unit": "count"}])
+        self.assertEqual(len(answer["references"]), 3)
+        self.assertTrue(checked_trace_gap(result, RUN, ("sm_occupancy",), original_trace_sha256="a" * 64))
+        self.assertEqual(answer["refusal_evidence"]["available_metrics"], list(TRACE_METRICS))
+        self.assertEqual(replay(result, require_references=True)["outcome"]["failure_category"], PARTIAL_ANSWER)
+        references = [ref["source_id"] for ref in answer["references"]]
+        label = Label(id="partial", outcome=PARTIAL_ANSWER, reviewer_checks=["Check both parts of the answer."],
+                      source_ids=references, evidence_groups=[[ref] for ref in references], exact_trace_fields=True,
+                      trace_numbers=[{"run_id": RUN, "field": "kernel_events", "unit": "count", "value": 8}],
+                      trace_refusal={"run_id": RUN, "missing_metrics": ["sm_occupancy"], "original_trace_sha256": "a" * 64})
+        self.assertTrue(score(label, result)["deterministic_gate"])
+        for mutate in (
+            lambda row: row["answer"]["refusal_evidence"].update(trace_index=9),
+            lambda row: row["answer"]["refusal_evidence"].update(missing_metrics=["memory_bandwidth"]),
+            lambda row: row["answer"]["claims"][0]["trace_metrics"][0].update(value=9),
+            lambda row: row["answer"].update(answer="Unsupported numerical claim"),
+            lambda row: row.update(stop_reason="answered"),
+        ):
+            changed = deepcopy(result)
+            mutate(changed)
+            with self.assertRaises(ReplayError):
+                replay(changed, require_references=True)
+
+    def test_partial_answer_requires_one_verified_trace_run_and_experiment_only_scope(self):
+        question = f"Trace {RUN}: kernel event count and SM occupancy?"
+
+        def workflow(run_id):
+            yield "summarize_trace", {"run_id": run_id}
+
+        result = run(question, UnexpectedModel(), TraceTransport(), required_sources={"experiment", "official_docs"},
+                     verify_claims=True, workflow=workflow(RUN))
         self.assertTrue(checked_trace_refusal(result, RUN, ("sm_occupancy",)))
-        self.assertEqual(result["answer"]["refusal_evidence"]["available_metrics"], list(TRACE_METRICS))
+        wrong = run(question, SelectTrace(), TraceTransport(), required_sources={"experiment"}, verify_claims=True,
+                    workflow=workflow(OTHER))
+        self.assertEqual(wrong["answer"]["status"], "insufficient_evidence")
+        self.assertFalse(wrong["answer"]["claims"])
 
     def test_trace_projection_applies_to_model_proposed_claims_without_source_hint(self):
         class ToolChoosingModel:

@@ -17,12 +17,12 @@ from .assemble_development import write_json
 from .model_outage_probe import RUN, service
 from .ollama_local import DEFAULT_DIGEST, DEFAULT_MODEL
 from .service_smoke import read_events
+from .task_store import TERMINAL
 
 
 MODEL_ORDER = ("stalled", "model-first", "model-second")
 EVIDENCE = ("evidence-sm", "evidence-p95", "evidence-cross")
 QUEUE = (MODEL_ORDER[1], EVIDENCE[0], MODEL_ORDER[2], EVIDENCE[1], EVIDENCE[2])
-TERMINAL = {"answered", "insufficient_evidence", "failed", "cancelled"}
 
 
 @contextmanager

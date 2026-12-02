@@ -16,6 +16,7 @@ from agent.runtime_tools import ToolResult, failure
 from agent.task_store import TaskError, TaskSpec, TaskStore, execute, model_fingerprint
 from agent.tasks import source_snapshot
 from agent.tests.test_trace_requests import RUN, TraceTransport
+from agent.trace_requests import PARTIAL_ANSWER
 
 
 FINAL = {"role": "assistant", "content": '{"status":"insufficient_evidence","answer":"No claim.","citations":[]}'}
@@ -112,6 +113,24 @@ class DurableTaskTests(unittest.TestCase):
         self.assertEqual(delivered, [])
         self.store.cancel(self.a, self.task)
         self.assertEqual(delivered, [["created", "cancel_requested", "cancelled"]])
+
+    def test_partial_answer_is_terminal_and_reuses_the_verified_receipt_after_reopen(self):
+        spec = TaskSpec(question=f"Trace {RUN}: kernel event count and SM occupancy?", verify_claims=True)
+        task = self.store.create(self.a, spec, "partial-trace")['task_id']
+        model = GuardedModel("test", unavailable=True)
+        saved = execute(self.store, self.a, task, model, TraceTransport(), lambda: "snapshot-a",
+                        bind_model=True, evidence_only=True)
+        self.assertEqual(saved["status"], PARTIAL_ANSWER)
+        self.assertEqual((model.admissions, model.generations), (0, 0))
+        reopened = TaskStore(self.path)
+        reused = execute(reopened, self.a, task, model, TraceTransport(), lambda: "snapshot-a",
+                         bind_model=True, evidence_only=True)
+        self.assertEqual(reused["result"], saved["result"])
+        self.assertEqual(reopened.enqueue(self.a, task, 1), (PARTIAL_ANSWER, False))
+        terminal = [event for event in reopened.inspect(self.a, task)["events"] if event["kind"] == "finished"]
+        self.assertEqual([event["detail"]["status"] for event in terminal], [PARTIAL_ANSWER])
+        with self.assertRaisesRegex(TaskError, "historical"):
+            execute(reopened, self.a, task, model, TraceTransport(), lambda: "snapshot-b", evidence_only=True)
 
     def test_admission_deadline_survives_reopen_and_duplicate_enqueue(self):
         now = [100.0]

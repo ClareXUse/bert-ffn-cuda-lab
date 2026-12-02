@@ -18,8 +18,9 @@ from .compose_recovery_smoke import (
 
 SETTING = "PROFILER_SEPARATE_EVIDENCE_WORKER"
 MODEL_TASKS = ("blocked", "first", "second")
-EVIDENCE = {"occupancy": ("measured SM occupancy", "sm_occupancy"),
-            "p95": ("measured end-to-end P95 latency", "end_to_end_latency")}
+EVIDENCE = {"occupancy": ("measured SM occupancy", "sm_occupancy", "insufficient_evidence"),
+            "p95": ("measured end-to-end P95 latency", "end_to_end_latency", "insufficient_evidence"),
+            "partial-trace": ("kernel event count and measured SM occupancy", "sm_occupancy", "partial_answer")}
 QUEUE_CAPACITY = 16
 FILLER_COUNT = QUEUE_CAPACITY - len(MODEL_TASKS)
 
@@ -32,7 +33,7 @@ def wait_result(task, owner, expected, *, timeout=12):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         row = http(task, owner)
-        if row["status"] in {"answered", "insufficient_evidence", "failed", "cancelled"}:
+        if row["status"] in {"answered", "partial_answer", "insufficient_evidence", "failed", "cancelled"}:
             assert row["status"] == expected, row["status"]
             return row["result"]
         time.sleep(.25)
@@ -66,10 +67,15 @@ def require_queue_full(task, owner):
         return {"status": result.status, "error": code, "retry_after": result.headers["Retry-After"]}
 
 
-def confirm_refusal(result, field):
+def confirm_evidence(result, field, status):
     answer = result["answer"]
-    assert answer["status"] == "insufficient_evidence" and answer["refusal_evidence"]["run_id"] == RUN
+    assert answer["status"] == status and answer["refusal_evidence"]["run_id"] == RUN
     assert answer["refusal_evidence"]["missing_metrics"] == [field]
+    if status == "partial_answer":
+        assert answer["claims"][0]["trace_metrics"] == [{"field": "kernel_events", "unit": "count", "value": COUNT}]
+        assert len(answer["references"]) == 3
+    else:
+        assert not answer["claims"] and not answer["references"]
     assert result["tool_calls"] == 1
     assert not any(step["event"] in {"model", "model_error"} for step in result["trace"])
 
@@ -117,7 +123,8 @@ def scenario(separate):
                               budget={"total_seconds": 55, "model_timeout": 30, "model_retries": 0})
                   for key in specs}
         evidence = {name: create(owner, name, f"For profiler trace {RUN}, provide the {wording}.")
-                    for name, (wording, _) in EVIDENCE.items()}
+                    for name, (wording, _, _) in EVIDENCE.items()}
+        evidence_statuses = {name: status for name, (_, _, status) in EVIDENCE.items()}
         try:
             resume(normal["blocked"], owner)
             assert reached.wait(10), "The protocol fixture did not receive the blocking request"
@@ -128,21 +135,20 @@ def scenario(separate):
             resume(normal["first"], owner)
             http(normal["first"] + "/cancel", foreign, post=True, expected=404, parse=False)
             fillers = [normal[name] for name in specs if name.startswith("filler-")]
-            cancelled = cancel_fillers(fillers[:2], owner)
+            cancelled = cancel_fillers(fillers[:len(EVIDENCE)], owner)
             for task in evidence.values():
                 resume(task, owner)
-            cancelled.extend(cancel_fillers(fillers[2:], owner))
+            cancelled.extend(cancel_fillers(fillers[len(EVIDENCE):], owner))
             if separate:
                 for name, task in evidence.items():
-                    confirm_refusal(wait_result(task, owner, "insufficient_evidence"), EVIDENCE[name][1])
+                    confirm_evidence(wait_result(task, owner, evidence_statuses[name]), *EVIDENCE[name][1:])
             before = {name: http(task, owner)["status"] for name, task in evidence.items()}
-            assert before == dict.fromkeys(EVIDENCE, "insufficient_evidence" if separate else "queued")
+            assert before == (evidence_statuses if separate else dict.fromkeys(EVIDENCE, "queued"))
             assert model_calls == ["blocked"], model_calls
         finally:
             release.set()
         tasks = {name: normal[name] for name in MODEL_TASKS} | evidence
-        expected = {"blocked": "failed", "first": "answered", "second": "answered"} | dict.fromkeys(EVIDENCE,
-                                                                                                  "insufficient_evidence")
+        expected = {"blocked": "failed", "first": "answered", "second": "answered"} | evidence_statuses
         results = {name: wait_result(task, owner, expected[name]) for name, task in tasks.items()}
         traces = {name: history(task, owner) for name, task in tasks.items()}
         assert model_calls == list(MODEL_TASKS) and routes.count("/api/chat") == len(MODEL_TASKS)
@@ -152,7 +158,7 @@ def scenario(separate):
         metric = results[name]["answer"]["claims"][0]["trace_metrics"][0]
         assert metric == {"field": "kernel_events", "unit": "count", "value": COUNT}
     for name in EVIDENCE:
-        confirm_refusal(results[name], EVIDENCE[name][1])
+        confirm_evidence(results[name], *EVIDENCE[name][1:])
     requested = [event_id(traces[name], "dispatch_requested") for name in MODEL_TASKS]
     assert requested == sorted(requested)
     assert all(event_id(traces[a], "finished") < event_id(traces[b], "started")
@@ -188,7 +194,7 @@ def check_after_recreate(owner, tasks, receipts, started):
     renewed = create(owner, "after-recreate", f"For profiler trace {RUN}, report the measured SM occupancy.")
     resume(renewed, owner)
     refusal = wait_result(renewed, owner, "insufficient_evidence")
-    confirm_refusal(refusal, "sm_occupancy")
+    confirm_evidence(refusal, "sm_occupancy", "insufficient_evidence")
     return {"previous_container_started_at": started, "new_container_started_at": new_start,
             "retained": retained, "fresh_evidence_refusal": refusal}
 

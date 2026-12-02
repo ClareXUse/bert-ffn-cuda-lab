@@ -1,0 +1,73 @@
+{
+  "baseline_head": "165c4f934021f4d8326a7fc59b222de83da80b0d",
+  "tested_head": "f8a81149787fd84015ae3e77847e8e0b04b2cecb",
+  "tests": {
+    "windows": {
+      "tests": 29,
+      "agent/tests": 119,
+      "agent/service_tests": 22
+    },
+    "wsl": {
+      "tests": 29,
+      "agent/tests": 119,
+      "agent/service_tests": 22
+    }
+  },
+  "preflight_matches_except_live_model_config_check": true,
+  "archive_audits_match_both_platforms": true,
+  "prior_trace_field_audit_matches_p46": true,
+  "prior_refusal_gate_matches_p44": true,
+  "paired": [
+    {
+      "id": "trace-coverage-01-count",
+      "status": "answered",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-13-sm",
+      "status": "insufficient_evidence",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-21-mixed",
+      "status": "partial_answer",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-22-mixed-zh",
+      "status": "partial_answer",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-coverage-23-doc-sm",
+      "status": "insufficient_evidence",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-partial-bilingual-four",
+      "status": "partial_answer",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-partial-gap-power",
+      "status": "partial_answer",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    },
+    {
+      "id": "trace-phrasing-short-mixed",
+      "status": "insufficient_evidence",
+      "both_passed": true,
+      "tool_receipts_equal": true
+    }
+  ],
+  "verified_http_cases": 3,
+  "independent_holdout_cases": 0,
+  "human_ratings": 0
+}

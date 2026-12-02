@@ -11,7 +11,7 @@ import unicodedata
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
 from .claim_verification import TimingBasis, TimingField
-from .trace_requests import MEASUREMENTS
+from .trace_requests import MEASUREMENTS, PARTIAL_ANSWER
 
 CaseId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
 Group = Annotated[str, StringConstraints(pattern=r"^(template|experiment|document):[a-z0-9][a-z0-9._-]{0,79}$")]
@@ -106,7 +106,7 @@ class TraceRefusalTarget(BaseModel):
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
-    outcome: Literal["answered", "insufficient_evidence"]
+    outcome: Literal["answered", "insufficient_evidence", PARTIAL_ANSWER]
     source_ids: list[str] = Field(default_factory=list, max_length=30)
     evidence_groups: list[list[str]] = Field(default_factory=list, max_length=12)
     retrieval_ids: list[str] = Field(default_factory=list, max_length=20)
@@ -120,8 +120,8 @@ class Label(BaseModel):
 
     @model_validator(mode="after")
     def required_evidence(self):
-        if self.outcome == "answered" and not self.source_ids:
-            raise ValueError("Answered cases require acceptable evidence IDs")
+        if self.outcome in {"answered", PARTIAL_ANSWER} and not self.source_ids:
+            raise ValueError("Complete and partial answers require acceptable evidence IDs")
         if any(not entry.strip() for entry in [*self.source_ids, *self.retrieval_ids, *self.facts, *self.reviewer_checks]):
             raise ValueError("Evidence IDs and reviewer checks must contain text")
         if any(not group or not set(group).issubset(self.source_ids) for group in self.evidence_groups):
@@ -132,6 +132,9 @@ class Label(BaseModel):
         if self.exact_trace_fields and (len({target.run_id for target in self.trace_numbers}) != 1
             or len({target.field for target in self.trace_numbers}) != len(self.trace_numbers)):
             raise ValueError("An exact Trace answer requires distinct metrics from one registered run")
+        if self.outcome == PARTIAL_ANSWER and (not self.exact_trace_fields or self.trace_refusal is None
+            or self.trace_refusal.run_id != self.trace_numbers[0].run_id or self.refusal_receipts):
+            raise ValueError("A partial Trace answer requires exact metrics and a missing-field proof for the same run")
         return self
 
 
