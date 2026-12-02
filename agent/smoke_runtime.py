@@ -49,12 +49,12 @@ def main():
             parser.error("Unknown smoke case")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
-    args.out.mkdir(parents=True, exist_ok=False)
     model = Ollama()
     details = model.describe()
     before = model.resident()
     if any(name != model.model for name in before):
         parser.error("Another local model is resident; choose a separate run window")
+    args.out.mkdir(parents=True, exist_ok=False)
     session = []
     released = None
     try:

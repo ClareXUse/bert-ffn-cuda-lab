@@ -5,7 +5,7 @@ import json
 import time
 
 DEFAULT_MODEL = "qwen3:32b"
-DEFAULT_DIGEST = "030ee887880fc378860c2dd35101da424377520441ae4bfe6deff8ade7840"
+DEFAULT_DIGEST = "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840"
 
 
 class ModelFailure(Exception):
