@@ -48,7 +48,7 @@ ERROR_STATUS = {
     "unauthorized": 401, "not_found": 404, "unknown_tool": 404,
     "idempotency_conflict": 409, "already_running": 409,
     "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422,
-    "worker_busy": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
+    "worker_busy": 503, "store_busy": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
     "unknown_evidence": 404,
 }
 
@@ -56,6 +56,8 @@ ERROR_STATUS = {
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
+    elif code == "store_busy":
+        headers = {"Retry-After": "1"}
     return JSONResponse({"error": {"code": code, "message": message}},
                         status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
 

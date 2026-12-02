@@ -14,7 +14,7 @@ import httpx
 from pydantic import TypeAdapter
 
 from .assemble_development import write_json
-from .check_model_service import register, watch
+from .check_model_service import submission, watch
 from .eval_freeze import Case, Label, read_bundle
 from .evaluate_answers import score, summarize
 from .ollama_local import Ollama
@@ -35,6 +35,21 @@ def arrivals(seconds, interval, burst_every):
 def client_for(port, token=None):
     headers = {"Authorization": "Bearer " + token} if token else None
     return httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=headers, timeout=40, trust_env=False)
+
+
+def register_with_retry(client, case, sequence, attempts):
+    payload = submission(case, sequence)
+    for _ in range(3):
+        response = client.post("/v1/tasks", json=payload)
+        if response.status_code != 503 or response.json().get("error", {}).get("code") != "store_busy":
+            return response.raise_for_status().json()["task_id"]
+        attempts.append({"status": 503, "code": "store_busy"})
+        if len(attempts) == 3:
+            response.raise_for_status()
+        delay = int(response.headers["Retry-After"])
+        if not 1 <= delay <= 3:
+            raise RuntimeError("Unexpected task-store retry delay")
+        sleep(delay)
 
 
 def admit(client, path, sequence, attempts):
@@ -65,10 +80,10 @@ def run_job(port, tokens, case, label, sequence, offered, started, output):
     owner = (sequence - 1) % len(tokens)
     queued = perf_counter()
     row = {"sequence": sequence, "case": case.id, "session": owner + 1, "offered_seconds": offered,
-           "dispatched_seconds": round(queued - started, 4), "attempt_failures": []}
+           "dispatched_seconds": round(queued - started, 4), "attempt_failures": [], "registration_failures": []}
     try:
         with client_for(port, tokens[owner]) as client, client_for(port, tokens[(owner + 1) % len(tokens)]) as foreign:
-            task_id = register(client, case, sequence)
+            task_id = register_with_retry(client, case, sequence, row["registration_failures"])
             path = f"/v1/tasks/{task_id}"
             row["foreign_status"] = foreign.get(path).status_code
             initial = read_events(client, task_id, first_only=True)
@@ -87,6 +102,8 @@ def run_job(port, tokens, case, label, sequence, offered, started, output):
         row["score"] = score(label, response)
     except (httpx.HTTPError, RuntimeError, ValueError, TimeoutError, KeyError, TypeError) as exc:
         row.update(status="client_failure", error_type=type(exc).__name__)
+        if isinstance(exc, httpx.HTTPStatusError):
+            row["error_status"] = exc.response.status_code
     print(sequence, case.id, row["status"], row.get("score", {}).get("deterministic_gate"),
           "busy", sum(entry["status"] == 503 for entry in row["attempt_failures"]), flush=True)
     return row
@@ -131,10 +148,12 @@ def exercise(args, cases, labels):
     rows = sorted([job.result() for job in jobs] + rejected, key=lambda row: row["sequence"])
     completed = [row for row in rows if "score" in row]
     attempts = Counter(item["status"] for row in rows for item in row.get("attempt_failures", ()))
+    registrations = Counter(item["status"] for row in rows for item in row.get("registration_failures", ()))
     return {"verified_utc": datetime.now(timezone.utc).isoformat(), "elapsed_seconds": elapsed,
             "schedule": {"seconds": args.seconds, "interval_seconds": args.interval, "burst_every": args.burst_every,
                          "cases": [case.id for case in cases], "sessions": SESSIONS, "client_slots": MAX_PENDING},
             "offered": len(rows), "completed": len(completed), "admission_attempt_failures": dict(attempts),
+            "registration_attempt_failures": dict(registrations),
             "end_to_end": latency(row["end_to_end_ms"] for row in completed),
             "queue_and_admission": latency(row["queue_and_admission_ms"] for row in completed),
             "evaluation": summarize([row["score"] for row in completed]) if completed else None,

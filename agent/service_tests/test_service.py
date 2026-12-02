@@ -57,6 +57,29 @@ class ServiceTests(unittest.TestCase):
             self.assertGreater(int(limited.headers["Retry-After"]), 0)
             self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
 
+    def test_busy_task_registration_can_retry_same_request(self):
+        payload = {"request_id": "busy-retry", "spec": {"question": "Explain CUDA Graphs"}}
+        with self.client() as client:
+            auth = self.auth(client)
+            with closing(sqlite3.connect(self.store.path)) as competing:
+                competing.execute("BEGIN IMMEDIATE")
+                with patch("agent.task_store.BUSY_WAIT_SECONDS", .025):
+                    blocked = client.post("/v1/tasks", json=payload, headers=auth)
+                self.assertEqual(blocked.status_code, 503)
+                self.assertEqual(blocked.json()["error"]["code"], "store_busy")
+                self.assertEqual(blocked.headers["Retry-After"], "1")
+
+            task_id = self.new_task(client, auth, "unrelated")
+            admitted = client.post("/v1/tasks", json=payload, headers=auth)
+            repeated = client.post("/v1/tasks", json=payload, headers=auth)
+            self.assertEqual(admitted.status_code, 201)
+            self.assertEqual(repeated.status_code, 201)
+            saved = admitted.json()["task_id"]
+            self.assertNotEqual(saved, task_id)
+            self.assertEqual(repeated.json()["task_id"], saved)
+            events = self.events(client.get(f"/v1/tasks/{saved}/events", headers=auth))
+            self.assertEqual([event["kind"] for event in events], ["created", "duplicate_request"])
+
     def test_session_creation_is_rate_limited(self):
         with self.client() as client:
             for _ in range(12):

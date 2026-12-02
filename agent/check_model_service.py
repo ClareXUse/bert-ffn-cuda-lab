@@ -19,10 +19,13 @@ from .service_smoke import read_events
 from .task_store import TERMINAL
 
 
-def register(client, case, sequence):
+def submission(case, sequence):
     spec = case.model_dump(mode="json", exclude={"id", "leakage_groups"}, exclude_none=True)
-    payload = {"request_id": f"model-load-{sequence}-{case.id}", "spec": {**spec, "budget": vars(BUDGET)}}
-    return client.post("/v1/tasks", json=payload).raise_for_status().json()["task_id"]
+    return {"request_id": f"model-load-{sequence}-{case.id}", "spec": {**spec, "budget": vars(BUDGET)}}
+
+
+def register(client, case, sequence):
+    return client.post("/v1/tasks", json=submission(case, sequence)).raise_for_status().json()["task_id"]
 
 
 def watch(client, task_id, initial_events=()):

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import secrets
 import sqlite3
+from threading import Lock
 import time
 from typing import Literal
 
@@ -16,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .runtime import Budget, run
 from .runtime_tools import TOOLS
 
+BUSY_WAIT_SECONDS = 3
 TERMINAL = {"answered", "insufficient_evidence", "cancelled", "failed"}
 KINDS = Literal["experiment", "official_docs", "code", "review_case", "experiment_report"]
 
@@ -77,6 +79,7 @@ class Lease:
 class TaskStore:
     def __init__(self, path: Path, *, lease_seconds=180.0, clock=time.time):
         self.path = path
+        self._writer = Lock()
         self.lease_seconds = lease_seconds
         self.clock = clock
         with closing(self._connect()) as db:
@@ -101,16 +104,28 @@ class TaskStore:
             """)
 
     def _connect(self):
-        db = sqlite3.connect(self.path, timeout=3)
+        db = sqlite3.connect(self.path, timeout=BUSY_WAIT_SECONDS)
         db.execute("PRAGMA foreign_keys=ON")
         db.row_factory = sqlite3.Row
         return db
 
     @contextmanager
     def _write(self):
-        with closing(self._connect()) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            yield db
+        if not self._writer.acquire(timeout=BUSY_WAIT_SECONDS):
+            raise TaskError("store_busy", "The task store is busy; retry shortly")
+        try:
+            with closing(self._connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                yield db
+        except sqlite3.OperationalError as exc:
+            code = getattr(exc, "sqlite_errorcode", None)
+            locked = code is not None and (code & 0xff) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
+            # SQLite exceptions only expose result codes starting in Python 3.11.
+            if locked or str(exc) in {"database is locked", "database table is locked", "database schema is locked"}:
+                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
+            raise
+        finally:
+            self._writer.release()
 
     def _event(self, db, task, kind, detail=None):
         db.execute("INSERT INTO task_events(task,at,kind,detail) VALUES (?,?,?,?)",
