@@ -28,6 +28,7 @@ from .release_preflight import MANIFEST, checked_file, verify_implementation
 from .readiness_probe import MODEL_ROUTES
 from .review_durable_recovery import FILES as RECOVERY_FILES, verify_client, verify_store
 from .review_operations import verify_events, verify_readiness, verify_recovery, verify_stream_admission
+from .review_scoped_diagnostics import FILES as SCOPED_DIAGNOSTIC_FILES, verify_scoped_diagnostics
 from .review_task_exports import FILES as PORTABLE_TASK_FILES, verify_task_exports
 from .review_timing import TIMING_FILES, collect as collect_timing, verify_timing
 from .session_fairness_probe import ARRIVALS, ROUND_ROBIN
@@ -40,7 +41,8 @@ LEGACY_FORMAT = "profiler-review-packet/3"
 TRANSPORT_FORMAT = "profiler-review-packet/4"
 TIMING_FORMAT = "profiler-review-packet/5"
 RECOVERY_FORMAT = "profiler-review-packet/6"
-FORMAT = "profiler-review-packet/7"
+PORTABLE_TASK_FORMAT = "profiler-review-packet/7"
+FORMAT = "profiler-review-packet/8"
 IDENTITY = "packet.json"
 PREVIEW_FILES = (
     "PREVIEW.html", "PREVIEW.md", "preview.json", "preflight/preflight.json",
@@ -54,9 +56,11 @@ LEGACY_FILES = frozenset(PREVIEW_FILES + PROBE_FILES + EVALUATION_FILES)
 TRANSPORT_FILES = LEGACY_FILES | {"sse-admission.json", "model-isolation.json"}
 TIMING_PACKET_FILES = TRANSPORT_FILES | TIMING_FILES
 RECOVERY_PACKET_FILES = TIMING_PACKET_FILES | RECOVERY_FILES
-FILES = RECOVERY_PACKET_FILES | PORTABLE_TASK_FILES
+PORTABLE_PACKET_FILES = RECOVERY_PACKET_FILES | PORTABLE_TASK_FILES
+FILES = PORTABLE_PACKET_FILES | SCOPED_DIAGNOSTIC_FILES
 FILES_BY_FORMAT = {LEGACY_FORMAT: LEGACY_FILES, TRANSPORT_FORMAT: TRANSPORT_FILES,
-                   TIMING_FORMAT: TIMING_PACKET_FILES, RECOVERY_FORMAT: RECOVERY_PACKET_FILES, FORMAT: FILES}
+                   TIMING_FORMAT: TIMING_PACKET_FILES, RECOVERY_FORMAT: RECOVERY_PACKET_FILES,
+                   PORTABLE_TASK_FORMAT: PORTABLE_PACKET_FILES, FORMAT: FILES}
 
 
 def identity(files, commit, *, format=FORMAT):
@@ -329,21 +333,23 @@ def verify_contents(files, *, format=FORMAT):
         service_source = Path(__file__).with_name("service.py").read_bytes().replace(b"\r\n", b"\n")
         result.update(verify_stream_admission(json.loads(files["sse-admission.json"]), comparison, hash_bytes(service_source)))
         result["isolated_model_tasks"] = verify_isolation(json.loads(files["model-isolation.json"]), comparison, known[0])
-    if format in {TIMING_FORMAT, RECOVERY_FORMAT, FORMAT}:
+    if format in {TIMING_FORMAT, RECOVERY_FORMAT, PORTABLE_TASK_FORMAT, FORMAT}:
         result["raw_timing_replay"] = verify_timing(files, comparison, preflight)
-    if format in {RECOVERY_FORMAT, FORMAT}:
+    if format in {RECOVERY_FORMAT, PORTABLE_TASK_FORMAT, FORMAT}:
         result["durable_recovery"] = {
             "store": verify_store(json.loads(files["durable-store-recovery.json"]), known[0]),
             "client": verify_client(json.loads(files["durable-client-recovery.json"]), known[0]),
         }
-    if format == FORMAT:
+    if format in {PORTABLE_TASK_FORMAT, FORMAT}:
         result["portable_tasks"] = verify_task_exports(files, trace_sha256=known[0], comparison=comparison)
+    if format == FORMAT:
+        result["scoped_diagnostics"] = verify_scoped_diagnostics(files, labels, configuration["evaluator_version"])
     return result
 
 
 def seal(preview, output, commit, *, evidence=None):
     root = preview.resolve(strict=True)
-    files = {name: local_bytes(root, name) for name in TRANSPORT_FILES | RECOVERY_FILES | PORTABLE_TASK_FILES}
+    files = {name: local_bytes(root, name) for name in FILES - TIMING_FILES}
     files.update(collect_timing(evidence if evidence is not None else root / "evidence"))
     manifest = identity(files, commit)
     result = verify_contents(files)

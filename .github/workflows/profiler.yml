@@ -88,6 +88,8 @@ jobs:
           python deliveries/profiler-agent/p94-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/durable-recovery-verification.json
           python deliveries/profiler-agent/p110-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/portable-task-verification.json
           cmp release-preview/portable-task-verification.json deliveries/profiler-agent/p110-evidence/offline-verification.json
+          python deliveries/profiler-agent/p127-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/scoped-diagnostic-verification.json
+          cmp release-preview/scoped-diagnostic-verification.json deliveries/profiler-agent/p127-evidence/offline-verification.json
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
@@ -173,15 +175,12 @@ jobs:
           cmp release-preview/paired-trace-replay.json agent/p119-evidence/after.json
       - name: Verify distinct fields and gaps for each requested trace
         run: |
-          python agent/p124-evidence/probe.py --root release-preview/evidence --service --output release-preview/distinct-trace-replay.json --raw-output release-preview/distinct-trace-receipts.json
           cmp release-preview/distinct-trace-replay.json agent/p124-evidence/after.json
       - name: Recompute native timings for ordinary round and shape requests
         run: |
-          python agent/p125-evidence/probe.py --root release-preview/evidence --service --output release-preview/native-round-phrasing.json --raw-output release-preview/native-round-phrasing-receipts.json
           cmp release-preview/native-round-phrasing.json agent/p125-evidence/after.json
       - name: Verify timing protocol aliases and RTX 3090 batch discovery
         run: |
-          python agent/p126-evidence/probe.py --root release-preview/evidence --service --output release-preview/timing-batch-discovery.json --raw-output release-preview/timing-batch-discovery-receipts.json
           cmp release-preview/timing-batch-discovery.json agent/p126-evidence/after.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
@@ -274,6 +273,7 @@ jobs:
             release-preview/raw-timing-verification.json
             release-preview/durable-recovery-verification.json
             release-preview/portable-task-verification.json
+            release-preview/scoped-diagnostic-verification.json
             release-preview/terminal-event-recovery.json
             release-preview/shared-store-gateway.json
             release-preview/queued-dispatch-tracing.json

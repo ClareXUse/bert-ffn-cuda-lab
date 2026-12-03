@@ -14,6 +14,7 @@ from .assemble_development import write_json
 from .evidence import EvidenceError
 from .release_preflight import REPO
 from .review_packet import seal, verify
+from .review_scoped_diagnostics import DIAGNOSTICS
 from .review_task_exports import DIRECTORY as PORTABLE_TASK_DIRECTORY
 from .reviewer_preview import preview
 
@@ -64,6 +65,10 @@ def build(output, *, evidence=None, doc_cache=None):
         subprocess.run([sys.executable, "-m", "agent." + module, "--root", str(root),
                         "--output", str(output / summary), "--bundle-dir", str(bundles)],
                        cwd=REPO, check=True, timeout=150)
+    for pin, summary, receipts in DIAGNOSTICS.values():
+        subprocess.run([sys.executable, "-m", f"agent.{pin}-evidence.probe", "--root", str(root),
+                        "--service", "--output", str(output / summary), "--raw-output", str(output / receipts)],
+                       cwd=REPO, check=True, timeout=90)
     if checkout_commit() != commit:
         raise ValueError("The checkout changed during evidence collection")
     packet = output / "profiler-review-packet.zip"
