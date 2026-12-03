@@ -99,6 +99,25 @@ class DurableTaskTests(unittest.TestCase):
         self.spec = TaskSpec(question="Find evidence", verify_claims=False)
         self.task = self.store.create(self.a, self.spec, "request-1")["task_id"]
 
+    def test_dispatch_trace_parent_survives_opening_an_older_queue_and_leaves_with_its_entry(self):
+        with closing(sqlite3.connect(self.path)) as raw, raw:
+            raw.execute("DROP TABLE task_queue_traces")
+            raw.execute("INSERT INTO task_queue(task) VALUES (?)", (self.task,))
+        reopened = TaskStore(self.path)
+        self.assertIsNone(reopened.pending_dispatch()[0].trace_parent)
+        reopened.cancel(self.a, self.task)
+
+        parent = "00-" + "ab" * 16 + "-" + "cd" * 8 + "-01"
+        traced_task = reopened.create(self.a, self.spec, "trace-queue")["task_id"]
+        reopened.enqueue(self.a, traced_task, 16, trace_parent=parent)
+        reloaded = TaskStore(self.path)
+        self.assertEqual(reloaded.pending_dispatch()[0].trace_parent, parent)
+        self.assertEqual(reloaded.pending_session_dispatch(None)[0].trace_parent, parent)
+        self.assertNotIn(parent, json.dumps(reloaded.event_page(self.a, traced_task, 0)))
+        reloaded.cancel(self.a, traced_task)
+        with closing(sqlite3.connect(self.path)) as raw:
+            self.assertEqual(raw.execute("SELECT COUNT(*) FROM task_queue_traces").fetchone(), (0,))
+
     def test_event_listener_observes_committed_batches_only(self):
         delivered = []
 

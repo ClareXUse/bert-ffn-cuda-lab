@@ -41,10 +41,10 @@ from .span_files import SegmentedSpans
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import (
-    ADMISSION_PAUSED, QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore, hash_value,
+    ADMISSION_PAUSED, QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, StoredOwner, TaskError, TaskSpec, TaskStore, hash_value,
 )
 from .tasks import run_local, source_snapshot
-from .telemetry import REQUEST_ROUTES, active, http_failure_code, phase, telemetry_file
+from .telemetry import REQUEST_ROUTES, active, capture_trace_parent, http_failure_code, phase, telemetry_file
 from .tool_workers import ToolWorkers
 
 LOG = logging.getLogger(__name__)
@@ -513,7 +513,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         return result
 
     async def run_worker(token, task_id, lane, runner):
-        with phase("agent.task", {"task.id": task_id, "lane": lane}) as metrics:
+        trace_parent = token.trace_parent if isinstance(token, StoredOwner) else None
+        with phase("agent.task", {"task.id": task_id, "lane": lane}, trace_parent=trace_parent) as metrics:
             try:
                 for attempt in range(2):
                     try:
@@ -632,7 +633,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             if queued and current["status"] not in TERMINAL:
                 enqueue = partial(store.enqueue, token, task_id, QUEUE_LIMIT,
                                   evidence_worker=run_evidence_task is not None, queue_wait_seconds=queue_wait_seconds,
-                                  session_limit=session_queue_limit, retry_model=retry_model)
+                                  session_limit=session_queue_limit, retry_model=retry_model, trace_parent=capture_trace_parent())
                 status, scheduled = await anyio.to_thread.run_sync(enqueue)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}

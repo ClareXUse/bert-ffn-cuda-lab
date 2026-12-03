@@ -119,6 +119,7 @@ class StoredOwner:
     """Internal task identity for dispatch after the submitting session disconnects."""
 
     id: str
+    trace_parent: str | None = None
 
 
 @dataclass
@@ -199,6 +200,10 @@ class TaskStore:
                 CREATE INDEX IF NOT EXISTS task_events_task_seq ON task_events(task, seq);
                 CREATE TABLE IF NOT EXISTS task_queue(
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT NOT NULL UNIQUE REFERENCES tasks(id)
+                );
+                CREATE TABLE IF NOT EXISTS task_queue_traces(
+                    task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE,
+                    trace_parent TEXT NOT NULL CHECK (length(trace_parent) = 55)
                 );
                 CREATE TABLE IF NOT EXISTS task_admission(
                     singleton INTEGER PRIMARY KEY CHECK (singleton = 1), paused_at REAL NOT NULL
@@ -359,7 +364,7 @@ class TaskStore:
             return row["status"], events
 
     def enqueue(self, bearer, task_id, limit, *, evidence_worker=False, queue_wait_seconds=None, session_limit=0,
-                retry_model=False):
+                retry_model=False, trace_parent: str | None = None):
         with self._write() as db:
             owner = self._owner(db, bearer)
             row = self._task(db, owner, task_id)
@@ -378,6 +383,8 @@ class TaskStore:
                     if owned >= session_limit:
                         raise TaskError("session_queue_full", "This session's task queue is full; retry shortly")
                 db.execute("INSERT INTO task_queue(task) VALUES (?)", (task_id,))
+                if trace_parent is not None:
+                    db.execute("INSERT INTO task_queue_traces VALUES (?,?)", (task_id, trace_parent))
                 if retry_model:
                     db.execute("INSERT INTO task_model_retries(task) VALUES (?)", (task_id,))
                 if queue_wait_seconds is not None and (row["lease_until"] is None or row["lease_until"] <= now):
@@ -424,7 +431,8 @@ class TaskStore:
             return expired, self._next_queue_expiration(db)
 
     def pending_dispatch(self, *, include_waiting=False, evidence_task=None):
-        return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
+        return self._pending("SELECT t.id,t.owner,t.lease_until,p.trace_parent FROM task_queue q JOIN tasks t ON t.id=q.task "
+                             "LEFT JOIN task_queue_traces p ON p.task=q.task "
                              "LEFT JOIN task_model_retries r ON r.task=q.task "
                              "WHERE q.task IS NOT ? AND (? OR r.not_before IS NULL OR r.not_before<=?) "
                              "ORDER BY q.seq LIMIT 1", (evidence_task, include_waiting, self.clock()))
@@ -432,7 +440,8 @@ class TaskStore:
     def pending_session_dispatch(self, evidence_task):
         # Use the same event sequence for first admission and subsequent model turns.
         return self._pending(
-            "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
+            "SELECT t.id,t.owner,t.lease_until,p.trace_parent FROM task_queue q JOIN tasks t ON t.id=q.task "
+            "LEFT JOIN task_queue_traces p ON p.task=q.task "
             "LEFT JOIN session_model_turns m ON m.owner=t.owner LEFT JOIN task_model_retries r ON r.task=q.task "
             "WHERE q.task IS NOT ? AND (r.not_before IS NULL OR r.not_before<=?) "
             "ORDER BY COALESCE(m.last_started_seq, "
@@ -441,7 +450,8 @@ class TaskStore:
 
     def pending_evidence(self, model_task):
         return self._pending(
-            "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN task_evidence_queue e ON e.task=q.task "
+            "SELECT t.id,t.owner,t.lease_until,p.trace_parent FROM task_queue q JOIN task_evidence_queue e ON e.task=q.task "
+            "LEFT JOIN task_queue_traces p ON p.task=q.task "
             "JOIN tasks t ON t.id=q.task WHERE q.task IS NOT ? AND (t.lease_until IS NULL OR t.lease_until<=?) "
             "ORDER BY q.seq LIMIT 1", (model_task, self.clock()))
 
@@ -450,7 +460,7 @@ class TaskStore:
             row = db.execute(query, parameters).fetchone()
         if row is None:
             return None
-        return StoredOwner(row["owner"]), row["id"], row["lease_until"]
+        return StoredOwner(row["owner"], trace_parent=row["trace_parent"]), row["id"], row["lease_until"]
 
     def worker_error(self, bearer, task_id, code):
         if code in {"already_running", "lease_lost", "model_retry_wait", "store_unavailable"}:

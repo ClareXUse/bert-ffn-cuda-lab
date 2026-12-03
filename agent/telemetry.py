@@ -33,6 +33,16 @@ def active():
     return _tracer is not None
 
 
+def capture_trace_parent():
+    if not active():
+        return None
+    from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+
+    carrier = {}
+    TraceContextTextMapPropagator().inject(carrier)
+    return carrier.get("traceparent")
+
+
 def http_failure_code(value):
     return value if isinstance(value, str) and value in HTTP_FAILURE_CODES else "other_failure"
 
@@ -88,7 +98,7 @@ def collect_worker_stages():
 
 
 @contextmanager
-def phase(name, attributes=None):
+def phase(name, attributes=None, *, trace_parent=None):
     data = dict(attributes or {})
     if _tracer is None:
         detached = _phases.get()
@@ -101,7 +111,12 @@ def phase(name, attributes=None):
         finally:
             detached.append({"name": name, "start_ns": started, "end_ns": time.time_ns(), "fields": data})
         return
-    with _tracer.start_as_current_span(name, record_exception=False, set_status_on_exception=False) as span:
+    context = None
+    if isinstance(trace_parent, str) and len(trace_parent) == 55:
+        from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+
+        context = TraceContextTextMapPropagator().extract({"traceparent": trace_parent})
+    with _tracer.start_as_current_span(name, context=context, record_exception=False, set_status_on_exception=False) as span:
         try:
             yield data
         except BaseException:
