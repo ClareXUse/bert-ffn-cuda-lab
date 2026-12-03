@@ -97,6 +97,13 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。第一条预检命令生成私有报告，复核 `case_checks`、措辞相似和未类型化来源重叠后，再用第二条命令冻结。任何硬性检查失败都会阻止生成冻结文件。若命令退出码非零，先处理报告中列出的项目再继续。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
 
+刚拿到题目和标注时，可以先只做格式检查。命令使用正式冻结的题目和标签模型，无需准备索引或启动模型。私有报告定位文件、记录位置和字段，并列出题目与标签 ID 关联错误。格式通过后再执行证据预检。[格式检查实测](../../agent/P81_HOLDOUT_INPUT_CHECK.md)
+
+```powershell
+$private = 'D:\review-private'
+& $py -m agent.holdout_input_check --questions "$private/questions.json" --labels "$private/labels.json" --report "$private/input-check.json"
+```
+
 冻结前也查看私有报告的 `overlap.within_holdout`。它列出留出题内部共用声明分组、来源 ID 或登记证据身份，以及措辞接近的题对。不同输入形状共用同一份平台精度 CSV 时，会在 `native_publication_slice` 体现。请结合问题类型检查证据集中度和跨语言近重复。正式发布汇总中的 `holdout_evidence_coverage` 对每类标识只公布涉及题数、不同标识数和单个标识覆盖的最大题数。[来源集中度演练](../../agent/P78_HOLDOUT_COVERAGE.md)
 
 混合计时的预检会从同一登记比较重放可回答字段、缺失字段和归因限制。正式执行读取冻结承诺所用的发布配置，并同时核对当前模型、证据、公开开发包和评分口径。需要更新模型或口径时，用新发布配置和私有输出目录重新预检与冻结。[冻结流程实测](../../agent/P68_HOLDOUT_INTAKE.md)
