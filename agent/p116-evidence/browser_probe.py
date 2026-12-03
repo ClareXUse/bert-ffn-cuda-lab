@@ -1,6 +1,8 @@
 """Rehearse two synthetic authoring cases in Chromium with network access disabled."""
 
 import argparse
+from contextlib import suppress
+import errno
 import json
 from pathlib import Path
 import subprocess
@@ -10,6 +12,7 @@ import time
 from urllib.request import ProxyHandler, build_opener
 from zipfile import ZipFile
 
+from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import connect
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -166,14 +169,23 @@ def run(args, scratch):
             targets = json.load(response)
         page = next(row for row in targets if row["type"] == "page")
         with connect(page["webSocketDebuggerUrl"], proxy=None, open_timeout=5) as socket:
-            layout = open_browser(socket, scratch, index)
+            try:
+                layout = open_browser(socket, scratch, index)
+            finally:
+                # Close the browser through DevTools so background processes finish with the profile.
+                with suppress(ConnectionClosed, TimeoutError):
+                    socket.send(json.dumps({"id": 0, "method": "Browser.close"}))
+                    socket.recv(timeout=2)
     finally:
-        process.terminate()
         try:
-            process.wait(timeout=5)
+            process.wait(timeout=6)
         except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=5)
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
     questions, labels = (scratch / name for name in ("questions.json", "labels.json"))
     schema = inspect_inputs(questions.read_bytes(), labels.read_bytes())
     if not schema["format_passed"]:
@@ -195,8 +207,19 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="profiler-authoring-ui-") as directory:
-        result = run(args, Path(directory))
+    scratch = TemporaryDirectory(prefix="profiler-authoring-ui-")
+    try:
+        result = run(args, Path(scratch.name))
+    finally:
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                scratch.cleanup()
+                break
+            except OSError as exc:
+                if exc.errno not in {errno.ENOTEMPTY, errno.EBUSY, errno.EACCES} or time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.1)
     with args.output.open("xb") as output:
         output.write(encode(result))
     print(json.dumps(result))
