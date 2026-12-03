@@ -33,6 +33,17 @@ def until(check, explanation):
     raise ValueError(explanation)
 
 
+def wait_for_download(path, matches):
+    def complete():
+        try:
+            return matches(json.loads(path.read_bytes()))
+        except (OSError, ValueError):
+            return False
+
+    # Chromium can create the target path before the download has been committed.
+    until(complete, f"The browser did not finish writing {path.name}")
+
+
 def check_detached(archive, expected_sha256, scratch):
     index, files, digest = inspect_packet(archive, expected_sha256=expected_sha256)
     altered = scratch / "altered.zip"
@@ -55,7 +66,36 @@ def check_detached(archive, expected_sha256, scratch):
     return index, digest
 
 
-def open_browser(socket, scratch, index):
+def download_listener(socket, folder):
+    socket.send(json.dumps({"id": 1, "method": "Browser.setDownloadBehavior", "params": {
+        "behavior": "allow", "downloadPath": str(folder), "eventsEnabled": True,
+    }}))
+    reply = json.loads(socket.recv(timeout=8))
+    if reply.get("id") != 1 or "error" in reply:
+        raise ValueError(f"Chromium did not enable download events: {reply}")
+
+    def completed(filename):
+        guid = None
+        deadline = time.monotonic() + 10
+        while (remaining := deadline - time.monotonic()) > 0:
+            try:
+                event = json.loads(socket.recv(timeout=remaining))
+            except TimeoutError:
+                break
+            fields = event.get("params", {})
+            if event.get("method") == "Browser.downloadWillBegin" and fields.get("suggestedFilename") == filename:
+                guid = fields["guid"]
+            if event.get("method") == "Browser.downloadProgress" and guid is not None and fields.get("guid") == guid:
+                if fields.get("state") == "completed":
+                    return
+                if fields.get("state") == "canceled":
+                    break
+        raise ValueError(f"Chromium did not complete the download of {filename}")
+
+    return completed
+
+
+def open_browser(socket, scratch, index, download_completed):
     request_id = 0
 
     def call(method, **params):
@@ -94,7 +134,6 @@ def open_browser(socket, scratch, index):
 
     call("Network.enable")
     call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=0, uploadThroughput=0)
-    call("Browser.setDownloadBehavior", behavior="allow", downloadPath=str(scratch))
     layout = {}
     for name, width, height in (("desktop", 1366, 900), ("mobile", 390, 844)):
         call("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=name == "mobile")
@@ -137,7 +176,8 @@ def open_browser(socket, scratch, index):
     js(f'$("label-text").value = {json.dumps(text)}')
     click("#save-draft")
     draft = scratch / "authoring-draft.json"
-    until(draft.is_file, "The browser did not save the authoring draft")
+    download_completed(draft.name)
+    wait_for_download(draft, lambda value: isinstance(value, dict) and value.get("labels") == text)
     call("Page.reload", ignoreCache=True)
     until(lambda: js('document.getElementById("label-text")?.value === "[]"'), "The authoring page did not reload")
     root = call("DOM.getDocument")["root"]["nodeId"]
@@ -147,9 +187,12 @@ def open_browser(socket, scratch, index):
     click("#check")
     if not js('$("status").textContent.includes("格式检查通过")'):
         raise ValueError(js('$("status").textContent'))
-    for name in ("questions", "labels"):
+    for name, editor in (("questions", "question-text"), ("labels", "label-text")):
+        expected = js(f'JSON.parse($("{editor}").value)')
         click("#download-" + name)
-        until((scratch / (name + ".json")).is_file, f"The browser did not export {name}")
+        path = scratch / (name + ".json")
+        download_completed(path.name)
+        wait_for_download(path, lambda value: value == expected)
     return layout
 
 
@@ -164,18 +207,21 @@ def run(args, scratch):
     try:
         port_file = profile / "DevToolsActivePort"
         until(port_file.is_file, "Chromium did not publish its local debugging endpoint")
-        port = int(port_file.read_text().splitlines()[0])
+        raw_port, browser_path = port_file.read_text().splitlines()
+        port = int(raw_port)
         with build_opener(ProxyHandler({})).open(f"http://127.0.0.1:{port}/json/list", timeout=5) as response:
             targets = json.load(response)
         page = next(row for row in targets if row["type"] == "page")
-        with connect(page["webSocketDebuggerUrl"], proxy=None, open_timeout=5) as socket:
+        with connect(f"ws://127.0.0.1:{port}{browser_path}", proxy=None, open_timeout=5) as browser, connect(
+            page["webSocketDebuggerUrl"], proxy=None, open_timeout=5,
+        ) as socket:
             try:
-                layout = open_browser(socket, scratch, index)
+                layout = open_browser(socket, scratch, index, download_listener(browser, scratch))
             finally:
                 # Close the browser through DevTools so background processes finish with the profile.
                 with suppress(ConnectionClosed, TimeoutError):
-                    socket.send(json.dumps({"id": 0, "method": "Browser.close"}))
-                    socket.recv(timeout=2)
+                    browser.send(json.dumps({"id": 2, "method": "Browser.close"}))
+                    browser.recv(timeout=2)
     finally:
         try:
             process.wait(timeout=6)
