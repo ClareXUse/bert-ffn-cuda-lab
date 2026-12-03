@@ -1,0 +1,121 @@
+import asyncio
+from contextlib import closing
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import AsyncMock, patch
+
+import httpx
+
+from agent.task_client import ClientError, Journal, follow, run
+from agent.task_store import TaskSpec, TaskStore
+
+
+ORIGIN = "http://127.0.0.1:8765"
+
+
+class TaskClientTests(unittest.IsolatedAsyncioTestCase):
+    async def test_lost_registration_response_and_sse_retry_reuse_ids(self):
+        with TemporaryDirectory() as folder, closing(sqlite3.connect(":memory:")) as db:
+            store = TaskStore(Path(folder) / "tasks.sqlite")
+            token = store.new_session()
+            journal = Journal(db, ORIGIN, token, TaskSpec(question="Saved client request"))
+            task_id, submitted, dispatched, cursors = None, [], [], []
+
+            def stream(status, rows, trailer=""):
+                data = "".join(f"id: {event['id']}\nevent: {event['kind']}\ndata: {json.dumps(event)}\n\n"
+                               for event in rows)
+                return httpx.Response(status, text=data + trailer, headers={"content-type": "text/event-stream"})
+
+            async def handle(request):
+                nonlocal task_id
+                if request.url.path == "/v1/tasks":
+                    payload = json.loads(request.content)
+                    submitted.append(payload["request_id"])
+                    registered = store.create(token, TaskSpec.model_validate_json(json.dumps(payload["spec"])),
+                                              payload["request_id"])
+                    if task_id is None:
+                        task_id = registered["task_id"]
+                        raise httpx.ReadError("Response lost after registration committed", request=request)
+                    self.assertEqual(task_id, registered["task_id"])
+                    return httpx.Response(201, json=registered)
+                if request.url.path.endswith("/resume"):
+                    dispatched.append(request.url.path)
+                    store.enqueue(token, task_id, 16)
+                    if len(dispatched) == 1:
+                        raise httpx.ReadError("Response lost after dispatch committed", request=request)
+                    return httpx.Response(202, json={"task_id": task_id, "status": "queued", "scheduled": True})
+                if request.url.path.endswith("/events"):
+                    cursor = int(request.headers["Last-Event-ID"])
+                    cursors.append(cursor)
+                    if len(cursors) == 1:
+                        return httpx.Response(503, headers={"Retry-After": "2"})
+                    _, rows = store.event_page(token, task_id, cursor)
+                    if len(cursors) == 2:
+                        store.cancel(token, task_id)
+                        return stream(200, rows, "retry: 2750\n\n")
+                    return stream(200, rows)
+                return httpx.Response(200, json=store.status(token, task_id))
+
+            delays = []
+
+            async def pause(seconds):
+                delays.append(seconds)
+
+            async with httpx.AsyncClient(base_url=ORIGIN, transport=httpx.MockTransport(handle)) as client:
+                with patch("agent.task_client.asyncio.sleep", new=AsyncMock(side_effect=pause)):
+                    result = await asyncio.wait_for(follow(client, journal), timeout=2)
+            self.assertEqual(result["status"], "cancelled")
+            self.assertEqual(len(submitted), 2)
+            self.assertEqual(len(set(submitted)), 1)
+            self.assertEqual(dispatched, [f"/v1/tasks/{task_id}/resume"] * 2)
+            self.assertEqual(cursors, [0, 0, 3])
+            self.assertEqual(delays, [1, 1, 2, 2.75])
+            self.assertEqual(journal.cursor(), 5)
+            self.assertEqual(journal.task()["task_id"], task_id)
+            self.assertEqual(json.loads(journal.task()["final"]), result)
+
+    async def test_journal_refuses_wrong_session_origin_and_event_content(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            token = "a" * 43
+            journal = Journal(db, ORIGIN, token, TaskSpec(question="First request"))
+            with self.assertRaisesRegex(ClientError, "different service origin or session"):
+                Journal(db, ORIGIN, "b" * 43)
+            with self.assertRaisesRegex(ClientError, "different service origin or session"):
+                Journal(db, "http://127.0.0.1:8877", token)
+            with self.assertRaisesRegex(ClientError, "different task specification"):
+                Journal(db, ORIGIN, token, TaskSpec(question="Second request"))
+            journal.record({"id": 7, "kind": "started"})
+            journal.record({"id": 7, "kind": "started"})
+            with self.assertRaisesRegex(ClientError, "reused with different content"):
+                journal.record({"id": 7, "kind": "cancelled"})
+            self.assertEqual(journal.cursor(), 7)
+
+    async def test_total_wait_budget_preserves_events_when_stream_keeps_sending_bytes(self):
+        class SlowStream(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield b'id: 1\nevent: started\ndata: {"id":1,"kind":"started"}\n\n'
+                while True:
+                    await asyncio.sleep(.01)
+                    yield b": keepalive\n\n"
+
+        task_id = "b" * 32
+
+        def handle(request):
+            if request.url.path.endswith("/events"):
+                return httpx.Response(200, headers={"content-type": "text/event-stream"}, stream=SlowStream())
+            return httpx.Response(200, json={"task_id": task_id, "status": "running"})
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            token = "a" * 43
+            journal = Journal(db, ORIGIN, token, TaskSpec(question="Slow response"))
+            journal.bind(task_id)
+            journal.mark_dispatched()
+            client = httpx.AsyncClient(base_url=ORIGIN, transport=httpx.MockTransport(handle))
+            with patch("agent.task_client.httpx.AsyncClient", return_value=client):
+                with self.assertRaises(asyncio.TimeoutError):
+                    await asyncio.wait_for(run(journal, ORIGIN, token, .08), timeout=1)
+            self.assertEqual(journal.cursor(), 1)
+            self.assertIsNone(journal.task()["final"])

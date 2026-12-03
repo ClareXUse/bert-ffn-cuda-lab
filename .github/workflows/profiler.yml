@@ -100,6 +100,10 @@ jobs:
         run: |
           python agent/p92-evidence/probe.py --root release-preview/evidence --output release-preview/store-reappearance.json
           cmp release-preview/store-reappearance.json agent/p92-evidence/after.json
+      - name: Recover a terminated task client across a task store outage
+        run: |
+          python agent/p93-evidence/probe.py --root release-preview/evidence --output release-preview/task-client-recovery.json
+          cmp release-preview/task-client-recovery.json agent/p93-evidence/recovery.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -139,6 +143,7 @@ jobs:
             release-preview/snapshot-reader.json
             release-preview/store-read-backoff.json
             release-preview/store-reappearance.json
+            release-preview/task-client-recovery.json
             release-preview/model-retry.json
             release-preview/sse-admission.json
             release-preview/model-isolation.json

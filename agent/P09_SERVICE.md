@@ -52,6 +52,16 @@ Invoke-RestMethod "$taskUrl" -Headers $headers
 
 任务库文件不可访问时，查询返回 `503 store_unavailable`，事件流采用相同的重连口径。原库恢复后，可继续查询原任务或按原游标重连。后台调度异常退出时，`/ready` 报告 `task_store.code=dispatcher_stopped`。[任务库恢复实测](../deploy/P92_TASK_STORE_REAPPEARANCE.md)
 
+需要在客户端退出后继续跟踪同一任务时，使用本地持久客户端。以下命令沿用前面签发的会话。第二条调用读取原日志，服务使用非默认端口时，两次调用均传入同一个 `--port`。
+
+```powershell
+$env:PROFILER_SESSION_TOKEN = $session.token
+& $profilerPy -m agent.task_client --journal tmp/graph-task.sqlite --question "How does cudaGraphLaunch reduce host overhead?"
+& $profilerPy -m agent.task_client --journal tmp/graph-task.sqlite
+```
+
+每个日志跟踪一个任务。可用 `--spec` 传入完整的任务规格 JSON。客户端按照 HTTP 和 SSE 的退避提示重试，已收到的完整事件会写入日志。达到 `--wait-seconds` 时返回退出码 3 和当前游标。服务返回 `answered`、`partial_answer` 或 `insufficient_evidence` 时，客户端输出终态答复并以退出码 0 结束。服务记录任务失败或取消时返回退出码 4。终态结果可以离线读取，日志按私有诊断资料保存。[客户端故障演练](../deploy/P93_DURABLE_TASK_CLIENT.md)
+
 ```powershell
 & $profilerPy -m unittest discover -s agent/tests
 & $profilerPy -m unittest discover -s agent/service_tests
