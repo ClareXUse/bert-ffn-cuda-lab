@@ -1,0 +1,1084 @@
+{
+  "cases": {
+    "answer-at-tool-limit": {
+      "bundle": {
+        "format": "profiler-task-evidence/1",
+        "payload": {
+          "event_receipt": {
+            "count": 8,
+            "cursor": 34
+          },
+          "events": [
+            {
+              "at": 1796332077.2640328,
+              "detail": {},
+              "id": 27,
+              "kind": "created"
+            },
+            {
+              "at": 1796332077.2681165,
+              "detail": {},
+              "id": 28,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796332077.7757478,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 29,
+              "kind": "started"
+            },
+            {
+              "at": 1796332077.7886002,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 0
+              },
+              "id": 30,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332077.9771147,
+              "detail": {
+                "attempt": 1,
+                "error_code": null,
+                "name": "search_docs",
+                "status": "ok"
+              },
+              "id": 31,
+              "kind": "tool"
+            },
+            {
+              "at": 1796332077.9771285,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 1
+              },
+              "id": 32,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332077.9877138,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 1
+              },
+              "id": 33,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332078.4801264,
+              "detail": {
+                "reason": "answered",
+                "status": "answered"
+              },
+              "id": 34,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 1,
+              "model_retries": 1,
+              "model_timeout": 100.0,
+              "tool_timeout": 8.0,
+              "total_seconds": 300.0
+            },
+            "cohort": null,
+            "docs_version": "2.7",
+            "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait? Retrieve exactly one batch of supporting documentation.",
+            "required_sources": [
+              "official_docs"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.21100969499998712,
+            "result": {
+              "answer": {
+                "answer": "文档事实：PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。",
+                "citations": [
+                  "E1"
+                ],
+                "claims": [
+                  {
+                    "check_status": "deterministic_checks_passed",
+                    "citations": [
+                      "E1"
+                    ],
+                    "claim": {
+                      "citations": [
+                        "E1"
+                      ],
+                      "fact": "profiler_schedule_steps",
+                      "kind": "documentation",
+                      "version": "2.7"
+                    },
+                    "semantic_review": "pending_human_review",
+                    "text": "PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。"
+                  }
+                ],
+                "references": [
+                  {
+                    "id": "E1",
+                    "kind": "official_docs",
+                    "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                    "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+                    "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+                    "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+                  }
+                ],
+                "status": "answered"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 1,
+                "model_retries": 1,
+                "model_timeout": 100.0,
+                "tool_timeout": 8.0,
+                "total_seconds": 300.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": "2.7",
+              "elapsed_seconds": 0.2117813489999918,
+              "langgraph": "1.2.24",
+              "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait? Retrieve exactly one batch of supporting documentation.",
+              "required_sources": [
+                "official_docs"
+              ],
+              "started_utc": "2026-12-03T21:07:57.775712+00:00",
+              "stop_reason": "answered",
+              "tokens": {
+                "input": 2,
+                "output": 2
+              },
+              "tool_calls": 1,
+              "trace": [
+                {
+                  "attempt": 1,
+                  "context_bytes": 10478,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "function": {
+                          "arguments": {
+                            "kind": "official_docs",
+                            "limit": 2,
+                            "query": "torch.profiler.schedule skip_first_wait",
+                            "version": "2.7"
+                          },
+                          "name": "search_docs"
+                        }
+                      }
+                    ]
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.0005038890000008678
+                },
+                {
+                  "arguments": {
+                    "kind": "official_docs",
+                    "limit": 2,
+                    "query": "torch.profiler.schedule skip_first_wait",
+                    "version": "2.7"
+                  },
+                  "elapsed_seconds": 0.18695978700000637,
+                  "event": "tool",
+                  "name": "search_docs",
+                  "receipt": "T1",
+                  "reference_ids": [
+                    "E1",
+                    "E2"
+                  ],
+                  "result": {
+                    "data": [
+                      {
+                        "excerpt": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]\n\nReturns a callable that can be used as profiler schedule argument. The profiler will skip the first skip_first steps, then wait for wait steps, then do the warmup for the next warmup steps, then do the active recording for the next active steps and then repeat the cycle starting with wait steps. The optional number of cycles is specified with the repeat parameter, the zero value means that the cycles will continue until the profiling is finished.\n\nThe skip_first_wait parameter controls whether the first wait stage should be skipped. This can be useful if a user wants to wait longer than skip_first between cycles, but not for the first profile. For example, if skip_first is 10 and wait is 20, the first cycle will wait 10 + 20 = 30 steps before warmup if skip_first_wait is zero, but will wait only 10 steps if skip_first_wait is non-zero. All subsequent cycles will then wait 20 steps between the last active and warmup.",
+                        "version": "2.7"
+                      },
+                      {
+                        "excerpt": "# Non-default profiler schedule allows user to turn profiler on and off\n# on different iterations of the training loop;\n# trace_handler is called every time a new trace becomes available\ndef trace_handler(prof):\n    print(prof.key_averages().table(\n        sort_by=\"self_cuda_time_total\", row_limit=-1))\n    # prof.export_chrome_trace(\"/tmp/test_trace_\" + str(prof.step_num) + \".json\")\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ],\n\n    # In this example with wait=1, warmup=1, active=2, repeat=1,\n    # profiler will skip the first step/iteration,\n    # start warming up on the second, record\n    # the third and the forth iterations,\n    # after which the trace will become available\n    # and on_trace_ready (when set) is called;\n    # the cycle repeats starting with the next step\n\n    schedule=torch.profiler.schedule(\n        wait=1,\n        warmup=1,\n        active=2,\n        repeat=1),\n    on_trace_ready=trace_handler\n    # on_trace_ready=torch.profiler.tensorboard_trace_handler('./log')\n    # used when outputting for tensorboard\n    ) as p:\n        for iter in range(N):\n            code_",
+                        "version": "2.7"
+                      }
+                    ],
+                    "error": null,
+                    "sources": [
+                      {
+                        "kind": "official_docs",
+                        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+                        "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+                        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+                      },
+                      {
+                        "kind": "official_docs",
+                        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+                        "title": "Parameters",
+                        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+                      }
+                    ],
+                    "status": "ok"
+                  }
+                },
+                {
+                  "attempt": 1,
+                  "context_bytes": 12254,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "content": "{\"status\": \"answered\", \"claims\": [{\"kind\": \"documentation\", \"fact\": \"profiler_schedule_steps\", \"version\": \"2.7\", \"citations\": [\"E1\"]}]}",
+                    "role": "assistant"
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.001469753999998602
+                }
+              ]
+            },
+            "status": "answered",
+            "task_id": "f13c12c8a544a00415b364adede4a181"
+          }
+        },
+        "payload_sha256": "e4a09661500cd2bcfde4c5a4b3e243468dfda1c15e4c24bac493eb4b4400e1b6"
+      },
+      "cli_exit": 0,
+      "offline": {
+        "events": 8,
+        "references": 1,
+        "registered_replay": {
+          "matched_tool_receipts": 1,
+          "skipped_non_catalog_failures": 0
+        },
+        "status": "answered",
+        "tool_receipts": 1
+      },
+      "receipt_sha256": "2413b0e72dc2b353f35f0a06a33df71d4a7394aed6db86960be1682a3fde9e4e",
+      "resume_scheduled": true
+    },
+    "context-after-tool": {
+      "alterations_rejected": 4,
+      "bundle": {
+        "format": "profiler-task-failure/1",
+        "payload": {
+          "event_receipt": {
+            "count": 8,
+            "cursor": 26
+          },
+          "events": [
+            {
+              "at": 1796332075.182908,
+              "detail": {},
+              "id": 19,
+              "kind": "created"
+            },
+            {
+              "at": 1796332075.1867423,
+              "detail": {},
+              "id": 20,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796332075.754853,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 21,
+              "kind": "started"
+            },
+            {
+              "at": 1796332075.7656188,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 0
+              },
+              "id": 22,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332075.9686172,
+              "detail": {
+                "attempt": 1,
+                "error_code": null,
+                "name": "search_docs",
+                "status": "ok"
+              },
+              "id": 23,
+              "kind": "tool"
+            },
+            {
+              "at": 1796332075.9686308,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 1
+              },
+              "id": 24,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332075.9704056,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 1
+              },
+              "id": 25,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332076.5714402,
+              "detail": {
+                "reason": "context_budget_exhausted",
+                "status": "failed"
+              },
+              "id": 26,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 11100,
+              "max_tools": 8,
+              "model_retries": 1,
+              "model_timeout": 100.0,
+              "tool_timeout": 8.0,
+              "total_seconds": 300.0
+            },
+            "cohort": null,
+            "docs_version": "2.7",
+            "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait? Retrieve the supporting documentation first.",
+            "required_sources": [
+              "official_docs"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.21458543300001054,
+            "result": {
+              "answer": {
+                "answer": "下一次模型请求需要 12243 字节，超过本任务的 11100 字节上限。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 11100,
+                "max_tools": 8,
+                "model_retries": 1,
+                "model_timeout": 100.0,
+                "tool_timeout": 8.0,
+                "total_seconds": 300.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": "2.7",
+              "elapsed_seconds": 0.2155904760000027,
+              "langgraph": "1.2.24",
+              "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait? Retrieve the supporting documentation first.",
+              "required_sources": [
+                "official_docs"
+              ],
+              "started_utc": "2026-12-03T21:07:55.754820+00:00",
+              "stop_reason": "context_budget_exhausted",
+              "tokens": {
+                "input": 1,
+                "output": 1
+              },
+              "tool_calls": 1,
+              "trace": [
+                {
+                  "attempt": 1,
+                  "context_bytes": 10467,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "function": {
+                          "arguments": {
+                            "kind": "official_docs",
+                            "limit": 2,
+                            "query": "torch.profiler.schedule skip_first_wait",
+                            "version": "2.7"
+                          },
+                          "name": "search_docs"
+                        }
+                      }
+                    ]
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.0004577029999950355
+                },
+                {
+                  "arguments": {
+                    "kind": "official_docs",
+                    "limit": 2,
+                    "query": "torch.profiler.schedule skip_first_wait",
+                    "version": "2.7"
+                  },
+                  "elapsed_seconds": 0.20166292599999736,
+                  "event": "tool",
+                  "name": "search_docs",
+                  "receipt": "T1",
+                  "reference_ids": [
+                    "E1",
+                    "E2"
+                  ],
+                  "result": {
+                    "data": [
+                      {
+                        "excerpt": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]\n\nReturns a callable that can be used as profiler schedule argument. The profiler will skip the first skip_first steps, then wait for wait steps, then do the warmup for the next warmup steps, then do the active recording for the next active steps and then repeat the cycle starting with wait steps. The optional number of cycles is specified with the repeat parameter, the zero value means that the cycles will continue until the profiling is finished.\n\nThe skip_first_wait parameter controls whether the first wait stage should be skipped. This can be useful if a user wants to wait longer than skip_first between cycles, but not for the first profile. For example, if skip_first is 10 and wait is 20, the first cycle will wait 10 + 20 = 30 steps before warmup if skip_first_wait is zero, but will wait only 10 steps if skip_first_wait is non-zero. All subsequent cycles will then wait 20 steps between the last active and warmup.",
+                        "version": "2.7"
+                      },
+                      {
+                        "excerpt": "# Non-default profiler schedule allows user to turn profiler on and off\n# on different iterations of the training loop;\n# trace_handler is called every time a new trace becomes available\ndef trace_handler(prof):\n    print(prof.key_averages().table(\n        sort_by=\"self_cuda_time_total\", row_limit=-1))\n    # prof.export_chrome_trace(\"/tmp/test_trace_\" + str(prof.step_num) + \".json\")\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ],\n\n    # In this example with wait=1, warmup=1, active=2, repeat=1,\n    # profiler will skip the first step/iteration,\n    # start warming up on the second, record\n    # the third and the forth iterations,\n    # after which the trace will become available\n    # and on_trace_ready (when set) is called;\n    # the cycle repeats starting with the next step\n\n    schedule=torch.profiler.schedule(\n        wait=1,\n        warmup=1,\n        active=2,\n        repeat=1),\n    on_trace_ready=trace_handler\n    # on_trace_ready=torch.profiler.tensorboard_trace_handler('./log')\n    # used when outputting for tensorboard\n    ) as p:\n        for iter in range(N):\n            code_",
+                        "version": "2.7"
+                      }
+                    ],
+                    "error": null,
+                    "sources": [
+                      {
+                        "kind": "official_docs",
+                        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+                        "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+                        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+                      },
+                      {
+                        "kind": "official_docs",
+                        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+                        "title": "Parameters",
+                        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+                      }
+                    ],
+                    "status": "ok"
+                  }
+                },
+                {
+                  "code": "context_budget_exhausted",
+                  "context_bytes": 12243,
+                  "event": "answer_check",
+                  "limit": 11100,
+                  "message_bytes": 8562,
+                  "tool_schema_bytes": 3678
+                }
+              ]
+            },
+            "status": "failed",
+            "task_id": "4c2a39fe40c40f7a1b3307a07134d60a"
+          }
+        },
+        "payload_sha256": "310650c953ee5728d9a657a37fafd4b6104598e8158df860a4a4f8422e558a72"
+      },
+      "cli_exit": 4,
+      "offline": {
+        "budget_receipt": {
+          "context_bytes": 12243,
+          "limit": 11100,
+          "message_bytes": 8562,
+          "tool_schema_bytes": 3678
+        },
+        "events": 8,
+        "model_errors": [],
+        "model_retry_causes": [],
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 1,
+          "skipped_non_catalog_failures": 0
+        },
+        "resumed_retries": 0,
+        "status": "failed",
+        "stop_reason": "context_budget_exhausted",
+        "tool_events": 1,
+        "tool_receipts": 1,
+        "trace_available": true
+      },
+      "receipt_sha256": "3992f9a00b15be3261cfdf27ff593d1bbd30f3efe437770bcef4eaff721b801f",
+      "resume_scheduled": false
+    },
+    "context-before-call": {
+      "alterations_rejected": 4,
+      "bundle": {
+        "format": "profiler-task-failure/1",
+        "payload": {
+          "event_receipt": {
+            "count": 5,
+            "cursor": 18
+          },
+          "events": [
+            {
+              "at": 1796332073.3786836,
+              "detail": {},
+              "id": 14,
+              "kind": "created"
+            },
+            {
+              "at": 1796332073.3828478,
+              "detail": {},
+              "id": 15,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796332073.9204352,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 16,
+              "kind": "started"
+            },
+            {
+              "at": 1796332073.928555,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 0
+              },
+              "id": 17,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332074.4655004,
+              "detail": {
+                "reason": "context_budget_exhausted",
+                "status": "failed"
+              },
+              "id": 18,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 4000,
+              "max_tools": 8,
+              "model_retries": 1,
+              "model_timeout": 100.0,
+              "tool_timeout": 8.0,
+              "total_seconds": 300.0
+            },
+            "cohort": null,
+            "docs_version": "2.7",
+            "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait?",
+            "required_sources": [
+              "official_docs"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.007583035999999765,
+            "result": {
+              "answer": {
+                "answer": "下一次模型请求需要 10422 字节，超过本任务的 4000 字节上限。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 4000,
+                "max_tools": 8,
+                "model_retries": 1,
+                "model_timeout": 100.0,
+                "tool_timeout": 8.0,
+                "total_seconds": 300.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": "2.7",
+              "elapsed_seconds": 0.008071629999989227,
+              "langgraph": "1.2.24",
+              "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait?",
+              "required_sources": [
+                "official_docs"
+              ],
+              "started_utc": "2026-12-03T21:07:53.920401+00:00",
+              "stop_reason": "context_budget_exhausted",
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "tool_calls": 0,
+              "trace": [
+                {
+                  "code": "context_budget_exhausted",
+                  "context_bytes": 10422,
+                  "event": "answer_check",
+                  "limit": 4000,
+                  "message_bytes": 6741,
+                  "tool_schema_bytes": 3678
+                }
+              ]
+            },
+            "status": "failed",
+            "task_id": "6f76742319dfb7b5604d26ff82569602"
+          }
+        },
+        "payload_sha256": "b04fa435688b847d2f0e9bd8fd3191a012c4101f744124e96edc3fa086d8ccf9"
+      },
+      "cli_exit": 4,
+      "offline": {
+        "budget_receipt": {
+          "context_bytes": 10422,
+          "limit": 4000,
+          "message_bytes": 6741,
+          "tool_schema_bytes": 3678
+        },
+        "events": 5,
+        "model_errors": [],
+        "model_retry_causes": [],
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 0,
+          "skipped_non_catalog_failures": 0
+        },
+        "resumed_retries": 0,
+        "status": "failed",
+        "stop_reason": "context_budget_exhausted",
+        "tool_events": 0,
+        "tool_receipts": 0,
+        "trace_available": true
+      },
+      "receipt_sha256": "409d29b7059b660a79920d72ce980fcf9e82d59f2f5ad3cd58807a8e403da35f",
+      "resume_scheduled": false
+    },
+    "paired-preflight": {
+      "alterations_rejected": 4,
+      "bundle": {
+        "format": "profiler-task-failure/1",
+        "payload": {
+          "event_receipt": {
+            "count": 5,
+            "cursor": 5
+          },
+          "events": [
+            {
+              "at": 1796332069.4530573,
+              "detail": {},
+              "id": 1,
+              "kind": "created"
+            },
+            {
+              "at": 1796332069.459542,
+              "detail": {},
+              "id": 2,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796332070.0479538,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 3,
+              "kind": "started"
+            },
+            {
+              "at": 1796332070.0609045,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 0
+              },
+              "id": 4,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332070.6476543,
+              "detail": {
+                "reason": "tool_budget_exhausted",
+                "status": "failed"
+              },
+              "id": 5,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 1,
+              "model_retries": 1,
+              "model_timeout": 100.0,
+              "tool_timeout": 8.0,
+              "total_seconds": 300.0
+            },
+            "cohort": null,
+            "docs_version": null,
+            "question": "For traces 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report only the kernel event count for each.",
+            "required_sources": [
+              "experiment"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.01212279599999988,
+            "result": {
+              "answer": {
+                "answer": "已使用 0 次工具调用，任务上限为 1 次。下一阶段需要 2 次调用。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 1,
+                "model_retries": 1,
+                "model_timeout": 100.0,
+                "tool_timeout": 8.0,
+                "total_seconds": 300.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": null,
+              "elapsed_seconds": 0.012661946999998008,
+              "langgraph": "1.2.24",
+              "question": "For traces 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report only the kernel event count for each.",
+              "required_sources": [
+                "experiment"
+              ],
+              "started_utc": "2026-12-03T21:07:50.047914+00:00",
+              "stop_reason": "tool_budget_exhausted",
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "tool_calls": 0,
+              "trace": [
+                {
+                  "code": "tool_budget_exhausted",
+                  "event": "answer_check",
+                  "limit": 1,
+                  "required_calls": 2,
+                  "used": 0
+                }
+              ]
+            },
+            "status": "failed",
+            "task_id": "c07ecbf0f2ee79431d1ea0cd120e055b"
+          }
+        },
+        "payload_sha256": "330d64813c9d061400f0a27e8f58f5b6281a960468797bb03cc60fb1d6a6508a"
+      },
+      "cli_exit": 4,
+      "offline": {
+        "budget_receipt": {
+          "limit": 1,
+          "required_calls": 2,
+          "used": 0
+        },
+        "events": 5,
+        "model_errors": [],
+        "model_retry_causes": [],
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 0,
+          "skipped_non_catalog_failures": 0
+        },
+        "resumed_retries": 0,
+        "status": "failed",
+        "stop_reason": "tool_budget_exhausted",
+        "tool_events": 0,
+        "tool_receipts": 0,
+        "trace_available": true
+      },
+      "receipt_sha256": "fe7b1ddc3fd4a9e2bcc794686919101acc9e1d4c00afcefd9f4e46f6176fab03",
+      "resume_scheduled": false
+    },
+    "tool-budget-spent": {
+      "alterations_rejected": 4,
+      "bundle": {
+        "format": "profiler-task-failure/1",
+        "payload": {
+          "event_receipt": {
+            "count": 8,
+            "cursor": 13
+          },
+          "events": [
+            {
+              "at": 1796332071.3171782,
+              "detail": {},
+              "id": 6,
+              "kind": "created"
+            },
+            {
+              "at": 1796332071.3213413,
+              "detail": {},
+              "id": 7,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796332071.8719864,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 8,
+              "kind": "started"
+            },
+            {
+              "at": 1796332071.882981,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 0
+              },
+              "id": 9,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332072.1690974,
+              "detail": {
+                "attempt": 1,
+                "error_code": null,
+                "name": "summarize_trace",
+                "status": "ok"
+              },
+              "id": 10,
+              "kind": "tool"
+            },
+            {
+              "at": 1796332072.169112,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 1
+              },
+              "id": 11,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332072.1708322,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 1
+              },
+              "id": 12,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796332072.6815536,
+              "detail": {
+                "reason": "tool_budget_exhausted",
+                "status": "failed"
+              },
+              "id": 13,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 1,
+              "model_retries": 1,
+              "model_timeout": 100.0,
+              "tool_timeout": 8.0,
+              "total_seconds": 300.0
+            },
+            "cohort": null,
+            "docs_version": null,
+            "question": "Look for a registered trace and the official documentation. Audit both sources.",
+            "required_sources": [],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.2977849020000036,
+            "result": {
+              "answer": {
+                "answer": "已使用 1 次工具调用，任务上限为 1 次。下一阶段需要 1 次调用。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 1,
+                "model_retries": 1,
+                "model_timeout": 100.0,
+                "tool_timeout": 8.0,
+                "total_seconds": 300.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": null,
+              "elapsed_seconds": 0.29864154700000256,
+              "langgraph": "1.2.24",
+              "question": "Look for a registered trace and the official documentation. Audit both sources.",
+              "required_sources": [],
+              "started_utc": "2026-12-03T21:07:51.871950+00:00",
+              "stop_reason": "tool_budget_exhausted",
+              "tokens": {
+                "input": 1,
+                "output": 1
+              },
+              "tool_calls": 1,
+              "trace": [
+                {
+                  "attempt": 1,
+                  "context_bytes": 10372,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "function": {
+                          "arguments": {
+                            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                          },
+                          "name": "summarize_trace"
+                        }
+                      },
+                      {
+                        "function": {
+                          "arguments": {
+                            "kind": "official_docs",
+                            "limit": 2,
+                            "query": "torch.profiler.schedule skip_first_wait",
+                            "version": "2.7"
+                          },
+                          "name": "search_docs"
+                        }
+                      }
+                    ]
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.0005098869999926592
+                },
+                {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "elapsed_seconds": 0.28466426299999625,
+                  "event": "tool",
+                  "name": "summarize_trace",
+                  "receipt": "T1",
+                  "reference_ids": [
+                    "E1",
+                    "E2",
+                    "E3",
+                    "E4"
+                  ],
+                  "result": {
+                    "data": {
+                      "gaps_within_kernel_span_us": 4189.9130859375,
+                      "kernel_duration_sum_us": 26333.239999999983,
+                      "kernel_events": 639,
+                      "kernel_union_us": 26333.232421875,
+                      "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                      "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                      "status": "summary_only",
+                      "unit": "microseconds"
+                    },
+                    "error": null,
+                    "sources": [
+                      {
+                        "kind": "experiment",
+                        "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                        "title": "gaps.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                        "title": "kernels.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                        "title": "ffn-layers.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                        "title": "metadata.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                      }
+                    ],
+                    "status": "ok"
+                  }
+                },
+                {
+                  "code": "tool_budget_exhausted",
+                  "event": "answer_check",
+                  "limit": 1,
+                  "required_calls": 1,
+                  "used": 1
+                }
+              ]
+            },
+            "status": "failed",
+            "task_id": "5d219e30166111758badb360450c6bb1"
+          }
+        },
+        "payload_sha256": "aa569c5b65f2d7ed559bc20fb617fe95d66573e579f399affc70987b62719774"
+      },
+      "cli_exit": 4,
+      "offline": {
+        "budget_receipt": {
+          "limit": 1,
+          "required_calls": 1,
+          "used": 1
+        },
+        "events": 8,
+        "model_errors": [],
+        "model_retry_causes": [],
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 1,
+          "skipped_non_catalog_failures": 0
+        },
+        "resumed_retries": 0,
+        "status": "failed",
+        "stop_reason": "tool_budget_exhausted",
+        "tool_events": 1,
+        "tool_receipts": 1,
+        "trace_available": true
+      },
+      "receipt_sha256": "6b39cad76edaf88c7644b05264eb2452364b9611445dbde8e45c923b857558e8",
+      "resume_scheduled": false
+    }
+  },
+  "legacy_receipts_verified": true
+}

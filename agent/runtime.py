@@ -42,6 +42,7 @@ from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_ti
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
 
 DOC_RECOVERY = "documentation_recovery"
+BUDGET_RECEIPT_REASONS = {"tool_budget_exhausted", "context_budget_exhausted"}
 
 LANGGRAPH_VERSION = version("langgraph")
 
@@ -377,6 +378,16 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         return {"stop_reason": reason, "trace": trace, "answer": answer or
                 {"status": "insufficient_evidence", "answer": message, "citations": []}}
 
+    def stop_at_budget(reason, trace, **receipt):
+        trace.append({"event": "answer_check", "code": reason, **receipt})
+        if reason == "context_budget_exhausted":
+            message = f"下一次模型请求需要 {receipt['context_bytes']} 字节，超过本任务的 {receipt['limit']} 字节上限。"
+        else:
+            message = (f"已使用 {receipt['used']} 次工具调用，任务上限为 {receipt['limit']} 次。"
+                       f"下一阶段需要 {receipt['required_calls']} 次调用。")
+        answer = render("insufficient_evidence", []) if verify_claims else {"status": "insufficient_evidence", "citations": []}
+        return stop(reason, trace, answer | {"answer": message})
+
     def chat(state):
         trace = list(state["trace"])
         if remaining() <= 0:
@@ -393,7 +404,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         options = []
         if paired:
             if budget.max_tools < 2:
-                return stop("tool_budget_exhausted", trace)
+                return stop_at_budget("tool_budget_exhausted", trace, limit=budget.max_tools,
+                                      used=state["tool_calls"], required_calls=2)
             answer = paired.answer(trace, lambda projection: claims_verifier(state, trace, projection=projection))
             code = PAIR_MARKERS[answer["status"]] if answer else "trace_pair_unverified"
             trace.append({"event": "answer_check", "code": code})
@@ -520,7 +532,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         request_options = {"response_schema": response_schema} if response_schema is not None and not options else {}
         context_bytes = len(json_text([request_messages, request_tools]).encode())
         if context_bytes > budget.context_bytes:
-            return stop("context_budget_exhausted", trace)
+            return stop_at_budget("context_budget_exhausted", trace, limit=budget.context_bytes,
+                                  context_bytes=context_bytes,
+                                  message_bytes=len(json_text(request_messages).encode()),
+                                  tool_schema_bytes=len(json_text(request_tools).encode()))
         for attempt in range(budget.model_retries + 1):
             if durability and durability.cancel_requested():
                 return stop("cancelled", trace)
@@ -672,7 +687,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if remaining() <= 0:
                 return {**stop("time_budget_exhausted", trace), "tool_calls": count, "evidence": evidence}
             if count >= budget.max_tools:
-                return {**stop("tool_budget_exhausted", trace), "tool_calls": count, "evidence": evidence}
+                halted = stop_at_budget("tool_budget_exhausted", trace, limit=budget.max_tools,
+                                        used=count, required_calls=1)
+                return {**halted, "tool_calls": count, "evidence": evidence}
             fn = pending.get("function", {}) if isinstance(pending, dict) else {}
             if not isinstance(fn, dict):
                 fn = {}

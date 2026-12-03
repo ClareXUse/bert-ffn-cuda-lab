@@ -12,12 +12,13 @@ import re
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import VerifyClaims
+from .runtime import BUDGET_RECEIPT_REASONS
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               native_timing_scope, replay_rtx3090_comparison)
 from .task_store import TaskError, TaskStore
 from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, repair_document_citations
-from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial
+from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial, trace_pair
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
 
@@ -37,6 +38,7 @@ ATTEMPT_ERRORS = {
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED,
+    *BUDGET_RECEIPT_REASONS,
     "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
@@ -150,6 +152,46 @@ def verify_answer_links(answer, sources, *, verified_claims, require_references)
     return citations
 
 
+def verify_budget_receipt(result):
+    trace = result["trace"]
+    witnesses = [index for index, row in enumerate(trace)
+                 if row.get("event") == "answer_check" and row.get("code") in BUDGET_RECEIPT_REASONS]
+    if not witnesses:
+        return None  # Older traces did not record a budget receipt.
+    row = trace[-1]
+    reason = result["stop_reason"]
+    if witnesses != [len(trace) - 1] or row.get("code") != reason:
+        raise ReplayError("The budget receipt does not match the terminal stop reason")
+    fields = {key: value for key, value in row.items() if key not in {"event", "code"}}
+    if any(type(value) is not int for value in fields.values()):
+        raise ReplayError("The budget receipt requires integer counts")
+    budget = result.get("budget")
+    if not isinstance(budget, dict):
+        raise ReplayError("The budget receipt requires a recorded task budget")
+    if reason == "context_budget_exhausted":
+        if (set(fields) != {"limit", "context_bytes", "message_bytes", "tool_schema_bytes"}
+                or type(budget.get("context_bytes")) is not int
+                or fields["limit"] != budget.get("context_bytes") or not 4000 <= fields["limit"] <= 28000
+                or min(fields["message_bytes"], fields["tool_schema_bytes"]) < 2
+                or fields["context_bytes"] != fields["message_bytes"] + fields["tool_schema_bytes"] + 3
+                or fields["context_bytes"] <= fields["limit"]):
+            raise ReplayError("The context budget receipt differs from the recorded counts or limit")
+    else:
+        if (set(fields) != {"limit", "used", "required_calls"} or type(budget.get("max_tools")) is not int
+                or fields["limit"] != budget.get("max_tools")
+                or not 1 <= fields["limit"] <= 8 or fields["used"] != result["tool_calls"]):
+            raise ReplayError("The tool budget receipt differs from the recorded attempts or limit")
+        paired_preflight = (fields["required_calls"] == 2 and fields["used"] == 0 and fields["limit"] == 1
+                            and len(trace) == 1 and result.get("claim_verification") is True
+                            and isinstance(result.get("question"), str)
+                            and isinstance(result.get("required_sources"), list)
+                            and trace_pair(result["question"], result.get("cohort"), result["required_sources"],
+                                           2, set(TOOLS)) is not None)
+        if not paired_preflight and (fields["required_calls"], fields["used"]) != (1, fields["limit"]):
+            raise ReplayError("The tool budget receipt does not justify the blocked call")
+    return fields
+
+
 def replay(result, *, require_references=False):
     """Resolve historical tool receipts and verify counts, citations and terminal metadata."""
     if not isinstance(result, dict) or not isinstance(result.get("trace"), list):
@@ -219,6 +261,10 @@ def replay(result, *, require_references=False):
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
+    budget_receipt = verify_budget_receipt(result)
+    if budget_receipt is not None and (answer["status"] != "insufficient_evidence" or citations
+                                       or answer.get("claims") or answer.get("refusal_evidence")):
+        raise ReplayError("A budget receipt cannot present an evidence verdict")
     if reason in TOOL_OPERATIONAL_ERRORS or "tool_failure" in answer:
         witness = unresolved_tool_failure(result["trace"])
         if (witness is None or reason != witness["code"] or answer.get("tool_failure") != witness
@@ -309,9 +355,12 @@ def replay(result, *, require_references=False):
             verified_gap = False
         if not verified_gap:
             raise ReplayError("Timing refusal differs from the requested metric or the saved comparison receipt")
+    outcome = {"status": answer["status"], "stop_reason": reason if reason in OUTCOMES else error_code(reason),
+               "failure_category": category(reason, codes), "citations": citations}
+    if budget_receipt is not None:
+        outcome["budget_receipt"] = budget_receipt
     return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts",
-            "outcome": {"status": answer["status"], "stop_reason": reason if reason in OUTCOMES else error_code(reason),
-                        "failure_category": category(reason, codes), "citations": citations},
+            "outcome": outcome,
             "metrics": {"duration_ms": milliseconds(result.get("elapsed_seconds")), "input_tokens": tokens["input"],
                         "output_tokens": tokens["output"], "tool_calls": attempts["tool"], "model_calls": attempts["model"],
                         "model_retries": attempts["retry"],

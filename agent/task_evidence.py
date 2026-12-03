@@ -15,6 +15,7 @@ from .evidence import EvidenceError
 from .observability import replay
 from .release_evaluation import audit_answer
 from .registered_receipts import RegisteredReceiptReplay
+from .runtime import BUDGET_RECEIPT_REASONS
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult
 from .scoped_evidence import named_timing_cohort
 from .task_backup import private_file, readonly
@@ -140,6 +141,7 @@ def verify_failure(task, spec, result, history, recorded, tools):
             or cancelled != any(row["kind"] == "cancel_requested" for row in history)):
         raise ValueError("The cancellation flag differs from the recorded failure")
     causes, resumed = verify_retries(history)
+    budget_receipt = None
     if trace is None:
         if (set(result) != {"answer", "stop_reason"} or result["answer"] is not None
                 or reason not in {QUEUE_WAIT_TIMEOUT, "source_changed", "cancelled"}):
@@ -153,7 +155,7 @@ def verify_failure(task, spec, result, history, recorded, tools):
             if (answer is not None and (cancelled or answer["status"] != "insufficient_evidence"
                     or any(answer.get(key) for key in ("claims", "citations", "references")))):
                 raise ValueError("A failed task cannot present verified claims")
-            replay(result, require_references=spec.verify_claims)
+            budget_receipt = replay(result, require_references=spec.verify_claims)["outcome"].get("budget_receipt")
         else:
             if (set(result) - {"answer", "stop_reason", "trace", "tool_calls", "retryable", "last_model_error"}
                     or result["answer"] is not None or result.get("retryable") is not False):
@@ -181,11 +183,17 @@ def verify_failure(task, spec, result, history, recorded, tools):
     elif reason in TOOL_OPERATIONAL_ERRORS:
         if "question" not in result:
             raise ValueError("A tool failure must include the original runtime trace")
+    elif reason in BUDGET_RECEIPT_REASONS:
+        if budget_receipt is None:
+            raise ValueError("A budget failure must include the original budget receipt")
     elif not cancelled and reason not in {QUEUE_WAIT_TIMEOUT, "source_changed"}:
         if not reason.startswith("model_") or not model_errors or model_errors[-1] != reason:
             raise ValueError("The terminal model failure differs from the raw trace")
-    return {"stop_reason": reason, "tool_events": len(recorded), "trace_available": trace is not None,
-            "model_retry_causes": causes, "resumed_retries": resumed, "model_errors": model_errors}
+    summary = {"stop_reason": reason, "tool_events": len(recorded), "trace_available": trace is not None,
+               "model_retry_causes": causes, "resumed_retries": resumed, "model_errors": model_errors}
+    if budget_receipt is not None:
+        summary["budget_receipt"] = budget_receipt
+    return summary
 
 
 def verify_payload(payload, *, root=None):
@@ -219,7 +227,8 @@ def verify_payload(payload, *, root=None):
             verify_execution_deadline(spec, result)
         if not spec.verify_claims or result["answer"]["status"] != status:
             raise ValueError("The saved answer differs from its claim verification or terminal status")
-        replay(result, require_references=True)
+        if replay(result, require_references=True)["outcome"].get("budget_receipt") is not None:
+            raise ValueError("A budget failure cannot be verified as an answer")
         audit_answer(result)
         summary["references"] = len(result["answer"]["references"])
     else:

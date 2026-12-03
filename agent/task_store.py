@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .ollama_local import ModelFailure, remaining_time
-from .runtime import Budget, evidence_worker_candidate, run
+from .runtime import BUDGET_RECEIPT_REASONS, Budget, evidence_worker_candidate, run
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS
 from .telemetry import phase
 from .trace_requests import PARTIAL_ANSWER
@@ -686,7 +686,7 @@ class TaskStore:
             else:
                 reason = result["stop_reason"]
                 status = ("failed" if reason == "time_budget_exhausted" or reason.startswith("model_")
-                          or reason in TOOL_OPERATIONAL_ERRORS
+                          or reason in TOOL_OPERATIONAL_ERRORS or reason in BUDGET_RECEIPT_REASONS
                           else result["answer"]["status"])
             db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
                        (status, dump(result), lease.task_id))
