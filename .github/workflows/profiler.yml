@@ -94,6 +94,10 @@ jobs:
         run: python agent/p83-evidence/rehearse.py --root release-preview/evidence --output release-preview/telemetry-segments-audit.json
       - name: Separate response-start latency from a held-open event stream
         run: python -m agent.http_metrics_probe --root release-preview/evidence --output release-preview/http-metrics.json --exposition release-preview/http-metrics.prom
+      - name: Scrape the durable queue through backlog, backoff, and store recovery
+        run: |
+          python agent/p120-evidence/probe.py --root release-preview/evidence --output release-preview/scheduler-metrics.json --raw-output release-preview/scheduler-expositions.json
+          cmp release-preview/scheduler-metrics.json agent/p120-evidence/after.json
       - name: Compare guarded startup with unguarded dispatch of a predecessor checkpoint
         run: |
           python -m agent.queue_upgrade_probe --root release-preview/evidence --output release-preview/queue-upgrade.json
@@ -224,6 +228,8 @@ jobs:
             release-preview/telemetry-segments-audit.json
             release-preview/http-metrics.json
             release-preview/http-metrics.prom
+            release-preview/scheduler-metrics.json
+            release-preview/scheduler-expositions.json
             release-preview/queue-upgrade.json
             release-preview/task-drain.json
             release-preview/compact-task-backup-audit.json
@@ -365,6 +371,9 @@ jobs:
           counts = [int(line.removeprefix(prefix)) for line in text.splitlines() if line.startswith(prefix)]
           assert len(counts) == 1 and counts[0] > 0
           assert 'profiler_http_in_flight{route="/v1/tasks/{id}/events"} 0' in text
+          assert 'profiler_scheduler_running 1' in text.splitlines()
+          assert 'profiler_scheduler_queue_snapshot_available 1' in text.splitlines()
+          assert text.count('profiler_scheduler_queue_tasks{state=') == 5
           PY
       - name: Save HTTP rejection audit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -80,6 +80,8 @@ SQLite 短暂锁定时，查询支持 HTTP 退避，已打开的事件流支持�
 
 直接启动时加 `--prometheus-metrics`，或在 Compose 环境中设 `PROFILER_PROMETHEUS_METRICS=1`，可以在回环地址 `http://127.0.0.1:8765/metrics` 抓取请求数、拒绝原因、在途请求数和两种延迟直方图。计数按服务进程保存。旧日志中缺少响应头计时的记录会保留其总时长，响应头耗时的分母只包含有该字段的记录。[监控指标与实测](P95_HTTP_METRICS.md)
 
+调度进程的 `/metrics` 还提供持久队列容量、排队状态、最长等待秒数、执行槽占用和接纳开关。网关端口继续提供本进程的 HTTP 指标。任务库暂不可读时，`profiler_scheduler_queue_snapshot_available` 为 0，队列样本暂不发布。[积压、模型退避与任务库恢复实测](P120_SCHEDULER_METRICS.md)
+
 HTTP 429 的拒绝原因可区分会话频率上限 `rate_limited`、进程接纳上限 `ingress_rate_limited` 和未确认凭据校验上限 `auth_rate_limited`。每项都带有 `Retry-After`，并可在 HTTP 日志和 Prometheus 中核对。[多会话对照](P96_SESSION_RATE_ISOLATION.md)
 
 需要限制追踪日志的磁盘占用时，在 `deploy/.env` 设置 `PROFILER_TELEMETRY_SEGMENT_BYTES=8388608` 和 `PROFILER_TELEMETRY_RETAINED_SEGMENTS=4`。直接启动服务可用 `--telemetry-segment-bytes 8388608 --telemetry-retained-segments 4`。这个例子最多保留 4 个 8 MiB 的受管分段，其中包括当前分段。基础路径上的旧 JSONL 可单独读取。每个路径由一个服务进程写入。开启分段后，用 `--segments` 汇总当前保留的文件，读取期间被轮转删除的分段单独计数。[分段追踪实测](P83_TELEMETRY_SEGMENTS.md)

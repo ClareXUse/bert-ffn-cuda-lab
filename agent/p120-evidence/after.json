@@ -1,0 +1,38 @@
+{
+  "admission_pause_visible": true,
+  "after_expiry": {
+    "expired": 0,
+    "model_backoff": 0,
+    "recoverable": 0,
+    "running": 1,
+    "waiting": 1
+  },
+  "deadline_tasks_expired": 1,
+  "gateway_shared_metrics_omitted": true,
+  "held_http_tasks_completed": 2,
+  "held_model": {
+    "model_slot_in_use": true,
+    "queue": {
+      "expired": 0,
+      "model_backoff": 0,
+      "recoverable": 0,
+      "running": 1,
+      "waiting": 2
+    },
+    "registered_without_dispatch_excluded": true
+  },
+  "idle_oldest_wait_seconds": 0,
+  "model_backoff": {
+    "expired": 0,
+    "model_backoff": 1,
+    "recoverable": 0,
+    "running": 0,
+    "waiting": 0
+  },
+  "model_fixture": true,
+  "model_retry_completed": true,
+  "new_gpu_samples": 0,
+  "scheduler_metrics_present": true,
+  "store_absence_omits_queue_gauges": true,
+  "store_restore_reports_empty_queue": true
+}

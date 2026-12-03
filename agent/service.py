@@ -37,6 +37,7 @@ from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure, add_model_port
 from .queue_preflight import assess
 from .readiness import Readiness
+from .scheduler_metrics import read_queue, render_scheduler
 from .span_files import SegmentedSpans
 from .task_affinity import TASK_STORE_HEADER, TASK_STORE_ROUTE, task_store_affinity
 from .runtime import ToolTransport
@@ -478,10 +479,18 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         return {"status": "ok"}
 
     if prometheus is not None:
+        metrics_reads = anyio.CapacityLimiter(1)
+
         @app.get("/metrics", include_in_schema=False)
         async def scrape_metrics():
-            return Response(prometheus.render(), headers={"Content-Type": "text/plain; version=0.0.4; charset=utf-8",
-                                                         "Cache-Control": "no-store"})
+            scheduler = ""
+            if not gateway_only:
+                snapshot = await anyio.to_thread.run_sync(read_queue, store.path, store.clock, limiter=metrics_reads)
+                scheduler = render_scheduler(snapshot, dispatcher_running=bool(dispatcher and not dispatcher.done() and not stopping),
+                                             lanes=lanes, capacity=QUEUE_LIMIT)
+            return Response(prometheus.render() + scheduler, headers={
+                "Content-Type": "text/plain; version=0.0.4; charset=utf-8", "Cache-Control": "no-store",
+            })
 
     if readiness is not None:
         async def readiness_response(request, *, include_model):
@@ -770,7 +779,7 @@ def main():
     add_model_port(parser)
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
     parser.add_argument("--prometheus-metrics", action=argparse.BooleanOptionalAction, default=None,
-                        help="Expose per-process HTTP metrics at /metrics on the loopback listener")
+                        help="Expose HTTP metrics and, on the dispatcher, durable queue metrics at loopback /metrics")
     parser.add_argument("--allow-incompatible-queue", action="store_true",
                         help="Let dispatch fail tasks bound to a different source snapshot")
     parser.add_argument("--gateway-only", action="store_true",
