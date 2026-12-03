@@ -1,0 +1,222 @@
+{
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_calls": 3,
+  "receipt_audit": {
+    "matched_tool_receipts": 0,
+    "skipped_non_catalog_failures": 3
+  },
+  "result": {
+    "answer": {
+      "answer": "本次证据不足，无法给出可核对的结论。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "status": "insufficient_evidence"
+    },
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 5,
+      "model_retries": 0,
+      "model_timeout": 40,
+      "tool_timeout": 8,
+      "total_seconds": 75
+    },
+    "case_hints": [],
+    "claim_verification": true,
+    "cohort": null,
+    "document_version": "2.7",
+    "elapsed_seconds": 10.895028300001286,
+    "langgraph": "1.2.24",
+    "question": "According to PyTorch 2.7, How does torch.profiler.schedule use skip_first_wait? For this recovery check, use search_docs with exact query 'recovery-probe-timeout' first. If that lookup fails, use search_docs with query 'torch.profiler.schedule skip_first_wait' and cite its returned evidence.",
+    "required_sources": [
+      "official_docs"
+    ],
+    "started_utc": "2026-12-03T20:47:41.121609+00:00",
+    "stop_reason": "no_new_evidence",
+    "tokens": {
+      "input": 5131,
+      "output": 128
+    },
+    "tool_calls": 3,
+    "trace": [
+      {
+        "attempt": 1,
+        "context_bytes": 7462,
+        "done_reason": "stop",
+        "eval_count": 47,
+        "eval_duration": 1589795100,
+        "event": "model",
+        "load_duration": 4904664300,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 10,
+                  "query": "recovery-probe-timeout",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_jfzblf1u"
+            }
+          ]
+        },
+        "prompt_eval_count": 1637,
+        "prompt_eval_duration": 1505553400,
+        "total_duration": 8030153100,
+        "wall_seconds": 8.031932800018694
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 10,
+          "query": "recovery-probe-timeout",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 2.300017513334751e-06,
+        "event": "tool",
+        "name": "search_docs",
+        "reference_ids": [],
+        "result": {
+          "data": null,
+          "error": {
+            "code": "invalid_arguments",
+            "message": "Arguments failed the schema: limit"
+          },
+          "sources": [],
+          "status": "error"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 7877,
+        "done_reason": "stop",
+        "eval_count": 41,
+        "eval_duration": 1259432100,
+        "event": "model",
+        "load_duration": 55341100,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 5,
+                  "query": "torch.profiler.profile schedule skip_first_wait",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_o2s9mnf1"
+            }
+          ]
+        },
+        "prompt_eval_count": 1710,
+        "prompt_eval_duration": 97811400,
+        "total_duration": 1417969200,
+        "wall_seconds": 1.4191447000193875
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 5,
+          "query": "torch.profiler.profile schedule skip_first_wait",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 1.9000144675374031e-06,
+        "event": "tool",
+        "name": "search_docs",
+        "reference_ids": [],
+        "result": {
+          "data": null,
+          "error": {
+            "code": "invalid_arguments",
+            "message": "Arguments failed the schema: limit"
+          },
+          "sources": [],
+          "status": "error"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 8316,
+        "done_reason": "stop",
+        "eval_count": 40,
+        "eval_duration": 1282706200,
+        "event": "model",
+        "load_duration": 53451400,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 5,
+                  "query": "torch.profiler.schedule skip_first_wait",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_zdqbtbqa"
+            }
+          ]
+        },
+        "prompt_eval_count": 1784,
+        "prompt_eval_duration": 91907700,
+        "total_duration": 1432593100,
+        "wall_seconds": 1.4337286000081804
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 5,
+          "query": "torch.profiler.schedule skip_first_wait",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 1.800013706088066e-06,
+        "event": "tool",
+        "name": "search_docs",
+        "reference_ids": [],
+        "result": {
+          "data": null,
+          "error": {
+            "code": "invalid_arguments",
+            "message": "Arguments failed the schema: limit"
+          },
+          "sources": [],
+          "status": "error"
+        }
+      }
+    ]
+  }
+}

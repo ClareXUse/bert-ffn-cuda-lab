@@ -68,6 +68,8 @@ $env:PROFILER_SESSION_TOKEN = $session.token
 
 对明确请求登记文档事实和版本的查询，核验器可以用已检索的支持段落修正模型引错的证据编号。修正记录指向原模型声明，离线工具可用相同的文档回执复算。[文档引用修复](P133_DOCUMENT_CITATION_REPAIR.md)
 
+工具参数校验失败时，反馈会说明登记字段的类型、范围或允许值。调用方可以按提示重新提交，失败调用不执行检索。[工具参数反馈](P134_TOOL_ARGUMENT_FEEDBACK.md)
+
 同一任务库可配置备用网关。命令增加 `--fallback-port 8766`，保留原来的主 `--port` 和任务日志。客户端先确认主网关所用的任务库，遇到连接中断或 SSE 配额用尽时再核对备用网关并沿用已保存的事件游标。两个网关分别按各自的 `Retry-After` 退避。[连接中断实测](../deploy/P118_GATEWAY_FAILOVER.md) · [SSE 配额满载实测](../deploy/P123_STREAM_CAPACITY_FAILOVER.md)
 
 ```powershell

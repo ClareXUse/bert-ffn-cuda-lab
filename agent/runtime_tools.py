@@ -144,14 +144,66 @@ def project_docs(result):
     return ToolResult(status="ok", data=data, sources=sources)
 
 
+def argument_expectation(field):
+    if "anyOf" in field:
+        return " or ".join(argument_expectation(option) for option in field["anyOf"])
+    if "const" in field:
+        return json.dumps(field["const"], ensure_ascii=False)
+    if "enum" in field:
+        return "one of " + ", ".join(json.dumps(value, ensure_ascii=False) for value in field["enum"])
+    kind = field.get("type")
+    if kind == "integer":
+        lower, upper = field.get("minimum"), field.get("maximum")
+        if lower is not None and upper is not None:
+            return f"an integer between {lower} and {upper} inclusive"
+        if lower is not None:
+            return f"an integer of at least {lower}"
+        if upper is not None:
+            return f"an integer of at most {upper}"
+        return "an integer"
+    if kind == "string":
+        if "pattern" in field:
+            return f"a string matching {field['pattern']}"
+        lower, upper = field.get("minLength"), field.get("maxLength")
+        if lower is not None and upper is not None:
+            return f"a string with {lower} to {upper} characters"
+        if lower is not None:
+            return f"a string with at least {lower} characters"
+        if upper is not None:
+            return f"a string with at most {upper} characters"
+        return "a string"
+    return "null" if kind == "null" else "a value allowed by the tool schema"
+
+
+def argument_feedback(model, error):
+    schema = model.model_json_schema()
+    properties = schema["properties"]
+    notes = []
+    # Use validator locations only to select fields from the registered schema.
+    # Unknown field names and supplied values never enter the feedback.
+    for item in error.errors(include_url=False, include_context=False, include_input=False)[:4]:
+        path = item["loc"]
+        if not path:
+            note = "arguments must be a JSON object"
+        elif item["type"] == "extra_forbidden" or path[0] not in properties:
+            note = "remove unsupported fields; allowed fields are " + ", ".join(properties)
+        else:
+            name = path[0]
+            prefix = "required; expected " if item["type"] == "missing" else "expected "
+            note = f"{name}: {prefix}{argument_expectation(properties[name])}"
+        if note not in notes:
+            notes.append(note)
+    return "Arguments failed the schema: " + "; ".join(notes) + "."
+
+
 def validate_call(name: str, arguments: Any):
     if name not in TOOLS:
         return failure("unknown_tool", "Use one of the registered read-only tools.")
+    request = TOOLS[name][0]
     try:
-        return TOOLS[name][0].model_validate(arguments, strict=True)
+        return request.model_validate(arguments, strict=True)
     except ValidationError as exc:
-        fields = ", ".join(".".join(str(x) for x in e["loc"]) for e in exc.errors()[:4])
-        return failure("invalid_arguments", "Arguments failed the schema: " + fields[:160])
+        return failure("invalid_arguments", argument_feedback(request, exc))
 
 
 def artifact(ref):
