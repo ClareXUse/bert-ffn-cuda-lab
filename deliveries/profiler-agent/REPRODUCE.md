@@ -85,7 +85,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p98-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p100-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
 
 ```powershell
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
@@ -127,7 +127,7 @@ $private = 'D:\review-private'
 & $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"
 ```
 
-汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。三种策略在每道题都获得共识后，汇总生成成对对照，双方都失败的题也计入分母。`--require-ready` 在未达到计划的 40 道题或人工共识未完成时保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源并留存原始数据，发布前检查 `release_ready`。[发布重放审计](../../agent/P52_HOLDOUT_RELEASE_AUDIT.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
+汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。确定性对照按预期完整回答、部分回答或拒答拆分，双方都失败的题也计入分母。完整的人工共识成对对照另行记录。发布评测报告时用 `--require-ready` 检查计划的 40 道题和共识覆盖。检查 Agent 候选时改用 `--require-candidate-ready`，同时要求候选没有已确认的关键证据违规。两种检查未通过时都保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源，留存原始数据。[候选证据门槛及开发数据复算](../../agent/P100_RELEASE_QUALITY_GATE.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
 
 ## P13 开发演示与测试
 

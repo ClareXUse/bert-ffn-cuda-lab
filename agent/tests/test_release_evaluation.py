@@ -7,9 +7,9 @@ from unittest.mock import patch
 from agent.assemble_development import write_json
 from agent.blind_review import export, json_bytes, sealed_packet
 from agent.eval_freeze import FreezeError, Label, commitment, hash_bytes, write_commitment
-from agent.evaluate_answers import BUDGET, EVAL_VERSION, score, summarize
+from agent.evaluate_answers import BUDGET, EVAL_VERSION, RELEASE_AGENT, score, summarize
 from agent.evaluation_results import FILE, result_manifest
-from agent.release_evaluation import release_summary
+from agent.release_evaluation import critical_evidence_failures, release_summary
 
 
 ARMS = ["rag", "workflow_registered", "agent_trace_documents"]
@@ -92,7 +92,7 @@ class ReleaseEvaluationTests(unittest.TestCase):
     def publication(self, *assignments):
         return release_summary(self.run, self.prepared, self.questions, self.labels, self.freeze, assignments)
 
-    def reviewer(self, name, *, fail=False, foreign_rubric=False, origin="independent_human"):
+    def reviewer(self, name, *, fail=False, critical_arm=None, foreign_rubric=False, origin="independent_human"):
         directory = self.root / name
         freeze, rubric = self.freeze.read_bytes(), self.rubric.read_bytes()
         if foreign_rubric:
@@ -114,7 +114,9 @@ class ReleaseEvaluationTests(unittest.TestCase):
         returned["reviewer"] = f"Private name {name}"
         for grade in returned["grades"]:
             target = mapping[grade["item_id"]]
-            grade.update(citations_support=True, attribution="not_applicable", note="Private review note.",
+            critical = (target["case_id"], target["arm"]) == ("private-00", critical_arm)
+            grade.update(citations_support=not critical, attribution="fail" if critical else "not_applicable",
+                         note="Private review note.",
                          completeness=not (fail and (target["case_id"], target["arm"]) == ("private-00", "rag")))
         path = directory / "returned.json"
         write_json(path, returned)
@@ -127,6 +129,7 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual(self.publication(first, model)["blockers"], ["independent_consensus_pending"])
         report = self.publication(first, second, model)
         self.assertTrue(report["release_ready"])
+        self.assertTrue(report["candidate_release_ready"])
         self.assertEqual(report["replayed_cells"], 120)
         self.assertEqual(report["holdout_evidence_coverage"], {"cases_with_registered_evidence": 40,
                          "cases_without_registered_evidence": 0,
@@ -136,6 +139,9 @@ class ReleaseEvaluationTests(unittest.TestCase):
         pairs = report["review"]["holdout_pairwise_comparison"]
         self.assertEqual([(row["cases"], row["both_pass"], row["right_only"]) for row in pairs],
                          [(40, 39, 1), (40, 39, 1), (40, 40, 0)])
+        slices = report["evidence_quality"]["deterministic_pairs_by_expected_outcome"]
+        self.assertEqual(list(slices), ["insufficient_evidence"])
+        self.assertEqual([(row["cases"], row["both_pass"]) for row in slices["insufficient_evidence"]], [(40, 40)] * 3)
         with patch("agent.release_evaluation.PLANNED_CASES", 41):
             pending = self.publication(first, second, model)
             self.assertEqual(pending["blockers"], ["below_planned_holdout_size"])
@@ -200,6 +206,39 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual(result["arm_metrics"]["rag"]["refusal_terminal_failures"], {"invalid_final_response": 1})
         pair = result["review"]["holdout_pairwise_comparison"][0]
         self.assertEqual((pair["cases"], pair["both_pass"], pair["right_only"]), (40, 39, 1))
+
+    def test_critical_consensus_blocks_candidate_only_when_in_candidate_arm(self):
+        for arm, ready in (("rag", True), (RELEASE_AGENT, False)):
+            with self.subTest(arm=arm):
+                result = self.publication(self.reviewer(f"{arm}-a", critical_arm=arm),
+                                          self.reviewer(f"{arm}-b", critical_arm=arm))
+                self.assertTrue(result["release_ready"])
+                self.assertEqual(result["candidate_release_ready"], ready)
+                self.assertEqual(result["candidate_release_blockers"],
+                                 [] if ready else ["critical_independent_evidence_failures"])
+                self.assertEqual(result["review"]["independent_coverage"][arm]["critical_consensus_failures"],
+                                 {"citations_do_not_support_claims": 1, "unsupported_causal_attribution": 1})
+
+    def test_critical_automated_findings_distinguish_cautious_refusal_from_unsupported_answers(self):
+        refusal = Label(**self.label("private-00"))
+        answered = Label(id="private-01", outcome="answered", source_ids=["correct"], reviewer_checks=["fixture"])
+        self.assertEqual(list(critical_evidence_failures(refusal, {"status": "partial_answer", "references": []})),
+                         ["answer_where_evidence_required_refusal"])
+        self.assertEqual(list(critical_evidence_failures(answered, {"status": "insufficient_evidence", "references": []})), [])
+        self.assertEqual(list(critical_evidence_failures(answered, {"status": "answered", "references": [
+            {"source_id": "correct"}, {"source_id": "other"}]})), ["citation_outside_frozen_scope"])
+
+    def test_critical_automated_findings_block_candidate_with_completed_review(self):
+        first, second = self.reviewer("review-a"), self.reviewer("review-b")
+        classification = [(), (), ("answer_where_evidence_required_refusal",)] + [()] * 117
+        with patch("agent.release_evaluation.critical_evidence_failures", side_effect=classification) as classify:
+            result = self.publication(first, second)
+        self.assertEqual(classify.call_count, 120)
+        self.assertTrue(result["release_ready"])
+        self.assertFalse(result["candidate_release_ready"])
+        self.assertEqual(result["candidate_release_blockers"], ["critical_automated_evidence_failures"])
+        self.assertEqual(result["evidence_quality"]["critical_automated_failures"][RELEASE_AGENT],
+                         {"answer_where_evidence_required_refusal": 1})
 
 
 if __name__ == "__main__":

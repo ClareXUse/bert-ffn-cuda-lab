@@ -11,11 +11,11 @@ from .assemble_development import write_json
 from .blind_review import ReviewReturnError, attach_assignments
 from .claim_verification import ProposedAnswer, VerifyClaims, render
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
-from .evaluate_answers import score, summarize
+from .evaluate_answers import RELEASE_AGENT, score, summarize
 from .evaluation_results import FILE, verify_results
 from .inspect_eval_overlap import evidence_coverage
 from .release_preflight import MANIFEST, checked_file, verify_implementation
-from .review_evaluation import ORIGINS, report
+from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
 from .trace_requests import trace_request
@@ -39,12 +39,36 @@ def audit_answer(result):
         raise FreezeError("Saved answer does not match the evidence-backed rendering")
 
 
-def audit_cells(run_dir, identity, run, summary, cases, labels):
+def critical_evidence_failures(label, answer):
+    if label.outcome == "insufficient_evidence":
+        if answer["status"] != "insufficient_evidence":
+            yield "answer_where_evidence_required_refusal"
+        if answer["references"]:
+            yield "unexpected_answer_citation_on_refusal_case"
+    elif {row["source_id"] for row in answer["references"]} - set(label.source_ids):
+        yield "citation_outside_frozen_scope"
+
+
+def quality_summary(scored, critical, labels):
+    outcomes = {}
+    for label in labels.values():
+        outcomes.setdefault(label.outcome, []).append(label.id)
+    return {
+        "critical_automated_failures": {arm: dict(counter) for arm, counter in critical.items()},
+        "deterministic_pairs_by_expected_outcome": {
+            outcome: compare_ready_arms({arm: {case: passed[case] for case in ids} for arm, passed in scored.items()})
+            for outcome, ids in sorted(outcomes.items())
+        },
+    }
+
+
+def audit_scored_cells(run_dir, identity, run, summary, cases, labels):
     cells = verify_results(run_dir, run)
     arms = identity["arms"]
     if set(cells) != {(case.id, arm) for case in cases for arm in arms}:
         raise FreezeError("Result cells differ from the frozen questions and arms")
-    scores = {arm: [] for arm in arms}
+    scores = {arm: {} for arm in arms}
+    critical = {arm: Counter() for arm in arms}
     evaluator_version = identity["configuration"].get("evaluator_version", 0)
     for case in cases:
         for arm in arms:
@@ -64,12 +88,19 @@ def audit_cells(run_dir, identity, run, summary, cases, labels):
             audit_answer(result)
             if cell["score"] != verified:
                 raise FreezeError("Saved cell score differs from replay")
-            scores[arm].append(verified)
-    recomputed = {arm: summarize(rows) for arm, rows in scores.items()}
+            scores[arm][case.id] = verified
+            critical[arm].update(critical_evidence_failures(labels[case.id], result["answer"]))
+    recomputed = {arm: summarize(list(rows.values())) for arm, rows in scores.items()}
     saved = json.loads(summary)
     if saved["split"] != identity["split"] or saved["arms"] != recomputed:
         raise FreezeError("Saved arm summary differs from replay")
-    return recomputed, len(cells)
+    passed = {arm: {case: row["deterministic_gate"] for case, row in rows.items()} for arm, rows in scores.items()}
+    return recomputed, len(cells), quality_summary(passed, critical, labels)
+
+
+def audit_cells(run_dir, identity, run, summary, cases, labels):
+    recomputed, count, _ = audit_scored_cells(run_dir, identity, run, summary, cases, labels)
+    return recomputed, count
 
 
 def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
@@ -92,7 +123,7 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
                 "result_manifest_required": True, "freeze_sha256": hash_bytes(freeze_raw)}
     if json.loads(run) != identity:
         raise FreezeError("Run identity differs from the committed holdout and published configuration")
-    recomputed, cell_count = audit_cells(run_dir, identity, run, summary, cases, gold)
+    recomputed, cell_count, quality = audit_scored_cells(run_dir, identity, run, summary, cases, gold)
     sheets = attach_assignments(run_dir, assignments, expected_rubric=rubric)
     ratings = report(run_dir, [], assigned_sheets=sheets, summary_only=True)
     if ratings["run_sha256"] != hash_bytes(run) or any(path.read_bytes() != raw
@@ -104,10 +135,21 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
         blockers.append("below_planned_holdout_size")
     if not quorum:
         blockers.append("independent_consensus_pending")
+    candidate_blockers = list(blockers)
+    if RELEASE_AGENT not in identity["arms"]:
+        candidate_blockers.append("candidate_arm_missing")
+    else:
+        if quality["critical_automated_failures"][RELEASE_AGENT]:
+            candidate_blockers.append("critical_automated_evidence_failures")
+        if ratings["independent_coverage"][RELEASE_AGENT]["critical_consensus_failures"]:
+            candidate_blockers.append("critical_independent_evidence_failures")
     return {
-        "format": "profiler-agent-evaluation-release/1",
+        "format": "profiler-agent-evaluation-release/2",
         "release_ready": not blockers,
         "blockers": blockers,
+        "candidate_release_ready": not candidate_blockers,
+        "candidate_release_blockers": candidate_blockers,
+        "candidate_arm": RELEASE_AGENT,
         "holdout_cases": len(cases),
         "planned_holdout_cases": PLANNED_CASES,
         "holdout_evidence_coverage": evidence_coverage(held[-1]),
@@ -117,6 +159,7 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
         "freeze_sha256": hash_bytes(freeze_raw),
         "result_manifest_sha256": hash_bytes(result_manifest),
         "arm_metrics": recomputed,
+        "evidence_quality": quality,
         "review": ratings,
     }
 
@@ -127,6 +170,8 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--blind-review", action="append", nargs=3, default=[], metavar=("EXPORT", "GRADES", "ORIGIN"))
     parser.add_argument("--require-ready", action="store_true", help="Write the audit and exit 3 if the release is pending")
+    parser.add_argument("--require-candidate-ready", action="store_true",
+                        help="Write the audit and exit 3 if evaluation or candidate evidence gates are pending")
     args = parser.parse_args()
     if any(origin not in ORIGINS for _, _, origin in args.blind_review):
         parser.error("Unknown review origin")
@@ -138,8 +183,10 @@ def main():
         parser.exit(2, f"{exc}\n")
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(2, "Release audit failed. Check the frozen inputs, sealed results and review packages.\n")
-    print(json.dumps({key: summary[key] for key in ("release_ready", "blockers", "holdout_cases", "replayed_cells")}))
-    if args.require_ready and not summary["release_ready"]:
+    print(json.dumps({key: summary[key] for key in ("release_ready", "blockers", "candidate_release_ready",
+                                                   "candidate_release_blockers", "holdout_cases", "replayed_cells")}))
+    if ((args.require_ready and not summary["release_ready"])
+            or (args.require_candidate_ready and not summary["candidate_release_ready"])):
         parser.exit(3)
 
 

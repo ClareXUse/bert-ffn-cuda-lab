@@ -1,7 +1,7 @@
 """Join recorded human or model rubric reviews to immutable evaluation cells."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import chain, combinations
 import json
 from pathlib import Path
@@ -128,6 +128,13 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
         conflicted = {case for case, entries in eligible.items() if disagrees(entries)}
         ready[arm] = {case: all(row["full_gate"] for row in entries) for case, entries in eligible.items()
                       if len(entries) >= INDEPENDENT_REVIEWERS and case not in conflicted}
+        critical = Counter()
+        for case in ready[arm]:
+            rating = eligible[case][0]
+            if not rating["citations_support"]:
+                critical["citations_do_not_support_claims"] += 1
+            if rating["attribution"] == "fail":
+                critical["unsupported_causal_attribution"] += 1
         independent[arm] = {
             "expected_cells": expected, "reviewed_cells": len(reviewed),
             "unreviewed_cells": expected - len(reviewed) if expected is not None else None,
@@ -139,6 +146,7 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
             "single_review_cells": sum(len(entries) == 1 for entries in eligible.values()),
             "disputed_cells": len(conflicted), "ready_cells": len(ready[arm]),
             "independent_consensus_pass": fraction(list(ready[arm].values())),
+            "critical_consensus_failures": dict(critical),
         }
     complete = (manifested is not None and bool(independent)
                 and all(row["ready_cells"] == row["expected_cells"] for row in independent.values()))
