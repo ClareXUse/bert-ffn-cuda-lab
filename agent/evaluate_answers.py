@@ -12,7 +12,7 @@ from statistics import fmean, median
 from pydantic import TypeAdapter, ValidationError
 
 from .claim_verification import CONTROLLED, LEGACY, ProposedAnswer, VerifyClaims, render, rounded, timing_basis
-from .comparison_attribution import CODE as ATTRIBUTION_GAP
+from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
 from .evaluation_snapshot import PORTABLE_INDEX_SCHEME
@@ -35,7 +35,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 24
+EVAL_VERSION = 25
 REFUSAL_TERMINAL_VERSION = 22
 
 
@@ -230,8 +230,18 @@ def score(label, result, *, evaluator_version=0):
         result["deterministic_gate"] &= trace_refusal
     if label.attribution_gap:
         proof = answer.get("refusal_evidence") or {}
-        gap = proof.get("code") == ATTRIBUTION_GAP and proof.get("topics") == sorted(label.attribution_gap)
+        expected_code = METRIC_PARTIAL if label.comparison_metric_gaps else ATTRIBUTION_GAP
+        gap = proof.get("code") == expected_code and proof.get("topics") == sorted(label.attribution_gap)
         result["attribution_gap"] = gap
+        result["deterministic_gate"] &= gap
+    if label.comparison_metric_gaps:
+        proof = answer.get("refusal_evidence") or {}
+        proof_rows = proof["missing_metrics"] if proof.get("code") == METRIC_PARTIAL else ()
+        observed = {(row["basis"], row["percentile"]) for row in proof_rows}
+        expected = {(row.basis, row.percentile) for row in label.comparison_metric_gaps}
+        gap = (proof.get("code") == METRIC_PARTIAL and observed == expected
+               and proof.get("topics", []) == sorted(label.attribution_gap))
+        result["comparison_metric_gaps"] = gap
         result["deterministic_gate"] &= gap
     return result
 
@@ -268,6 +278,7 @@ def summarize(rows):
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
     trace_refusals = [row["trace_refusal_evidence"] for row in rows if "trace_refusal_evidence" in row]
     attribution_gaps = [row["attribution_gap"] for row in rows if "attribution_gap" in row]
+    comparison_gaps = [row["comparison_metric_gaps"] for row in rows if "comparison_metric_gaps" in row]
     trace_fields = [row["trace_field_scope"] for row in rows if "trace_field_scope" in row]
     if trace_checks:
         result["trace_values_and_units"] = fraction(trace_checks)
@@ -279,6 +290,8 @@ def summarize(rows):
         result["trace_refusal_evidence"] = fraction(trace_refusals)
     if attribution_gaps:
         result["attribution_gaps"] = fraction(attribution_gaps)
+    if comparison_gaps:
+        result["comparison_metric_gaps"] = fraction(comparison_gaps)
     if trace_fields:
         result["trace_field_scope"] = fraction(trace_fields)
     partial = [row["deterministic_gate"] for row in rows if row["expected_status"] == PARTIAL_ANSWER]

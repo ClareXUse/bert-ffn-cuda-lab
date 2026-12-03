@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 import httpx
 
 from .assemble_development import write_json
-from .audit_evidence_rebuild import EAGER, GRAPH, OLD_EAGER
+from .audit_evidence_rebuild import EAGER, GRAPH, OLD_EAGER, OLD_GRAPH
 from .claim_verification import CONTROLLED, LEGACY
-from .comparison_attribution import CODE
+from .comparison_attribution import CODE, METRIC_PARTIAL
 from .comparison_refusals import CODE as METRIC_GAP
 from .demo import demo_cases, make_request, passed as demo_passed
 from .eval_freeze import hash_bytes
@@ -22,7 +22,6 @@ from .ollama_local import Ollama
 from .release_evaluation import audit_answer
 
 
-OLD_GRAPH = f"{LEGACY}/002-encoder-b1-s128-fp16-graph-w100-p2"
 SHAPE = (f"For cohort {CONTROLLED}, compare GPU Event P50 for encoder B1/S128 FP16 "
          "eager and Graph at warmup 100.")
 EXACT = f"Compare baseline {EAGER} and treatment {GRAPH} using"
@@ -39,6 +38,21 @@ CASES = {
     "only-unavailable": (EXACT + " GPU Event P99. Did extra warmup cause the gap?", (), METRIC_GAP),
     "negated-control": (EXACT + " GPU Event P50. Do not attribute the gap to background GPU activity.", (), "p50"),
     "joint-p00": (demo_cases()["joint-p00"]["question"], (), "joint"),
+    "gpu-partial": (SHAPE.replace("P50", "P50 and P99"), (), "mixed"),
+    "wall-request-partial": (EXACT + " synchronized wall P95 and end-to-end request P95.",
+                             (), "mixed"),
+    "compound-zh": (f"在批次 {CONTROLLED} 比较 encoder B1/S128 FP16 eager 和 Graph，100 次预热，"
+                    "GPU Event P50 和 P99，能否证明背景负载导致差异？", ("background_gpu_activity",), "mixed"),
+    "legacy-wall-partial": (f"Compare baseline {OLD_EAGER} and treatment {OLD_GRAPH} using GPU Event P50 and P99 "
+                            "and synchronized wall P95. Did extra replay warmup cause the gap?", ("warmup_history",), "mixed"),
+}
+MODEL_CASES = {"negated-control", "joint-p00"}
+MIXED = {
+    "gpu-partial": ([("gpu_event", ("p50",))], [{"basis": "gpu_event", "percentile": "p99"}]),
+    "wall-request-partial": ([("synchronized_wall", ("p95",))], [{"basis": "request_latency", "percentile": "p95"}]),
+    "compound-zh": ([("gpu_event", ("p50",))], [{"basis": "gpu_event", "percentile": "p99"}]),
+    "legacy-wall-partial": ([("gpu_event", ("p50",)), ("synchronized_wall", ("p95",))],
+                            [{"basis": "gpu_event", "percentile": "p99"}]),
 }
 
 
@@ -51,7 +65,7 @@ def exercise(client, with_model):
         comparison_hashes[cohort] = hash_bytes(encode(reply.raise_for_status().json()))
     results = {}
     for name, (question, topics, target) in CASES.items():
-        if name in {"negated-control", "joint-p00"} and not with_model:
+        if name in MODEL_CASES and not with_model:
             continue
         spec = demo_cases()[name] if name == "joint-p00" else {"question": question, "required_sources": ["experiment"]}
         _, result, events = make_request(client, name, spec)
@@ -62,11 +76,17 @@ def exercise(client, with_model):
         claims = answer["claims"]
         tools = [step for step in result["trace"] if step["event"] == "tool" and step["name"] == "compare_runs"]
         observed = next((hash_bytes(encode(step["result"])) for step in tools if step["result"]["status"] == "ok"), None)
-        cohort = LEGACY if name == "warmup-zh" else CONTROLLED
+        cohort = LEGACY if name in {"warmup-zh", "legacy-wall-partial"} else CONTROLLED
         expected = [("gpu_event", ("p50",))] + ([("synchronized_wall", ("p95",))] if target == "p50-wall-p95" else [])
         actual = [(row["claim"].get("basis", "gpu_event"), tuple(row["claim"].get("percentiles", ["p50"])))
                   for row in claims if row["claim"]["kind"] == "timing_summary"]
-        if topics:
+        if target == "mixed":
+            wanted, missing = MIXED[name]
+            passed = (answer["status"] == result["stop_reason"] == "partial_answer" and proof.get("code") == METRIC_PARTIAL
+                      and proof.get("missing_metrics") == missing and tuple(proof.get("topics", ())) == topics
+                      and actual == wanted and len(claims) == len(wanted)
+                      and observed == comparison_hashes[cohort] and not checked["model_calls"])
+        elif topics:
             passed = (answer["status"] == result["stop_reason"] == "partial_answer" and proof.get("code") == CODE
                       and tuple(proof.get("topics", ())) == topics and actual == expected and len(claims) == len(actual)
                       and observed == comparison_hashes[cohort] and not checked["model_calls"])

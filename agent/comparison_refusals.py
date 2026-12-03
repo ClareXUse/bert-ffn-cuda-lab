@@ -20,6 +20,29 @@ NEGATION = re.compile(r"\b(?:exclude|excluding|without|except|ignore|instead|rat
 DISPLAY = {GPU_EVENT: "GPU Event", SYNCHRONIZED_WALL: "同步墙钟", "request_latency": "端到端请求延迟"}
 
 
+def available_comparison_metrics(event):
+    result = event["result"]
+    if result["status"] != "ok" or not event.get("receipt") or not event.get("reference_ids"):
+        return {}
+    data = result["data"]
+    groups = data["baseline"], data["treatment"]
+    if (data["unit"] != "ms" or tuple(group["mode"] for group in groups) != ("eager", "graph")
+        or any(arguments(event)[role] not in {row["id"] for row in group["processes"]}
+               for role, group in zip(("baseline_id", "treatment_id"), groups))):
+        return {}
+    rows = [row for group in groups for row in group["processes"]]
+    available = {}
+    for basis, column in ((GPU_EVENT, "gpu"), (SYNCHRONIZED_WALL, "wall")):
+        if basis == SYNCHRONIZED_WALL and not has_synchronized_wall(data["condition"]):
+            continue
+        metrics = [value for value in TIMING_PERCENTILES
+                   if all(type(ms) in (int, float) and math.isfinite(ms) and ms > 0
+                          for ms in (row.get(f"{column}_{value}_ms") for row in rows))]
+        if metrics:
+            available[basis] = metrics
+    return available
+
+
 @dataclass(frozen=True)
 class ComparisonGap:
     route: ExactComparison | ScopedExperiment
@@ -30,37 +53,18 @@ class ComparisonGap:
         route = self.route
         events = route.receipts(trace, scoped=False) if isinstance(route, ExactComparison) else route.timing_receipts(trace)
         for index, event in events:
-            result = event["result"]
-            if result["status"] != "ok" or "receipt" not in event:
+            available = available_comparison_metrics(event)
+            if not available or self.percentile in available.get(self.basis, ()):
                 continue
-            data = result["data"]
-            pair = {role: arguments(event)[role] for role in ("baseline_id", "treatment_id")}
-            groups = data["baseline"], data["treatment"]
-            rows = [row for group in groups for row in group["processes"]]
-            if (event.get("reference_ids") and data["unit"] == "ms"
-                and tuple(group["mode"] for group in groups) == ("eager", "graph")
-                and all(run_id in {row["id"] for row in group["processes"]}
-                        for run_id, group in zip(pair.values(), groups))):
-                available = {}
-                for basis, column in ((GPU_EVENT, "gpu"), (SYNCHRONIZED_WALL, "wall")):
-                    if basis == SYNCHRONIZED_WALL and not has_synchronized_wall(data["condition"]):
-                        continue
-                    metrics = [value for value in TIMING_PERCENTILES
-                               if all(type(ms) in (int, float) and math.isfinite(ms) and ms > 0
-                                      for ms in (row.get(f"{column}_{value}_ms") for row in rows))]
-                    if metrics:
-                        available[basis] = metrics
-                if not available or self.percentile in available.get(self.basis, ()):
-                    continue
-                description = "、".join(DISPLAY[basis] + " " + "/".join(value.upper() for value in metrics)
-                                       for basis, metrics in available.items())
-                answer = render("insufficient_evidence", [])
-                answer["answer"] = (f"指定 eager/Graph 对照未登记 {DISPLAY[self.basis]} {self.percentile.upper()}。"
-                                    f"这份回执提供 {description}。")
-                answer["refusal_evidence"] = {"trace_index": index, "tool": "compare_runs", "code": CODE,
-                    **pair, "requested_basis": self.basis, "requested_percentile": self.percentile,
-                    "available_metrics": available}
-                return answer
+            description = "、".join(DISPLAY[basis] + " " + "/".join(value.upper() for value in metrics)
+                                   for basis, metrics in available.items())
+            answer = render("insufficient_evidence", [])
+            answer["answer"] = (f"指定 eager/Graph 对照未登记 {DISPLAY[self.basis]} {self.percentile.upper()}。"
+                                f"这份回执提供 {description}。")
+            answer["refusal_evidence"] = {"trace_index": index, "tool": "compare_runs", "code": CODE,
+                "baseline_id": arguments(event)["baseline_id"], "treatment_id": arguments(event)["treatment_id"],
+                "requested_basis": self.basis, "requested_percentile": self.percentile, "available_metrics": available}
+            return answer
         return None
 
 

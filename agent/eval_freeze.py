@@ -11,7 +11,7 @@ import unicodedata
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
 from .claim_verification import TimingBasis, TimingField, TimingPercentile, official_facts
-from .comparison_attribution import AttributionTopic
+from .comparison_attribution import AttributionTopic, TimingBasis as RequestedTimingBasis
 from .evidence import NATIVE_PROTOCOLS, NATIVE_WSL
 from .eval_overlap import evidence_keys
 from .trace_requests import MEASUREMENTS, PARTIAL_ANSWER
@@ -125,6 +125,12 @@ class TraceRefusalTarget(BaseModel):
         return self
 
 
+class ComparisonMetricGap(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    basis: RequestedTimingBasis
+    percentile: str = Field(pattern=r"^p[1-9][0-9]{0,2}$")
+
+
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
@@ -139,6 +145,7 @@ class Label(BaseModel):
     exact_trace_fields: bool = False
     trace_refusal: TraceRefusalTarget | None = None
     attribution_gap: list[AttributionTopic] = Field(default_factory=list, max_length=3)
+    comparison_metric_gaps: list[ComparisonMetricGap] = Field(default_factory=list, max_length=12)
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
     facts: list[str] = Field(default_factory=list, max_length=6)
     reviewer_checks: list[str] = Field(min_length=1, max_length=12)
@@ -157,10 +164,12 @@ class Label(BaseModel):
         if self.exact_trace_fields and (len({target.run_id for target in self.trace_numbers}) != 1
             or len({target.field for target in self.trace_numbers}) != len(self.trace_numbers)):
             raise ValueError("An exact Trace answer requires distinct metrics from one registered run")
-        if self.attribution_gap and (self.outcome != PARTIAL_ANSWER or not self.numbers or self.trace_refusal
-            or self.trace_numbers or self.refusal_receipts or len(set(self.attribution_gap)) != len(self.attribution_gap)):
-            raise ValueError("Partial comparison attribution requires timing targets and distinct unresolved topics")
-        if self.outcome == PARTIAL_ANSWER and not self.attribution_gap and (not self.exact_trace_fields
+        partial_comparison = self.attribution_gap or self.comparison_metric_gaps
+        if partial_comparison and (self.outcome != PARTIAL_ANSWER or not self.numbers or self.trace_refusal
+            or self.trace_numbers or self.refusal_receipts or len(set(self.attribution_gap)) != len(self.attribution_gap)
+            or len({(gap.basis, gap.percentile) for gap in self.comparison_metric_gaps}) != len(self.comparison_metric_gaps)):
+            raise ValueError("A partial comparison requires timing targets and distinct evidence gaps")
+        if self.outcome == PARTIAL_ANSWER and not partial_comparison and (not self.exact_trace_fields
             or self.trace_refusal is None or self.trace_refusal.run_id != self.trace_numbers[0].run_id or self.refusal_receipts):
             raise ValueError("A partial Trace answer requires exact metrics and a missing-field proof for the same run")
         if self.native_timings and (self.outcome != "answered" or len({(row.run_id,row.basis,row.percentile,row.round)

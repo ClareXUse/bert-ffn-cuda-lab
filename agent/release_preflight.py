@@ -66,12 +66,13 @@ def verify_tools(catalog, corpus):
         if (reply.status, error) != ("error" if expected_error else "ok", expected_error):
             raise FreezeError(f"Unexpected release tool outcome for {tool}: {error}")
         if tool == "compare_runs" and expected_error is None:
-            comparison = reply.data
-            groups = (comparison[side]["processes"] for side in ("baseline", "treatment"))
+            groups = (reply.data[side]["processes"] for side in ("baseline", "treatment"))
             wall = all(group and all({"wall_p50_ms", "wall_p95_ms"} <= process.keys() for process in group)
                        for group in groups)
-            if not has_synchronized_wall(comparison["condition"]) or not wall:
+            if not has_synchronized_wall(reply.data["condition"]) or not wall:
                 raise FreezeError("The registered wall timing fields are incomplete")
+            if comparison is None:
+                comparison = reply.data
         receipts.append({"tool": tool, "arguments": arguments, "status": reply.status, "error": error,
                          "sha256": hash_bytes(encode(reply.model_dump(mode="json")))})
     return receipts, comparison
@@ -110,7 +111,9 @@ def verify_release(root, output, *, check_model=False, service_url=None):
     report = {"development_bundle": bundle, "timing_targets_verified": sum(len(label.numbers) for label in labels),
               "trace_targets_verified": len(trace_targets), "trace_refusal_targets_verified": len(trace_refusals),
               "exact_trace_answer_labels_verified": sum(label.exact_trace_fields for label in labels),
-              "partial_trace_answers_verified": sum(label.outcome == PARTIAL_ANSWER for label in labels),
+              "partial_trace_answers_verified": sum(label.outcome == PARTIAL_ANSWER and label.trace_refusal is not None
+                                                    for label in labels),
+              "partial_comparison_labels": sum(bool(label.comparison_metric_gaps or label.attribution_gap) for label in labels),
               "holdout_evidence_coverage": held_source_coverage,
               "laptop_diagnostic": audit_laptop(catalog, workspace[2]),
               "native_baseline": audit_native(catalog, workspace[2]), "native_targets_verified": len(native_targets),

@@ -3,7 +3,7 @@
 import re
 
 from .claim_verification import CONTROLLED, TIMING_PERCENTILES
-from .comparison_attribution import comparison_attribution
+from .comparison_attribution import partial_comparison
 from .comparison_refusals import comparison_gap
 from .joint_evidence import (
     GRAPH_QUERY, checked_options, comparison_in, protocol_queries, starting_call, verified_options,
@@ -76,8 +76,8 @@ def scoped_route(case, max_tools):
     named = named_timing_cohort(question)
     cohort = cohort or named
     sources, allowed = set(case.required_sources), set(TOOLS)
-    attribution = comparison_attribution(question, cohort, sources, max_tools, allowed)
-    return ((attribution.route if attribution else None)
+    partial = partial_comparison(question, cohort, sources, max_tools, allowed)
+    return ((partial.route if partial else None)
             or profile_documentation(question, cohort, version, sources, max_tools, allowed)
             or exact_comparison(question, cohort, sources, allowed)
             or native_timing_scope(question, cohort, sources, allowed)
