@@ -131,6 +131,39 @@ class ComparisonMetricGap(BaseModel):
     percentile: str = Field(pattern=r"^p(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{0,5}[1-9])?$")
 
 
+class TraceReceiptError(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    run_id: str = Field(min_length=1, max_length=160)
+    error: Literal["evidence_unavailable", "unknown_run"]
+
+
+class TimingReceiptGap(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    baseline_id: str = Field(min_length=1, max_length=160)
+    treatment_id: str = Field(min_length=1, max_length=160)
+    error: Literal["config_conflict", "unknown_run"] | None = None
+    metrics: list[ComparisonMetricGap] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def distinct_gap(self):
+        if (self.baseline_id == self.treatment_id or bool(self.error) == bool(self.metrics)
+                or len({(row.basis, row.percentile) for row in self.metrics}) != len(self.metrics)):
+            raise ValueError("Give distinct timing run IDs and either an error or distinct missing metrics")
+        return self
+
+
+class TraceTimingGapTarget(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    trace: TraceRefusalTarget | TraceReceiptError | None = None
+    timing: TimingReceiptGap | None = None
+
+    @model_validator(mode="after")
+    def has_gap(self):
+        if not (self.trace or self.timing):
+            raise ValueError("A compound partial answer requires at least one registered evidence gap")
+        return self
+
+
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
@@ -144,6 +177,7 @@ class Label(BaseModel):
     exact_native_fields: bool = False
     exact_trace_fields: bool = False
     trace_refusal: TraceRefusalTarget | None = None
+    trace_timing_gap: TraceTimingGapTarget | None = None
     attribution_gap: list[AttributionTopic] = Field(default_factory=list, max_length=3)
     comparison_metric_gaps: list[ComparisonMetricGap] = Field(default_factory=list, max_length=12)
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
@@ -165,11 +199,15 @@ class Label(BaseModel):
             or len({target.field for target in self.trace_numbers}) != len(self.trace_numbers)):
             raise ValueError("An exact Trace answer requires distinct metrics from one registered run")
         partial_comparison = self.attribution_gap or self.comparison_metric_gaps
+        if self.trace_timing_gap and (self.outcome != PARTIAL_ANSWER or not (self.numbers or self.trace_numbers)
+                or (self.trace_numbers and not self.exact_trace_fields) or self.trace_refusal
+                or partial_comparison or self.refusal_receipts or self.facts or self.native_timings):
+            raise ValueError("A compound partial label binds its measurements and gaps in one scope")
         if partial_comparison and (self.outcome != PARTIAL_ANSWER or not self.numbers or self.trace_refusal
             or self.trace_numbers or self.refusal_receipts or len(set(self.attribution_gap)) != len(self.attribution_gap)
             or len({(gap.basis, gap.percentile) for gap in self.comparison_metric_gaps}) != len(self.comparison_metric_gaps)):
             raise ValueError("A partial comparison requires timing targets and distinct evidence gaps")
-        if self.outcome == PARTIAL_ANSWER and not partial_comparison and (not self.exact_trace_fields
+        if self.outcome == PARTIAL_ANSWER and not (partial_comparison or self.trace_timing_gap) and (not self.exact_trace_fields
             or self.trace_refusal is None or self.trace_refusal.run_id != self.trace_numbers[0].run_id or self.refusal_receipts):
             raise ValueError("A partial Trace answer requires exact metrics and a missing-field proof for the same run")
         if self.native_timings and (self.outcome != "answered" or len({(row.run_id,row.basis,row.percentile,row.round)

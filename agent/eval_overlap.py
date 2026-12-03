@@ -50,6 +50,13 @@ def evidence_keys(case, label, document_facts, document_sections):
     if gap := label.trace_refusal:
         run_ids.add(gap.run_id)
         keys.add(("original_trace_digest", gap.original_trace_sha256))
+    if compound := label.trace_timing_gap:
+        if gap := compound.trace:
+            run_ids.add(gap.run_id)
+            if digest := getattr(gap, "original_trace_sha256", None):
+                keys.add(("original_trace_digest", digest))
+        if gap := compound.timing:
+            run_ids.update((gap.baseline_id, gap.treatment_id))
     for receipt in label.refusal_receipts:
         for parameter in RECEIPT_RUN_PARAMETERS:
             run_ids.update(receipt.arguments.get(parameter, ()))

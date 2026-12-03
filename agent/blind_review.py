@@ -69,11 +69,15 @@ def reviewer_answer(result):
     response["references"] = [only(row, ("id", "source_id", "url", "title", "sha256", "kind"))
                               for row in answer.get("references", ())]
     if refusal := answer.get("refusal_evidence"):
-        response["refusal_evidence"] = only(refusal, (
+        allowed = (
             "code", "run_id", "original_trace_sha256", "missing_metrics", "available_metrics",
             "baseline_id", "treatment_id", "unit", "version", "kind",
             "requested_basis", "requested_percentile", "excluded_rounds",
-        ))
+        )
+        response["refusal_evidence"] = only(refusal, allowed)
+        for field in ("trace_gap", "timing_gap"):
+            if section := refusal.get(field):
+                response["refusal_evidence"][field] = only(section, allowed)
     return response
 
 

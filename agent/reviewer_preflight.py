@@ -23,9 +23,11 @@ from .runtime import run
 from .runtime_tools import dispatch
 from .scoped_evidence import named_timing_cohort
 from .trace_requests import PARTIAL_ANSWER
+from .trace_timing import trace_timing
 
 
 COMPARISON_TOOLS = {"list_runs", "compare_runs"}
+COMPOUND_TOOLS = COMPARISON_TOOLS | {"summarize_trace"}
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,10 @@ def comparison_label_issues(catalog, case, label):
     """Reproduce a declared or detected partial comparison before holding out its label."""
     named = named_timing_cohort(case.question)
     cohort = case.cohort or named
+    if trace_timing(case.question, cohort, case.required_sources, BUDGET.max_tools, COMPOUND_TOOLS):
+        return trace_timing_label_issues(catalog, case, label)
+    if label.trace_timing_gap:
+        return {"trace_timing_request_unrecognized"}
     declared = bool(label.comparison_metric_gaps or label.attribution_gap)
     if not partial_comparison(case.question, cohort, set(case.required_sources), BUDGET.max_tools, COMPARISON_TOOLS):
         return {"comparison_request_unrecognized"} if declared else set()
@@ -75,6 +81,28 @@ def comparison_label_issues(catalog, case, label):
         issues.add("comparison_metric_gap_mismatch")
     if sorted(label.attribution_gap) != proof.get("topics", []):
         issues.add("comparison_attribution_mismatch")
+    return issues
+
+
+def trace_timing_label_issues(catalog, case, label):
+    result = run(case.question, None, ComparisonTransport(catalog), budget=BUDGET,
+                 required_sources=case.required_sources, cohort=case.cohort, docs_version=case.docs_version,
+                 verify_claims=True, tool_names=COMPOUND_TOOLS, bind_explicit_runs=True)
+    if result["stop_reason"] != PARTIAL_ANSWER and not label.trace_timing_gap:
+        return set()
+    if result["stop_reason"] != label.outcome or not label.trace_timing_gap:
+        return {"trace_timing_outcome_mismatch"}
+    issues = set()
+    if not score(label, result)["deterministic_gate"]:
+        issues.add("trace_timing_evidence_mismatch")
+    claims = result["answer"]["claims"]
+    timing = {(row["cohort"], row["case"], row["warmup"], timing_basis(row.get("basis")), row["field"])
+              for claim in claims for row in claim.get("measurements", ())}
+    trace = {(claim["claim"]["run_id"], row["field"]) for claim in claims for row in claim.get("trace_metrics", ())}
+    if timing != {(row.cohort, row.case, row.warmup, timing_basis(row.basis), row.field) for row in label.numbers}:
+        issues.add("trace_timing_numeric_scope_mismatch")
+    if trace != {(row.run_id, row.field) for row in label.trace_numbers}:
+        issues.add("trace_timing_trace_scope_mismatch")
     return issues
 
 

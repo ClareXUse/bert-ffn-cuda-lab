@@ -35,7 +35,7 @@ from .scoped_evidence import (
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
 from .trace_requests import PARTIAL_ANSWER, trace_request
-from .trace_timing import UNAVAILABLE as TRACE_TIMING_UNAVAILABLE, VERIFIED as TRACE_TIMING_VERIFIED, TraceTiming, trace_timing
+from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -361,8 +361,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         options = []
         if compound:
             answer = compound.answer(trace, claims_verifier(state, trace))
-            trace.append({"event": "answer_check", "code": TRACE_TIMING_VERIFIED if answer["status"] == "answered"
-                          else TRACE_TIMING_UNAVAILABLE})
+            trace.append({"event": "answer_check", "code": TRACE_TIMING_MARKERS[answer["status"]]})
             return stop(answer["status"], trace, answer)
         if isinstance(scoped, CrossComparison):
             answer = scoped.refusal(trace)

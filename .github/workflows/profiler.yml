@@ -75,7 +75,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch registered evidence and source history
-        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed 440b3a9761a31737b75e5d45fad70b39b31dae66
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
       - name: Build and replay the full reviewer delivery
         env:
@@ -125,10 +125,14 @@ jobs:
         run: |
           python agent/p105-evidence/probe.py --root release-preview/evidence --output release-preview/percentile-requests.json
           cmp release-preview/percentile-requests.json agent/p105-evidence/after.json
-      - name: Replay combined Trace and timing receipts over HTTP and the registered workflow
+      - name: Verify historical and partial compound Trace and timing receipts
         run: |
-          python agent/p106-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing.json
+          git worktree add --detach --quiet "$RUNNER_TEMP/profiler-p106" 440b3a9761a31737b75e5d45fad70b39b31dae66
+          (cd "$RUNNER_TEMP/profiler-p106" && python agent/p106-evidence/probe.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --output "$GITHUB_WORKSPACE/release-preview/trace-timing.json")
           cmp release-preview/trace-timing.json agent/p106-evidence/after.json
+          git worktree remove "$RUNNER_TEMP/profiler-p106"
+          python agent/p107-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing-partial.json
+          cmp release-preview/trace-timing-partial.json agent/p107-evidence/after.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -194,6 +198,7 @@ jobs:
             release-preview/shared-store-gateway.json
             release-preview/percentile-requests.json
             release-preview/trace-timing.json
+            release-preview/trace-timing-partial.json
           if-no-files-found: error
           retention-days: 14
 

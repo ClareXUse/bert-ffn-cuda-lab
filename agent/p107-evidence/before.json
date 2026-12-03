@@ -1,0 +1,96 @@
+{
+  "cases": {
+    "both-sides-partial": {
+      "claims": [],
+      "model_calls": 2,
+      "passed": false,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": []
+    },
+    "both-supported": {
+      "claims": [
+        "trace_summary",
+        "timing_summary"
+      ],
+      "model_calls": 0,
+      "passed": true,
+      "proof": null,
+      "status": "answered",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "both-unavailable": {
+      "claims": [],
+      "model_calls": 0,
+      "passed": true,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "incompatible-timing": {
+      "claims": [],
+      "model_calls": 0,
+      "passed": false,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "missing-endpoint-tail": {
+      "claims": [],
+      "model_calls": 0,
+      "passed": false,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "missing-occupancy": {
+      "claims": [],
+      "model_calls": 0,
+      "passed": false,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "missing-occupancy-keep-count": {
+      "claims": [],
+      "model_calls": 0,
+      "passed": false,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "missing-trace-file": {
+      "claims": [],
+      "model_calls": 0,
+      "passed": false,
+      "proof": null,
+      "status": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    }
+  },
+  "independent_questions": 0,
+  "model_fixture": true,
+  "new_gpu_samples": 0,
+  "passed": 2
+}

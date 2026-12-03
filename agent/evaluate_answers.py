@@ -25,6 +25,7 @@ from .runtime import Budget, ToolTransport, run
 from .runtime_tools import TOOLS
 from .tasks import source_snapshot
 from .trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
+from .trace_timing import PARTIAL as TRACE_TIMING_PARTIAL
 
 BASE_ARMS = ("rag", "workflow", "agent")
 RELEASE_AGENT = "agent_trace_documents"
@@ -169,6 +170,34 @@ def checked_trace_answer(result, targets):
             or render("answered", answer["claims"])["answer"] == answer["answer"]))
 
 
+def checked_trace_timing_gap(answer, target):
+    proof = answer.get("refusal_evidence") or {}
+    if proof.get("code") != TRACE_TIMING_PARTIAL:
+        return False
+    trace, timing = proof.get("trace_gap"), proof.get("timing_gap")
+    if bool(trace) != bool(target.trace) or bool(timing) != bool(target.timing):
+        return False
+    if trace:
+        wanted = target.trace.model_dump()
+        if "error" in wanted:
+            if (trace["run_id"], trace["code"]) != (wanted["run_id"], wanted["error"]):
+                return False
+        elif (trace["run_id"] != wanted["run_id"] or trace.get("original_trace_sha256") != wanted["original_trace_sha256"]
+              or set(trace.get("missing_metrics", ())) != set(wanted["missing_metrics"])):
+            return False
+    if timing:
+        wanted = target.timing
+        if (timing["baseline_id"], timing["treatment_id"]) != (wanted.baseline_id, wanted.treatment_id):
+            return False
+        if wanted.error:
+            return timing["code"] == wanted.error
+        observed = {(row["basis"], row["percentile"]) for row in timing.get("missing_metrics", ())}
+        if "requested_percentile" in timing:
+            observed.add((timing["requested_basis"], timing["requested_percentile"]))
+        return observed == {(row.basis, row.percentile) for row in wanted.metrics}
+    return True
+
+
 def score(label, result, *, evaluator_version=0):
     answer = result["answer"]
     metrics = replay(result, require_references=True)
@@ -238,6 +267,10 @@ def score(label, result, *, evaluator_version=0):
     if trace_refusal is not None:
         result["trace_refusal_evidence"] = trace_refusal
         result["deterministic_gate"] &= trace_refusal
+    if label.trace_timing_gap:
+        compound = checked_trace_timing_gap(answer, label.trace_timing_gap)
+        result["trace_timing_gap"] = compound
+        result["deterministic_gate"] &= compound
     if label.attribution_gap:
         proof = answer.get("refusal_evidence") or {}
         expected_code = METRIC_PARTIAL if label.comparison_metric_gaps else ATTRIBUTION_GAP
@@ -287,6 +320,7 @@ def summarize(rows):
     native_checks = [item["passed"] for row in rows for item in row.get("native_timing_checks", ())]
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
     trace_refusals = [row["trace_refusal_evidence"] for row in rows if "trace_refusal_evidence" in row]
+    compound_gaps = [row["trace_timing_gap"] for row in rows if "trace_timing_gap" in row]
     attribution_gaps = [row["attribution_gap"] for row in rows if "attribution_gap" in row]
     comparison_gaps = [row["comparison_metric_gaps"] for row in rows if "comparison_metric_gaps" in row]
     trace_fields = [row["trace_field_scope"] for row in rows if "trace_field_scope" in row]
@@ -298,6 +332,8 @@ def summarize(rows):
         result["refusal_evidence"] = fraction(refusals)
     if trace_refusals:
         result["trace_refusal_evidence"] = fraction(trace_refusals)
+    if compound_gaps:
+        result["trace_timing_gaps"] = fraction(compound_gaps)
     if attribution_gaps:
         result["attribution_gaps"] = fraction(attribution_gaps)
     if comparison_gaps:
