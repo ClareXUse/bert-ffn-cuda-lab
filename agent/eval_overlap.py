@@ -1,6 +1,7 @@
 """Derive split identities from the evidence contract rather than wording."""
 
 import re
+from collections import defaultdict
 
 from .scoped_evidence import RUN_ID
 from .evidence import NATIVE_PROTOCOLS
@@ -30,6 +31,7 @@ def run_keys(run_id):
 def evidence_keys(case, label, document_facts):
     run_ids = {match[1] for match in RUN_ID.finditer(case.question.casefold())}
     run_ids.update(label.source_ids)
+    run_ids.update(label.retrieval_ids)
     run_ids.update(target.run_id for target in label.trace_numbers)
     run_ids.update(target.run_id for target in label.native_timings)
     keys = {("experiment_family", target.cohort.casefold(), target.case.casefold()) for target in label.numbers}
@@ -52,15 +54,38 @@ def evidence_keys(case, label, document_facts):
 def registered_coverage(runs, keyed_development, document_facts):
     """Count the registered sources remaining under the held-evidence split rule."""
     used = set().union(*keyed_development.values())
-    families = {("experiment_family", run["cohort"], run["case"]) for run in runs}
+    families, native = set(), set()
+    available_families, available_native = set(), set()
+    groups = defaultdict(list)
+    for run in runs:
+        family = ("experiment_family", run["cohort"], run["case"])
+        keys = run_keys(run["id"])
+        publication = next((key for key in keys if key[0] == "native_publication_slice"), None)
+        families.add(family)
+        if publication:
+            native.add(publication)
+        if (keys | {family}) & used:
+            continue
+        available_families.add(family)
+        if publication:
+            available_native.add(publication)
+        groups[publication or family].append(run)
     facts = {("registered_document_fact", fact) for fact in document_facts}
-    native = {key for run in runs for key in run_keys(run["id"]) if key[0] == "native_publication_slice"}
+    available_runs = sum(len(group) for group in groups.values())
     return {
         "registered_runs": len(runs),
+        "runs_outside_development": available_runs,
         "experiment_families": {"total": len(families), "used_in_development": len(families & used),
-                                "outside_development": [list(key[1:]) for key in sorted(families - used)]},
+                                "blocked_by_split": len(families - available_families),
+                                "outside_development": [list(key[1:]) for key in sorted(available_families)]},
         "documentation_facts": {"total": len(facts), "used_in_development": len(facts & used),
                                 "outside_development": [key[1] for key in sorted(facts - used)]},
-        "native_publication_slices": {"total":len(native),"used_in_development":len(native & used),
-                                      "outside_development":[list(key[1:]) for key in sorted(native-used)]},
+        "native_publication_slices": {"total": len(native), "used_in_development": len(native & used),
+                                      "outside_development": [list(key[1:]) for key in sorted(available_native)]},
+        "authoring_groups": [
+            {"group_type": kind, "cohort": cohort, "scope": scope,
+             "run_ids": sorted(run["id"] for run in group),
+             "modes": sorted({run["mode"] for run in group})}
+            for (kind, cohort, scope), group in sorted(groups.items())
+        ],
     }

@@ -1,0 +1,209 @@
+{
+  "authoring_groups": [
+    {
+      "cohort": "4070-round02-20261201-01",
+      "group_type": "experiment_family",
+      "modes": [
+        "eager",
+        "graph",
+        "precision",
+        "profile"
+      ],
+      "run_ids": [
+        "4070-round02-20261201-01/000-encoder-b1-s512-eager-w100-p2",
+        "4070-round02-20261201-01/001-encoder-b1-s512-eager-w10-p1",
+        "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0",
+        "4070-round02-20261201-01/003-encoder-b1-s512-graph-w100-p2",
+        "4070-round02-20261201-01/004-encoder-b1-s512-eager-w10-p0",
+        "4070-round02-20261201-01/005-encoder-b1-s512-eager-w10-p2",
+        "4070-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+        "4070-round02-20261201-01/007-encoder-b1-s512-graph-w100-p1",
+        "4070-round02-20261201-01/008-encoder-b1-s512-eager-w100-p0",
+        "4070-round02-20261201-01/009-encoder-b1-s512-precision-w100-p0",
+        "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0"
+      ],
+      "scope": "encoder-b1-s512"
+    },
+    {
+      "cohort": "4070-round02-20261201-01",
+      "group_type": "experiment_family",
+      "modes": [
+        "eager",
+        "graph",
+        "precision",
+        "profile"
+      ],
+      "run_ids": [
+        "4070-round02-20261201-01/000-ffn-b1-s128-eager-w100-p2",
+        "4070-round02-20261201-01/001-ffn-b1-s128-eager-w10-p1",
+        "4070-round02-20261201-01/002-ffn-b1-s128-graph-w100-p0",
+        "4070-round02-20261201-01/003-ffn-b1-s128-graph-w100-p2",
+        "4070-round02-20261201-01/004-ffn-b1-s128-eager-w10-p0",
+        "4070-round02-20261201-01/005-ffn-b1-s128-eager-w10-p2",
+        "4070-round02-20261201-01/006-ffn-b1-s128-eager-w100-p1",
+        "4070-round02-20261201-01/007-ffn-b1-s128-graph-w100-p1",
+        "4070-round02-20261201-01/008-ffn-b1-s128-eager-w100-p0",
+        "4070-round02-20261201-01/009-ffn-b1-s128-precision-w100-p0",
+        "4070-round02-20261201-01/010-ffn-b1-s128-profile-w100-p0"
+      ],
+      "scope": "ffn-b1-s128"
+    },
+    {
+      "cohort": "3090-windows-20261201-01",
+      "group_type": "native_publication_slice",
+      "modes": [
+        "eager"
+      ],
+      "run_ids": [
+        "3090-windows-20261201-01/000-encoder-b1-s128-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/001-encoder-b1-s32-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/002-encoder-b1-s512-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/003-encoder-b8-s128-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/004-encoder-b8-s32-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/005-encoder-b8-s512-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/006-ffn-b1-s128-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/007-ffn-b1-s32-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/008-ffn-b1-s512-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/009-ffn-b8-s128-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/010-ffn-b8-s32-fp16-eager-w10-p0",
+        "3090-windows-20261201-01/011-ffn-b8-s512-fp16-eager-w10-p0"
+      ],
+      "scope": "fp16"
+    },
+    {
+      "cohort": "3090-wsl-20261201-01",
+      "group_type": "native_publication_slice",
+      "modes": [
+        "eager"
+      ],
+      "run_ids": [
+        "3090-wsl-20261201-01/000-encoder-b1-s128-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/001-encoder-b1-s32-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/002-encoder-b1-s512-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/003-encoder-b8-s128-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/004-encoder-b8-s32-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/005-encoder-b8-s512-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/006-ffn-b1-s128-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/007-ffn-b1-s32-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/008-ffn-b1-s512-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/009-ffn-b8-s128-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/010-ffn-b8-s32-fp16-eager-w10-p0",
+        "3090-wsl-20261201-01/011-ffn-b8-s512-fp16-eager-w10-p0"
+      ],
+      "scope": "fp16"
+    }
+  ],
+  "corrected_candidate_families": 26,
+  "gate_audit": {
+    "authoring_groups": 4,
+    "blocked_run_fixtures": 94,
+    "development_cases": 120,
+    "eligible_experiment_families": 26,
+    "eligible_run_fixtures": 46,
+    "new_gpu_samples": 0,
+    "real_independent_cases": 0,
+    "registered_runs_checked": 140
+  },
+  "new_rejected_retrieval_only_reuse": true,
+  "old_accepted_retrieval_only_reuse": true,
+  "previously_mislabeled_families": [
+    [
+      "3090-windows-20261201-01",
+      "encoder-b1-s32-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "encoder-b1-s512-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "encoder-b8-s128-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "encoder-b8-s32-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "encoder-b8-s512-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "ffn-b1-s32-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "ffn-b1-s512-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "ffn-b8-s128-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "ffn-b8-s32-fp32"
+    ],
+    [
+      "3090-windows-20261201-01",
+      "ffn-b8-s512-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "encoder-b1-s32-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "encoder-b1-s512-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "encoder-b8-s128-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "encoder-b8-s32-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "encoder-b8-s512-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "ffn-b1-s128-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "ffn-b1-s32-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "ffn-b1-s512-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "ffn-b8-s128-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "ffn-b8-s32-fp32"
+    ],
+    [
+      "3090-wsl-20261201-01",
+      "ffn-b8-s512-fp32"
+    ]
+  ],
+  "prior_candidate_families": 47,
+  "prior_overlap_implementation_sha256": "d9b343695b864055ef98d4e3d7e2988c50c2575dd0fcc90b72c0a82648df405e",
+  "prior_release": "89703997b349f968e97bf92270bcf9f0538dd606",
+  "registered_document_facts": {
+    "outside_development": [],
+    "total": 4,
+    "used_in_development": 4
+  },
+  "same_development_bundle": true,
+  "windows_tests": {
+    "agent/service_tests": 24,
+    "agent/tests": 169,
+    "tests": 31
+  }
+}

@@ -5,6 +5,7 @@ import unittest
 
 from agent.assemble_development import assemble
 from agent.eval_freeze import FreezeError, commitment, verify_commitment
+from agent.eval_overlap import registered_coverage, run_keys
 from agent.inspect_eval_overlap import inspect
 
 
@@ -125,6 +126,30 @@ class FreezeTests(unittest.TestCase):
         self.set_labels({"source_ids":[f"{cohort}/001-ffn-b1-s128-fp32-eager-w10-p0/raw.csv"]},
                         {"source_ids":[f"{cohort}/005-encoder-b8-s512-fp32-eager-w10-p0/summary.csv"]})
         self.assert_evidence_blockers("native_publication_slice")
+
+    def test_retrieval_gold_cannot_reuse_a_registered_experiment_family(self):
+        run = "round02/046-encoder-b1-s512-profile-w100-p0"
+        changed_mode = "round02/007-encoder-b1-s512-eager-w100-p0"
+        self.set_labels({"source_ids": [run + "/kernels.json"]},
+                        {"retrieval_ids": [changed_mode + "/metadata.json"]})
+        self.assert_evidence_blockers("experiment_family")
+
+    def test_inventory_excludes_other_input_shapes_in_the_same_native_file(self):
+        cohort = "3090-wsl-20261201-01"
+        runs = [{"id": f"{cohort}/{index:03}-{shape}-eager-w10-p0",
+                 "cohort": cohort, "case": shape, "mode": "eager"} for index, shape in enumerate((
+            "encoder-b1-s128-fp32", "encoder-b8-s512-fp32", "encoder-b1-s128-fp16", "encoder-b8-s512-fp16",
+        ))]
+        coverage = registered_coverage(runs, {"dev": run_keys(runs[0]["id"])}, {"cuda_graph_launch"})
+        self.assertEqual(coverage["experiment_families"], {
+            "total": 4, "used_in_development": 1, "blocked_by_split": 2,
+            "outside_development": [[cohort, row["case"]] for row in runs[2:]],
+        })
+        self.assertEqual(coverage["runs_outside_development"], 2)
+        self.assertEqual(coverage["authoring_groups"], [
+            {"group_type": "native_publication_slice", "cohort": cohort, "scope": "fp16",
+             "run_ids": [row["id"] for row in runs[2:]], "modes": ["eager"]},
+        ])
 
     def test_development_merge_deduplicates_identical_members_and_preserves_held_group_checks(self):
         dev_pair, held_pair = self.paths[:2], self.paths[2:4]

@@ -24,7 +24,7 @@ def inspect_bytes(dev_q, dev_l, held_q, held_l):
     dev, held = ([(row["id"], normalized_question(row["question"]), set(row["leakage_groups"]))
                   for row in json.loads(raw)] for raw in (dev_q, held_q))
     dev_grams_by_id = {case_id: grams(text) for case_id, text, _ in dev}
-    sources = [{row["id"]: set(row.get("source_ids", ())) for row in json.loads(bundle)}
+    sources = [{row["id"]: set(row.get("source_ids", ())) | set(row.get("retrieval_ids", ())) for row in json.loads(bundle)}
                for bundle in (dev_l, held_l)]
     flags = []
     for held_id, held_text, held_groups in held:
