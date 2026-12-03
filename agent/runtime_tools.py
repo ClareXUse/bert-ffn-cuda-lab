@@ -65,6 +65,9 @@ class ToolResult(BaseModel):
 
 MAX_TOOL_REQUEST = 8 * 1024
 MAX_TOOL_REPLY = 64 * 1024
+TOOL_OPERATIONAL_ERRORS = {"tool_timeout", "tool_failed", "tool_busy"}
+REGISTERED_TOOL_ERRORS = {"no_runs", "no_match", "unknown_run", "config_conflict", "evidence_unavailable",
+                          "unknown_evidence", "source_version_missing"}
 
 
 class WorkerRequest(BaseModel):
@@ -92,6 +95,24 @@ TOOLS: dict[str, tuple[type[BaseModel], str]] = {
     "search_docs": (DocRequest, "Search documents lexically. Use short English API/section terms for PyTorch docs. Use the exact requested version (supported official version: 2.7); do not substitute."),
     "search_code": (CodeRequest, "Find code at the source commit of a registered run ID; optional exact file and function. Search keywords or identifiers."),
 }
+
+
+def unresolved_tool_failure(trace):
+    """Select the most recent worker failure not resolved by the same call."""
+    resolved = []
+    for index in range(len(trace) - 1, -1, -1):
+        row = trace[index]
+        name = row.get("name")
+        if row.get("event") != "tool" or not isinstance(name, str) or name not in TOOLS:
+            continue
+        signature = name, row.get("effective_arguments", row.get("arguments"))
+        receipt = row["result"]
+        code = (receipt.get("error") or {}).get("code")
+        if code in TOOL_OPERATIONAL_ERRORS and signature not in resolved:
+            return {"code": code, "tool": name, "trace_index": index}
+        if receipt["status"] == "ok" or code in REGISTERED_TOOL_ERRORS:
+            resolved.append(signature)
+    return None
 
 
 def schemas():

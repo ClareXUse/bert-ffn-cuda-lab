@@ -342,18 +342,16 @@ class DurableTaskTests(unittest.TestCase):
 
         result = execute(recovered, self.a, self.task, Model(FINAL), ResumeTool(), lambda: "snapshot-a")
         self.assertEqual(calls, ["search_docs"])
-        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertEqual((result["status"], result["result"]["stop_reason"]), ("failed", "tool_timeout"))
         tool_events = [r for r in result["result"]["trace"] if r["event"] == "tool"]
         self.assertEqual([r["name"] for r in tool_events], ["list_runs", "search_docs"])
         self.assertEqual(tool_events[1]["result"]["error"]["code"], "tool_timeout")
         self.assertGreaterEqual(result["result"]["elapsed_seconds"], 5)
         resume = next(e for e in recovered.inspect(self.a, self.task)["events"] if e["kind"] == "resumed")
         self.assertEqual(resume["detail"]["cached_tool_attempts"], 1)
-        with self.assertRaises(TaskError) as error:
-            execute(recovered, self.a, self.task, None, None, lambda: "snapshot-b")
-        self.assertEqual(error.exception.code, "source_changed")
-        self.assertEqual(recovered.inspect(self.a, self.task)["status"], "insufficient_evidence")
-        self.assertEqual(recovered.cancel(self.a, self.task)["status"], "insufficient_evidence")
+        self.assertEqual(execute(recovered, self.a, self.task, None, None, lambda: "snapshot-b"), result)
+        self.assertEqual(recovered.inspect(self.a, self.task)["status"], "failed")
+        self.assertEqual(recovered.cancel(self.a, self.task)["status"], "failed")
 
     def test_cancelled_task_does_not_start_next_tool(self):
         entered = threading.Event()

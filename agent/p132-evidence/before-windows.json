@@ -1,0 +1,1173 @@
+{
+  "cases": {
+    "alternate-query": {
+      "bundle": {
+        "format": "profiler-task-evidence/1",
+        "payload": {
+          "event_receipt": {
+            "count": 11,
+            "cursor": 41
+          },
+          "events": [
+            {
+              "at": 1796328368.4210844,
+              "detail": {},
+              "id": 31,
+              "kind": "created"
+            },
+            {
+              "at": 1796328368.4516413,
+              "detail": {},
+              "id": 32,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796328368.577931,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 33,
+              "kind": "started"
+            },
+            {
+              "at": 1796328368.613495,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 0
+              },
+              "id": 34,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328369.3517876,
+              "detail": {
+                "attempt": 1,
+                "error_code": "tool_timeout",
+                "name": "search_docs",
+                "status": "error"
+              },
+              "id": 35,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328369.3517876,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 1
+              },
+              "id": 36,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328369.368743,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 1
+              },
+              "id": 37,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328369.6751869,
+              "detail": {
+                "attempt": 2,
+                "error_code": null,
+                "name": "search_docs",
+                "status": "ok"
+              },
+              "id": 38,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328369.6751869,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 2
+              },
+              "id": 39,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328369.694396,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 2
+              },
+              "id": 40,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328369.8230495,
+              "detail": {
+                "reason": "answered",
+                "status": "answered"
+              },
+              "id": 41,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 8,
+              "model_retries": 0,
+              "model_timeout": 100.0,
+              "tool_timeout": 0.7,
+              "total_seconds": 9.0
+            },
+            "cohort": null,
+            "docs_version": "2.7",
+            "question": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+            "required_sources": [
+              "official_docs"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 1.1052149000170175,
+            "result": {
+              "answer": {
+                "answer": "文档事实：PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。",
+                "citations": [
+                  "E2"
+                ],
+                "claims": [
+                  {
+                    "check_status": "deterministic_checks_passed",
+                    "citations": [
+                      "E2"
+                    ],
+                    "claim": {
+                      "citations": [
+                        "E2"
+                      ],
+                      "fact": "profiler_activity_selection",
+                      "kind": "documentation",
+                      "version": "2.7"
+                    },
+                    "semantic_review": "pending_human_review",
+                    "text": "PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。"
+                  }
+                ],
+                "references": [
+                  {
+                    "id": "E2",
+                    "kind": "official_docs",
+                    "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                    "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+                    "title": "Parameters",
+                    "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+                  }
+                ],
+                "status": "answered"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 8,
+                "model_retries": 0,
+                "model_timeout": 100.0,
+                "tool_timeout": 0.7,
+                "total_seconds": 9.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": "2.7",
+              "elapsed_seconds": 1.121136400004616,
+              "langgraph": "1.2.24",
+              "question": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+              "required_sources": [
+                "official_docs"
+              ],
+              "started_utc": "2026-12-03T20:06:08.577931+00:00",
+              "stop_reason": "answered",
+              "tokens": {
+                "input": 3,
+                "output": 3
+              },
+              "tool_calls": 2,
+              "trace": [
+                {
+                  "attempt": 1,
+                  "context_bytes": 10454,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "function": {
+                          "arguments": {
+                            "kind": "official_docs",
+                            "query": "fault-injection-probe",
+                            "version": "2.7"
+                          },
+                          "name": "search_docs"
+                        }
+                      }
+                    ]
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.0010307999909855425
+                },
+                {
+                  "arguments": {
+                    "kind": "official_docs",
+                    "query": "fault-injection-probe",
+                    "version": "2.7"
+                  },
+                  "effective_arguments": {
+                    "kind": "official_docs",
+                    "limit": 2,
+                    "query": "fault-injection-probe",
+                    "version": "2.7"
+                  },
+                  "elapsed_seconds": 0.7139853999833576,
+                  "event": "tool",
+                  "name": "search_docs",
+                  "reference_ids": [],
+                  "result": {
+                    "data": null,
+                    "error": {
+                      "code": "tool_timeout",
+                      "message": "Tool deadline exceeded; change the search or use another source."
+                    },
+                    "sources": [],
+                    "status": "error"
+                  }
+                },
+                {
+                  "attempt": 1,
+                  "context_bytes": 10807,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "function": {
+                          "arguments": {
+                            "kind": "official_docs",
+                            "query": "profiler activity groups",
+                            "version": "2.7"
+                          },
+                          "name": "search_docs"
+                        }
+                      }
+                    ]
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.0013140999944880605
+                },
+                {
+                  "arguments": {
+                    "kind": "official_docs",
+                    "query": "profiler activity groups",
+                    "version": "2.7"
+                  },
+                  "effective_arguments": {
+                    "kind": "official_docs",
+                    "limit": 2,
+                    "query": "profiler activity groups",
+                    "version": "2.7"
+                  },
+                  "elapsed_seconds": 0.29220719999284483,
+                  "event": "tool",
+                  "name": "search_docs",
+                  "receipt": "T2",
+                  "reference_ids": [
+                    "E1",
+                    "E2"
+                  ],
+                  "result": {
+                    "data": [
+                      {
+                        "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))",
+                        "version": "2.7"
+                      },
+                      {
+                        "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups (CPU, CUDA) to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA, torch.profiler.ProfilerActivity.XPU. Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.\n\nrecord_shapes (bool) – save information about operator’s input shapes.\n\nprofile_memory (bool) – track tensor memory allocation/deallocation (see export_memory_timeline for more details).\n\nwith_stack (bool) – record source information (file and line number) for the ops.\n\nwith_flops (bool) – use formula to estimate the FLOPS of specific operators (matrix multiplication and 2D convolution).\n\nwith_modules (bool) – record module hierarchy (including function names) corresponding to the callstack of the op. e.g. If module A’s forward call’s module B’s forward which contains an aten::add op, then aten::add’s module hierarchy is A.B Note that this support exist, at the moment, only for TorchScript models and not eager mode models.\n\nexperimental_config (_ExperimentalConfig) – A set of experimental options used by profiler libraries like Kineto. Note, b",
+                        "version": "2.7"
+                      }
+                    ],
+                    "error": null,
+                    "sources": [
+                      {
+                        "kind": "official_docs",
+                        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+                        "title": "Parameters",
+                        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+                      },
+                      {
+                        "kind": "official_docs",
+                        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+                        "title": "Parameters",
+                        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+                      }
+                    ],
+                    "status": "ok"
+                  }
+                },
+                {
+                  "attempt": 1,
+                  "context_bytes": 12372,
+                  "done_reason": null,
+                  "eval_count": 1,
+                  "eval_duration": null,
+                  "event": "model",
+                  "load_duration": null,
+                  "message": {
+                    "content": "{\"status\": \"answered\", \"claims\": [{\"kind\": \"documentation\", \"fact\": \"profiler_activity_selection\", \"version\": \"2.7\", \"citations\": [\"E2\"]}]}",
+                    "role": "assistant"
+                  },
+                  "prompt_eval_count": 1,
+                  "prompt_eval_duration": null,
+                  "total_duration": null,
+                  "wall_seconds": 0.0018334999913349748
+                }
+              ]
+            },
+            "status": "answered",
+            "task_id": "c98c30bae4f48646e7957651f4172d4b"
+          }
+        },
+        "payload_sha256": "cda3590adddf94432e167131e80a0532f69580f7a778b1137f976bc4c7bb29fe"
+      },
+      "cli_exit": 0,
+      "offline": {
+        "events": 11,
+        "references": 1,
+        "registered_replay": {
+          "matched_tool_receipts": 1,
+          "skipped_non_catalog_failures": 1
+        },
+        "status": "answered",
+        "tool_receipts": 2
+      },
+      "receipt_sha256": "c712f373e3d0d8b7190432e48e3107c91924922853716a4c17f4488a238d2385"
+    },
+    "registered-refusal": {
+      "bundle": {
+        "format": "profiler-task-evidence/1",
+        "payload": {
+          "event_receipt": {
+            "count": 7,
+            "cursor": 30
+          },
+          "events": [
+            {
+              "at": 1796328366.5066316,
+              "detail": {},
+              "id": 24,
+              "kind": "created"
+            },
+            {
+              "at": 1796328366.5361254,
+              "detail": {},
+              "id": 25,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796328366.6633308,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 26,
+              "kind": "started"
+            },
+            {
+              "at": 1796328366.9732375,
+              "detail": {
+                "attempt": 1,
+                "error_code": null,
+                "name": "summarize_trace",
+                "status": "ok"
+              },
+              "id": 27,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328366.9732375,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 1
+              },
+              "id": 28,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328366.9869378,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 1
+              },
+              "id": 29,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328367.105878,
+              "detail": {
+                "reason": "insufficient_evidence",
+                "status": "insufficient_evidence"
+              },
+              "id": 30,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 8,
+              "model_retries": 0,
+              "model_timeout": 100.0,
+              "tool_timeout": 0.7,
+              "total_seconds": 9.0
+            },
+            "cohort": null,
+            "docs_version": null,
+            "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+            "required_sources": [
+              "experiment"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.3122659000218846,
+            "result": {
+              "answer": {
+                "answer": "指定运行的登记 Profiler 摘要缺少所请求的字段：SM 占用率。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "refusal_evidence": {
+                  "available_metrics": [
+                    "kernel_events",
+                    "kernel_duration_sum_us",
+                    "kernel_union_us",
+                    "gaps_within_kernel_span_us"
+                  ],
+                  "code": "requested_trace_measurement_unavailable",
+                  "missing_metrics": [
+                    "sm_occupancy"
+                  ],
+                  "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                  "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+                  "tool": "summarize_trace",
+                  "trace_index": 0
+                },
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 8,
+                "model_retries": 0,
+                "model_timeout": 100.0,
+                "tool_timeout": 0.7,
+                "total_seconds": 9.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": null,
+              "elapsed_seconds": 0.3192544000048656,
+              "langgraph": "1.2.24",
+              "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+              "required_sources": [
+                "experiment"
+              ],
+              "started_utc": "2026-12-03T20:06:06.663331+00:00",
+              "stop_reason": "insufficient_evidence",
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "tool_calls": 1,
+              "trace": [
+                {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "elapsed_seconds": 0.2903416000190191,
+                  "event": "tool",
+                  "name": "summarize_trace",
+                  "origin": "scoped_experiment",
+                  "receipt": "T1",
+                  "reference_ids": [
+                    "E1",
+                    "E2",
+                    "E3",
+                    "E4"
+                  ],
+                  "result": {
+                    "data": {
+                      "gaps_within_kernel_span_us": 4189.9130859375,
+                      "kernel_duration_sum_us": 26333.239999999983,
+                      "kernel_events": 639,
+                      "kernel_union_us": 26333.232421875,
+                      "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                      "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                      "status": "summary_only",
+                      "unit": "microseconds"
+                    },
+                    "error": null,
+                    "sources": [
+                      {
+                        "kind": "experiment",
+                        "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                        "title": "gaps.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                        "title": "kernels.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                        "title": "ffn-layers.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                        "title": "metadata.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                      }
+                    ],
+                    "status": "ok"
+                  }
+                },
+                {
+                  "code": "requested_trace_measurement_unavailable",
+                  "event": "answer_check",
+                  "missing_metrics": [
+                    "sm_occupancy"
+                  ]
+                }
+              ]
+            },
+            "status": "insufficient_evidence",
+            "task_id": "1b8cac57bb7d7d755f55bbf3ab730646"
+          }
+        },
+        "payload_sha256": "fce69bb16d2e2a6a70de513e035a3c79c21b60501448b1891350299c65d1f2b0"
+      },
+      "cli_exit": 0,
+      "offline": {
+        "events": 7,
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 1,
+          "skipped_non_catalog_failures": 0
+        },
+        "status": "insufficient_evidence",
+        "tool_receipts": 1
+      },
+      "receipt_sha256": "ea0a1a1ee6d9c1f0e15612fde23a4bc6b7ad656b511dbf6514134dc5c6bc7b03"
+    },
+    "second-tool-crash": {
+      "bundle": {
+        "format": "profiler-task-evidence/1",
+        "payload": {
+          "event_receipt": {
+            "count": 9,
+            "cursor": 16
+          },
+          "events": [
+            {
+              "at": 1796328362.837749,
+              "detail": {},
+              "id": 8,
+              "kind": "created"
+            },
+            {
+              "at": 1796328362.8667648,
+              "detail": {},
+              "id": 9,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796328362.9965515,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 10,
+              "kind": "started"
+            },
+            {
+              "at": 1796328363.304457,
+              "detail": {
+                "attempt": 1,
+                "error_code": null,
+                "name": "summarize_trace",
+                "status": "ok"
+              },
+              "id": 11,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328363.304457,
+              "detail": {
+                "next_node": "tools",
+                "tool_attempts": 1
+              },
+              "id": 12,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328363.3775997,
+              "detail": {
+                "attempt": 2,
+                "error_code": "tool_failed",
+                "name": "summarize_trace",
+                "status": "error"
+              },
+              "id": 13,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328363.3775997,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 2
+              },
+              "id": 14,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328363.3904693,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 2
+              },
+              "id": 15,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328363.5096152,
+              "detail": {
+                "reason": "insufficient_evidence",
+                "status": "insufficient_evidence"
+              },
+              "id": 16,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 8,
+              "model_retries": 0,
+              "model_timeout": 100.0,
+              "tool_timeout": 0.7,
+              "total_seconds": 9.0
+            },
+            "cohort": null,
+            "docs_version": null,
+            "question": "For traces 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report only the kernel event count for each.",
+            "required_sources": [
+              "experiment"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.3810030999884475,
+            "result": {
+              "answer": {
+                "answer": "本次证据不足，无法给出可核对的结论。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 8,
+                "model_retries": 0,
+                "model_timeout": 100.0,
+                "tool_timeout": 0.7,
+                "total_seconds": 9.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": null,
+              "elapsed_seconds": 0.3951946999877691,
+              "langgraph": "1.2.24",
+              "question": "For traces 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report only the kernel event count for each.",
+              "required_sources": [
+                "experiment"
+              ],
+              "started_utc": "2026-12-03T20:06:02.996552+00:00",
+              "stop_reason": "insufficient_evidence",
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "tool_calls": 2,
+              "trace": [
+                {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "elapsed_seconds": 0.28871570000774227,
+                  "event": "tool",
+                  "name": "summarize_trace",
+                  "origin": "scoped_experiment",
+                  "receipt": "T1",
+                  "reference_ids": [
+                    "E1",
+                    "E2",
+                    "E3",
+                    "E4"
+                  ],
+                  "result": {
+                    "data": {
+                      "gaps_within_kernel_span_us": 4189.9130859375,
+                      "kernel_duration_sum_us": 26333.239999999983,
+                      "kernel_events": 639,
+                      "kernel_union_us": 26333.232421875,
+                      "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+                      "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+                      "status": "summary_only",
+                      "unit": "microseconds"
+                    },
+                    "error": null,
+                    "sources": [
+                      {
+                        "kind": "experiment",
+                        "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                        "title": "gaps.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                        "title": "kernels.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                        "title": "ffn-layers.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+                      },
+                      {
+                        "kind": "experiment",
+                        "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                        "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                        "title": "metadata.json",
+                        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+                      }
+                    ],
+                    "status": "ok"
+                  }
+                },
+                {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+                  },
+                  "elapsed_seconds": 0.042740600008983165,
+                  "event": "tool",
+                  "name": "summarize_trace",
+                  "origin": "scoped_experiment",
+                  "reference_ids": [],
+                  "result": {
+                    "data": null,
+                    "error": {
+                      "code": "tool_failed",
+                      "message": "Local tool worker failed; try another evidence source."
+                    },
+                    "sources": [],
+                    "status": "error"
+                  }
+                },
+                {
+                  "code": "trace_pair_unverified",
+                  "event": "answer_check"
+                }
+              ]
+            },
+            "status": "insufficient_evidence",
+            "task_id": "0a51ba61063fe5d8d6a43bdcc518871f"
+          }
+        },
+        "payload_sha256": "765b8438391a453411f19fa6a6cbf481664ef1915ef5c2efd1867de45a850f04"
+      },
+      "cli_exit": 0,
+      "offline": {
+        "events": 9,
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 1,
+          "skipped_non_catalog_failures": 1
+        },
+        "status": "insufficient_evidence",
+        "tool_receipts": 2
+      },
+      "receipt_sha256": "50708a5a62bab55924711ba27f5935ee1004deb5d424c10d9ffc7c2bd91081e0"
+    },
+    "single-timeout": {
+      "bundle": {
+        "format": "profiler-task-evidence/1",
+        "payload": {
+          "event_receipt": {
+            "count": 7,
+            "cursor": 7
+          },
+          "events": [
+            {
+              "at": 1796328360.4217532,
+              "detail": {},
+              "id": 1,
+              "kind": "created"
+            },
+            {
+              "at": 1796328360.4547853,
+              "detail": {},
+              "id": 2,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796328360.596548,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 3,
+              "kind": "started"
+            },
+            {
+              "at": 1796328361.3419468,
+              "detail": {
+                "attempt": 1,
+                "error_code": "tool_timeout",
+                "name": "summarize_trace",
+                "status": "error"
+              },
+              "id": 4,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328361.3429565,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 1
+              },
+              "id": 5,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328361.3670018,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 1
+              },
+              "id": 6,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328361.4955058,
+              "detail": {
+                "reason": "insufficient_evidence",
+                "status": "insufficient_evidence"
+              },
+              "id": 7,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 8,
+              "model_retries": 0,
+              "model_timeout": 100.0,
+              "tool_timeout": 0.7,
+              "total_seconds": 9.0
+            },
+            "cohort": null,
+            "docs_version": null,
+            "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+            "required_sources": [
+              "experiment"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.7609217999852262,
+            "result": {
+              "answer": {
+                "answer": "所指定的运行缺少可核验的 Profiler 摘要。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 8,
+                "model_retries": 0,
+                "model_timeout": 100.0,
+                "tool_timeout": 0.7,
+                "total_seconds": 9.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": null,
+              "elapsed_seconds": 0.77719639998395,
+              "langgraph": "1.2.24",
+              "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+              "required_sources": [
+                "experiment"
+              ],
+              "started_utc": "2026-12-03T20:06:00.596548+00:00",
+              "stop_reason": "insufficient_evidence",
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "tool_calls": 1,
+              "trace": [
+                {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "elapsed_seconds": 0.7229938000091352,
+                  "event": "tool",
+                  "name": "summarize_trace",
+                  "origin": "scoped_experiment",
+                  "reference_ids": [],
+                  "result": {
+                    "data": null,
+                    "error": {
+                      "code": "tool_timeout",
+                      "message": "Tool deadline exceeded; change the search or use another source."
+                    },
+                    "sources": [],
+                    "status": "error"
+                  }
+                },
+                {
+                  "code": "scoped_evidence_unavailable",
+                  "event": "answer_check"
+                }
+              ]
+            },
+            "status": "insufficient_evidence",
+            "task_id": "b037619fd583864fdd4c81e3d6d31f96"
+          }
+        },
+        "payload_sha256": "775c4074bb7053f3d2fa0244eb8b23c41f6884cfbb6aa34dec74541c45107511"
+      },
+      "cli_exit": 0,
+      "offline": {
+        "events": 7,
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 0,
+          "skipped_non_catalog_failures": 1
+        },
+        "status": "insufficient_evidence",
+        "tool_receipts": 1
+      },
+      "receipt_sha256": "330e3ec6b8ed1bfc492d9ba759ff236ecb03b8c31614e6e584b54219d6dc9561"
+    },
+    "worker-busy": {
+      "bundle": {
+        "format": "profiler-task-evidence/1",
+        "payload": {
+          "event_receipt": {
+            "count": 7,
+            "cursor": 23
+          },
+          "events": [
+            {
+              "at": 1796328364.8584661,
+              "detail": {},
+              "id": 17,
+              "kind": "created"
+            },
+            {
+              "at": 1796328364.888021,
+              "detail": {},
+              "id": 18,
+              "kind": "dispatch_requested"
+            },
+            {
+              "at": 1796328365.0166528,
+              "detail": {
+                "cached_tool_attempts": 0,
+                "next_node": "model"
+              },
+              "id": 19,
+              "kind": "started"
+            },
+            {
+              "at": 1796328365.035383,
+              "detail": {
+                "attempt": 1,
+                "error_code": "tool_busy",
+                "name": "summarize_trace",
+                "status": "error"
+              },
+              "id": 20,
+              "kind": "tool"
+            },
+            {
+              "at": 1796328365.035383,
+              "detail": {
+                "next_node": "model",
+                "tool_attempts": 1
+              },
+              "id": 21,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328365.0531824,
+              "detail": {
+                "next_node": "__end__",
+                "tool_attempts": 1
+              },
+              "id": 22,
+              "kind": "checkpoint"
+            },
+            {
+              "at": 1796328365.1706152,
+              "detail": {
+                "reason": "insufficient_evidence",
+                "status": "insufficient_evidence"
+              },
+              "id": 23,
+              "kind": "finished"
+            }
+          ],
+          "spec": {
+            "budget": {
+              "context_bytes": 23000,
+              "max_tools": 8,
+              "model_retries": 0,
+              "model_timeout": 100.0,
+              "tool_timeout": 0.7,
+              "total_seconds": 9.0
+            },
+            "cohort": null,
+            "docs_version": null,
+            "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+            "required_sources": [
+              "experiment"
+            ],
+            "verify_claims": true
+          },
+          "task": {
+            "cancel_requested": false,
+            "elapsed_seconds": 0.02411150000989437,
+            "result": {
+              "answer": {
+                "answer": "所指定的运行缺少可核验的 Profiler 摘要。",
+                "citations": [],
+                "claims": [],
+                "references": [],
+                "status": "insufficient_evidence"
+              },
+              "budget": {
+                "context_bytes": 23000,
+                "max_tools": 8,
+                "model_retries": 0,
+                "model_timeout": 100.0,
+                "tool_timeout": 0.7,
+                "total_seconds": 9.0
+              },
+              "case_hints": [],
+              "claim_verification": true,
+              "cohort": null,
+              "document_version": null,
+              "elapsed_seconds": 0.03086210001492873,
+              "langgraph": "1.2.24",
+              "question": "For profiler trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the measured SM occupancy.",
+              "required_sources": [
+                "experiment"
+              ],
+              "started_utc": "2026-12-03T20:06:05.016653+00:00",
+              "stop_reason": "insufficient_evidence",
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "tool_calls": 1,
+              "trace": [
+                {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "elapsed_seconds": 0.00021990001550875604,
+                  "event": "tool",
+                  "name": "summarize_trace",
+                  "origin": "scoped_experiment",
+                  "reference_ids": [],
+                  "result": {
+                    "data": null,
+                    "error": {
+                      "code": "tool_busy",
+                      "message": "All tool slots are busy; retry shortly"
+                    },
+                    "sources": [],
+                    "status": "error"
+                  }
+                },
+                {
+                  "code": "scoped_evidence_unavailable",
+                  "event": "answer_check"
+                }
+              ]
+            },
+            "status": "insufficient_evidence",
+            "task_id": "c87783cfe1a84833df1ddb02b10cf738"
+          }
+        },
+        "payload_sha256": "bb695853d82bd9803e23b10e9adddf61dde8b4c8e115ff017248e13823d036f5"
+      },
+      "cli_exit": 0,
+      "offline": {
+        "events": 7,
+        "references": 0,
+        "registered_replay": {
+          "matched_tool_receipts": 0,
+          "skipped_non_catalog_failures": 1
+        },
+        "status": "insufficient_evidence",
+        "tool_receipts": 1
+      },
+      "receipt_sha256": "7a63fcfd923ed0ae4ed1130535b72f63179505899e69fc8e310e7ef25bb9a964"
+    }
+  },
+  "legacy_receipts_verified": false
+}

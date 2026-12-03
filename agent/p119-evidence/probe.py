@@ -114,7 +114,7 @@ def verify_degraded(question, transport):
             return transport.invoke(name, arguments, timeout)
 
     transient = execute(MissingResponse())
-    assert transient["stop_reason"] == "insufficient_evidence" and not transient["answer"].get("refusal_evidence")
+    assert transient["stop_reason"] == "tool_timeout" and not transient["answer"].get("refusal_evidence")
     limited = execute(transport, Budget(max_tools=1))
     assert limited["stop_reason"] == "tool_budget_exhausted" and limited["tool_calls"] == 0
 

@@ -73,3 +73,20 @@ class ObservabilityTests(unittest.TestCase):
         self.assertEqual(replay(result)["outcome"]["failure_category"], "wrong_version")
         result["stop_reason"] = "time_budget_exhausted"
         self.assertEqual(replay(result)["outcome"]["failure_category"], "budget_exhausted")
+
+    def test_failed_call_cannot_be_terminal_after_matching_receipt(self):
+        result = replay_fixture()
+        first, later = result["trace"][-2:]
+        first["result"] = failure("tool_timeout", PRIVATE).model_dump(mode="json")
+        result["trace"], result["tokens"] = [first], {"input": 0, "output": 0}
+        result["tool_calls"] = 1
+        result["stop_reason"] = "tool_timeout"
+        result["answer"] = {"status": "insufficient_evidence", "citations": [], "tool_failure": {
+            "tool": "search_docs", "code": "tool_timeout", "trace_index": 0}}
+        self.assertEqual(replay(result)["outcome"]["failure_category"], "timeout")
+
+        first["effective_arguments"] = later["effective_arguments"]
+        result["trace"].append(later)
+        result["tool_calls"] = 2
+        with self.assertRaisesRegex(ReplayError, "unresolved tool receipt"):
+            replay(result)

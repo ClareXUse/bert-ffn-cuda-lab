@@ -64,6 +64,8 @@ $env:PROFILER_SESSION_TOKEN = $session.token
 
 服务执行总预算耗尽时，任务终态为 `failed`，原因是 `time_budget_exhausted`。日志保留已完成的工具回执，可在服务停止后导出和复算。[执行截止回执](P131_EXECUTION_DEADLINE_RECEIPTS.md)
 
+工具超时、异常退出或繁忙，且后续查询仍无法完成核验时，任务终态为 `failed`。失败回执指向发生问题的工具调用，已经取得的回执仍可复核。后续查询取得足够证据时，可正常返回带引用的答复。[工具故障与查询恢复](P132_OPERATIONAL_TOOL_RECEIPTS.md)
+
 同一任务库可配置备用网关。命令增加 `--fallback-port 8766`，保留原来的主 `--port` 和任务日志。客户端先确认主网关所用的任务库，遇到连接中断或 SSE 配额用尽时再核对备用网关并沿用已保存的事件游标。两个网关分别按各自的 `Retry-After` 退避。[连接中断实测](../deploy/P118_GATEWAY_FAILOVER.md) · [SSE 配额满载实测](../deploy/P123_STREAM_CAPACITY_FAILOVER.md)
 
 ```powershell

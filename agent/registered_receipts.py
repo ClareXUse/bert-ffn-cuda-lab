@@ -2,11 +2,7 @@
 
 from .evaluation_snapshot import encode
 from .evidence import EvidenceCatalog
-from .runtime_tools import dispatch
-
-
-REPLAYABLE_TOOL_ERRORS = {"no_runs", "no_match", "unknown_run", "config_conflict", "evidence_unavailable",
-                          "unknown_evidence", "source_version_missing"}
+from .runtime_tools import REGISTERED_TOOL_ERRORS, dispatch
 
 
 class RegisteredReceiptReplay:
@@ -21,7 +17,7 @@ class RegisteredReceiptReplay:
         for index, event in enumerate(tools, 1):
             recorded = event["result"]
             code = (recorded.get("error") or {}).get("code")
-            if recorded["status"] != "ok" and code not in REPLAYABLE_TOOL_ERRORS:
+            if recorded["status"] != "ok" and code not in REGISTERED_TOOL_ERRORS:
                 skipped += 1
                 continue
             name = event["name"]

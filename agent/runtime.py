@@ -26,7 +26,7 @@ from .comparison_refusals import CODE as COMPARISON_GAP, comparison_gap
 from .joint_evidence import checked_options, comparison_call, comparison_in, starting_call, supplemental_calls
 from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
-from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
+from .runtime_tools import TOOLS, ToolResult, failure, schemas, unresolved_tool_failure, validate_call
 from .scoped_evidence import (
     AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison,
     ExactComparison, NativeTimingScope, ProfileTrace, RTX3090Comparison, ScopedExperiment, VERIFIED_RTX3090_BATCH,
@@ -354,6 +354,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         return [{"function": {"name": name, "arguments": arguments}}]
 
     def stop(reason, trace, answer=None):
+        if (reason in {"insufficient_evidence", "no_new_evidence", "source_coverage_missing"}
+                and not any((answer or {}).get(key) for key in ("citations", "claims", "refusal_evidence"))):
+            if failed_tool := unresolved_tool_failure(trace):
+                reason = failed_tool["code"]
+                message = {"tool_timeout": "查询证据的工具超时。", "tool_failed": "查询证据的工具执行失败。",
+                           "tool_busy": "查询证据的工具暂时繁忙。"}[reason]
+                answer = render("insufficient_evidence", []) | {
+                    "answer": message + "本次未能完成证据核验。", "tool_failure": failed_tool}
         message = "本次没有取得足够的可核对证据。"
         if verify_claims and answer is None:
             answer = render("insufficient_evidence", [])

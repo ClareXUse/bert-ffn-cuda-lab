@@ -15,7 +15,7 @@ from .evidence import EvidenceError
 from .observability import replay
 from .release_evaluation import audit_answer
 from .registered_receipts import RegisteredReceiptReplay
-from .runtime_tools import TOOLS, ToolResult
+from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult
 from .scoped_evidence import named_timing_cohort
 from .task_backup import private_file, readonly
 from .task_client import TASK_ID
@@ -178,6 +178,9 @@ def verify_failure(task, spec, result, history, recorded, tools):
             verify_execution_deadline(spec, result)
         elif not causes:
             raise ValueError("Model retry history does not support budget expiry")
+    elif reason in TOOL_OPERATIONAL_ERRORS:
+        if "question" not in result:
+            raise ValueError("A tool failure must include the original runtime trace")
     elif not cancelled and reason not in {QUEUE_WAIT_TIMEOUT, "source_changed"}:
         if not reason.startswith("model_") or not model_errors or model_errors[-1] != reason:
             raise ValueError("The terminal model failure differs from the raw trace")
@@ -206,6 +209,7 @@ def verify_payload(payload, *, root=None):
                "references": 0}
     if status in REUSABLE_RESULTS:
         if (reason.startswith("model_") or reason in {QUEUE_WAIT_TIMEOUT, "source_changed", "cancelled"}
+                or reason in TOOL_OPERATIONAL_ERRORS
                 or (reason == "time_budget_exhausted" and (status != "insufficient_evidence" or
                     any(row["kind"] == "model_retry_scheduled" for row in history)))):
             raise ValueError("An operational failure cannot be verified as an answer")

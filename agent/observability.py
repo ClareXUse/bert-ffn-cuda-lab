@@ -11,7 +11,7 @@ import re
 
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
-from .runtime_tools import TOOLS, ToolResult
+from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               native_timing_scope, replay_rtx3090_comparison)
 from .task_store import TaskError, TaskStore
@@ -26,7 +26,7 @@ ATTEMPT_ERRORS = {
     "model_retry_exhausted",
     "model_transport_error", "model_context_error", "model_integrity_error", "model_response_too_large",
     "unknown_tool", "invalid_arguments", "document_version_conflict", "source_version_missing",
-    "tool_timeout", "tool_failed", "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
+    *TOOL_OPERATIONAL_ERRORS, "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
     "unknown_run", "config_conflict", "comparison_direction_conflict", "evidence_unavailable", "cohort_conflict",
     "requested_cohort_conflict", "cohort_mismatch", "integrity_error",
     "path_outside_root", "model_digest_mismatch", "worker_failed", "store_busy", "store_unavailable", "model_not_installed",
@@ -103,7 +103,11 @@ def category(reason, codes):
         return "budget_exhausted"
     if reason == "source_changed":
         return reason
-    if reason == "model_timeout" or "tool_timeout" in codes:
+    if reason in {"model_timeout", "tool_timeout"}:
+        return "timeout"
+    if reason in TOOL_OPERATIONAL_ERRORS:
+        return "tool_failure"
+    if "tool_timeout" in codes:
         return "timeout"
     if {"document_version_conflict", "source_version_missing"} & codes:
         return "wrong_version"
@@ -212,6 +216,12 @@ def replay(result, *, require_references=False):
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
+    if reason in TOOL_OPERATIONAL_ERRORS or "tool_failure" in answer:
+        witness = unresolved_tool_failure(result["trace"])
+        if (witness is None or reason != witness["code"] or answer.get("tool_failure") != witness
+                or type(answer["tool_failure"].get("trace_index")) is not int
+                or answer["status"] != "insufficient_evidence" or citations or answer.get("refusal_evidence")):
+            raise ReplayError("Tool failure does not match the unresolved tool receipt")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
     within_protocols = codes.intersection(WITHIN_PROTOCOL_MARKERS.values())
     if within_protocols or proof_code in WITHIN_PROTOCOL_MARKERS.values():

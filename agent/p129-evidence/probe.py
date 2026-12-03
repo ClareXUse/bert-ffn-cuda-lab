@@ -139,7 +139,8 @@ def verify_failure_paths(transport, catalog, cases, records):
     failures = (("list_runs", "tool_timeout"), ("list_runs", "truncated"), ("compare_runs", "tool_timeout"))
     for tool, error in failures:
         result = run_case(case, RELEASE_AGENT, NoGeneration(), Fault(tool, error), None)
-        assert result["stop_reason"] == "insufficient_evidence", (tool, error, result["answer"])
+        assert result["stop_reason"] == ("insufficient_evidence" if error == "truncated" else error), (
+            tool, error, result["answer"])
         assert not result["answer"]["claims"] and not result["answer"].get("refusal_evidence")
     return {"altered_receipts_rejected": 2, "incorrect_label_rejected": 1, "unproven_gaps_rejected": len(failures)}
 
