@@ -18,6 +18,7 @@ from .trace_requests import PARTIAL_ANSWER, replay_trace_partial
 KINDS = {"official_docs", "experiment", "code", "experiment_report", "review_case"}
 ATTEMPT_ERRORS = {
     "model_timeout", "model_unavailable", "model_busy", "model_response_invalid", "model_http_error",
+    "model_retry_exhausted",
     "model_transport_error", "model_context_error", "model_integrity_error", "model_response_too_large",
     "unknown_tool", "invalid_arguments", "document_version_conflict", "source_version_missing",
     "tool_timeout", "tool_failed", "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",

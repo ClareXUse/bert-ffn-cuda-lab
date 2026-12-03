@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from agent.ollama_local import ModelFailure
+from agent.runtime import Budget
 from agent.runtime_tools import ToolResult, failure
 from agent.task_store import TaskError, TaskSpec, TaskStore, execute, model_fingerprint
 from agent.tasks import source_snapshot
@@ -220,6 +221,49 @@ class DurableTaskTests(unittest.TestCase):
         now[0] += 1
         self.assertEqual(store.expire_queued(), 0)
         self.assertEqual(store.status(self.a, active)["status"], "running")
+
+    def test_model_backoff_persists_and_both_queues_skip_the_sleeping_task(self):
+        now = [100.0]
+        store = TaskStore(self.path, clock=lambda: now[0])
+        other = store.create(self.b, self.spec, "other")["task_id"]
+        store.enqueue(self.a, self.task, 2, retry_model=True)
+        deferred = store.defer_model(store.acquire(self.a, self.task, "snapshot"), "model_busy")
+        self.assertEqual(deferred["result"]["automatic_retry"]["not_before"], 101)
+        reopened = TaskStore(self.path, clock=lambda: now[0])
+        self.assertIsNone(reopened.pending_dispatch())
+        self.assertEqual(reopened.pending_dispatch(include_waiting=True)[1], self.task)
+        with self.assertRaises(TaskError) as waiting:
+            reopened.acquire(self.a, self.task, "snapshot")
+        self.assertEqual(waiting.exception.code, "model_retry_wait")
+        reopened.enqueue(self.a, self.task, 2)
+        reopened.enqueue(self.b, other, 2)
+        self.assertEqual(reopened.pending_dispatch()[1], other)
+        self.assertEqual(reopened.pending_session_dispatch(None)[1], other)
+        now[0] = 101
+        self.assertEqual(reopened.pending_dispatch()[1], self.task)
+        self.assertEqual(reopened.acquire(self.a, self.task, "snapshot").elapsed_before, 1)
+
+    def test_automatic_model_retries_honor_wall_budget_and_attempt_limit(self):
+        now = [100.0]
+        store = TaskStore(self.path, clock=lambda: now[0])
+        short = store.create(self.a, TaskSpec(question="Short task", budget=Budget(total_seconds=.4)), "short")["task_id"]
+        store.enqueue(self.a, short, 2, retry_model=True)
+        scheduled = store.defer_model(store.acquire(self.a, short, "snapshot"), "model_busy")
+        self.assertEqual(scheduled["result"]["automatic_retry"]["not_before"], 100.4)
+        now[0] = 100.4
+        self.assertEqual(store.expire_queued(), 1)
+        ended = store.status(self.a, short)
+        self.assertEqual((ended["status"], ended["result"]["stop_reason"], ended["result"]["last_model_error"]),
+                         ("failed", "time_budget_exhausted", "model_busy"))
+        store.enqueue(self.a, self.task, 2, retry_model=True)
+        for attempt, delay in enumerate((1, 2, 4), 1):
+            row = store.defer_model(store.acquire(self.a, self.task, "snapshot"), "model_not_installed")
+            self.assertEqual(row["result"]["automatic_retry"]["attempt"], attempt)
+            self.assertEqual(row["result"]["automatic_retry"]["not_before"], now[0] + delay)
+            now[0] += delay
+        exhausted = store.defer_model(store.acquire(self.a, self.task, "snapshot"), "model_not_installed")
+        self.assertEqual(exhausted["result"]["stop_reason"], "model_retry_exhausted")
+        self.assertIsNone(store.pending_dispatch(include_waiting=True))
     def enter_temp(self):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
