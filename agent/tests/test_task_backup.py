@@ -4,7 +4,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from agent.task_backup import DATABASE, BackupError, backup, readonly, restore, verify
+from agent.task_backup import DATABASE, BackupError, backup, compact, readonly, restore, verify
 from agent.task_store import TaskError, TaskSpec, TaskStore
 
 
@@ -87,3 +87,63 @@ class TaskBackupTests(TestCase):
         with self.assertRaises(BackupError):
             backup(other, unmatched)
         self.assertFalse(unmatched.exists())
+
+    def test_compaction_preserves_unfinished_tasks_and_terminal_results(self):
+        token = self.store.new_session()
+        spec = TaskSpec(question="A task with a saved receipt")
+        trace = [{"event": "tool", "name": "list_runs", "result": {"status": "ok"}}]
+        state = {"next_node": "__end__", "stop_reason": "answered", "tool_calls": 1, "trace": trace, "seen_calls": set(),
+                 "messages": [{"role": "tool", "content": "checkpoint evidence " * 4800}]}
+        running_state = {key: value for key, value in state.items() if key != "stop_reason"} | {"next_node": "tools"}
+        answer = {"stop_reason": "answered", "answer": {"status": "answered"}, "tool_calls": 1, "trace": trace}
+        finished = self.store.create(token, spec, "terminal")["task_id"]
+        result_mismatch = self.store.create(token, spec, "different-trace")["task_id"]
+        running = self.store.create(token, spec, "active")["task_id"]
+        cancelled = self.store.create(token, spec, "dismissed")["task_id"]
+        self.store.enqueue(token, running, limit=16, retry_model=True)
+        for task in (finished, result_mismatch, cancelled, running):
+            lease = self.store.acquire(token, task, "registered-snapshot")
+            self.store.checkpoint(lease, running_state if task in (running, cancelled) else state, 1)
+            if task == finished:
+                final = self.store.finish(lease, answer, "registered-snapshot")
+            elif task == result_mismatch:
+                self.store.finish(lease, {**answer, "trace": []}, "registered-snapshot")
+        self.store.cancel(token, cancelled)
+        self.time += 6
+        self.store.cancel(token, cancelled)
+        live = self.store.acquire(token, running, "registered-snapshot")
+        self.store.checkpoint(live, running_state, 2)
+        _, history = self.store.event_page(token, finished, 0)
+        original_record = backup(self.source, self.package)
+        destination = self.root / "compact"
+        summary = compact(self.package, destination)
+        self.assertEqual(summary["cleared_terminal_checkpoints"], 1)
+        self.assertEqual(summary["retained_mismatched_checkpoints"], 1)
+        self.assertLess(summary["compacted_bytes"], summary["source_bytes"])
+        self.assertEqual(verify(self.package), original_record)
+        self.assertEqual(restore(destination, self.output), summary["snapshot"])
+        recovered = TaskStore(self.output, lease_seconds=5, clock=lambda: self.time)
+        self.assertEqual(recovered.status(token, finished), final)
+        self.assertEqual(recovered.event_page(token, finished, 0), ("answered", history))
+        self.assertEqual(recovered.create(token, spec, "terminal"), final)
+        _, pending_task, _ = recovered.pending_dispatch()
+        self.assertEqual(pending_task, running)
+        with self.assertRaises(TaskError) as busy:
+            recovered.acquire(token, running, "registered-snapshot")
+        self.assertEqual(busy.exception.code, "already_running")
+        self.time += 6
+        self.assertEqual(recovered.acquire(token, running, "registered-snapshot").resume_state, running_state)
+        with closing(readonly(self.output)) as saved:
+            checkpoints = dict(saved.execute("SELECT id,checkpoint FROM tasks"))
+        self.assertIsNone(checkpoints[finished])
+        self.assertIsNotNone(checkpoints[result_mismatch])
+        self.assertIsNotNone(checkpoints[cancelled])
+
+    def test_tampered_backup_never_publishes_a_compacted_copy(self):
+        backup(self.source, self.package)
+        with (self.package / DATABASE).open("ab") as file:
+            file.write(b"unverified bytes")
+        destination = self.root / "compact"
+        with self.assertRaises(BackupError):
+            compact(self.package, destination)
+        self.assertFalse(destination.exists())

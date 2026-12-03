@@ -64,6 +64,13 @@ python -m agent.task_backup restore --snapshot tmp/private-task-snapshot --outpu
 
 Compose 可在服务容器里运行同一命令。当前任务库路径是 `/state/tasks.sqlite`，备份包可先写入该卷中的新目录。恢复地址使用支持硬链接的本地文件系统，目标库及其 SQLite 伴随文件须为空闲新路径。恢复后用原来的证据和模型配置启动检查实例，让服务的 `--store` 指向恢复库。切换处理流量前停止旧实例。租约、任务预算和排队期限仍以原记录为准。数据库快照之外的证据和模型文件按各自部署流程保管。[恢复实测](P56_TASK_BACKUP.md)
 
+要缩小历史快照，可对已核验的备份生成新的压缩备份。工具只移除已经结束、且工具轨迹完整保存在结果中的检查点。保留输入包、待续跑任务、终态结果、事件和请求标识。整理在新目录的私有副本中进行，需要为 SQLite 数据重排留出临时磁盘空间。新包可继续用 `verify` 和 `restore` 检查与恢复。[压缩备份实测](P84_TASK_BACKUP_COMPACTION.md) · [SQLite VACUUM](https://www.sqlite.org/lang_vacuum.html)
+
+```bash
+python -m agent.task_backup compact --snapshot tmp/private-task-snapshot --output tmp/private-compacted-snapshot
+python -m agent.task_backup verify --snapshot tmp/private-compacted-snapshot
+```
+
 ## 向量后端验证
 
 需要本地 PostgreSQL 时，在 `deploy/.env` 单独设置 `PROFILER_PG_PASSWORD_FILE`，将 `compose.pgvector.yaml` 追加到基础配置。附加配置沿用 `database` 服务名、镜像、初始化脚本和同一项目的 `postgres_state` 卷。现有部署中的数据库可以继续使用这个卷。启动、停止或查看该数据库时，在命令中带上两份配置。[Docker Compose 配置合并说明](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/)
