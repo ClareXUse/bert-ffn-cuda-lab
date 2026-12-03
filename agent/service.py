@@ -572,7 +572,13 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     if time.monotonic() >= deadline:
                         break
                 observed = signal.changed
-                status, page = await anyio.to_thread.run_sync(store.event_page, token, task_id, cursor)
+                try:
+                    status, page = await anyio.to_thread.run_sync(store.event_page, token, task_id, cursor)
+                except TaskError as exc:
+                    if exc.code != "store_busy":
+                        raise
+                    yield "retry: 1000\n\n"
+                    return
 
         return EventStream(stream(), stream_slots)
 

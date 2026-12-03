@@ -198,6 +198,16 @@ class TaskStore:
         return db
 
     @contextmanager
+    def _read(self):
+        try:
+            with closing(self._connect()) as db:
+                yield db
+        except sqlite3.OperationalError as exc:
+            if contention(exc):
+                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
+            raise
+
+    @contextmanager
     def _write(self):
         if not self._writer.acquire(timeout=BUSY_WAIT_SECONDS):
             raise TaskError("store_busy", "The task store is busy; retry shortly")
@@ -255,7 +265,7 @@ class TaskStore:
         return token
 
     def authenticate(self, bearer):
-        with closing(self._connect()) as db:
+        with self._read() as db:
             return self._owner(db, bearer)
 
     def create(self, bearer, spec: TaskSpec, request_id):
@@ -278,7 +288,7 @@ class TaskStore:
             return self._view(self._task(db, owner, key))
 
     def inspect(self, bearer, task_id):
-        with closing(self._connect()) as db:
+        with self._read() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             status = self._view(row)
             status["events"] = [{"kind": e["kind"], "at": e["at"], "detail": json.loads(e["detail"])}
@@ -287,11 +297,11 @@ class TaskStore:
             return status
 
     def status(self, bearer, task_id):
-        with closing(self._connect()) as db:
+        with self._read() as db:
             return self._view(self._task(db, self._owner(db, bearer), task_id))
 
     def event_page(self, bearer, task_id, after):
-        with closing(self._connect()) as db:
+        with self._read() as db:
             db.execute("BEGIN")
             owner = self._owner(db, bearer)
             row = db.execute("SELECT status FROM tasks WHERE id=? AND owner=?", (task_id, owner)).fetchone()
@@ -375,13 +385,8 @@ class TaskStore:
             "ORDER BY q.seq LIMIT 1", (model_task, self.clock()))
 
     def _pending(self, query, parameters=()):
-        try:
-            with closing(self._connect()) as db:
-                row = db.execute(query, parameters).fetchone()
-        except sqlite3.OperationalError as exc:
-            if contention(exc):
-                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
-            raise
+        with self._read() as db:
+            row = db.execute(query, parameters).fetchone()
         if row is None:
             return None
         return StoredOwner(row["owner"]), row["id"], row["lease_until"]
@@ -466,7 +471,7 @@ class TaskStore:
         return row
 
     def lease_cancelled(self, lease):
-        with closing(self._connect()) as db:
+        with self._read() as db:
             return bool(self._leased(db, lease)["cancelled"])
 
     def renew(self, lease):
@@ -501,7 +506,7 @@ class TaskStore:
             thread.join()
 
     def model_identity(self, bearer, task_id):
-        with closing(self._connect()) as db:
+        with self._read() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             binding = db.execute("SELECT fingerprint FROM task_models WHERE task=?", (row["id"],)).fetchone()
             return binding["fingerprint"] if binding else None

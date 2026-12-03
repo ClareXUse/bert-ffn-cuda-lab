@@ -48,6 +48,8 @@ Invoke-RestMethod "$taskUrl" -Headers $headers
 
 共享实例可配置每会话 SSE 配额。客户端收到 `429 session_stream_full` 或 `503 stream_full` 时，按响应的 `Retry-After` 等待后使用原任务游标重连。[配置与实测](../deploy/P72_SSE_ADMISSION.md)
 
+任务库短暂锁定时，查询返回 `503 store_busy` 和 `Retry-After: 1`。已开始发送的 SSE 流会给出 `retry: 1000` 后正常结束。重连时使用最后一条任务事件的 `Last-Event-ID`。[跨进程锁争用实测](../deploy/P88_STORE_READ_BACKOFF.md)
+
 ```powershell
 & $profilerPy -m unittest discover -s agent/tests
 & $profilerPy -m unittest discover -s agent/service_tests

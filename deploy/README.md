@@ -44,6 +44,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒还会读取一次 SQLite，以获取其他进程提交的事件。重连时使用该任务最近收到的 `Last-Event-ID`，服务从已保存记录继续发送。[空闲读取与重连对照](P41_SSE_NOTIFICATIONS.md)
 
+SQLite 短暂锁定时，查询支持 HTTP 退避，已打开的事件流支持按原游标重连。[锁争用与恢复实测](P88_STORE_READ_BACKOFF.md)
+
 共享服务可设 `PROFILER_SESSION_STREAM_LIMIT=4`，限制每个会话同时打开的 SSE 流。本地服务等价参数为 `--session-stream-limit 4`。允许值为 0–16，默认 0 表示仅启用进程级 16 条上限。会话配额用尽返回 `429 session_stream_full`，进程配额用尽返回 `503 stream_full`，两种响应均含 `Retry-After: 1`。[五会话突发实测](P72_SSE_ADMISSION.md)
 
 运维人员可从持久任务库生成只读汇总。本地运行 `python -m agent.task_health --store tmp/release-tasks.sqlite`。Compose 可执行 `docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T profiler python -m agent.task_health --store /state/tasks.sqlite`。默认查看最近一小时登记的任务，可通过 `--since` 指定带时区的起点。输出包含状态、终止原因和各段耗时的有效样本数。[运维汇总与恢复实测](P42_TASK_HEALTH.md)
