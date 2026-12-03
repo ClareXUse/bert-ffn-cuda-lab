@@ -73,6 +73,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。第一条预检命令生成私有报告，复核 `case_checks`、措辞相似和未类型化来源重叠后，再用第二条命令冻结。任何硬性检查失败都会阻止生成冻结文件。若命令退出码非零，先处理报告中列出的项目再继续。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
 
+混合计时的预检会从同一登记比较重放可回答字段、缺失字段和归因限制。正式执行读取冻结承诺所用的发布配置，并同时核对当前模型、证据、公开开发包和评分口径。需要更新模型或口径时，用新发布配置和私有输出目录重新预检与冻结。[冻结流程实测](../../agent/P68_HOLDOUT_INTAKE.md)
+
 ```powershell
 $preflight = 'tmp/release-preflight'
 $private = 'D:\review-private'
