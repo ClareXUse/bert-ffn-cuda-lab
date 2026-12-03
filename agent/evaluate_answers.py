@@ -27,12 +27,18 @@ from .tasks import source_snapshot
 from .trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
 
 BASE_ARMS = ("rag", "workflow", "agent")
-HOLDOUT_ARMS = ("rag", "workflow_registered_candidates", "agent_trace_documents")
-HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank"}
-GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"}
+RELEASE_AGENT = "agent_trace_documents"
+RELEASE_NO_CODE = RELEASE_AGENT + "_no_code"
+RELEASE_CASE_MEMORY = RELEASE_AGENT + "_case_memory"
+RELEASE_RETRIEVAL = {RELEASE_AGENT + "_rrf": "rrf", RELEASE_AGENT + "_rrf_rerank": "rerank"}
+RELEASE_VARIANTS = (RELEASE_NO_CODE, RELEASE_CASE_MEMORY, *RELEASE_RETRIEVAL)
+HOLDOUT_ARMS = ("rag", "workflow_registered_candidates", RELEASE_AGENT)
+HYBRID_METHOD = {"agent_rrf": "rrf", "agent_rrf_rerank": "rerank", **RELEASE_RETRIEVAL}
+GROUNDED_ARMS = {"agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", RELEASE_AGENT}
 REGISTERED_ARMS = ("workflow_registered", "workflow_registered_schema", "workflow_registered_candidates")
 LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory", "agent_guided", "agent_release", "agent_scoped",
-              "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
+              "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", RELEASE_AGENT,
+              RELEASE_NO_CODE, RELEASE_CASE_MEMORY, *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
 EVAL_VERSION = 26
@@ -72,26 +78,28 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
 
 
 def run_case(case, arm, model, transport, library):
-    guided = arm == "agent_guided"
-    if arm in REGISTERED_ARMS:
+    policy = RELEASE_AGENT if arm in RELEASE_VARIANTS else arm
+    guided = policy == "agent_guided"
+    if policy in REGISTERED_ARMS:
         workflow = registered_workflow(case, BUDGET.max_tools)
     else:
-        workflow = fixed_workflow(case, arm != "rag") if arm in ("rag", "workflow", "agent_guided") else None
+        workflow = fixed_workflow(case, policy != "rag") if policy in ("rag", "workflow", "agent_guided") else None
     hints = ()
-    if arm == "agent_case_memory" and case.cohort in {LEGACY, CONTROLLED}:
+    if arm in {"agent_case_memory", RELEASE_CASE_MEMORY} and case.cohort in {LEGACY, CONTROLLED}:
         protocol = "round02-legacy" if case.cohort == LEGACY else "p00-controlled-v1"
         hints = library.hints(case.cohort, protocol)
+    tools = set(TOOLS) - {"search_code"} if arm in {"agent_no_code", RELEASE_NO_CODE} else None
     return run(case.question, model, transport, budget=BUDGET, required_sources=case.required_sources,
                cohort=case.cohort, docs_version=case.docs_version, verify_claims=True,
-               case_hints=hints, tool_names=set(TOOLS) - {"search_code"} if arm == "agent_no_code" else None,
-               workflow=workflow, guided=guided, complete_sources=arm in (GROUNDED_ARMS | {"agent_release", "agent_scoped"}),
-               scoped_experiments=arm in (GROUNDED_ARMS | {"agent_scoped"}), grounded_diagnostics=arm in GROUNDED_ARMS,
-               recover_docs=arm in {"agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents"},
-               bind_explicit_runs=arm in {"agent_bound_comparisons", "agent_trace_documents"},
-               bind_trace_docs=arm == "agent_trace_documents",
+               case_hints=hints, tool_names=tools,
+               workflow=workflow, guided=guided, complete_sources=policy in (GROUNDED_ARMS | {"agent_release", "agent_scoped"}),
+               scoped_experiments=policy in (GROUNDED_ARMS | {"agent_scoped"}), grounded_diagnostics=policy in GROUNDED_ARMS,
+               recover_docs=policy in {"agent_docs_recovery", "agent_bound_comparisons", RELEASE_AGENT},
+               bind_explicit_runs=policy in {"agent_bound_comparisons", RELEASE_AGENT},
+               bind_trace_docs=policy == RELEASE_AGENT,
                fixed_candidates=registered_candidates(case, BUDGET.max_tools)
-               if arm == "workflow_registered_candidates" else None,
-               constrain_declarations=arm == "workflow_registered_schema")
+               if policy == "workflow_registered_candidates" else None,
+               constrain_declarations=policy == "workflow_registered_schema")
 
 
 class HybridTransport:

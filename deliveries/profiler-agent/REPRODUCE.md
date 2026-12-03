@@ -79,6 +79,10 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-service-check --service-url http://127.0.0.1:8765
 ```
 
+## 发布候选的开发题消融
+
+用当前发布 Agent 和同一份公开题目比较代码工具、已审阅案例提示及文档检索策略。结果包保留原始模型和工具轨迹，可以离线重算逐题分数及耗时。重新生成模型答案还需要固定的本机模型与混合检索环境。[结果和复现参数](../../agent/P79_RELEASE_ABLATION.md)
+
 ## 审查端独立评测
 
 命题前查看公开预检的 `preflight.json`。其中 `holdout_evidence_coverage.authoring_groups` 按原始证据分组列出可用于命题的运行和模式。当前清单有七组、73 条运行。具有相同物理分片的输入形状共用一组，原 FP32 与对应的时钟复测归在同组。检索目标中登记的实验也纳入冻结隔离。[登记证据清单与隔离复核](../../agent/P75_HOLDOUT_INVENTORY.md) · [新增早期基线](../../agent/P76_LAPTOP_NATIVE_EVIDENCE.md)

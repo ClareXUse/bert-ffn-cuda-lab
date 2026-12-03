@@ -1,0 +1,29 @@
+{
+  "model_manifest_matches_registered_content": true,
+  "model_revisions": {
+    "embed": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "rerank": "1427fd652930e4ba29e8149678df786c240d8825"
+  },
+  "platform": "WSL Ubuntu, CPU",
+  "pydantic": "2.12.5",
+  "python": "3.12.16",
+  "retrieval_implementation": {
+    "corpus.py": "83048acd2a7ca9b46facb6f8d9b69a3a2fe515e0c4c28350b7459ca52141fcfa",
+    "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+    "retrieval.py": "3c8d6eace1e5342cc0c72afb493aa748d6dddb577eb52f2cb588e70cf9417a53"
+  },
+  "safetensors": "0.8.0",
+  "setup_trial": {
+    "document_errors": {
+      "source_version_missing": 2,
+      "tool_failed": 10
+    },
+    "error": "AttributeError: module 'hashlib' has no attribute 'file_digest'",
+    "result_manifest_sha256": "38111dc9ad0b061283b0116af35c06985e0c0179b6261882a6579ccc17dcbafb",
+    "run_sha256": "e4180be772628e2c12b06a344ad88892d2099530af579e04c4e840ceb00e71d5",
+    "state": "discarded_from_paired_comparison",
+    "worker_python": "3.10.9"
+  },
+  "torch": "2.7.1+cu126",
+  "transformers": "4.57.6"
+}

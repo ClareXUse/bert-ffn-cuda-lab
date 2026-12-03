@@ -39,6 +39,10 @@ jobs:
         run: python -m agent.audit_review_quorum --output review-quorum-audit.json
       - name: Replay the frozen publication checks on a real public comparison
         run: python agent/p52-evidence/replay_public.py --output release-evaluation-audit.json
+      - name: Replay the release-agent ablation on sealed public results
+        run: |
+          python agent/p79-evidence/replay.py --output release-ablation-audit.json
+          python -c "from pathlib import Path; assert Path('release-ablation-audit.json').read_bytes() == Path('agent/p79-evidence/windows-replay.json').read_bytes()"
       - name: Recheck fixed-workflow synthesis against identical saved tool data
         run: python agent/p53-evidence/replay_comparator.py --output fixed-workflow-comparison.json
       - name: Replay grounded refusals for unavailable benchmark metrics

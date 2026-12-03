@@ -7,10 +7,12 @@ from unittest.mock import patch
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.eval_freeze import Case, FreezeError, NumberTarget, commitment, hash_bytes, read_bundle, write_commitment
-from agent.evaluate_answers import evaluate, fixed_workflow, matched_number
+from agent.evaluate_answers import (HYBRID_METHOD, RELEASE_AGENT, RELEASE_CASE_MEMORY, RELEASE_NO_CODE, RELEASE_RETRIEVAL,
+                                    HybridTransport, evaluate, fixed_workflow, matched_number, run_case)
 from agent.registered_workflow import registered_workflow
 from agent.runtime import run
 from agent.runtime_tools import ToolResult, failure
+from agent.review_cases import CaseLibrary
 
 
 class Transport:
@@ -39,6 +41,37 @@ def answer(status, evidence=()):
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_release_ablation_changes_only_the_selected_factor(self):
+        case = Case(id="ablation", question="Inspect the controlled protocol.", cohort=CONTROLLED,
+                    required_sources=["experiment", "code"],
+                    leakage_groups=["template:protocol-review", "experiment:controlled"])
+        model, transport, library = object(), Transport(), CaseLibrary.read()
+        with patch("agent.evaluate_answers.run") as run_agent:
+            run_case(case, RELEASE_AGENT, model, transport, library)
+            baseline = run_agent.call_args.kwargs
+            self.assertTrue(baseline["bind_trace_docs"] and baseline["recover_docs"] and baseline["bind_explicit_runs"])
+            for arm, key in ((RELEASE_NO_CODE, "tool_names"), (RELEASE_CASE_MEMORY, "case_hints"),
+                             *((variant, None) for variant in RELEASE_RETRIEVAL)):
+                run_case(case, arm, model, transport, library)
+                arguments = run_agent.call_args.kwargs
+                self.assertEqual({name for name in baseline if arguments[name] != baseline[name]}, {key} if key else set())
+                self.assertEqual(run_agent.call_args.args, (case.question, model, transport))
+                if arm == RELEASE_NO_CODE:
+                    self.assertNotIn("search_code", arguments[key])
+                    self.assertIn("search_docs", arguments[key])
+                if arm == RELEASE_CASE_MEMORY:
+                    self.assertEqual([row["case_id"] for row in arguments[key]], ["controlled-replay-stages"])
+
+        for arm, expected in RELEASE_RETRIEVAL.items():
+            worker = HybridTransport(transport, (["worker"], ("corpus", "vectors", "models")), HYBRID_METHOD[arm])
+            with patch("agent.evaluate_answers.ToolTransport._execute") as execute:
+                worker.invoke("search_docs", {"query": "CUDA Graph"}, 2)
+                execute.assert_called_once_with(["worker", "--method", expected, "--fingerprints", "corpus,vectors,models"],
+                                                {"name": "search_docs", "arguments": {"query": "CUDA Graph"}}, 2)
+                worker.invoke("list_runs", {}, 2)
+                self.assertEqual(execute.call_count, 1)
+        self.assertEqual(transport.calls, ["list_runs", "list_runs"])
+
     def test_fixed_document_workflow_provides_evidence_before_first_model_call(self):
         case = Case(id="test", question="Graph replay?", leakage_groups=["template:definition", "document:graph"],
                     docs_version="2.7", required_sources=["official_docs"])
