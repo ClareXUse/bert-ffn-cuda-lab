@@ -32,6 +32,7 @@ from .evidence import EvidenceRequest
 from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure, add_model_port
 from .readiness import Readiness
+from .span_files import SegmentedSpans
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import QUEUE_WAIT_TIMEOUT, TERMINAL, TaskError, TaskSpec, TaskStore
@@ -638,8 +639,10 @@ def main():
                      run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
                      session_stream_limit=args.session_stream_limit,
                      readiness=Readiness(**locations, store=args.store, model_port=args.model_port))
-    with telemetry_file(args.telemetry_file, segment_bytes=args.telemetry_segment_bytes,
-                        retained_segments=args.telemetry_retained_segments):
+    span_target = args.telemetry_file
+    if args.telemetry_segment_bytes:
+        span_target = SegmentedSpans(span_target, args.telemetry_segment_bytes, args.telemetry_retained_segments)
+    with telemetry_file(span_target):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)
 

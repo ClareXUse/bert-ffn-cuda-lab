@@ -4,12 +4,9 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from hashlib import sha256
 import json
-import logging
 import re
 import threading
 import time
-
-from .span_files import SegmentedSpans
 
 _phases = ContextVar("profiler_phases", default=None)
 _tracer = None
@@ -39,7 +36,7 @@ def http_failure_code(value):
 
 
 @contextmanager
-def telemetry_file(path, *, segment_bytes=0, retained_segments=4):
+def telemetry_file(path):
     """Write allowlisted span data to an operator-selected JSONL file."""
     global _tracer, _status
     if path is None:
@@ -50,31 +47,21 @@ def telemetry_file(path, *, segment_bytes=0, retained_segments=4):
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor, SpanExporter, SpanExportResult
     from opentelemetry.trace import StatusCode
 
-    sink = SegmentedSpans(path, segment_bytes, retained_segments) if segment_bytes else path.open("ab")
-    with sink as output:
+    with path.open("a", encoding="utf-8", newline="\n") as output:
         lock = threading.Lock()
 
         class Exporter(SpanExporter):
-            warn_after = 0.0
-
             def export(self, spans):
                 with lock:
-                    try:
-                        for span in spans:
-                            row = {"name": span.name, "trace_id": f"{span.context.trace_id:032x}",
-                                   "span_id": f"{span.context.span_id:016x}",
-                                   "parent_id": f"{span.parent.span_id:016x}" if span.parent else None,
-                                   "ended_unix_ns": span.end_time,
-                                   "duration_ms": (span.end_time - span.start_time) / 1_000_000,
-                                   "status": span.status.status_code.name, "attributes": dict(span.attributes)}
-                            output.write((json.dumps(row, ensure_ascii=True) + "\n").encode("ascii"))
-                        output.flush()
-                    except (OSError, ValueError):
-                        now = time.monotonic()
-                        if now >= self.warn_after:
-                            logging.getLogger(__name__).warning("Telemetry export failed. Check disk access and the span size limit.")
-                            self.warn_after = now + 60
-                        return SpanExportResult.FAILURE
+                    for span in spans:
+                        row = {"name": span.name, "trace_id": f"{span.context.trace_id:032x}",
+                               "span_id": f"{span.context.span_id:016x}",
+                               "parent_id": f"{span.parent.span_id:016x}" if span.parent else None,
+                               "ended_unix_ns": span.end_time,
+                               "duration_ms": (span.end_time - span.start_time) / 1_000_000,
+                               "status": span.status.status_code.name, "attributes": dict(span.attributes)}
+                        output.write(json.dumps(row, ensure_ascii=True) + "\n")
+                    output.flush()
                 return SpanExportResult.SUCCESS
 
         provider = TracerProvider(resource=Resource({"service.name": "bert-ffn-profiler"}))

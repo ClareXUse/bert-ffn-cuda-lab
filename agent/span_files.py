@@ -1,7 +1,10 @@
 """Size-bounded JSONL files for one telemetry writer per base path."""
 
+from contextlib import contextmanager
+import logging
 import os
 import re
+import time
 
 
 def segment_paths(base):
@@ -21,6 +24,15 @@ class SegmentedSpans:
         self.sequence = int(self.paths[-1].name.rsplit("-", 1)[1]) if self.paths else 0
         self.output = None
         self.size = 0
+        self.warn_after = 0.0
+
+    @contextmanager
+    def open(self, mode, *, encoding, newline):
+        """Supply the append-only text sink used by the span exporter."""
+        if (mode, encoding, newline) != ("a", "utf-8", "\n"):
+            raise ValueError("Telemetry segments use UTF-8 append mode with LF newlines")
+        with self:
+            yield self
 
     def __enter__(self):
         self.prune(self.retained)
@@ -59,7 +71,7 @@ class SegmentedSpans:
         self.paths.append(path)
         self.size = 0
 
-    def write(self, raw):
+    def append_record(self, raw):
         if len(raw) > self.max_bytes:
             raise ValueError("The span exceeds the configured segment size")
         if self.output is None or self.size + len(raw) > self.max_bytes:
@@ -72,6 +84,17 @@ class SegmentedSpans:
             self.close()
             raise
         self.size += len(raw)
+
+    def write(self, text):
+        try:
+            self.append_record(text.encode("utf-8"))
+        except (OSError, ValueError):
+            now = time.monotonic()
+            if now >= self.warn_after:
+                logging.getLogger(__name__).warning("Telemetry write failed. Check disk access and the span size limit.")
+                self.warn_after = now + 60
+            return 0
+        return len(text)
 
     def flush(self):
         if self.output is not None:
