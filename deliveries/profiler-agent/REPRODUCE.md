@@ -85,9 +85,13 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p115-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[命题资料包](../../agent/p116-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
+
+用同一版本的仓库和 Python 环境可脱离证据库核对包内文件及回执。将下载的 ZIP 放在 `tmp/downloads`。用更新后的发布预检目录重新导出时，运行最后一条命令。
 
 ```powershell
+$publishedSha = 'f2f706c64b6e29c5932edad04b22f620302ba9dc753b3e84d1d8d4a0ed986637'
+& $py -m agent.holdout_authoring --inspect tmp/downloads/holdout-authoring.zip --sha256 "$publishedSha"
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
 ```
 

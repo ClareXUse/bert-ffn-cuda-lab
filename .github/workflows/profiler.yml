@@ -173,7 +173,12 @@ jobs:
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p115-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p116-evidence/holdout-authoring.zip
+          python -m agent.holdout_authoring --inspect agent/p115-evidence/holdout-authoring.zip
+          packet_sha=$(sha256sum agent/p116-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
+          python -m agent.holdout_authoring --inspect release-preview/holdout-authoring.zip --sha256 "$packet_sha"
+          python agent/p116-evidence/browser_probe.py --chrome "$(command -v google-chrome)" --packet release-preview/holdout-authoring.zip --sha256 "$packet_sha" --root release-preview/evidence --prepared release-preview/preflight --output release-preview/authoring-browser-audit.json
+          cmp release-preview/authoring-browser-audit.json agent/p116-evidence/browser-audit.json
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -197,6 +202,7 @@ jobs:
             release-preview/public-numeric-audit.json
             release-preview/reviewer-identity-audit.json
             release-preview/paired-task-evidence.json
+            release-preview/authoring-browser-audit.json
             release-preview/receipts/*.json
             release-preview/session-dispatch.json
             release-preview/trace-wording.json

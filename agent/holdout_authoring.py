@@ -6,7 +6,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 from sqlite3 import DatabaseError
-from zipfile import ZipFile, ZipInfo
+from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from pydantic import TypeAdapter
 
@@ -18,6 +18,12 @@ from .evaluation_snapshot import encode
 from .evidence import EvidenceCatalog, EvidenceError
 from .release_preflight import MANIFEST, checked_file, verify_snapshot
 from .runtime_tools import dispatch
+
+
+FORMAT = "profiler-holdout-authoring/2"
+PREVIOUS_FORMAT = "profiler-holdout-authoring/1"
+BASE_FILES = {"AUTHORING.md", "evidence.json", "rubric.md", "questions.schema.json", "labels.schema.json"}
+MAX_PACKET_BYTES = 4 * 1024 * 1024
 
 
 def tool_receipt(catalog, corpus, name, arguments):
@@ -37,7 +43,7 @@ def checked_documents(corpus, eligible, facts):
                 proof["url"], entry["version"], proof["source_digest"], proof["excerpt_sha256"]
             ):
                 raise FreezeError("An eligible official document proof differs from the registered excerpt")
-        documents.append({**entry, "proofs": proofs})
+        documents.append({**entry, "proofs": proofs, "statement": facts[entry["fact_id"]]["text"]})
     return documents
 
 
@@ -103,7 +109,7 @@ def collect(root, prepared):
                 comparisons.append({"cohort": group["cohort"], "case": group["scope"], "warmup": warmup,
                                     "receipt": comparison})
     verify_snapshot(root, configuration)
-    return {"format": "profiler-holdout-authoring/1", "configuration_sha256": hash_bytes(config),
+    return {"format": FORMAT, "configuration_sha256": hash_bytes(config),
             "rubric_sha256": hash_bytes(rubric), "source_snapshot": configuration["source_snapshot"],
             "groups": inventory["authoring_groups"], "documents": documents,
             "runs": run_evidence, "sources": sources, "comparisons": comparisons}, rubric
@@ -113,7 +119,7 @@ def markdown(index):
     lines = ["# 独立留出评测命题资料", "",
              "以原始证据编写留出题和标注。包内收录通过跨集隔离的登记来源、实测工具回执和输入格式。",
              "题目和标签保存在审查端的私有目录。编写后执行正式预检，逐条复核引用、版本、单位、分母和归因。",
-             "", "[评分口径](rubric.md) · [证据及工具回执](evidence.json) · [题目结构](questions.schema.json) · [标签结构](labels.schema.json)",
+             "", "[离线命题页](AUTHORING.html) · [评分口径](rubric.md) · [证据及工具回执](evidence.json) · [题目结构](questions.schema.json) · [标签结构](labels.schema.json)",
              "", "## PyTorch 官方文档", "", "| 事实 ID | 版本 | 登记引用 ID |", "| --- | --- | --- |"]
     for doc in index["documents"]:
         links = " · ".join(f"[`{proof['id']}`]({proof['url']})" for proof in doc["proofs"])
@@ -160,13 +166,24 @@ def markdown(index):
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
+def browser_page(index, questions, labels):
+    data = encode({"evidence": index, "questions": json.loads(questions), "labels": json.loads(labels)})
+    payload = data.decode("utf-8").replace("<", "\\u003c")
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    return template.replace("{{AUTHORING_DATA}}", payload, 1).encode("utf-8")
+
+
+def file_records(files):
+    return {name: {"bytes": len(raw), "sha256": hash_bytes(raw)} for name, raw in sorted(files.items())}
+
+
 def package(index, rubric):
     files = {"AUTHORING.md": markdown(index), "evidence.json": encode(index), "rubric.md": rubric,
              "questions.schema.json": encode(TypeAdapter(list[Case]).json_schema()),
              "labels.schema.json": encode(TypeAdapter(list[Label]).json_schema())}
+    files["AUTHORING.html"] = browser_page(index, files["questions.schema.json"], files["labels.schema.json"])
     files["manifest.json"] = encode({"format": index["format"], "configuration_sha256": index["configuration_sha256"],
-                                    "files": {name: {"bytes": len(raw), "sha256": hash_bytes(raw)}
-                                              for name, raw in sorted(files.items())}})
+                                    "files": file_records(files)})
     buffer = BytesIO()
     with ZipFile(buffer, "w") as archive:
         for name, raw in sorted(files.items()):
@@ -176,26 +193,74 @@ def package(index, rubric):
     return buffer.getvalue()
 
 
+def inspect_packet(path, *, expected_sha256=None):
+    with path.open("rb") as input_file:
+        raw = input_file.read(MAX_PACKET_BYTES + 1)
+    if len(raw) > MAX_PACKET_BYTES:
+        raise FreezeError("The authoring packet exceeds its size limit")
+    digest = hash_bytes(raw)
+    if expected_sha256 is not None and digest != expected_sha256.lower():
+        raise FreezeError("The packet differs from the separately supplied SHA-256")
+    with ZipFile(BytesIO(raw)) as archive:
+        members = archive.infolist()
+        roster = {member.filename for member in members}
+        if (roster not in (BASE_FILES | {"manifest.json"}, BASE_FILES | {"manifest.json", "AUTHORING.html"})
+                or len(members) != len(roster) or sum(member.file_size for member in members) > MAX_PACKET_BYTES):
+            raise FreezeError("Unexpected, duplicated or oversized authoring packet members")
+        files = {name: archive.read(name) for name in roster}
+    manifest = json.loads(files.pop("manifest.json"))
+    index = json.loads(files["evidence.json"])
+    expected_format = FORMAT if "AUTHORING.html" in files else PREVIOUS_FORMAT
+    if (index["format"] != expected_format
+            or manifest != {"format": expected_format, "configuration_sha256": index["configuration_sha256"],
+                            "files": file_records(files)}):
+        raise FreezeError("An authoring file or packet identity differs from its manifest")
+    if hash_bytes(files["rubric.md"]) != index["rubric_sha256"]:
+        raise FreezeError("The rubric differs from the index")
+    if "AUTHORING.html" in files and files["AUTHORING.html"] != browser_page(
+        index, files["questions.schema.json"], files["labels.schema.json"]
+    ):
+        raise FreezeError("The authoring page differs from its evidence and schemas")
+    runs = index["runs"]
+    if {run_id for group in index["groups"] for run_id in group["run_ids"]} != set(runs):
+        raise FreezeError("Authoring groups differ from the listed evidence runs")
+    receipts = [row["config"] for row in runs.values()] + [row["trace"] for row in runs.values() if "trace" in row]
+    receipts.extend(row["receipt"] for row in index["comparisons"])
+    if any(row["sha256"] != hash_bytes(encode(row["result"])) for row in receipts):
+        raise FreezeError("An embedded tool receipt differs from its stored fingerprint")
+    return index, files, digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "prepared"):
-        parser.add_argument("--" + name, type=Path, required=True)
+        parser.add_argument("--" + name, type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path, help="Write a fresh authoring packet")
     mode.add_argument("--verify", type=Path, help="Rebuild and check a published packet byte for byte")
+    mode.add_argument("--inspect", type=Path, help="Check a packet and its embedded receipts without a prepared workspace")
+    parser.add_argument("--sha256", help="Check an independently obtained archive SHA-256 when inspecting")
     args = parser.parse_args()
+    if args.inspect is None and (args.root is None or args.prepared is None):
+        parser.error("Use --root and --prepared to build or reproduce an authoring packet.")
+    if args.sha256 is not None and args.inspect is None:
+        parser.error("Use --inspect with --sha256.")
     try:
-        index, rubric = collect(args.root, args.prepared)
-        data = package(index, rubric)
-        if args.output:
-            with args.output.open("xb") as output:
-                output.write(data)
-        elif args.verify.stat().st_size != len(data) or args.verify.read_bytes() != data:
-            raise FreezeError("The authoring packet differs from the rebuilt evidence")
-    except (FreezeError, EvidenceError, OSError, ValueError, KeyError, DatabaseError) as exc:
+        if args.inspect is not None:
+            index, _, digest = inspect_packet(args.inspect, expected_sha256=args.sha256)
+        else:
+            index, rubric = collect(args.root, args.prepared)
+            data = package(index, rubric)
+            digest = hash_bytes(data)
+            if args.output:
+                with args.output.open("xb") as output:
+                    output.write(data)
+            elif args.verify.stat().st_size != len(data) or args.verify.read_bytes() != data:
+                raise FreezeError("The authoring packet differs from the rebuilt evidence")
+    except (FreezeError, EvidenceError, OSError, ValueError, KeyError, TypeError, AttributeError, DatabaseError, BadZipFile) as exc:
         parser.exit(2, f"Authoring evidence check failed: {exc}\n")
     print(json.dumps({"runs": len(index["runs"]), "groups": len(index["groups"]), "documents": len(index["documents"]),
-                      "archive_sha256": hash_bytes(data)}))
+                      "archive_sha256": digest}))
 
 
 if __name__ == "__main__":
