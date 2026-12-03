@@ -50,6 +50,37 @@ jobs:
       - name: Check reported HTTP reasons against actual responses
         run: python -m agent.request_health_probe --workdir . --output request-health-audit.json
 
+  release-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Fetch registered evidence and source history
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol
+      - run: python -m pip install --require-hashes -r agent/service-requirements.lock
+      - name: Build evidence and check the running preview
+        run: python -m agent.reviewer_preview --output release-preview
+      - name: Rebuild the same HTML from the saved receipts
+        run: |
+          python -m agent.preview_report --preview release-preview --output regenerated.html
+          cmp release-preview/PREVIEW.html regenerated.html
+      - name: Save the public review preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profiler-review-preview
+          path: |
+            release-preview/PREVIEW.html
+            release-preview/PREVIEW.md
+            release-preview/preview.json
+            release-preview/preflight/preflight.json
+            release-preview/preflight/evaluation-config.json
+            release-preview/receipts/*.json
+          if-no-files-found: error
+          retention-days: 14
+
   compose-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20

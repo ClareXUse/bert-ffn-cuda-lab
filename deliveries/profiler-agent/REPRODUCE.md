@@ -18,6 +18,8 @@
 & $py -m agent.preview_report --preview tmp/reviewer-preview --output tmp/reviewer-evidence.html
 ```
 
+`Profiler validation` 的 `release-preview` 作业从浅检出补齐登记证据的 Git 历史，在线重建文档和索引，检查回环服务，并从保存的回执重新生成 HTML 后逐字节比较。可在对应 Actions 运行的工件中下载 `profiler-review-preview`。工件包括预检配置、回执和可直接打开的 HTML，该作业关闭模型调用。
+
 ## 准备证据与环境
 
 ```powershell
