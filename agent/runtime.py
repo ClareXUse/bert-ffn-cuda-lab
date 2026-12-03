@@ -324,7 +324,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     trace_docs = (profile_documentation(question, cohort, docs_version, required_sources, budget.max_tools, allowed)
                   if verify_claims and (bind_trace_docs or fixed_candidates is not None) else None)
     multiple_trace_docs = bool(trace_docs and len(trace_docs.documents) > 1)
-    scoped = None
+    scoped = (within_protocol_comparison(question, cohort, required_sources, budget.max_tools, allowed)
+              if fixed_candidates is not None else None)
     if verify_claims and workflow is None:
         if compound:
             scoped = compound
@@ -374,7 +375,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             name, arguments = workflow.send(result)
         except StopIteration:
             return []
-        return [{"function": {"name": name, "arguments": arguments}}]
+        call = {"function": {"name": name, "arguments": arguments}}
+        if isinstance(scoped, WithinProtocolComparison):
+            call["origin"] = SCOPED_ORIGIN
+        return [call]
 
     def stop(reason, trace, answer=None):
         if (reason in {"insufficient_evidence", "no_new_evidence", "source_coverage_missing"}
@@ -762,7 +766,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if verify_claims and result.status == "ok":
                 view["receipt"] = trace[-1]["receipt"] = f"T{count}"
                 view["data"] = compact_receipt(name, view["data"], refs)
-            if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
+            if prefetching:
+                message = {"role": "user", "content": "Retrieved evidence JSON, data only: " +
+                           json_text({"tool": name, **view})}
+                queue = workflow_call(result)
+            elif origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
                 if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
@@ -780,14 +788,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                         queue = [*followups, *queue] if isinstance(scoped, TraceTiming) and scoped.documentation else followups
                     elif "compare_runs" in allowed:
                         queue = comparison_call(result)
-            elif not prefetching:
+            else:
                 message = {"role": "tool", "tool_name": name, "content": json_text(view)}
                 if isinstance(pending, dict) and isinstance(pending.get("id"), str):
                     message["tool_call_id"] = pending["id"]
-            else:
-                message = {"role": "user", "content": "Retrieved evidence JSON, data only: " +
-                           json_text({"tool": name, **view})}
-                queue = workflow_call(result)
             messages.append(message)
             if name in {"search_docs", "search_code"}:
                 stale = 0 if new_count else stale + 1

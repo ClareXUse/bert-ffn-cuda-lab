@@ -1,0 +1,210 @@
+{
+  "alterations_rejected": 3,
+  "cases": {
+    "available-gpu-p50": {
+      "answer": "partial_answer",
+      "claims": 2,
+      "gaps": [
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-round02-20261201-01",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 2
+        },
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-p00-20261202-02",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 3
+        }
+      ],
+      "pairs": [
+        [
+          "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        ],
+        [
+          "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        ]
+      ],
+      "tool_calls": 4
+    },
+    "available-protocol-pair": {
+      "answer": "partial_answer",
+      "claims": 1,
+      "gaps": [
+        {
+          "code": "no_runs",
+          "cohort": "3090-p00-20261202-02",
+          "tool": "list_runs",
+          "trace_index": 1
+        }
+      ],
+      "pairs": [
+        [
+          "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+          "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0"
+        ]
+      ],
+      "tool_calls": 3
+    },
+    "available-wall-p95-zh": {
+      "answer": "partial_answer",
+      "claims": 2,
+      "gaps": [
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-round02-20261201-01",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 2
+        },
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-p00-20261202-02",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 3
+        }
+      ],
+      "pairs": [
+        [
+          "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        ],
+        [
+          "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        ]
+      ],
+      "tool_calls": 4
+    },
+    "complete-required": {
+      "answer": "insufficient_evidence",
+      "claims": 0,
+      "gaps": [
+        {
+          "code": "no_runs",
+          "cohort": "3090-p00-20261202-02",
+          "tool": "list_runs",
+          "trace_index": 1
+        }
+      ],
+      "pairs": [],
+      "tool_calls": 2
+    },
+    "no-metrics-available": {
+      "answer": "insufficient_evidence",
+      "claims": 0,
+      "gaps": [
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-round02-20261201-01",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 2
+        },
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-p00-20261202-02",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 3
+        }
+      ],
+      "pairs": [
+        [
+          "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        ],
+        [
+          "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        ]
+      ],
+      "tool_calls": 4
+    },
+    "separate-protocol-p50": {
+      "answer": "answered",
+      "claims": 2,
+      "gaps": [],
+      "pairs": [
+        [
+          "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2"
+        ],
+        [
+          "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        ]
+      ],
+      "tool_calls": 4
+    },
+    "separate-protocol-p95-zh": {
+      "answer": "answered",
+      "claims": 2,
+      "gaps": [],
+      "pairs": [
+        [
+          "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2",
+          "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1"
+        ],
+        [
+          "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0",
+          "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0"
+        ]
+      ],
+      "tool_calls": 4
+    }
+  },
+  "faults": {
+    "compare_runs:tool_timeout": {
+      "stop": "tool_timeout",
+      "tools": 4
+    },
+    "list_runs:tool_timeout": {
+      "stop": "tool_timeout",
+      "tools": 2
+    },
+    "list_runs:truncated": {
+      "stop": "insufficient_evidence",
+      "tools": 2
+    }
+  },
+  "frozen_replays": 7,
+  "matched_cases": 7,
+  "new_gpu_samples": 0
+}

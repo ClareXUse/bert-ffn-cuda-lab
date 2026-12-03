@@ -192,6 +192,12 @@ jobs:
           cmp release-preview/question-scope-http.json agent/p137-evidence/http-wsl.json
           python agent/p137-evidence/audit_live.py --root release-preview/evidence --output release-preview/question-scope-live.json
           cmp release-preview/question-scope-live.json agent/p137-evidence/live-audit.json
+      - name: Verify fixed-workflow parity for separate protocol comparisons
+        run: |
+          python agent/p138-evidence/probe.py --root release-preview/evidence --output release-preview/fixed-protocol-parity.json
+          cmp release-preview/fixed-protocol-parity.json agent/p138-evidence/parity-wsl.json
+          python agent/p138-evidence/audit_live.py --root release-preview/evidence --output release-preview/fixed-protocol-live.json
+          cmp release-preview/fixed-protocol-live.json agent/p138-evidence/live-audit.json
       - name: Replay tool and context budget failure receipts
         run: python agent/p135-evidence/probe.py --root release-preview/evidence --legacy agent/p135-evidence/before-windows.json --output release-preview/task-budget-receipts.json
       - name: Verify scoped Trace, timing and official documentation together
@@ -249,12 +255,12 @@ jobs:
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p137-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p138-evidence/holdout-authoring.zip
           python -m agent.holdout_authoring --inspect agent/p115-evidence/holdout-authoring.zip
-          packet_sha=$(sha256sum agent/p137-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
+          packet_sha=$(sha256sum agent/p138-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
           python -m agent.holdout_authoring --inspect release-preview/holdout-authoring.zip --sha256 "$packet_sha"
           python agent/p116-evidence/browser_probe.py --chrome "$(command -v google-chrome)" --packet release-preview/holdout-authoring.zip --sha256 "$packet_sha" --root release-preview/evidence --prepared release-preview/preflight --output release-preview/authoring-browser-audit.json
-          cmp release-preview/authoring-browser-audit.json agent/p137-evidence/browser-audit.json
+          cmp release-preview/authoring-browser-audit.json agent/p138-evidence/browser-audit.json
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -347,6 +353,8 @@ jobs:
             release-preview/public-terminal-replay.json
             release-preview/question-scope-http.json
             release-preview/question-scope-live.json
+            release-preview/fixed-protocol-parity.json
+            release-preview/fixed-protocol-live.json
           if-no-files-found: error
           retention-days: 14
 

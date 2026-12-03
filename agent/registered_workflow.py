@@ -17,6 +17,7 @@ from .scoped_evidence import (
 from .trace_documents import ProfileDocumentation, documentation_matches, profile_documentation
 from .trace_requests import TracePair, trace_pair
 from .trace_timing import TraceTiming, trace_timing
+from .within_protocol_comparison import WithinProtocolComparison, within_protocol_comparison
 
 
 def fixed_workflow(case, with_experiment):
@@ -90,6 +91,7 @@ def scoped_route(case, max_tools):
             or native_timing_scope(question, cohort, sources, allowed)
             or profile_trace(question, cohort, sources, allowed)
             or cross_comparison(question, cohort, sources, max_tools, allowed)
+            or within_protocol_comparison(question, cohort, sources, max_tools, allowed)
             or scoped_experiment(question, cohort, sources, max_tools, allowed, named=bool(named)))
 
 
@@ -158,17 +160,16 @@ def registered_workflow(case, max_tools):
     if isinstance(route, (ExactComparison, ProfileTrace)):
         yield tool_call(route.start())
         return
-    if isinstance(route, CrossComparison):
-        step = route.start()
+    if isinstance(route, (CrossComparison, WithinProtocolComparison)):
         receipts = []
-        while step:
-            name, args = tool_call(step)
+        pending = [route.start()]
+        while pending:
+            name, args = tool_call(pending.pop(0))
             output = yield name, args
-            if name != "list_runs":
-                break
-            result = output.model_dump(mode="json")
-            receipts.append({"origin": ORIGIN, "name": name, "arguments": args, "result": result})
-            step = next(iter(route.followups(result, receipts)), None)
+            if name == "list_runs":
+                result = output.model_dump(mode="json")
+                receipts.append({"origin": ORIGIN, "name": name, "arguments": args, "result": result})
+                pending.extend(route.followups(result, receipts))
         return
     joint = starting_call(question, cohort, version, sources, max_tools)
     if joint:
