@@ -182,6 +182,10 @@ jobs:
       - name: Verify timing protocol aliases and RTX 3090 batch discovery
         run: |
           cmp release-preview/timing-batch-discovery.json agent/p126-evidence/after.json
+      - name: Recompute separate eager and Graph comparisons within each protocol
+        run: |
+          python agent/p128-evidence/probe.py --root release-preview/evidence --service --output release-preview/separate-protocol-replay.json --raw-output release-preview/separate-protocol-receipts.json
+          cmp release-preview/separate-protocol-replay.json agent/p128-evidence/after.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -212,12 +216,12 @@ jobs:
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p126-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p128-evidence/holdout-authoring.zip
           python -m agent.holdout_authoring --inspect agent/p115-evidence/holdout-authoring.zip
-          packet_sha=$(sha256sum agent/p126-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
+          packet_sha=$(sha256sum agent/p128-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
           python -m agent.holdout_authoring --inspect release-preview/holdout-authoring.zip --sha256 "$packet_sha"
           python agent/p116-evidence/browser_probe.py --chrome "$(command -v google-chrome)" --packet release-preview/holdout-authoring.zip --sha256 "$packet_sha" --root release-preview/evidence --prepared release-preview/preflight --output release-preview/authoring-browser-audit.json
-          cmp release-preview/authoring-browser-audit.json agent/p126-evidence/browser-audit.json
+          cmp release-preview/authoring-browser-audit.json agent/p128-evidence/browser-audit.json
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -296,6 +300,8 @@ jobs:
             release-preview/native-round-phrasing-receipts.json
             release-preview/timing-batch-discovery.json
             release-preview/timing-batch-discovery-receipts.json
+            release-preview/separate-protocol-replay.json
+            release-preview/separate-protocol-receipts.json
             release-preview/task-evidence-export.json
             release-preview/task-failure-export.json
           if-no-files-found: error

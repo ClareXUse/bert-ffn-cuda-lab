@@ -1,0 +1,1043 @@
+{
+  "cases": {
+    "cross-protocol-control": {
+      "label": {
+        "id": "cross-protocol-control",
+        "outcome": "insufficient_evidence",
+        "refusal_receipts": [
+          {
+            "arguments": {
+              "baseline_id": [
+                "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+              ],
+              "treatment_id": [
+                "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+              ]
+            },
+            "error": "config_conflict",
+            "tool": "compare_runs"
+          }
+        ],
+        "reviewer_checks": [
+          "Verify the two runs cannot be paired."
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "两条登记运行采用不同的计时协议。比较工具核对配置后拒绝配对，因此不能给出这组运行的有效加速百分比。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "refusal_evidence": {
+            "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "code": "config_conflict",
+            "tool": "compare_runs",
+            "trace_index": 2,
+            "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+            "unit": "ms"
+          },
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.8654292999999598,
+        "langgraph": "1.2.24",
+        "question": "Round 2 eager encoder B1/S128 FP16 W100 versus P00 Graph encoder B1/S128 FP16 W100. Compare speedup.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T18:45:21.790953+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 3,
+        "trace": [
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp16",
+              "cohort": "3090-round02-20261201-01",
+              "limit": 18,
+              "mode": "eager",
+              "shape": "encoder-b1-s128",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.2808460999804083,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 3,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp16",
+              "cohort": "3090-p00-20261202-02",
+              "limit": 18,
+              "mode": "graph",
+              "shape": "encoder-b1-s128",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.2827640000032261,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 3,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                    "mode": "graph",
+                    "protocol": "p00-controlled-v1",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+                    "mode": "graph",
+                    "protocol": "p00-controlled-v1",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "encoder-b1-s128-fp16",
+                    "id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2",
+                    "mode": "graph",
+                    "protocol": "p00-controlled-v1",
+                    "warmup": 100
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+            },
+            "effective_arguments": {
+              "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+              "unit": "ms"
+            },
+            "elapsed_seconds": 0.2951965000247583,
+            "event": "tool",
+            "name": "compare_runs",
+            "origin": "scoped_experiment",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "config_conflict",
+                "message": "Different comparison fields: protocol, source_commit"
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "code": "cross_protocol_refusal",
+            "event": "answer_check"
+          }
+        ]
+      }
+    },
+    "separate-protocol-missing": {
+      "label": {
+        "id": "separate-protocol-missing",
+        "outcome": "insufficient_evidence",
+        "refusal_receipts": [
+          {
+            "arguments": {
+              "case": [
+                "ffn-b1-s128"
+              ],
+              "cohort": [
+                "3090-p00-20261202-02"
+              ],
+              "warmup": [
+                100
+              ]
+            },
+            "error": "no_runs",
+            "tool": "list_runs"
+          }
+        ],
+        "reviewer_checks": [
+          "Verify the requested shape has no P00 runs with warmup 100."
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "本次证据不足，无法给出可核对的结论。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 6.160502099985024,
+        "langgraph": "1.2.24",
+        "question": "For each of the legacy protocol and P00, compare eager and CUDA Graph GPU Event P50 for FP32 FFN B1/S128 at warmup 100.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T18:45:15.625216+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 7433,
+          "output": 141
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "attempt": 1,
+            "context_bytes": 10412,
+            "done_reason": "stop",
+            "eval_count": 68,
+            "eval_duration": 2359065000,
+            "event": "model",
+            "load_duration": 51454700,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "ffn-b1-s128",
+                      "cohort": "3090-round02-20261201-01",
+                      "mode": "eager",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_otv104io"
+                }
+              ]
+            },
+            "prompt_eval_count": 2236,
+            "prompt_eval_duration": 85939900,
+            "total_duration": 2502411200,
+            "wall_seconds": 2.5032509999873582
+          },
+          {
+            "arguments": {
+              "case": "ffn-b1-s128",
+              "cohort": "3090-round02-20261201-01",
+              "mode": "eager",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "ffn-b1-s128",
+              "cohort": "3090-round02-20261201-01",
+              "limit": 12,
+              "mode": "eager",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.28290500000002794,
+            "event": "tool",
+            "name": "list_runs",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 3,
+                "runs": [
+                  {
+                    "case": "ffn-b1-s128",
+                    "id": "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "ffn-b1-s128",
+                    "id": "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  },
+                  {
+                    "case": "ffn-b1-s128",
+                    "id": "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1",
+                    "mode": "eager",
+                    "protocol": "round02-legacy",
+                    "warmup": 100
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 11260,
+            "done_reason": "stop",
+            "eval_count": 61,
+            "eval_duration": 2060289000,
+            "event": "model",
+            "load_duration": 51394500,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "ffn-b1-s128",
+                      "cohort": "3090-p00-20261202-02",
+                      "mode": "eager",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_mo51csr5"
+                }
+              ]
+            },
+            "prompt_eval_count": 2551,
+            "prompt_eval_duration": 342172700,
+            "total_duration": 2459870700,
+            "wall_seconds": 2.4612200999981724
+          },
+          {
+            "arguments": {
+              "case": "ffn-b1-s128",
+              "cohort": "3090-p00-20261202-02",
+              "mode": "eager",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "ffn-b1-s128",
+              "cohort": "3090-p00-20261202-02",
+              "limit": 12,
+              "mode": "eager",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.28612420000717975,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 11664,
+            "done_reason": "stop",
+            "eval_count": 12,
+            "eval_duration": 423505700,
+            "event": "model",
+            "load_duration": 52819400,
+            "message": {
+              "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2646,
+            "prompt_eval_duration": 120918200,
+            "total_duration": 603138300,
+            "wall_seconds": 0.6198675000050571
+          }
+        ]
+      }
+    },
+    "separate-protocol-p50": {
+      "label": {
+        "evidence_groups": [
+          [
+            "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+          ],
+          [
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+          ]
+        ],
+        "id": "separate-protocol-p50",
+        "numbers": [
+          {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "field": "baseline_p50",
+            "unit": "ms",
+            "value": "2.573280096054077",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "field": "treatment_p50",
+            "unit": "ms",
+            "value": "1.160192012786865",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-round02-20261201-01",
+            "denominator_ms": "2.573280096054077",
+            "field": "relative_change_percent",
+            "unit": "%",
+            "value": "-54.913885411621976",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "field": "baseline_p50",
+            "unit": "ms",
+            "value": "2.719743967056274",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "field": "treatment_p50",
+            "unit": "ms",
+            "value": "1.309695959091187",
+            "warmup": 100
+          },
+          {
+            "case": "encoder-b1-s128-fp16",
+            "cohort": "3090-p00-20261202-02",
+            "denominator_ms": "2.719743967056274",
+            "field": "relative_change_percent",
+            "unit": "%",
+            "value": "-51.844880438920832",
+            "warmup": 100
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check each protocol, its independent process medians and its own eager denominator."
+        ],
+        "source_ids": [
+          "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+          "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+          "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+          "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+          "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+          "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+          "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+          "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+          "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+          "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+          "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+          "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "本次证据不足，无法给出可核对的结论。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 12.670550799986813,
+        "langgraph": "1.2.24",
+        "question": "For each of the legacy protocol and P00, compare eager and CUDA Graph GPU Event P50 for FP16 encoder B1/S128 at warmup 100.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T18:44:50.529119+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 6987,
+          "output": 139
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "attempt": 1,
+            "context_bytes": 10416,
+            "done_reason": "stop",
+            "eval_count": 67,
+            "eval_duration": 2139003300,
+            "event": "model",
+            "load_duration": 4919997000,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "encoder-b1-s128",
+                      "cohort": "3090-round02-20261201-01",
+                      "mode": "eager",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_egyqsrrh"
+                }
+              ]
+            },
+            "prompt_eval_count": 2235,
+            "prompt_eval_duration": 2224419800,
+            "total_duration": 9311869300,
+            "wall_seconds": 9.327144000009866
+          },
+          {
+            "arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-round02-20261201-01",
+              "mode": "eager",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-round02-20261201-01",
+              "limit": 12,
+              "mode": "eager",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.31842470000265166,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 10828,
+            "done_reason": "stop",
+            "eval_count": 60,
+            "eval_duration": 1990291200,
+            "event": "model",
+            "load_duration": 55192200,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "encoder-b1-s128",
+                      "cohort": "3090-p00-20261202-02",
+                      "mode": "eager",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_6wxe5wu4"
+                }
+              ]
+            },
+            "prompt_eval_count": 2329,
+            "prompt_eval_duration": 136435900,
+            "total_duration": 2189321500,
+            "wall_seconds": 2.1907247999915853
+          },
+          {
+            "arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-p00-20261202-02",
+              "mode": "eager",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-p00-20261202-02",
+              "limit": 12,
+              "mode": "eager",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.28606670000590384,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 11236,
+            "done_reason": "stop",
+            "eval_count": 12,
+            "eval_duration": 346858900,
+            "event": "model",
+            "load_duration": 54688300,
+            "message": {
+              "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2423,
+            "prompt_eval_duration": 119934900,
+            "total_duration": 527962200,
+            "wall_seconds": 0.5293292999849655
+          }
+        ]
+      }
+    },
+    "separate-protocol-p95-zh": {
+      "label": {
+        "evidence_groups": [
+          [
+            "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+            "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+            "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+            "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+            "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+            "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+          ],
+          [
+            "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+            "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+            "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+            "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+            "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+            "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+          ]
+        ],
+        "id": "separate-protocol-p95-zh",
+        "numbers": [
+          {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-round02-20261201-01",
+            "field": "baseline_p95",
+            "unit": "ms",
+            "value": "4.743167877197266",
+            "warmup": 100
+          },
+          {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-round02-20261201-01",
+            "field": "treatment_p95",
+            "unit": "ms",
+            "value": "5.204991817474365",
+            "warmup": 100
+          },
+          {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-round02-20261201-01",
+            "denominator_ms": "4.743167877197266",
+            "field": "relative_p95_change_percent",
+            "unit": "%",
+            "value": "9.736613846145184",
+            "warmup": 100
+          },
+          {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-p00-20261202-02",
+            "field": "baseline_p95",
+            "unit": "ms",
+            "value": "4.939775943756104",
+            "warmup": 100
+          },
+          {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-p00-20261202-02",
+            "field": "treatment_p95",
+            "unit": "ms",
+            "value": "4.981760025024414",
+            "warmup": 100
+          },
+          {
+            "case": "ffn-b8-s512",
+            "cohort": "3090-p00-20261202-02",
+            "denominator_ms": "4.939775943756104",
+            "field": "relative_p95_change_percent",
+            "unit": "%",
+            "value": "0.849918736119572",
+            "warmup": 100
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check each protocol, its independent process medians and its own eager denominator."
+        ],
+        "source_ids": [
+          "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+          "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+          "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+          "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+          "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+          "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv",
+          "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+          "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+          "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+          "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+          "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+          "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "本次证据不足，无法给出可核对的结论。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 12.35269739999785,
+        "langgraph": "1.2.24",
+        "question": "请分别在旧协议和 P00 批次内比较 FP32 FFN B8/S512 的 eager 和 CUDA Graph 的 GPU Event P95，100 次预热。",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T18:45:03.270806+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 4860,
+          "output": 314
+        },
+        "tool_calls": 4,
+        "trace": [
+          {
+            "attempt": 1,
+            "context_bytes": 10416,
+            "done_reason": "stop",
+            "eval_count": 302,
+            "eval_duration": 10261030700,
+            "event": "model",
+            "load_duration": 51912100,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "fp32",
+                      "cohort": "3090-round02-20261201-01",
+                      "mode": "eager",
+                      "shape": "ffn-b8-s512",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_iw4b7fzh"
+                },
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "fp32",
+                      "cohort": "3090-round02-20261201-01",
+                      "mode": "graph",
+                      "shape": "ffn-b8-s512",
+                      "warmup": 100
+                    },
+                    "index": 1,
+                    "name": "list_runs"
+                  },
+                  "id": "call_mjmsf0b5"
+                },
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "fp32",
+                      "cohort": "3090-p00-20261202-02",
+                      "mode": "eager",
+                      "shape": "ffn-b8-s512",
+                      "warmup": 100
+                    },
+                    "index": 2,
+                    "name": "list_runs"
+                  },
+                  "id": "call_u7jzs83j"
+                },
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "fp32",
+                      "cohort": "3090-p00-20261202-02",
+                      "mode": "graph",
+                      "shape": "ffn-b8-s512",
+                      "warmup": 100
+                    },
+                    "index": 3,
+                    "name": "list_runs"
+                  },
+                  "id": "call_inghfjh3"
+                }
+              ]
+            },
+            "prompt_eval_count": 2241,
+            "prompt_eval_duration": 82543900,
+            "total_duration": 10409363000,
+            "wall_seconds": 10.41066639998462
+          },
+          {
+            "arguments": {
+              "case": "fp32",
+              "cohort": "3090-round02-20261201-01",
+              "mode": "eager",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "fp32",
+              "cohort": "3090-round02-20261201-01",
+              "limit": 12,
+              "mode": "eager",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.2889493999828119,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "arguments": {
+              "case": "fp32",
+              "cohort": "3090-round02-20261201-01",
+              "mode": "graph",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "fp32",
+              "cohort": "3090-round02-20261201-01",
+              "limit": 12,
+              "mode": "graph",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.2809064000030048,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "arguments": {
+              "case": "fp32",
+              "cohort": "3090-p00-20261202-02",
+              "mode": "eager",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "fp32",
+              "cohort": "3090-p00-20261202-02",
+              "limit": 12,
+              "mode": "eager",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.27714280001237057,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "arguments": {
+              "case": "fp32",
+              "cohort": "3090-p00-20261202-02",
+              "mode": "graph",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "fp32",
+              "cohort": "3090-p00-20261202-02",
+              "limit": 12,
+              "mode": "graph",
+              "shape": "ffn-b8-s512",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.28315519998432137,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 11953,
+            "done_reason": "stop",
+            "eval_count": 12,
+            "eval_duration": 380236100,
+            "event": "model",
+            "load_duration": 50910400,
+            "message": {
+              "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2619,
+            "prompt_eval_duration": 367200900,
+            "total_duration": 803228100,
+            "wall_seconds": 0.804514499992365
+          }
+        ]
+      }
+    }
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  }
+}

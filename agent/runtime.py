@@ -38,6 +38,8 @@ from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
+from .within_protocol_comparison import (MISSING as WITHIN_PROTOCOL_MISSING, VERIFIED as WITHIN_PROTOCOL_VERIFIED,
+                                        WithinProtocolComparison, within_protocol_comparison)
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -244,6 +246,7 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
     if trace_pair(question, cohort, sources, budget.max_tools, allowed):
         return True
     if (cross_comparison(question, cohort, sources, budget.max_tools, allowed)
+        or within_protocol_comparison(question, cohort, sources, budget.max_tools, allowed)
         or rtx3090_comparison(question, cohort, sources, budget.max_tools, allowed)):
         return True
     named = named_timing_cohort(question)
@@ -320,6 +323,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             scoped = exact_comparison(question, cohort, required_sources, allowed)
         if scoped is None and grounded_diagnostics:
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
+                      or within_protocol_comparison(question, cohort, required_sources, budget.max_tools, allowed)
                       or rtx3090_comparison(question, cohort, required_sources, budget.max_tools, allowed)
                       or native_scope or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments and requested_gap:
@@ -390,6 +394,14 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             options = scoped.options(trace, claims_verifier(state, trace))
             trace.append({"event": "answer_check", "code": VERIFIED_RTX3090_BATCH if options else "scoped_evidence_unavailable"})
             return stop("answered", trace, render("answered", options)) if options else stop("insufficient_evidence", trace)
+        if isinstance(scoped, WithinProtocolComparison):
+            answer = scoped.answer(trace, claims_verifier(state, trace))
+            if answer is None:
+                trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
+                return stop("insufficient_evidence", trace)
+            code = WITHIN_PROTOCOL_VERIFIED if answer["status"] == "answered" else WITHIN_PROTOCOL_MISSING
+            trace.append({"event": "answer_check", "code": code})
+            return stop(answer["status"], trace, answer)
         if isinstance(scoped, ExactComparison) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "explicit_comparison_refusal"})
             return stop("insufficient_evidence", trace, answer)

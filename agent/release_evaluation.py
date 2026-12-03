@@ -25,6 +25,7 @@ from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_request
 from .trace_timing import VERIFIED as TRACE_TIMING_VERIFIED, trace_timing
+from .within_protocol_comparison import VERIFIED as WITHIN_PROTOCOL_VERIFIED
 
 
 PLANNED_CASES = 40
@@ -32,6 +33,9 @@ PLANNED_CASES = 40
 
 def audit_answer(result):
     answer = result["answer"]
+    if any(row.get("code") == WITHIN_PROTOCOL_VERIFIED for row in result["trace"]):
+        replay(result, require_references=True)
+        return
     if any(row.get("code") in PAIR_MARKERS.values() for row in result["trace"]):
         try:
             replay(result, require_references=True)

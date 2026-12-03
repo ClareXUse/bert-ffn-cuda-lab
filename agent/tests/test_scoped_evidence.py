@@ -6,9 +6,23 @@ from agent.runtime_tools import TOOLS, dispatch
 from agent.scoped_evidence import (exact_comparison, experiment_shape, explicit_percentiles, named_timing_cohort,
                                    native_rounds, profile_trace, rtx3090_comparison, scoped_experiment, timing_basis_requests)
 from agent.trace_timing import trace_timing
+from agent.within_protocol_comparison import within_protocol_comparison
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_separate_protocol_comparisons_require_explicit_groupwise_intent(self):
+        question = ("For each of the legacy protocol and P00, compare eager and CUDA Graph GPU Event P50 "
+                    "for FP16 encoder B1/S128 at warmup 100.")
+        plan = within_protocol_comparison(question, None, set(), 4, set(TOOLS))
+        self.assertEqual([item.cohort for item in plan.plans], [LEGACY, CONTROLLED])
+        for rejected in (question.replace("For each of", "Compare data between"),
+                         question + " Which protocol caused the faster execution?",
+                         "On RTX 4070, " + question,
+                         question.replace("compare eager", "do not compare eager"),
+                         question + " Pool both groups before comparison."):
+            self.assertIsNone(within_protocol_comparison(rejected, None, set(), 4, set(TOOLS)))
+        self.assertIsNone(within_protocol_comparison(question, LEGACY, set(), 4, set(TOOLS)))
+
     def test_native_round_ordinals_keep_numeric_index_conventions(self):
         self.assertEqual(native_rounds("First round and round 0"), {0})
         self.assertEqual(native_rounds("first\tand  second rounds"), {0, 1})

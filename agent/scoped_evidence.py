@@ -47,6 +47,7 @@ OTHER_SOURCE_REQUEST = re.compile(
     r"\b(?:docs?|documentation|source code|implementation|api)\b|文档|源码|实现", re.ASCII | re.IGNORECASE)
 TIMING_COMPARISON = re.compile(r"\bcompar(?:e|ing|ison)\b|对比|比较", re.ASCII)
 TIMING_PLATFORM = re.compile(r"\b(?:windows|wsl\d*|linux|ubuntu)\b", re.ASCII)
+TIMING_DEVICE = re.compile(r"\brtx[ -]+([0-9]{4})\b|(?<![a-z0-9_-])(3090|4070)(?![a-z0-9_-])", re.ASCII)
 TIMING_ALIAS = re.compile(
     r"(?P<controlled>(?<![a-z0-9_-])p00(?![a-z0-9_-]))"
     r"|(?P<legacy>\b(?:legacy(?:[- ]timing)?[- ]protocol|round[ -]?02)\b|旧(?:计时)?协议|旧批次)", re.ASCII)
@@ -230,43 +231,51 @@ class ScopedExperiment:
 
 
 @dataclass(frozen=True)
-class RTX3090Comparison:
+class ComparisonRosters:
     plans: tuple[ScopedExperiment, ScopedExperiment]
+    pairs_to_measure = 2
 
     def start(self):
         return self.plans[0].start()
 
-    def candidates(self, trace):
-        selected = []
+    def rosters(self, trace):
+        checked = []
         for plan in self.plans:
             filters = plan.start()["function"]["arguments"]
             matches = [(index, event["result"]) for index, event in enumerate(trace)
                        if event.get("name") == "list_runs" and arguments(event) == filters]
             if len(matches) != 1:
-                return []
+                return None
             index, result = matches[0]
             if result["status"] == "error" and result["error"]["code"] == "no_runs":
+                checked.append((plan, index, {}))
                 continue
             if result["status"] != "ok" or len(result["data"]["runs"]) != result["data"]["matches"]:
-                return []
+                return None
             rows = result["data"]["runs"]
             if any(not row["id"].startswith(plan.cohort + "/") or row["case"] != filters["case"]
                    or row["warmup"] != filters["warmup"] for row in rows):
-                return []
-            if pair := plan.pair(result):
-                selected.append((plan, index, pair))
-            elif {"eager", "graph"} <= {row["mode"] for row in rows}:
-                return []
-        return selected
+                return None
+            pair = plan.pair(result)
+            if not pair and {"eager", "graph"} <= {row["mode"] for row in rows}:
+                return None
+            checked.append((plan, index, pair))
+        return checked
+
+    def candidates(self, trace):
+        return [(plan, index, pair) for plan, index, pair in self.rosters(trace) or () if pair]
 
     def followups(self, result, trace):
         if arguments(trace[-1]) == self.start()["function"]["arguments"]:
             return [self.plans[1].start()]
         candidates = self.candidates(trace)
-        if len(candidates) == 1:
-            plan, index, _ = candidates[0]
-            return plan.followups(trace[index]["result"])
+        if len(candidates) == self.pairs_to_measure:
+            return [call for plan, index, _ in candidates for call in plan.followups(trace[index]["result"])]
         return []
+
+
+class RTX3090Comparison(ComparisonRosters):
+    pairs_to_measure = 1
 
     def options(self, trace, verifier):
         candidates = self.candidates(trace)
@@ -287,7 +296,7 @@ class RTX3090Comparison:
 
 def rtx3090_comparison(question, cohort, sources, budget, allowed):
     text = question.casefold()
-    devices = list(re.finditer(r"\brtx[ -]+([0-9]{4})\b|(?<![a-z0-9_-])(3090|4070)(?![a-z0-9_-])", text, re.ASCII))
+    devices = list(TIMING_DEVICE.finditer(text))
     if (cohort or sources - {"experiment"} or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
         or {match[1] or match[2] for match in devices} != {"3090"} or len(requested_timing_modes(text)) != 2
         or any(COHORT_EXCLUSION.search(text[:match.start()]) for match in devices)

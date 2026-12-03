@@ -1,0 +1,208 @@
+[
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "id": "separate-protocol-p50",
+    "numbers": [
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.573280096054077",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.160192012786865",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "2.573280096054077",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-54.913885411621976",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.719743967056274",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.309695959091187",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.719743967056274",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-51.844880438920832",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check each protocol, its independent process medians and its own eager denominator."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+        "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "id": "separate-protocol-p95-zh",
+    "numbers": [
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "4.743167877197266",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "5.204991817474365",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "4.743167877197266",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "9.736613846145184",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "4.939775943756104",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "4.981760025024414",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "4.939775943756104",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "0.849918736119572",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check each protocol, its independent process medians and its own eager denominator."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+    ]
+  },
+  {
+    "id": "separate-protocol-missing",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "case": [
+            "ffn-b1-s128"
+          ],
+          "cohort": [
+            "3090-p00-20261202-02"
+          ],
+          "warmup": [
+            100
+          ]
+        },
+        "error": "no_runs",
+        "tool": "list_runs"
+      }
+    ],
+    "reviewer_checks": [
+      "Verify the requested shape has no P00 runs with warmup 100."
+    ]
+  }
+]

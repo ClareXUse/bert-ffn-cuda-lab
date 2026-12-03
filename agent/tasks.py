@@ -79,7 +79,7 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json", "official-diagnostic-facts.json", "official-document-sections.json",
         "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "comparison_attribution.py", "trace_documents.py", "trace_requests.py",
-        "trace_timing.py",
+        "trace_timing.py", "within_protocol_comparison.py",
         "native_baseline.py", "laptop-native-pins.json", "telemetry.py")]
     if portable:
         implementation.append(code / "evaluation_snapshot.py")
