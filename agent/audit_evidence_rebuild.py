@@ -15,6 +15,7 @@ from .tasks import source_snapshot
 EAGER = f"{CONTROLLED}/003-encoder-b1-s128-fp16-eager-w100-p0"
 GRAPH = f"{CONTROLLED}/002-encoder-b1-s128-fp16-graph-w100-p0"
 OLD_EAGER = f"{LEGACY}/010-encoder-b1-s128-fp16-eager-w100-p2"
+OLD_GRAPH = f"{LEGACY}/002-encoder-b1-s128-fp16-graph-w100-p2"
 TRACE = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
 DOC = {"query": "cudaGraphLaunch Why CUDA Graphs", "version": "2.7", "kind": "official_docs"}
 PROBES = (
@@ -22,6 +23,7 @@ PROBES = (
     ("get_run_config", {"run_id": EAGER}, None),
     ("get_run_config", {"run_id": GRAPH}, None),
     ("compare_runs", {"baseline_id": EAGER, "treatment_id": GRAPH}, None),
+    ("compare_runs", {"baseline_id": OLD_EAGER, "treatment_id": OLD_GRAPH}, None),
     ("compare_runs", {"baseline_id": OLD_EAGER, "treatment_id": GRAPH}, "config_conflict"),
     ("summarize_trace", {"run_id": TRACE}, None),
     ("summarize_trace", {"run_id": EAGER}, "evidence_unavailable"),

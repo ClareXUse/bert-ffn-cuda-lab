@@ -11,6 +11,9 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 from pydantic import TypeAdapter
 
 from .assemble_development import write_json
+from .attribution_probe import CASES as COMPARISON_CASES, MIXED, MODEL_CASES
+from .audit_evidence_rebuild import EAGER, GRAPH, OLD_EAGER, OLD_GRAPH
+from .claim_verification import CONTROLLED, LEGACY
 from .eval_freeze import Label, hash_bytes, parse_bundle
 from .evaluate_answers import score
 from .evaluation_snapshot import encode
@@ -25,14 +28,14 @@ from .trace_wording_probe import CASES as TRACE_CASES, RUN
 
 
 MAX_BYTES = 8 * 1024 * 1024
-FORMAT = "profiler-review-packet/1"
+FORMAT = "profiler-review-packet/2"
 IDENTITY = "packet.json"
 PREVIEW_FILES = (
     "PREVIEW.html", "PREVIEW.md", "preview.json", "preflight/preflight.json",
     "preflight/evaluation-config.json", "receipts/registered-comparison.json",
     "receipts/partial-trace.json", "receipts/unregistered-p99.json",
 )
-PROBE_FILES = ("session-dispatch.json", "trace-wording.json", "native-timing.json")
+PROBE_FILES = ("session-dispatch.json", "trace-wording.json", "native-timing.json", "attribution.json")
 EVALUATION_FILES = ("preflight/rubric.md", "preflight/development/questions.json", "preflight/development/labels.json")
 FILES = frozenset(PREVIEW_FILES + PROBE_FILES + EVALUATION_FILES)
 
@@ -175,6 +178,38 @@ def verify_native(report, preflight, labels):
     return size
 
 
+def verify_comparisons(report, preflight, labels):
+    cases = set(COMPARISON_CASES) - MODEL_CASES
+    if (set(report["cases"]) != cases or report["model"] is not None
+        or report["total"] != len(cases) or report["passed"] != len(cases)):
+        raise ValueError("Comparison probe counts or offline mode do not reconcile")
+    pairs = {(EAGER, GRAPH): CONTROLLED, (OLD_EAGER, OLD_GRAPH): LEGACY, (OLD_EAGER, GRAPH): "config_conflict"}
+    known = {pairs[pair]: row["sha256"] for row in preflight["tool_receipts"] if row["tool"] == "compare_runs"
+             and (pair := (row["arguments"]["baseline_id"], row["arguments"]["treatment_id"])) in pairs}
+    if set(known) != set(pairs.values()) or report["registered_comparisons"] != {
+        cohort: known[cohort] for cohort in (CONTROLLED, LEGACY)
+    }:
+        raise ValueError("Comparison probe receipts differ from release preflight")
+    for case in sorted(cases):
+        question, topics, target = COMPARISON_CASES[case]
+        row = report["cases"][case]
+        status = "partial_answer" if topics or case in MIXED else "insufficient_evidence"
+        result, metrics = verify_task(row, status)
+        cohort = LEGACY if case in {"warmup-zh", "legacy-wall-partial"} else CONTROLLED
+        comparison = [event["result"] for event in result["trace"] if event.get("name") == "compare_runs"]
+        proof = result["answer"]["refusal_evidence"]
+        conflict = target == "config_conflict"
+        prefix = "mixed-comparison" if case in MIXED else "attribution"
+        label = labels[f"{prefix}-{case}"] if status == "partial_answer" else None
+        if (not row["passed"] or result["question"] != question or metrics["model_calls"] or row["model_calls"]
+            or len(comparison) != 1 or hash_bytes(encode(comparison[0])) != known[target if conflict else cohort]
+            or row["comparison_sha256"] != (None if conflict else known[cohort])
+            or (label is None and proof["code"] != target)
+            or (label is not None and not score(label, result)["deterministic_gate"])):
+            raise ValueError(f"Comparison probe differs from its checked contract for {case}")
+    return len(cases)
+
+
 def verify_contents(files):
     manifest = json.loads(MANIFEST.read_bytes())
     for file, key in (("preflight/evaluation-config.json", "evaluation_config"), ("preflight/rubric.md", "rubric")):
@@ -208,6 +243,7 @@ def verify_contents(files):
             "wording_receipts": verify_wording(wording),
             "queue_receipts": verify_dispatch(json.loads(files["session-dispatch.json"]), wording["trace_receipt_sha256"]),
             "native_receipts": verify_native(json.loads(files["native-timing.json"]), preflight, labels),
+            "comparison_receipts": verify_comparisons(json.loads(files["attribution.json"]), preflight, labels),
             "html_sha256": hash_bytes(files["PREVIEW.html"]), "independent_cases": 0, "human_ratings": 0}
 
 

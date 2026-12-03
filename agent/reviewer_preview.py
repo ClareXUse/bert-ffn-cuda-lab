@@ -10,6 +10,7 @@ from subprocess import SubprocessError
 import httpx
 
 from .assemble_development import write_json
+from .audit_evidence_rebuild import EAGER, GRAPH
 from .comparison_refusals import CODE as COMPARISON_GAP
 from .demo import demo_cases, make_request, passed
 from .eval_freeze import hash_bytes
@@ -95,7 +96,8 @@ def preview(output, *, evidence=None, doc_cache=None, with_model=False):
             cases = inspect_tasks(client, receipts, preflight, with_model)
             comparison = client.post("/v1/tools/compare_runs", json=COMPARE).raise_for_status().json()
             expected = next(row["sha256"] for row in preflight["tool_receipts"]
-                            if row["tool"] == "compare_runs" and row["error"] is None)
+                            if row["tool"] == "compare_runs" and row["error"] is None
+                            and row["arguments"] == {"baseline_id": EAGER, "treatment_id": GRAPH})
             check(hash_bytes(encode(comparison)) == expected, "saved positive comparison matches the pinned receipt")
             write_json(receipts / "registered-comparison.json", comparison)
     summary = {"format": "profiler-reviewer-preview/1", "scope": "public release preview",

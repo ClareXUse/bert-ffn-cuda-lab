@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .audit_evidence_rebuild import EAGER, GRAPH
 from .comparison_refusals import CODE as COMPARISON_GAP
 from .eval_freeze import hash_bytes
 from .evaluation_snapshot import encode
@@ -58,7 +59,8 @@ def load_preview(root):
         raise ValueError("Preview metadata differs from the verified release preflight")
     comparison = checked_receipt(root, summary["registered_comparison"], "registered-comparison")
     known = {row["sha256"] for row in preflight["tool_receipts"]
-             if row["tool"] == "compare_runs" and row["status"] == "ok"}
+             if row["tool"] == "compare_runs" and row["status"] == "ok"
+             and row["arguments"] == {"baseline_id": EAGER, "treatment_id": GRAPH}}
     if comparison["status"] != "ok" or hash_bytes(encode(comparison)) not in known:
         raise ValueError("The comparison differs from the registered preflight receipt")
     cases = {}

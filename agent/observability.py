@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import re
 
-from .comparison_attribution import CODE as ATTRIBUTION_GAP, replay_attribution
+from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .runtime_tools import TOOLS, ToolResult
 from .task_store import TaskError, TaskStore
@@ -30,7 +30,7 @@ ATTEMPT_ERRORS = {
     "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
-    COMPARISON_GAP, ATTRIBUTION_GAP,
+    COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL,
 }
 OUTCOMES = {
     "answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
@@ -204,13 +204,15 @@ def replay(result, *, require_references=False):
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
-    if ATTRIBUTION_GAP in codes or proof_code == ATTRIBUTION_GAP:
+    comparison_codes = (ATTRIBUTION_GAP, METRIC_PARTIAL)
+    if codes.intersection(comparison_codes) or proof_code in comparison_codes:
         try:
-            verified_attribution = ATTRIBUTION_GAP in codes and replay_attribution(result, sources)
+            verified_partial = (proof_code in comparison_codes and codes.intersection(comparison_codes) == {proof_code}
+                                and replay_partial_comparison(result, sources))
         except (KeyError, TypeError, ValueError):
-            verified_attribution = False
-        if not verified_attribution:
-            raise ReplayError("Partial attribution differs from the requested comparison or its saved receipt")
+            verified_partial = False
+        if not verified_partial:
+            raise ReplayError("Partial comparison differs from the requested metrics, attribution, or saved receipt")
     elif answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER:
         try:
             verified_partial = replay_trace_partial(result, sources)
