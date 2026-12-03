@@ -17,6 +17,60 @@ ORIGIN = "http://127.0.0.1:8765"
 
 
 class TaskClientTests(unittest.IsolatedAsyncioTestCase):
+    async def test_completed_status_requires_full_event_receipt_even_across_global_id_gaps(self):
+        task_id = "b" * 32
+        rows = [{"id": 3, "kind": "created", "detail": {}}, {"id": 8, "kind": "tool", "detail": {}},
+                {"id": 12, "kind": "finished", "detail": {"status": "answered", "reason": "answered"}}]
+        status = {"task_id": task_id, "status": "answered", "result": {"stop_reason": "answered"}}
+
+        for failure in ("tail", "middle"):
+            with self.subTest(failure=failure), closing(sqlite3.connect(":memory:")) as db:
+                journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Recovered event log"))
+                journal.bind(task_id)
+                journal.mark_dispatched()
+                cursors = []
+
+                def handle(request):
+                    if request.url.path.endswith("/events"):
+                        cursor = int(request.headers["Last-Event-ID"])
+                        cursors.append(cursor)
+                        batch = [row for row in rows if row["id"] > cursor]
+                        if len(cursors) == 1:
+                            batch.pop(-1 if failure == "tail" else 1)
+                        body = "".join(f"id: {row['id']}\nevent: {row['kind']}\ndata: {json.dumps(row)}\n\n" for row in batch)
+                        return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
+                    self.assertEqual(request.url.params.get("include_event_receipt"), "true")
+                    return httpx.Response(200, json={**status, "event_receipt": {"count": len(rows), "cursor": rows[-1]["id"]}})
+
+                async with httpx.AsyncClient(base_url=ORIGIN, transport=httpx.MockTransport(handle)) as client:
+                    final = await asyncio.wait_for(follow(client, journal), timeout=2)
+                self.assertEqual(final, status)
+                self.assertEqual(cursors, [0, 8] if failure == "tail" else [0, 0])
+                self.assertEqual([json.loads(row[0]) for row in db.execute("SELECT payload FROM events ORDER BY id")], rows)
+                self.assertEqual(journal.saved_result(journal.task()), status)
+                with db:
+                    db.execute("DELETE FROM events WHERE id = 8")
+                self.assertIsNone(journal.saved_result(journal.task()))
+
+    async def test_persistently_missing_terminal_history_times_out_without_caching(self):
+        task_id = "b" * 32
+
+        def handle(request):
+            if request.url.path.endswith("/events"):
+                return httpx.Response(200, headers={"content-type": "text/event-stream"})
+            return httpx.Response(200, json={"task_id": task_id, "status": "answered",
+                                             "result": {"stop_reason": "answered"},
+                                             "event_receipt": {"count": 2, "cursor": 9}})
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Recover an incomplete event log"))
+            journal.bind(task_id)
+            journal.mark_dispatched()
+            async with httpx.AsyncClient(base_url=ORIGIN, transport=httpx.MockTransport(handle)) as client:
+                with self.assertRaises(asyncio.TimeoutError):
+                    await asyncio.wait_for(follow(client, journal), timeout=.2)
+            self.assertIsNone(journal.task()["final"])
+
     async def test_lost_registration_response_and_sse_retry_reuse_ids(self):
         with TemporaryDirectory() as folder, closing(sqlite3.connect(":memory:")) as db:
             store = TaskStore(Path(folder) / "tasks.sqlite")

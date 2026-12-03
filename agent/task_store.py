@@ -336,9 +336,15 @@ class TaskStore:
                                                     (task_id,))]
             return status
 
-    def status(self, bearer, task_id):
+    def status(self, bearer, task_id, *, include_event_receipt=False):
         with self._read() as db:
-            return self._view(self._task(db, self._owner(db, bearer), task_id))
+            if include_event_receipt:
+                db.execute("BEGIN")
+            status = self._view(self._task(db, self._owner(db, bearer), task_id))
+            if include_event_receipt and status["status"] in TERMINAL:
+                count, cursor = db.execute("SELECT COUNT(*), MAX(seq) FROM task_events WHERE task=?", (task_id,)).fetchone()
+                status["event_receipt"] = {"count": count, "cursor": cursor}
+            return status
 
     def event_page(self, bearer, task_id, after):
         with self._read() as db:

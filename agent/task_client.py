@@ -45,6 +45,9 @@ class Journal:
                 spec TEXT NOT NULL, task_id TEXT, dispatched INTEGER NOT NULL DEFAULT 0, final TEXT
             );
             CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, payload TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS terminal_receipt (
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1), count INTEGER NOT NULL, cursor INTEGER NOT NULL
+            );
         """)
         owner = sha256(bearer.encode("ascii")).hexdigest()
         serialized = dump(spec.model_dump(mode="json")) if spec is not None else None
@@ -85,8 +88,33 @@ class Journal:
             if existing != serialized:
                 raise ClientError("An event ID was reused with different content.")
 
-    def finish(self, status):
+    def saved_result(self, task):
+        if task["final"] is None:
+            return None
+        status = json.loads(task["final"])
+        receipt = self.db.execute("SELECT count, cursor FROM terminal_receipt WHERE singleton = 1").fetchone()
+        return status if self.history_matches(status, receipt) else None
+
+    def history_matches(self, status, receipt):
+        cursor = receipt["cursor"] if receipt is not None else self.cursor()
+        if receipt is not None:
+            count, last = self.db.execute("SELECT COUNT(*), MAX(id) FROM events WHERE id <= ?", (cursor,)).fetchone()
+            if (count, last) != (receipt["count"], cursor):
+                return False
+        reason = (status.get("result") or {}).get("stop_reason")
+        for row in self.db.execute("SELECT payload FROM events WHERE id <= ? ORDER BY id DESC", (cursor,)):
+            event = json.loads(row[0])
+            if event["kind"] == "finished" and event.get("detail") == {"status": status["status"], "reason": reason}:
+                return True
+            if reason and status["status"] in {"failed", "cancelled"} and event["kind"] == reason:
+                return True
+        return False
+
+    def finish(self, status, receipt):
         with self.db:
+            if receipt is not None:
+                self.db.execute("INSERT OR REPLACE INTO terminal_receipt VALUES (1,?,?)",
+                                (receipt["count"], receipt["cursor"]))
             self.db.execute("UPDATE task SET final = ? WHERE singleton = 1", (dump(status),))
 
 
@@ -108,8 +136,19 @@ def task_status(reply, expected_id=None):
     return data
 
 
-async def capture(client, path, journal):
-    cursor = journal.cursor()
+def event_receipt(status):
+    if "event_receipt" not in status:
+        return None
+    receipt = status.pop("event_receipt")
+    if (status["status"] not in TERMINAL or not isinstance(receipt, dict) or set(receipt) != {"count", "cursor"}
+            or any(type(value) is not int for value in receipt.values())
+            or not 1 <= receipt["count"] <= receipt["cursor"] < 2**63):
+        raise ClientError("The service returned an invalid terminal event receipt.")
+    return receipt
+
+
+async def capture(client, path, journal, *, after=None):
+    cursor = journal.cursor() if after is None else after
     async with aconnect_sse(client, "GET", path + "/events", params={"wait_seconds": 4},
                              headers={"Last-Event-ID": str(cursor)}) as stream:
         check_response(stream.response)
@@ -129,8 +168,8 @@ async def capture(client, path, journal):
 async def follow(client, journal):
     while True:
         saved = journal.task()
-        if saved["final"] is not None:
-            return json.loads(saved["final"])
+        if final := journal.saved_result(saved):
+            return final
         try:
             task_id = saved["task_id"]
             if task_id is None:
@@ -140,15 +179,22 @@ async def follow(client, journal):
                 task_id = registered["task_id"]
                 journal.bind(task_id)
             path = f"/v1/tasks/{task_id}"
-            status = task_status(await client.get(path), expected_id=task_id)
+            status = task_status(await client.get(path, params={"include_event_receipt": "true"}), expected_id=task_id)
+            receipt = event_receipt(status)
             if not saved["dispatched"] and status["status"] not in TERMINAL:
                 reply = await client.post(path + "/resume", params={"retry_model": "true"})
                 task_status(reply, expected_id=task_id)
                 journal.mark_dispatched()
-            await capture(client, path, journal)
-            if status["status"] in TERMINAL:
-                journal.finish(status)
-                return status
+            terminal = status["status"] in TERMINAL
+            if not terminal or not journal.history_matches(status, receipt):
+                await capture(client, path, journal)
+            if terminal:
+                if receipt and journal.cursor() >= receipt["cursor"] and not journal.history_matches(status, receipt):
+                    await capture(client, path, journal, after=0)
+                if journal.history_matches(status, receipt):
+                    journal.finish(status, receipt)
+                    return status
+                await asyncio.sleep(.1)
         except RetryRequest as exc:
             await asyncio.sleep(max(.1, exc.seconds))
         except httpx.TransportError:

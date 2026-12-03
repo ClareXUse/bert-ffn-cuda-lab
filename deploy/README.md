@@ -58,6 +58,8 @@ SQLite 短暂锁定时，查询支持 HTTP 退避，已打开的事件流支持�
 
 脚本或本地排查可以用 `python -m agent.task_client` 持久保存请求标识、任务 ID 和 SSE 游标。客户端重新运行时可接着跟踪已有任务，已保存的终态答复支持离线读取。服务追踪为事件流记录经校验的 `event_after`，可跟客户端日志中的游标核对。[客户端调用方式](../agent/P09_SERVICE.md) · [进程中断恢复实测](P93_DURABLE_TASK_CLIENT.md)
 
+`GET /v1/tasks/{task_id}?include_event_receipt=true` 为终态附带该任务的事件总数和最后一个事件 ID。持久客户端用两项数据检查日志，补齐事件后才保存离线结果。支持旧服务无事件计数的响应和旧版离线日志，二者按本地终态事件检查可读性。[终态事件完整性实测](P103_TERMINAL_EVENT_RECONCILIATION.md)
+
 共享服务可设 `PROFILER_SESSION_STREAM_LIMIT=4`，限制每个会话同时打开的 SSE 流。本地服务等价参数为 `--session-stream-limit 4`。允许值为 0–16，默认 0 表示仅启用进程级 16 条上限。会话配额用尽返回 `429 session_stream_full`，进程配额用尽返回 `503 stream_full`，两种响应均含 `Retry-After: 1`。[五会话突发实测](P72_SSE_ADMISSION.md)
 
 运维人员可从持久任务库生成只读汇总。本地运行 `python -m agent.task_health --store tmp/release-tasks.sqlite`。Compose 可执行 `docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T profiler python -m agent.task_health --store /state/tasks.sqlite`。默认查看最近一小时登记的任务，可通过 `--since` 指定带时区的起点。输出包含状态、终止原因和各段耗时的有效样本数。[运维汇总与恢复实测](P42_TASK_HEALTH.md)

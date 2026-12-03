@@ -496,8 +496,10 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     def create_task(payload: Submission, token: Session):
         return store.create(token, payload.spec, payload.request_id)
 
-    @app.get("/v1/tasks/{task_id}")
-    def get_task(task_id: str, token: Session):
+    @app.get("/v1/tasks/{task_id}", description="Read task status and optionally its terminal event count and cursor.")
+    def get_task(task_id: str, token: Session, include_event_receipt: bool = False):
+        if include_event_receipt:
+            return store.status(token, task_id, include_event_receipt=True)
         return store.status(token, task_id)
 
     @app.post("/v1/tasks/{task_id}/cancel")
