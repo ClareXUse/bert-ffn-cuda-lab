@@ -22,6 +22,7 @@ from .telemetry import phase
 from .trace_requests import PARTIAL_ANSWER
 
 BUSY_WAIT_SECONDS = 3
+STORE_RETRYABLE = {"store_busy", "store_unavailable"}
 LOG = logging.getLogger(__name__)
 REUSABLE_RESULTS = {"answered", PARTIAL_ANSWER, "insufficient_evidence"}
 TERMINAL = REUSABLE_RESULTS | {"cancelled", "failed"}
@@ -56,6 +57,30 @@ def contention(exc):
     if code is None:
         return str(exc) in {"database is locked", "database table is locked", "database schema is locked"}
     return (code & 0xff) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
+
+
+@contextmanager
+def _translate_store_errors():
+    try:
+        yield
+    except sqlite3.Error as exc:
+        if contention(exc):
+            raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
+        code = getattr(exc, "sqlite_errorcode", None)
+        if code is None:
+            unavailable = str(exc) in {
+                "unable to open database file", "disk I/O error", "attempt to write a readonly database",
+                "database or disk is full", "database disk image is malformed", "file is not a database",
+                "access permission denied",
+            }
+        else:
+            unavailable = (code & 0xff) in {
+                sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_READONLY, sqlite3.SQLITE_FULL,
+                sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB, sqlite3.SQLITE_PERM,
+            }
+        if unavailable:
+            raise TaskError("store_unavailable", "The task store is unavailable; retry shortly") from exc
+        raise
 
 
 class TaskSpec(BaseModel):
@@ -144,13 +169,15 @@ class LeaseModel:
 class TaskStore:
     def __init__(self, path: Path, *, lease_seconds=180.0, heartbeat_seconds=None, clock=time.time):
         self.path = path
+        uri = path.absolute().as_uri()
+        self._database_uri = uri if uri.startswith("file:///") else "file:////" + uri.removeprefix("file://")
         self._writer = Lock()
         self.lease_seconds = lease_seconds
         self.heartbeat_seconds = heartbeat_seconds
         self.clock = clock
         self.event_listener = None
         self._pending_event_tasks = None
-        with closing(self._connect()) as db:
+        with closing(self._connect(create=True)) as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
                 CREATE TABLE IF NOT EXISTS sessions(
@@ -191,21 +218,21 @@ class TaskStore:
                 );
             """)
 
-    def _connect(self):
-        db = sqlite3.connect(self.path, timeout=BUSY_WAIT_SECONDS)
-        db.execute("PRAGMA foreign_keys=ON")
+    def _connect(self, *, create=False):
+        mode = "rwc" if create else "rw"
+        db = sqlite3.connect(f"{self._database_uri}?mode={mode}", uri=True, timeout=BUSY_WAIT_SECONDS)
+        try:
+            db.execute("PRAGMA foreign_keys=ON")
+        except sqlite3.Error:
+            db.close()
+            raise
         db.row_factory = sqlite3.Row
         return db
 
     @contextmanager
     def _read(self):
-        try:
-            with closing(self._connect()) as db:
-                yield db
-        except sqlite3.OperationalError as exc:
-            if contention(exc):
-                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
-            raise
+        with _translate_store_errors(), closing(self._connect()) as db:
+            yield db
 
     @contextmanager
     def _write(self):
@@ -215,13 +242,9 @@ class TaskStore:
         changed = set() if listener is not None else None
         self._pending_event_tasks = changed
         try:
-            with closing(self._connect()) as db, db:
+            with _translate_store_errors(), closing(self._connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
                 yield db
-        except sqlite3.OperationalError as exc:
-            if contention(exc):
-                raise TaskError("store_busy", "The task store is busy; retry shortly") from exc
-            raise
         finally:
             self._pending_event_tasks = None
             self._writer.release()
@@ -392,7 +415,7 @@ class TaskStore:
         return StoredOwner(row["owner"]), row["id"], row["lease_until"]
 
     def worker_error(self, bearer, task_id, code):
-        if code in {"already_running", "lease_lost", "model_retry_wait"}:
+        if code in {"already_running", "lease_lost", "model_retry_wait", "store_unavailable"}:
             return
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
@@ -491,7 +514,7 @@ class TaskStore:
                 try:
                     self.renew(lease)
                 except TaskError as exc:
-                    if exc.code != "store_busy":
+                    if exc.code not in STORE_RETRYABLE:
                         return
                 except sqlite3.Error as exc:
                     LOG.error("Task lease heartbeat stopped after %s", type(exc).__name__)

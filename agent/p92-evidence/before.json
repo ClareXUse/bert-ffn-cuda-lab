@@ -1,0 +1,70 @@
+{
+  "baseline": true,
+  "final_status": "running",
+  "health_during": {
+    "status": "ok"
+  },
+  "readiness_after": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "status": "ready"
+        }
+      },
+      "status": "ready"
+    },
+    "retry_after": null,
+    "status": 200
+  },
+  "readiness_before": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "status": "ready"
+        }
+      },
+      "status": "ready"
+    },
+    "retry_after": null,
+    "status": 200
+  },
+  "readiness_during": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "code": "sqlite_unreadable",
+          "status": "unavailable"
+        }
+      },
+      "status": "unavailable"
+    },
+    "retry_after": "1",
+    "status": 503
+  },
+  "replacement_created": true,
+  "resumed_events": [],
+  "task_http_during": {
+    "body": null,
+    "retry_after": null,
+    "status": 500
+  },
+  "tokens": null
+}

@@ -35,7 +35,7 @@ from .readiness import Readiness
 from .span_files import SegmentedSpans
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
-from .task_store import QUEUE_WAIT_TIMEOUT, TERMINAL, TaskError, TaskSpec, TaskStore
+from .task_store import QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore
 from .tasks import run_local
 from .telemetry import REQUEST_ROUTES, active, http_failure_code, phase, telemetry_file
 from .tool_workers import ToolWorkers
@@ -58,7 +58,8 @@ ERROR_STATUS = {
     "unauthorized": 401, "not_found": 404, "unknown_tool": 404,
     "idempotency_conflict": 409, "already_running": 409,
     "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422, "session_queue_full": 429,
-    "worker_busy": 503, "store_busy": 503, "queue_full": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
+    "worker_busy": 503, "store_busy": 503, "store_unavailable": 503, "queue_full": 503,
+    "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
     "stream_full": 503, "session_stream_full": 429,
     "unknown_evidence": 404,
 }
@@ -77,7 +78,7 @@ class ErrorResponse(JSONResponse):
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
-    elif code in {"store_busy", "queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
+    elif code in STORE_RETRYABLE or code in {"queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
         headers = {"Retry-After": "1"}
     return ErrorResponse(code, message, status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
 
@@ -292,6 +293,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     dispatch_lock = asyncio.Lock()
     queue_changed = asyncio.Event()
     stopping = False
+    dispatcher = None
     tool_slots = anyio.CapacityLimiter(TOOL_SLOTS)
     tool_pool = ToolWorkers(transport.command, TOOL_SLOTS) if reuse_tool_workers else None
     stream_slots = EventSlots(session_stream_limit)
@@ -334,7 +336,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
 
     @asynccontextmanager
     async def lifespan(app):
-        nonlocal stopping, dispatch_lock, queue_changed
+        nonlocal stopping, dispatcher, dispatch_lock, queue_changed
         dispatch_lock, queue_changed = asyncio.Lock(), asyncio.Event()
         loop = asyncio.get_running_loop()
 
@@ -365,6 +367,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                         await asyncio.gather(*workers.values(), return_exceptions=True)
                 finally:
                     store.event_listener = None
+                    dispatcher = None
 
     app = FastAPI(title="BERT FFN Profiler Agent", version="1.0.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None)
@@ -392,6 +395,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     if readiness is not None:
         async def readiness_response(request, *, include_model):
             checks = await readiness.check(include_model=include_model)
+            if dispatcher is not None and dispatcher.done():
+                checks = {**checks, "task_store": {"status": "unavailable", "code": "dispatcher_stopped"}}
             ready = all(check["status"] == "ready" for check in checks.values())
             headers = {"Cache-Control": "no-store"}
             if not ready:
@@ -434,7 +439,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                         completed = await anyio.to_thread.run_sync(runner, token, task_id)
                         break
                     except TaskError as exc:
-                        if exc.code != "store_busy" or attempt:
+                        if exc.code not in STORE_RETRYABLE or attempt:
                             raise
                         current = await anyio.to_thread.run_sync(store.status, token, task_id)
                         if current["status"] != "queued":
@@ -452,9 +457,9 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 try:
                     await anyio.to_thread.run_sync(store.worker_error, token, task_id, exc.code)
                 except TaskError as write_error:
-                    if write_error.code != "store_busy":
+                    if write_error.code not in STORE_RETRYABLE:
                         raise
-                    LOG.warning("Task store busy while recording worker failure (task %s)", task_id)
+                    LOG.warning("Task store unavailable while recording worker failure (task %s)", task_id)
             except Exception as exc:
                 metrics["error"] = "worker_failed"
                 LOG.error("Profiler worker failed with %s", type(exc).__name__)
@@ -472,7 +477,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         try:
             item = await anyio.to_thread.run_sync(select)
         except TaskError as exc:
-            if exc.code != "store_busy":
+            if exc.code not in STORE_RETRYABLE:
                 raise
             return None
         if item and not stopping:
@@ -486,7 +491,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             try:
                 await anyio.to_thread.run_sync(store.expire_queued)
             except TaskError as exc:
-                if exc.code != "store_busy":
+                if exc.code not in STORE_RETRYABLE:
                     raise
             async with dispatch_lock:
                 if "model" not in lanes and not stopping:
@@ -575,7 +580,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 try:
                     status, page = await anyio.to_thread.run_sync(store.event_page, token, task_id, cursor)
                 except TaskError as exc:
-                    if exc.code != "store_busy":
+                    if exc.code not in STORE_RETRYABLE:
                         raise
                     yield "retry: 1000\n\n"
                     return

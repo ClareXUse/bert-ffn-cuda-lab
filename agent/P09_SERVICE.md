@@ -50,6 +50,8 @@ Invoke-RestMethod "$taskUrl" -Headers $headers
 
 任务库短暂锁定时，查询返回 `503 store_busy` 和 `Retry-After: 1`。已开始发送的 SSE 流会给出 `retry: 1000` 后正常结束。重连时使用最后一条任务事件的 `Last-Event-ID`。[跨进程锁争用实测](../deploy/P88_STORE_READ_BACKOFF.md)
 
+任务库文件不可访问时，查询返回 `503 store_unavailable`，事件流采用相同的重连口径。原库恢复后，可继续查询原任务或按原游标重连。后台调度异常退出时，`/ready` 报告 `task_store.code=dispatcher_stopped`。[任务库恢复实测](../deploy/P92_TASK_STORE_REAPPEARANCE.md)
+
 ```powershell
 & $profilerPy -m unittest discover -s agent/tests
 & $profilerPy -m unittest discover -s agent/service_tests

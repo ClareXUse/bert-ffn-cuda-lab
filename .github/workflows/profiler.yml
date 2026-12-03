@@ -96,6 +96,10 @@ jobs:
         run: python agent/p87-evidence/probe.py --root release-preview/evidence --output release-preview/snapshot-reader.json --pairs 1
       - name: Verify HTTP backoff and SSE resume during task store contention
         run: python agent/p88-evidence/probe.py --root release-preview/evidence --output release-preview/store-read-backoff.json --expect backoff
+      - name: Restore an unavailable task store and resume its queue without a service restart
+        run: |
+          python agent/p92-evidence/probe.py --root release-preview/evidence --output release-preview/store-reappearance.json
+          cmp release-preview/store-reappearance.json agent/p92-evidence/after.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -134,6 +138,7 @@ jobs:
             release-preview/lane-dispatch.json
             release-preview/snapshot-reader.json
             release-preview/store-read-backoff.json
+            release-preview/store-reappearance.json
             release-preview/model-retry.json
             release-preview/sse-admission.json
             release-preview/model-isolation.json

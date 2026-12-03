@@ -25,7 +25,7 @@ ATTEMPT_ERRORS = {
     "tool_timeout", "tool_failed", "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
     "unknown_run", "config_conflict", "comparison_direction_conflict", "evidence_unavailable", "cohort_conflict",
     "requested_cohort_conflict", "cohort_mismatch", "integrity_error",
-    "path_outside_root", "model_digest_mismatch", "worker_failed", "store_busy", "model_not_installed",
+    "path_outside_root", "model_digest_mismatch", "worker_failed", "store_busy", "store_unavailable", "model_not_installed",
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
