@@ -1,0 +1,120 @@
+{
+  "cases": {
+    "cohort-conflict": {
+      "claims": [],
+      "inferred_scope": {
+        "cohort": "3090-p00-20261202-02",
+        "document_version": "2.7",
+        "required_sources": [
+          "code",
+          "experiment",
+          "official_docs"
+        ]
+      },
+      "models": 0,
+      "refusal_code": null,
+      "registered": 0,
+      "terminal": "insufficient_evidence",
+      "tools": 0
+    },
+    "joint-p00-encoder-b1-s128-fp16": {
+      "claims": [
+        "timing_summary",
+        "controlled_sequence",
+        "cuda_graph_launch"
+      ],
+      "inferred_scope": {
+        "cohort": "3090-p00-20261202-02",
+        "document_version": "2.7",
+        "required_sources": [
+          "code",
+          "experiment",
+          "official_docs"
+        ]
+      },
+      "models": 1,
+      "refusal_code": null,
+      "registered": 6,
+      "terminal": "answered",
+      "tools": 6
+    },
+    "joint-round2-ffn-b1-s128": {
+      "claims": [
+        "timing_summary",
+        "legacy_sequence",
+        "cuda_graph_launch"
+      ],
+      "inferred_scope": {
+        "cohort": "3090-round02-20261201-01",
+        "document_version": "2.7",
+        "required_sources": [
+          "code",
+          "experiment",
+          "official_docs"
+        ]
+      },
+      "models": 1,
+      "refusal_code": null,
+      "registered": 5,
+      "terminal": "answered",
+      "tools": 5
+    },
+    "joint-trace-exact-doc-version-missing": {
+      "claims": [],
+      "inferred_scope": {
+        "cohort": "3090-round02-20261201-01",
+        "document_version": "2.5",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ]
+      },
+      "models": 0,
+      "refusal_code": "source_version_missing",
+      "registered": 2,
+      "terminal": "insufficient_evidence",
+      "tools": 2
+    },
+    "p00-question-zh": {
+      "claims": [
+        "timing_summary",
+        "controlled_sequence",
+        "cuda_graph_launch"
+      ],
+      "inferred_scope": {
+        "cohort": "3090-p00-20261202-02",
+        "document_version": "2.7",
+        "required_sources": [
+          "code",
+          "experiment",
+          "official_docs"
+        ]
+      },
+      "models": 1,
+      "refusal_code": null,
+      "registered": 6,
+      "terminal": "answered",
+      "tools": 6
+    },
+    "version-conflict": {
+      "claims": [],
+      "inferred_scope": {
+        "cohort": "3090-round02-20261201-01",
+        "document_version": "2.5",
+        "required_sources": [
+          "experiment",
+          "official_docs"
+        ]
+      },
+      "models": 0,
+      "refusal_code": null,
+      "registered": 0,
+      "terminal": "insufficient_evidence",
+      "tools": 0
+    }
+  },
+  "fixture_model": true,
+  "new_gpu_samples": 0,
+  "non_inferences_checked": 5,
+  "rejected_scope_mutations": 8
+}

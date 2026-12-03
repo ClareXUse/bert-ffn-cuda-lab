@@ -30,13 +30,13 @@ from .runtime_tools import TOOLS, ToolResult, failure, schemas, unresolved_tool_
 from .scoped_evidence import (
     AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison,
     ExactComparison, NativeTimingScope, ProfileTrace, RTX3090Comparison, ScopedExperiment, VERIFIED_RTX3090_BATCH,
-    cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes,
+    cross_comparison, exact_comparison, inferred_joint_scope, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes,
     rtx3090_comparison, scoped_experiment,
     timing_basis_requests, timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
-from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, ProfileDocumentation, profile_documentation,
-                              repair_document_citations)
+from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, ProfileDocumentation, inferred_trace_document_scope,
+                              profile_documentation, repair_document_citations)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
@@ -258,6 +258,11 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
             or profile_documentation(question, cohort, docs_version, sources, budget.max_tools, allowed) is not None)
 
 
+def inferred_source_scope(question, sources):
+    if not sources:
+        return inferred_joint_scope(question, sources) or inferred_trace_document_scope(question)
+
+
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
         guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,
@@ -287,7 +292,17 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     if not required_sources.issubset({"official_docs", "experiment", "code", "review_case", "experiment_report"}):
         raise ValueError("Unknown required source kind")
     named_cohort = named_timing_cohort(question) if verify_claims else None
+    stored_scope = {"cohort": cohort or named_cohort, "document_version": docs_version,
+                    "required_sources": sorted(required_sources)}
+    inferred_scope = (inferred_source_scope(question, required_sources)
+                      if verify_claims and complete_sources and workflow is None else None)
+    if inferred_scope:
+        named_cohort = inferred_scope["cohort"]
+        required_sources = set(inferred_scope["required_sources"])
     scope_conflict = bool(cohort and named_cohort and cohort != named_cohort)
+    version_conflict = bool(inferred_scope and docs_version and docs_version != inferred_scope["document_version"])
+    if inferred_scope and not docs_version:
+        docs_version = inferred_scope["document_version"]
     cohort = cohort or named_cohort
     requested_percentiles = timing_request_percentiles(question) if verify_claims else ()
     timing_requests = timing_basis_requests(question, requested_percentiles) if requested_percentiles else ()
@@ -396,6 +411,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "answer_check", "code": "requested_cohort_conflict"})
             answer = render("insufficient_evidence", [])
             answer["answer"] = f"问题指定的批次 {named_cohort} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
+            return stop("insufficient_evidence", trace, answer)
+        if version_conflict:
+            trace.append({"event": "answer_check", "code": "requested_document_version_conflict"})
+            answer = render("insufficient_evidence", [])
+            answer["answer"] = (f"问题指定的 PyTorch 文档版本 {inferred_scope['document_version']} 与请求参数 "
+                                f"{docs_version} 冲突。请确认应使用哪个版本。")
             return stop("insufficient_evidence", trace, answer)
         if (can_repair_documents and trace and trace[-1].get("origin") == DOC_RECOVERY
                 and trace[-1]["result"]["status"] == "ok"):
@@ -821,7 +842,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     if durability and durability.resume_state:
         initial = durability.resume_state
-    if scope_conflict or (paired and budget.max_tools < 2):
+    if scope_conflict or version_conflict or (paired and budget.max_tools < 2):
         initial["pending"], initial["next_node"] = [], "model"
     elif workflow is not None:
         initial["pending"] = workflow_call()
@@ -845,8 +866,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             tokens["output"] += event["eval_count"] or 0
     return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.perf_counter() - started,
             "langgraph": LANGGRAPH_VERSION, "budget": vars(budget), "tokens": tokens,
-            "required_sources": sorted(required_sources), "cohort": cohort,
-            "claim_verification": verify_claims, "document_version": docs_version,
+            **stored_scope, **({"inferred_source_scope": inferred_scope} if inferred_scope else {}),
+            "claim_verification": verify_claims,
             "case_hints": [{"case_id": item["case_id"], "revision": item["revision"]} for item in case_hints],
             "tool_calls": result["tool_calls"], "stop_reason": result["stop_reason"],
             "answer": reply, "trace": result["trace"]}

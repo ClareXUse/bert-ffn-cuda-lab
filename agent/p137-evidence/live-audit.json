@@ -1,0 +1,1635 @@
+{
+  "independent_cases": 0,
+  "new_gpu_samples": 0,
+  "runs": {
+    "paired-before": {
+      "configuration": {
+        "arms": [
+          "workflow_registered_candidates",
+          "agent_trace_documents"
+        ],
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "evaluator_version": 27,
+        "implementation": {
+          "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+          "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+          "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+          "claim_verification.py": "263b1836b1221a379ad4137d72443c224fbd3237c05186e3783d8f9135958a49",
+          "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+          "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+          "eval_freeze.py": "271f504500439edaf0d5f337b0c395d29aa26237b51a498490fd0da15b46e77b",
+          "eval_overlap.py": "dccc254870b0af880bdc9da0e2f3dfe19fc1542fd1bdd390b4340755b35d49cc",
+          "evaluate_answers.py": "cf4668bae82091569b4a709159b47717c0ab13e28cc0ebedf951ed7c3f8eed47",
+          "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+          "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+          "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+          "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+          "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+          "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+          "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+          "model_deadline.py": "bd81bedbea9a9e99f915e15c4f52861fd94b7c4091232983be87ff5ade6ca890",
+          "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+          "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+          "observability.py": "eea8038b9b9aeb5327b7a391613115c2e100b2e2bc19c471afdffdbea5f13d0f",
+          "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+          "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+          "ollama_local.py": "6e36603fbfbf37249ab609ffa071a64fe1cac546ea2ed515a77f1498008ca09e",
+          "registered_receipts.py": "b553c3168e7dd2d5e0242765514d5ab14ae626763c1bc5b294cc93cf79677b15",
+          "registered_workflow.py": "14fe9f529bd86dc7354612543cc221c76d02b4ee82baff20ca68abc7fba03df0",
+          "release_evaluation.py": "403a03f7bc60f80bf388423f3d3983aa86e3b1b3088a3c99a5251678254425f6",
+          "release_preflight.py": "aa8e5f6b8a2f98585616dcb1c99f3343920673238fd8a30b4b13789f8e2f26b8",
+          "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+          "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+          "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+          "reviewer_preflight.py": "98971cf8937b05cc73ed48848fc7f1a4bc12347edc245eb6f719b0baf5d867d7",
+          "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+          "runtime.py": "d98b14c9031442535503430759b5363a6bf97d7dbe32e2629afcea8e477e7bc5",
+          "runtime_tools.py": "f7315c69b24d6d7f2341b3688073de6802c2b51eca28d0f92a2e06c55411c5ed",
+          "scoped_evidence.py": "994cad5264bee016df5cef83c0665f87007d80eb2cbf224f04c151553aa03285",
+          "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+          "trace_documents.py": "61964b15f7e63c4438cc99346c08ab4e21e964f0db23ac6b7f953b287d9ff2d5",
+          "trace_requests.py": "1f0a00bf1040f7e6216671ea9e78e570bdc086265a47e1a3321299c682394821",
+          "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1",
+          "within_protocol_comparison.py": "45830c42c9908ad1259f3c96d274a79de3e64986d8a7a1ddeddb0b80b288cd50"
+        },
+        "model": {
+          "capabilities": [
+            "completion",
+            "tools",
+            "thinking"
+          ],
+          "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+          "format": "gguf",
+          "keep_alive": "60s",
+          "name": "qwen3:32b",
+          "ollama_version": "0.23.0",
+          "quantization": "Q4_K_M",
+          "sampling": {
+            "num_ctx": 8192,
+            "num_predict": 850,
+            "seed": 2026,
+            "temperature": 0
+          },
+          "think": false
+        },
+        "source_snapshot": "11764ce514c42e07224876649c38e707cf93ee459fba6a7a1bd5f47dad6bb41a",
+        "source_snapshot_scheme": "portable-index/2"
+      },
+      "count": 24,
+      "observations": {
+        "attribution-two-topics": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "comparison_attribution_unisolated",
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "comparison_attribution_unisolated",
+            "tool_calls": 2
+          }
+        },
+        "available-gpu-p50": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "within_protocol_comparisons_partial",
+            "tool_calls": 4
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 1,
+            "passed": false,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 0
+          }
+        },
+        "available-wall-p95-zh": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "within_protocol_comparisons_partial",
+            "tool_calls": 4
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 2,
+            "passed": false,
+            "reason": "invalid_final_response",
+            "refusal_code": null,
+            "tool_calls": 0
+          }
+        },
+        "joint-legacy-ffn": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-p00-encoder-b1-s128-fp16": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 6
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 6
+          }
+        },
+        "joint-round2-encoder-b8-s32": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-round2-ffn-b1-s128": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-trace-exact-doc-version-missing": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": "source_version_missing",
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "insufficient_evidence",
+            "model_calls": 2,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        },
+        "joint-trace-ordinary-eager-no-summary": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": "evidence_unavailable",
+            "tool_calls": 1
+          },
+          "workflow_registered_candidates": {
+            "expected": "insufficient_evidence",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 1
+          }
+        },
+        "legacy-sequence": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "scoped-trace-two-field-gaps": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "trace_pair_partial",
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "trace_pair_partial",
+            "tool_calls": 2
+          }
+        },
+        "timing-two-clocks-different-percentiles": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        }
+      },
+      "outcomes": {
+        "answered": 6,
+        "insufficient_evidence": 2,
+        "partial_answer": 4
+      },
+      "quality": {
+        "critical_automated_failures": {
+          "agent_trace_documents": {},
+          "workflow_registered_candidates": {}
+        },
+        "deterministic_pairs_by_expected_outcome": {
+          "answered": [
+            {
+              "both_pass": 6,
+              "cases": 6,
+              "left_arm": "workflow_registered_candidates",
+              "left_only": 0,
+              "neither_pass": 0,
+              "right_arm": "agent_trace_documents",
+              "right_only": 0
+            }
+          ],
+          "insufficient_evidence": [
+            {
+              "both_pass": 2,
+              "cases": 2,
+              "left_arm": "workflow_registered_candidates",
+              "left_only": 0,
+              "neither_pass": 0,
+              "right_arm": "agent_trace_documents",
+              "right_only": 0
+            }
+          ],
+          "partial_answer": [
+            {
+              "both_pass": 2,
+              "cases": 4,
+              "left_arm": "workflow_registered_candidates",
+              "left_only": 0,
+              "neither_pass": 0,
+              "right_arm": "agent_trace_documents",
+              "right_only": 2
+            }
+          ]
+        },
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 43,
+            "skipped_non_catalog_failures": 0
+          },
+          "workflow_registered_candidates": {
+            "matched_tool_receipts": 35,
+            "skipped_non_catalog_failures": 0
+          }
+        }
+      },
+      "scores": {
+        "agent_trace_documents": {
+          "attribution_gaps": {
+            "passed": 1,
+            "total": 1
+          },
+          "citation_identity": {
+            "passed": 12,
+            "total": 12
+          },
+          "deterministic_gate": {
+            "passed": 12,
+            "total": 12
+          },
+          "expected_refusal": {
+            "passed": 2,
+            "total": 2
+          },
+          "expected_refusal_status_only": {
+            "passed": 2,
+            "total": 2
+          },
+          "failure_categories": {
+            "answered": 6,
+            "insufficient_evidence": 1,
+            "partial_answer": 4,
+            "wrong_version": 1
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 2076.8735,
+            "p95_nearest_rank": 5753.621
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 33,
+              "total": 33
+            },
+            "unit": {
+              "passed": 33,
+              "total": 33
+            },
+            "value": {
+              "passed": 33,
+              "total": 33
+            }
+          },
+          "partial_answers": {
+            "passed": 4,
+            "total": 4
+          },
+          "questions": 12,
+          "refusal_evidence": {
+            "passed": 2,
+            "total": 2
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 1.0,
+            "mrr": 1.0,
+            "questions": 4
+          },
+          "status_decision": {
+            "passed": 12,
+            "total": 12
+          },
+          "totals": {
+            "input_tokens": 26037,
+            "model_calls": 6,
+            "output_tokens": 93,
+            "tool_calls": 43
+          },
+          "trace_field_scope": {
+            "passed": 1,
+            "total": 1
+          },
+          "trace_values_and_units": {
+            "passed": 1,
+            "total": 1
+          }
+        },
+        "workflow_registered_candidates": {
+          "attribution_gaps": {
+            "passed": 1,
+            "total": 1
+          },
+          "citation_identity": {
+            "passed": 10,
+            "total": 12
+          },
+          "deterministic_gate": {
+            "passed": 10,
+            "total": 12
+          },
+          "expected_refusal": {
+            "passed": 2,
+            "total": 2
+          },
+          "expected_refusal_status_only": {
+            "passed": 2,
+            "total": 2
+          },
+          "failure_categories": {
+            "answered": 6,
+            "insufficient_evidence": 2,
+            "other_failure": 1,
+            "partial_answer": 2,
+            "wrong_version": 1
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 4984.7725,
+            "p95_nearest_rank": 12465.453
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 21,
+              "total": 33
+            },
+            "unit": {
+              "passed": 21,
+              "total": 33
+            },
+            "value": {
+              "passed": 21,
+              "total": 33
+            }
+          },
+          "partial_answers": {
+            "passed": 2,
+            "total": 4
+          },
+          "questions": 12,
+          "refusal_evidence": {
+            "passed": 2,
+            "total": 2
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 1.0,
+            "mrr": 1.0,
+            "questions": 4
+          },
+          "status_decision": {
+            "passed": 10,
+            "total": 12
+          },
+          "totals": {
+            "input_tokens": 35470,
+            "model_calls": 12,
+            "output_tokens": 604,
+            "tool_calls": 35
+          },
+          "trace_field_scope": {
+            "passed": 1,
+            "total": 1
+          },
+          "trace_values_and_units": {
+            "passed": 1,
+            "total": 1
+          }
+        }
+      }
+    },
+    "paired-candidate": {
+      "configuration": {
+        "arms": [
+          "workflow_registered_candidates",
+          "agent_trace_documents"
+        ],
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "evaluator_version": 27,
+        "implementation": {
+          "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+          "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+          "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+          "claim_verification.py": "263b1836b1221a379ad4137d72443c224fbd3237c05186e3783d8f9135958a49",
+          "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+          "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+          "eval_freeze.py": "271f504500439edaf0d5f337b0c395d29aa26237b51a498490fd0da15b46e77b",
+          "eval_overlap.py": "dccc254870b0af880bdc9da0e2f3dfe19fc1542fd1bdd390b4340755b35d49cc",
+          "evaluate_answers.py": "cf4668bae82091569b4a709159b47717c0ab13e28cc0ebedf951ed7c3f8eed47",
+          "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+          "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+          "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+          "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+          "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+          "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+          "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+          "model_deadline.py": "bd81bedbea9a9e99f915e15c4f52861fd94b7c4091232983be87ff5ade6ca890",
+          "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+          "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+          "observability.py": "44028a07cc3b659d50f5f5b7c861db84982265a8c71ae528e3688c119ed19ff5",
+          "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+          "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+          "ollama_local.py": "6e36603fbfbf37249ab609ffa071a64fe1cac546ea2ed515a77f1498008ca09e",
+          "registered_receipts.py": "b553c3168e7dd2d5e0242765514d5ab14ae626763c1bc5b294cc93cf79677b15",
+          "registered_workflow.py": "14fe9f529bd86dc7354612543cc221c76d02b4ee82baff20ca68abc7fba03df0",
+          "release_evaluation.py": "ea5428d5bce0367814a6567922528144911becbb2a1a682fc3effc287b3bc001",
+          "release_preflight.py": "aa8e5f6b8a2f98585616dcb1c99f3343920673238fd8a30b4b13789f8e2f26b8",
+          "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+          "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+          "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+          "reviewer_preflight.py": "98971cf8937b05cc73ed48848fc7f1a4bc12347edc245eb6f719b0baf5d867d7",
+          "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+          "runtime.py": "358206cefa20f3d5ed9a33fea52db644844cfadb117ab0383651a3ec55202ff9",
+          "runtime_tools.py": "f7315c69b24d6d7f2341b3688073de6802c2b51eca28d0f92a2e06c55411c5ed",
+          "scoped_evidence.py": "30636cd5007920728f6aacb83b40de78001aae590170f2ac1d343b34057026df",
+          "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+          "trace_documents.py": "a0a0c7c2d1a4fe036a3ee95139d14524e133b0e255a2eb9c022b4845b4307d5c",
+          "trace_requests.py": "1f0a00bf1040f7e6216671ea9e78e570bdc086265a47e1a3321299c682394821",
+          "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1",
+          "within_protocol_comparison.py": "45830c42c9908ad1259f3c96d274a79de3e64986d8a7a1ddeddb0b80b288cd50"
+        },
+        "model": {
+          "capabilities": [
+            "completion",
+            "tools",
+            "thinking"
+          ],
+          "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+          "format": "gguf",
+          "keep_alive": "60s",
+          "name": "qwen3:32b",
+          "ollama_version": "0.23.0",
+          "quantization": "Q4_K_M",
+          "sampling": {
+            "num_ctx": 8192,
+            "num_predict": 850,
+            "seed": 2026,
+            "temperature": 0
+          },
+          "think": false
+        },
+        "source_snapshot": "f2b59a874242b2a1bb9825a30ff6ed758db4b61c22d22c417fc535fa80b70de8",
+        "source_snapshot_scheme": "portable-index/2"
+      },
+      "count": 24,
+      "observations": {
+        "attribution-two-topics": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "comparison_attribution_unisolated",
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "comparison_attribution_unisolated",
+            "tool_calls": 2
+          }
+        },
+        "available-gpu-p50": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "within_protocol_comparisons_partial",
+            "tool_calls": 4
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 1,
+            "passed": false,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 0
+          }
+        },
+        "available-wall-p95-zh": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "within_protocol_comparisons_partial",
+            "tool_calls": 4
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 2,
+            "passed": false,
+            "reason": "invalid_final_response",
+            "refusal_code": null,
+            "tool_calls": 0
+          }
+        },
+        "joint-legacy-ffn": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-p00-encoder-b1-s128-fp16": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 6
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 6
+          }
+        },
+        "joint-round2-encoder-b8-s32": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-round2-ffn-b1-s128": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-trace-exact-doc-version-missing": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": "source_version_missing",
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "insufficient_evidence",
+            "model_calls": 2,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        },
+        "joint-trace-ordinary-eager-no-summary": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": "evidence_unavailable",
+            "tool_calls": 1
+          },
+          "workflow_registered_candidates": {
+            "expected": "insufficient_evidence",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 1
+          }
+        },
+        "legacy-sequence": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "scoped-trace-two-field-gaps": {
+          "agent_trace_documents": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "trace_pair_partial",
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "partial_answer",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "partial_answer",
+            "refusal_code": "trace_pair_partial",
+            "tool_calls": 2
+          }
+        },
+        "timing-two-clocks-different-percentiles": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 2
+          },
+          "workflow_registered_candidates": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        }
+      },
+      "outcomes": {
+        "answered": 6,
+        "insufficient_evidence": 2,
+        "partial_answer": 4
+      },
+      "quality": {
+        "critical_automated_failures": {
+          "agent_trace_documents": {},
+          "workflow_registered_candidates": {}
+        },
+        "deterministic_pairs_by_expected_outcome": {
+          "answered": [
+            {
+              "both_pass": 6,
+              "cases": 6,
+              "left_arm": "workflow_registered_candidates",
+              "left_only": 0,
+              "neither_pass": 0,
+              "right_arm": "agent_trace_documents",
+              "right_only": 0
+            }
+          ],
+          "insufficient_evidence": [
+            {
+              "both_pass": 2,
+              "cases": 2,
+              "left_arm": "workflow_registered_candidates",
+              "left_only": 0,
+              "neither_pass": 0,
+              "right_arm": "agent_trace_documents",
+              "right_only": 0
+            }
+          ],
+          "partial_answer": [
+            {
+              "both_pass": 2,
+              "cases": 4,
+              "left_arm": "workflow_registered_candidates",
+              "left_only": 0,
+              "neither_pass": 0,
+              "right_arm": "agent_trace_documents",
+              "right_only": 2
+            }
+          ]
+        },
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 43,
+            "skipped_non_catalog_failures": 0
+          },
+          "workflow_registered_candidates": {
+            "matched_tool_receipts": 35,
+            "skipped_non_catalog_failures": 0
+          }
+        }
+      },
+      "scores": {
+        "agent_trace_documents": {
+          "attribution_gaps": {
+            "passed": 1,
+            "total": 1
+          },
+          "citation_identity": {
+            "passed": 12,
+            "total": 12
+          },
+          "deterministic_gate": {
+            "passed": 12,
+            "total": 12
+          },
+          "expected_refusal": {
+            "passed": 2,
+            "total": 2
+          },
+          "expected_refusal_status_only": {
+            "passed": 2,
+            "total": 2
+          },
+          "failure_categories": {
+            "answered": 6,
+            "insufficient_evidence": 1,
+            "partial_answer": 4,
+            "wrong_version": 1
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 2031.5900000000001,
+            "p95_nearest_rank": 5821.9
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 33,
+              "total": 33
+            },
+            "unit": {
+              "passed": 33,
+              "total": 33
+            },
+            "value": {
+              "passed": 33,
+              "total": 33
+            }
+          },
+          "partial_answers": {
+            "passed": 4,
+            "total": 4
+          },
+          "questions": 12,
+          "refusal_evidence": {
+            "passed": 2,
+            "total": 2
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 1.0,
+            "mrr": 1.0,
+            "questions": 4
+          },
+          "status_decision": {
+            "passed": 12,
+            "total": 12
+          },
+          "totals": {
+            "input_tokens": 26037,
+            "model_calls": 6,
+            "output_tokens": 93,
+            "tool_calls": 43
+          },
+          "trace_field_scope": {
+            "passed": 1,
+            "total": 1
+          },
+          "trace_values_and_units": {
+            "passed": 1,
+            "total": 1
+          }
+        },
+        "workflow_registered_candidates": {
+          "attribution_gaps": {
+            "passed": 1,
+            "total": 1
+          },
+          "citation_identity": {
+            "passed": 10,
+            "total": 12
+          },
+          "deterministic_gate": {
+            "passed": 10,
+            "total": 12
+          },
+          "expected_refusal": {
+            "passed": 2,
+            "total": 2
+          },
+          "expected_refusal_status_only": {
+            "passed": 2,
+            "total": 2
+          },
+          "failure_categories": {
+            "answered": 6,
+            "insufficient_evidence": 2,
+            "other_failure": 1,
+            "partial_answer": 2,
+            "wrong_version": 1
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 4937.0885,
+            "p95_nearest_rank": 12372.69
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 21,
+              "total": 33
+            },
+            "unit": {
+              "passed": 21,
+              "total": 33
+            },
+            "value": {
+              "passed": 21,
+              "total": 33
+            }
+          },
+          "partial_answers": {
+            "passed": 2,
+            "total": 4
+          },
+          "questions": 12,
+          "refusal_evidence": {
+            "passed": 2,
+            "total": 2
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 1.0,
+            "mrr": 1.0,
+            "questions": 4
+          },
+          "status_decision": {
+            "passed": 10,
+            "total": 12
+          },
+          "totals": {
+            "input_tokens": 35470,
+            "model_calls": 12,
+            "output_tokens": 604,
+            "tool_calls": 35
+          },
+          "trace_field_scope": {
+            "passed": 1,
+            "total": 1
+          },
+          "trace_values_and_units": {
+            "passed": 1,
+            "total": 1
+          }
+        }
+      }
+    },
+    "question-before": {
+      "configuration": {
+        "arms": [
+          "agent_trace_documents"
+        ],
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "evaluator_version": 27,
+        "implementation": {
+          "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+          "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+          "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+          "claim_verification.py": "263b1836b1221a379ad4137d72443c224fbd3237c05186e3783d8f9135958a49",
+          "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+          "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+          "eval_freeze.py": "271f504500439edaf0d5f337b0c395d29aa26237b51a498490fd0da15b46e77b",
+          "eval_overlap.py": "dccc254870b0af880bdc9da0e2f3dfe19fc1542fd1bdd390b4340755b35d49cc",
+          "evaluate_answers.py": "cf4668bae82091569b4a709159b47717c0ab13e28cc0ebedf951ed7c3f8eed47",
+          "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+          "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+          "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+          "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+          "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+          "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+          "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+          "model_deadline.py": "bd81bedbea9a9e99f915e15c4f52861fd94b7c4091232983be87ff5ade6ca890",
+          "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+          "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+          "observability.py": "eea8038b9b9aeb5327b7a391613115c2e100b2e2bc19c471afdffdbea5f13d0f",
+          "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+          "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+          "ollama_local.py": "6e36603fbfbf37249ab609ffa071a64fe1cac546ea2ed515a77f1498008ca09e",
+          "registered_receipts.py": "b553c3168e7dd2d5e0242765514d5ab14ae626763c1bc5b294cc93cf79677b15",
+          "registered_workflow.py": "14fe9f529bd86dc7354612543cc221c76d02b4ee82baff20ca68abc7fba03df0",
+          "release_evaluation.py": "403a03f7bc60f80bf388423f3d3983aa86e3b1b3088a3c99a5251678254425f6",
+          "release_preflight.py": "aa8e5f6b8a2f98585616dcb1c99f3343920673238fd8a30b4b13789f8e2f26b8",
+          "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+          "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+          "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+          "reviewer_preflight.py": "98971cf8937b05cc73ed48848fc7f1a4bc12347edc245eb6f719b0baf5d867d7",
+          "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+          "runtime.py": "d98b14c9031442535503430759b5363a6bf97d7dbe32e2629afcea8e477e7bc5",
+          "runtime_tools.py": "f7315c69b24d6d7f2341b3688073de6802c2b51eca28d0f92a2e06c55411c5ed",
+          "scoped_evidence.py": "994cad5264bee016df5cef83c0665f87007d80eb2cbf224f04c151553aa03285",
+          "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+          "trace_documents.py": "61964b15f7e63c4438cc99346c08ab4e21e964f0db23ac6b7f953b287d9ff2d5",
+          "trace_requests.py": "1f0a00bf1040f7e6216671ea9e78e570bdc086265a47e1a3321299c682394821",
+          "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1",
+          "within_protocol_comparison.py": "45830c42c9908ad1259f3c96d274a79de3e64986d8a7a1ddeddb0b80b288cd50"
+        },
+        "model": {
+          "capabilities": [
+            "completion",
+            "tools",
+            "thinking"
+          ],
+          "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+          "format": "gguf",
+          "keep_alive": "60s",
+          "name": "qwen3:32b",
+          "ollama_version": "0.23.0",
+          "quantization": "Q4_K_M",
+          "sampling": {
+            "num_ctx": 8192,
+            "num_predict": 850,
+            "seed": 2026,
+            "temperature": 0
+          },
+          "think": false
+        },
+        "source_snapshot": "11764ce514c42e07224876649c38e707cf93ee459fba6a7a1bd5f47dad6bb41a",
+        "source_snapshot_scheme": "portable-index/2"
+      },
+      "count": 3,
+      "observations": {
+        "joint-p00-encoder-b1-s128-fp16": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": false,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        },
+        "joint-round2-ffn-b1-s128": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 3,
+            "passed": false,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        },
+        "joint-trace-exact-doc-version-missing": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 3,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": null,
+            "tool_calls": 2
+          }
+        }
+      },
+      "outcomes": {
+        "answered": 2,
+        "insufficient_evidence": 1
+      },
+      "quality": {
+        "critical_automated_failures": {
+          "agent_trace_documents": {}
+        },
+        "deterministic_pairs_by_expected_outcome": {
+          "answered": [],
+          "insufficient_evidence": []
+        },
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 6,
+            "skipped_non_catalog_failures": 0
+          }
+        }
+      },
+      "scores": {
+        "agent_trace_documents": {
+          "citation_identity": {
+            "passed": 1,
+            "total": 3
+          },
+          "deterministic_gate": {
+            "passed": 1,
+            "total": 3
+          },
+          "expected_refusal": {
+            "passed": 1,
+            "total": 1
+          },
+          "expected_refusal_status_only": {
+            "passed": 1,
+            "total": 1
+          },
+          "failure_categories": {
+            "answered": 1,
+            "retrieval_miss": 1,
+            "wrong_version": 1
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 4809.215,
+            "p95_nearest_rank": 6714.708
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 3,
+              "total": 6
+            },
+            "unit": {
+              "passed": 3,
+              "total": 6
+            },
+            "value": {
+              "passed": 3,
+              "total": 6
+            }
+          },
+          "questions": 3,
+          "refusal_evidence": {
+            "passed": 1,
+            "total": 1
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 0.0,
+            "mrr": 0.0,
+            "questions": 2
+          },
+          "status_decision": {
+            "passed": 2,
+            "total": 3
+          },
+          "totals": {
+            "input_tokens": 17601,
+            "model_calls": 7,
+            "output_tokens": 256,
+            "tool_calls": 6
+          }
+        }
+      }
+    },
+    "question-candidate": {
+      "configuration": {
+        "arms": [
+          "agent_trace_documents"
+        ],
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "evaluator_version": 27,
+        "implementation": {
+          "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+          "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+          "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+          "claim_verification.py": "263b1836b1221a379ad4137d72443c224fbd3237c05186e3783d8f9135958a49",
+          "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+          "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+          "eval_freeze.py": "271f504500439edaf0d5f337b0c395d29aa26237b51a498490fd0da15b46e77b",
+          "eval_overlap.py": "dccc254870b0af880bdc9da0e2f3dfe19fc1542fd1bdd390b4340755b35d49cc",
+          "evaluate_answers.py": "cf4668bae82091569b4a709159b47717c0ab13e28cc0ebedf951ed7c3f8eed47",
+          "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+          "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+          "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+          "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+          "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+          "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+          "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+          "model_deadline.py": "bd81bedbea9a9e99f915e15c4f52861fd94b7c4091232983be87ff5ade6ca890",
+          "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+          "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+          "observability.py": "44028a07cc3b659d50f5f5b7c861db84982265a8c71ae528e3688c119ed19ff5",
+          "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+          "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+          "ollama_local.py": "6e36603fbfbf37249ab609ffa071a64fe1cac546ea2ed515a77f1498008ca09e",
+          "registered_receipts.py": "b553c3168e7dd2d5e0242765514d5ab14ae626763c1bc5b294cc93cf79677b15",
+          "registered_workflow.py": "14fe9f529bd86dc7354612543cc221c76d02b4ee82baff20ca68abc7fba03df0",
+          "release_evaluation.py": "ea5428d5bce0367814a6567922528144911becbb2a1a682fc3effc287b3bc001",
+          "release_preflight.py": "aa8e5f6b8a2f98585616dcb1c99f3343920673238fd8a30b4b13789f8e2f26b8",
+          "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+          "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+          "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+          "reviewer_preflight.py": "98971cf8937b05cc73ed48848fc7f1a4bc12347edc245eb6f719b0baf5d867d7",
+          "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+          "runtime.py": "358206cefa20f3d5ed9a33fea52db644844cfadb117ab0383651a3ec55202ff9",
+          "runtime_tools.py": "f7315c69b24d6d7f2341b3688073de6802c2b51eca28d0f92a2e06c55411c5ed",
+          "scoped_evidence.py": "30636cd5007920728f6aacb83b40de78001aae590170f2ac1d343b34057026df",
+          "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+          "trace_documents.py": "a0a0c7c2d1a4fe036a3ee95139d14524e133b0e255a2eb9c022b4845b4307d5c",
+          "trace_requests.py": "1f0a00bf1040f7e6216671ea9e78e570bdc086265a47e1a3321299c682394821",
+          "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1",
+          "within_protocol_comparison.py": "45830c42c9908ad1259f3c96d274a79de3e64986d8a7a1ddeddb0b80b288cd50"
+        },
+        "model": {
+          "capabilities": [
+            "completion",
+            "tools",
+            "thinking"
+          ],
+          "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+          "format": "gguf",
+          "keep_alive": "60s",
+          "name": "qwen3:32b",
+          "ollama_version": "0.23.0",
+          "quantization": "Q4_K_M",
+          "sampling": {
+            "num_ctx": 8192,
+            "num_predict": 850,
+            "seed": 2026,
+            "temperature": 0
+          },
+          "think": false
+        },
+        "source_snapshot": "f2b59a874242b2a1bb9825a30ff6ed758db4b61c22d22c417fc535fa80b70de8",
+        "source_snapshot_scheme": "portable-index/2"
+      },
+      "count": 3,
+      "observations": {
+        "joint-p00-encoder-b1-s128-fp16": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 6
+          }
+        },
+        "joint-round2-ffn-b1-s128": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-trace-exact-doc-version-missing": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 0,
+            "passed": true,
+            "reason": "insufficient_evidence",
+            "refusal_code": "source_version_missing",
+            "tool_calls": 2
+          }
+        }
+      },
+      "outcomes": {
+        "answered": 2,
+        "insufficient_evidence": 1
+      },
+      "quality": {
+        "critical_automated_failures": {
+          "agent_trace_documents": {}
+        },
+        "deterministic_pairs_by_expected_outcome": {
+          "answered": [],
+          "insufficient_evidence": []
+        },
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 13,
+            "skipped_non_catalog_failures": 0
+          }
+        }
+      },
+      "scores": {
+        "agent_trace_documents": {
+          "citation_identity": {
+            "passed": 3,
+            "total": 3
+          },
+          "deterministic_gate": {
+            "passed": 3,
+            "total": 3
+          },
+          "expected_refusal": {
+            "passed": 1,
+            "total": 1
+          },
+          "expected_refusal_status_only": {
+            "passed": 1,
+            "total": 1
+          },
+          "failure_categories": {
+            "answered": 2,
+            "wrong_version": 1
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 5646.893,
+            "p95_nearest_rank": 12107.935
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 6,
+              "total": 6
+            },
+            "unit": {
+              "passed": 6,
+              "total": 6
+            },
+            "value": {
+              "passed": 6,
+              "total": 6
+            }
+          },
+          "questions": 3,
+          "refusal_evidence": {
+            "passed": 1,
+            "total": 1
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 1.0,
+            "mrr": 1.0,
+            "questions": 2
+          },
+          "status_decision": {
+            "passed": 3,
+            "total": 3
+          },
+          "totals": {
+            "input_tokens": 9364,
+            "model_calls": 2,
+            "output_tokens": 34,
+            "tool_calls": 13
+          }
+        }
+      }
+    },
+    "question-intermediate": {
+      "configuration": {
+        "arms": [
+          "agent_trace_documents"
+        ],
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "evaluator_version": 27,
+        "implementation": {
+          "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+          "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+          "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+          "claim_verification.py": "263b1836b1221a379ad4137d72443c224fbd3237c05186e3783d8f9135958a49",
+          "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+          "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+          "eval_freeze.py": "271f504500439edaf0d5f337b0c395d29aa26237b51a498490fd0da15b46e77b",
+          "eval_overlap.py": "dccc254870b0af880bdc9da0e2f3dfe19fc1542fd1bdd390b4340755b35d49cc",
+          "evaluate_answers.py": "cf4668bae82091569b4a709159b47717c0ab13e28cc0ebedf951ed7c3f8eed47",
+          "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+          "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+          "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+          "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+          "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+          "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+          "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+          "model_deadline.py": "bd81bedbea9a9e99f915e15c4f52861fd94b7c4091232983be87ff5ade6ca890",
+          "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+          "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+          "observability.py": "725442adadf5d668b21d5bc347ce50997830736e83d8dfc8f798bd6de2f3723f",
+          "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+          "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+          "ollama_local.py": "6e36603fbfbf37249ab609ffa071a64fe1cac546ea2ed515a77f1498008ca09e",
+          "registered_receipts.py": "b553c3168e7dd2d5e0242765514d5ab14ae626763c1bc5b294cc93cf79677b15",
+          "registered_workflow.py": "14fe9f529bd86dc7354612543cc221c76d02b4ee82baff20ca68abc7fba03df0",
+          "release_evaluation.py": "c1d0fbcdedea8421f3f2b6137554496759c26c77c979abb79fe806a81e1235bf",
+          "release_preflight.py": "aa8e5f6b8a2f98585616dcb1c99f3343920673238fd8a30b4b13789f8e2f26b8",
+          "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+          "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+          "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+          "reviewer_preflight.py": "98971cf8937b05cc73ed48848fc7f1a4bc12347edc245eb6f719b0baf5d867d7",
+          "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+          "runtime.py": "915fe3c086cb79792012eb9b0111e18e93db9232b09979123293a53679406c9e",
+          "runtime_tools.py": "f7315c69b24d6d7f2341b3688073de6802c2b51eca28d0f92a2e06c55411c5ed",
+          "scoped_evidence.py": "0f1d777891289d80c6a25e57dc7f2304807f750aebb1e646629048d82e136431",
+          "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+          "trace_documents.py": "61964b15f7e63c4438cc99346c08ab4e21e964f0db23ac6b7f953b287d9ff2d5",
+          "trace_requests.py": "1f0a00bf1040f7e6216671ea9e78e570bdc086265a47e1a3321299c682394821",
+          "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1",
+          "within_protocol_comparison.py": "45830c42c9908ad1259f3c96d274a79de3e64986d8a7a1ddeddb0b80b288cd50"
+        },
+        "model": {
+          "capabilities": [
+            "completion",
+            "tools",
+            "thinking"
+          ],
+          "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+          "format": "gguf",
+          "keep_alive": "60s",
+          "name": "qwen3:32b",
+          "ollama_version": "0.23.0",
+          "quantization": "Q4_K_M",
+          "sampling": {
+            "num_ctx": 8192,
+            "num_predict": 850,
+            "seed": 2026,
+            "temperature": 0
+          },
+          "think": false
+        },
+        "source_snapshot": "f61190f23330781b01771434b21a6fa5c870d941eaef113f3dbff7ca8dfb6085",
+        "source_snapshot_scheme": "portable-index/2"
+      },
+      "count": 3,
+      "observations": {
+        "joint-p00-encoder-b1-s128-fp16": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 6
+          }
+        },
+        "joint-round2-ffn-b1-s128": {
+          "agent_trace_documents": {
+            "expected": "answered",
+            "model_calls": 1,
+            "passed": true,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 5
+          }
+        },
+        "joint-trace-exact-doc-version-missing": {
+          "agent_trace_documents": {
+            "expected": "insufficient_evidence",
+            "model_calls": 3,
+            "passed": false,
+            "reason": "answered",
+            "refusal_code": null,
+            "tool_calls": 1
+          }
+        }
+      },
+      "outcomes": {
+        "answered": 2,
+        "insufficient_evidence": 1
+      },
+      "quality": {
+        "critical_automated_failures": {
+          "agent_trace_documents": {
+            "answer_where_evidence_required_refusal": 1,
+            "unexpected_answer_citation_on_refusal_case": 1
+          }
+        },
+        "deterministic_pairs_by_expected_outcome": {
+          "answered": [],
+          "insufficient_evidence": []
+        },
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 12,
+            "skipped_non_catalog_failures": 0
+          }
+        }
+      },
+      "scores": {
+        "agent_trace_documents": {
+          "citation_identity": {
+            "passed": 2,
+            "total": 3
+          },
+          "deterministic_gate": {
+            "passed": 2,
+            "total": 3
+          },
+          "expected_refusal": {
+            "passed": 0,
+            "total": 1
+          },
+          "expected_refusal_status_only": {
+            "passed": 0,
+            "total": 1
+          },
+          "failure_categories": {
+            "answered": 3
+          },
+          "independent_review_count": 0,
+          "latency_ms": {
+            "p50": 10212.015,
+            "p95_nearest_rank": 12118.885
+          },
+          "numbers": {
+            "denominator": {
+              "passed": 6,
+              "total": 6
+            },
+            "unit": {
+              "passed": 6,
+              "total": 6
+            },
+            "value": {
+              "passed": 6,
+              "total": 6
+            }
+          },
+          "questions": 3,
+          "refusal_evidence": {
+            "passed": 0,
+            "total": 1
+          },
+          "refusal_terminal_failures": {},
+          "retrieval": {
+            "mean_recall_at_5": 1.0,
+            "mrr": 1.0,
+            "questions": 2
+          },
+          "status_decision": {
+            "passed": 2,
+            "total": 3
+          },
+          "totals": {
+            "input_tokens": 16875,
+            "model_calls": 5,
+            "output_tokens": 261,
+            "tool_calls": 12
+          }
+        }
+      }
+    }
+  }
+}

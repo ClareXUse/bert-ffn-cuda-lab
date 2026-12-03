@@ -163,6 +163,17 @@ class ProfileDocumentation(ProfileTrace):
         return None
 
 
+def inferred_trace_document_scope(question):
+    """Bind a prose-only request to one specified Trace and exact official doc version."""
+    if (not DOC_INTENT.search(question) or not DOC_VERSION.search(question) or VERSION_ALTERNATIVE.search(question)
+            or SOURCE_RESTRICTION.search(question)):
+        return None
+    sources = {"experiment", "official_docs"}
+    plan = profile_documentation(question, None, None, sources, 8, {"summarize_trace", "search_docs"})
+    if plan and not any(documentation_matches(clause) for clause in MULTI_DOC_EXCLUSION.findall(question.casefold())):
+        return {"cohort": plan.run_id.split("/", 1)[0], "document_version": plan.version, "required_sources": sorted(sources)}
+
+
 def profile_documentation(question, cohort, version, sources, budget, allowed):
     if sources != {"experiment", "official_docs"} or budget < 2 or not {"summarize_trace", "search_docs"} <= allowed:
         return None

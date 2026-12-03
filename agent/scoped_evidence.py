@@ -8,7 +8,7 @@ from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL
 from .evidence import LAPTOP_COHORT, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_WINDOWS, NATIVE_WSL
 from .native_baseline import native_case, native_context
 from .joint_evidence import (
-    arguments, pair_proofs, protocol_claim, protocol_queries, timing_claims, verified_options,
+    REQUIRED, arguments, pair_proofs, protocol_claim, protocol_queries, requested_condition, timing_claims, verified_options,
 )
 
 ORIGIN = "scoped_experiment"
@@ -120,6 +120,58 @@ def named_timing_cohort(question):
                      r"(?:批次|在|使用|仅用|仅限)\s*[:=：]?\s*[`\"']?$", prefix, re.ASCII)
            for prefix in prefixes):
         return cohorts.pop()
+
+
+JOINT_CODE_REQUEST = re.compile(r"\b(?:registered code|source code|old probe|timing (?:probe|script))\b|源码|代码|探针脚本",
+                                re.ASCII)
+JOINT_DOC_REQUEST = re.compile(
+    r"\bpytorch\s+v?2\.7(?![.0-9])\s+(?:official\s+)?(?:docs?\b|documentation\b|document\b|官方文档|文档)"
+    r"|官方文档\s*pytorch\s+v?2\.7(?![.0-9])",
+    re.ASCII,
+)
+JOINT_MULTIPLE_VERSIONS = re.compile(
+    r"\bpytorch\s+v?\d+\.\d+(?:\.\d+)?\s*(?:/|和|或|与|至|(?:and|or|vs\.?)\b)\s*v?\d+\.\d+"
+    r"|\bpytorch\s+v?(?!2\.7(?![.0-9]))\d+\.\d+",
+    re.ASCII,
+)
+JOINT_REPLAY = re.compile(r"\b(?:graph replay|cudagraphlaunch)\b|图重放", re.ASCII)
+JOINT_NEGATION = re.compile(
+    r"\b(?:without|skip|omit|exclude|ignore|no need for|do not|don't|rather than)\b"
+    r"[^.!?;。！？；]{0,40}(?=\b(?:code|probe|pytorch|documentation|docs|graph)\b)"
+    r"|(?:无需|忽略|排除|不要|不需要)[^。！？；]{0,32}(?=代码|源码|探针|文档|图重放)",
+    re.ASCII,
+)
+
+
+def inferred_joint_scope(question, sources):
+    """Read an explicit three-source request which only supplied its prose."""
+    if sources:
+        return None
+    text = question.casefold()
+    if (not TIMING_COMPARISON.search(text) or not requested_condition(text)
+            or explicit_percentiles(text) != ("p50",) or WALL_BASIS.search(text) or OTHER_TIMING_BASIS.search(text)
+            or RUN_ID.search(text) or TIMING_PLATFORM.search(text) or {mode for mode in requested_timing_modes(text)} != {"eager", "graph"}
+            or not JOINT_CODE_REQUEST.search(text) or not JOINT_DOC_REQUEST.search(text) or not JOINT_REPLAY.search(text)
+            or JOINT_MULTIPLE_VERSIONS.search(text) or JOINT_NEGATION.search(text)
+            or any((match[1] or match[2]) != "3090" for match in TIMING_DEVICE.finditer(text))):
+        return None
+    aliases = list(TIMING_ALIAS.finditer(text))
+    cohorts = {match[0] for match in COHORT_ID.finditer(text)}
+    kinds = {match.lastgroup for match in aliases}
+    if len(kinds) > 1 or any(COHORT_EXCLUSION.search(text[:match.start()]) for match in aliases):
+        return None
+    # Some requests name Round 2 as the heading, before mentioning eager and Graph later.
+    if re.match(r"(?:for |in )?round[ -]2\b", text):
+        kinds.add("legacy")
+    if len(kinds) > 1 or len(cohorts) > 1 or cohorts - {LEGACY, CONTROLLED}:
+        return None
+    named = next(iter(cohorts), None)
+    alias = LEGACY if kinds == {"legacy"} else CONTROLLED if kinds == {"controlled"} else None
+    if (named and alias and named != alias) or (not named and not alias):
+        return None
+    if any(COHORT_EXCLUSION.search(text[:match.start()]) for match in COHORT_ID.finditer(text)):
+        return None
+    return {"cohort": named or alias, "document_version": "2.7", "required_sources": sorted(REQUIRED)}
 
 
 def planned(name, args):

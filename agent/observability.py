@@ -12,13 +12,13 @@ import re
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import VerifyClaims
-from .runtime import BUDGET_RECEIPT_REASONS
+from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               native_timing_scope, replay_rtx3090_comparison)
 from .task_client import TASK_ID
 from .task_store import QUEUE_WAIT_TIMEOUT, REUSABLE_RESULTS, TERMINAL, TaskError, TaskStore
-from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, repair_document_citations
+from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, profile_documentation, repair_document_citations
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial, trace_pair
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
@@ -32,6 +32,7 @@ ATTEMPT_ERRORS = {
     "unknown_tool", "invalid_arguments", "document_version_conflict", "source_version_missing",
     *TOOL_OPERATIONAL_ERRORS, "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
     "unknown_run", "config_conflict", "comparison_direction_conflict", "evidence_unavailable", "cohort_conflict",
+    "requested_document_version_conflict",
     "requested_cohort_conflict", "cohort_mismatch", "integrity_error",
     "path_outside_root", "model_digest_mismatch", "worker_failed", "store_busy", "store_unavailable", "model_not_installed",
     "task_admission_paused",
@@ -275,6 +276,25 @@ def replay(result, *, require_references=False):
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
+    if "inferred_source_scope" in result:
+        inferred = inferred_source_scope(result["question"], result["required_sources"])
+        if inferred is None or result["inferred_source_scope"] != inferred or result.get("claim_verification") is not True:
+            raise ReplayError("Inferred source scope differs from the original question")
+        expected = set(inferred["required_sources"])
+        conflict = ("requested_cohort_conflict" if result.get("cohort") not in {None, inferred["cohort"]} else
+                    "requested_document_version_conflict"
+                    if result.get("document_version") not in {None, inferred["document_version"]} else None)
+        if conflict and (reason != "insufficient_evidence" or answer["status"] != "insufficient_evidence"
+                         or result["trace"] != [{"event": "answer_check", "code": conflict}] or citations):
+            raise ReplayError("An explicitly supplied scope conflict must stop before evidence collection")
+        if answer["status"] == "answered" and {sources[citation]["kind"] for citation in citations} != expected:
+            raise ReplayError("The answer does not cover the inferred source scope")
+        if "trace_document_refusal" in codes:
+            plan = profile_documentation(result["question"], inferred["cohort"], inferred["document_version"],
+                                         expected, result["budget"]["max_tools"], set(TOOLS))
+            if (plan is None or reason != "insufficient_evidence"
+                    or plan.refusal(result["trace"]) != {key: value for key, value in answer.items() if key != "references"}):
+                raise ReplayError("Inferred documentation refusal differs from its tool receipt")
     budget_receipt = verify_budget_receipt(result)
     if budget_receipt is not None and (answer["status"] != "insufficient_evidence" or citations
                                        or answer.get("claims") or answer.get("refusal_evidence")):

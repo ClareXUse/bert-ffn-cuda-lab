@@ -46,8 +46,12 @@ def audit_answer(result):
     if answer["status"] != "answered":
         return  # The scorer replays partial Trace answers and their bound gap receipts.
     refs = {row["id"]: {key: value for key, value in row.items() if key != "id"} for row in answer["references"]}
-    cohort, version = result["cohort"], result["document_version"]
-    request = trace_request(result["question"], cohort, result["required_sources"], set(TOOLS))
+    scope = result.get("inferred_source_scope")
+    if scope:
+        replay(result, require_references=True)
+    fields = scope or result
+    cohort, version = fields["cohort"], fields["document_version"]
+    request = trace_request(result["question"], cohort, fields["required_sources"], set(TOOLS))
     projection = request.projection if request and not request.unavailable else None
     if any(row.get("code") == TRACE_TIMING_VERIFIED for row in result["trace"]):
         compound = trace_timing(result["question"], cohort, result["required_sources"], result["budget"]["max_tools"],
