@@ -46,6 +46,12 @@ SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒�
 
 启用服务的 `--telemetry-file` 后，运行 `python -m agent.request_health --spans tmp/release-agent-spans.jsonl` 查看 HTTP 请求状态、拒绝原因和各路由耗时。Compose 中的追踪位于 `/state/agent-spans.jsonl`。`--since` 按请求 span 的结束时间过滤，默认读取整份文件的完整记录。旧版缺少结束时间的记录另行计数。[HTTP 拒绝原因实测](P43_REQUEST_HEALTH.md)
 
+需要限制追踪日志的磁盘占用时，在 `deploy/.env` 设置 `PROFILER_TELEMETRY_SEGMENT_BYTES=8388608` 和 `PROFILER_TELEMETRY_RETAINED_SEGMENTS=4`。直接启动服务可用 `--telemetry-segment-bytes 8388608 --telemetry-retained-segments 4`。这个例子最多保留 4 个 8 MiB 的受管分段，其中包括当前分段。基础路径上的旧 JSONL 可单独读取。每个路径由一个服务进程写入。开启分段后，用 `--segments` 汇总当前保留的文件，读取期间被轮转删除的分段单独计数。[分段追踪实测](P83_TELEMETRY_SEGMENTS.md)
+
+```bash
+docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T profiler python -m agent.request_health --spans /state/agent-spans.jsonl --segments
+```
+
 ## 备份和恢复任务库
 
 服务运行期间可用 SQLite 备份接口复制同一个读快照。备份包中的数据库包含已提交的任务、会话、队列和事件。工具检查 SQLite 结构和外键并记录 SHA256。把 `tasks.sqlite` 和 `manifest.json` 一起保存在受访问控制的位置。包中含任务文本、结果和会话凭据摘要。

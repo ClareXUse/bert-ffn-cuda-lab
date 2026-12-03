@@ -594,6 +594,11 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     add_model_port(parser)
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
+    parser.add_argument("--telemetry-segment-bytes", type=int, default=os.environ.get("PROFILER_TELEMETRY_SEGMENT_BYTES", "0"),
+                        help="Maximum bytes per JSONL segment (0 writes one append-only file)")
+    parser.add_argument("--telemetry-retained-segments", type=int,
+                        default=os.environ.get("PROFILER_TELEMETRY_RETAINED_SEGMENTS", "4"),
+                        help="Number of telemetry segments to retain, including the active segment")
     parser.add_argument("--reuse-tool-workers", action="store_true",
                         help="Reuse bounded subprocesses for direct HTTP and MCP tools")
     parser.add_argument("--separate-evidence-worker", action=argparse.BooleanOptionalAction, default=None,
@@ -607,6 +612,10 @@ def main():
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
+    if args.telemetry_segment_bytes < 0 or args.telemetry_retained_segments <= 0:
+        parser.error("Use a nonnegative segment size and a positive retained segment count")
+    if args.telemetry_segment_bytes and args.telemetry_file is None:
+        parser.error("A telemetry base path is required when segmenting spans")
     if not 0 <= args.session_queue_limit <= QUEUE_LIMIT:
         parser.error(f"--session-queue-limit must be between 0 and {QUEUE_LIMIT}")
     if not 0 <= args.session_stream_limit <= STREAM_SLOTS:
@@ -629,7 +638,8 @@ def main():
                      run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
                      session_stream_limit=args.session_stream_limit,
                      readiness=Readiness(**locations, store=args.store, model_port=args.model_port))
-    with telemetry_file(args.telemetry_file):
+    with telemetry_file(args.telemetry_file, segment_bytes=args.telemetry_segment_bytes,
+                        retained_segments=args.telemetry_retained_segments):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)
 
