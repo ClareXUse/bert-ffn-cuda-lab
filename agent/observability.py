@@ -11,14 +11,15 @@ import re
 
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
-from .claim_verification import VerifyClaims
+from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfence
 from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               native_timing_scope, replay_rtx3090_comparison)
 from .task_client import TASK_ID
 from .task_store import QUEUE_WAIT_TIMEOUT, REUSABLE_RESULTS, TERMINAL, TaskError, TaskStore
-from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, profile_documentation, repair_document_citations
+from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED, DOCUMENT_RECOVERY_ORIGIN,
+                              profile_documentation, refocused_document_lookup, repair_document_citations)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial, trace_pair
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
@@ -39,7 +40,7 @@ ATTEMPT_ERRORS = {
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
-    "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED,
+    "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
     *BUDGET_RECEIPT_REASONS,
     "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
@@ -258,6 +259,38 @@ def replay_trace(trace):
     return sources, steps, codes, metrics
 
 
+def verify_document_refocus(result, sources):
+    trace = result["trace"]
+    markers = [index for index, row in enumerate(trace)
+               if row.get("event") == "answer_check" and row.get("code") == DOCUMENT_QUERY_REFOCUSED]
+    if len(markers) != 1 or markers[0] < 2:
+        raise ReplayError("Refocused documentation lookup is missing its original declaration")
+    position, = markers
+    previous = trace[:position]
+    model, rejection = previous[-2:]
+    if (model["event"] != "model" or rejection.get("code") != "claim_verification_failed"
+            or result.get("claim_verification") is not True):
+        raise ReplayError("Refocused documentation lookup is missing its original declaration")
+    try:
+        proposal = ProposedAnswer.model_validate_json(unfence(model["message"]["content"]))
+        known = {citation for row in previous if row["event"] == "tool" for citation in row.get("reference_ids", ())}
+        evidence = {key: {name: value for name, value in sources[key].items() if name != "id"} for key in known}
+        version = result["document_version"]
+        verifier = VerifyClaims(evidence, previous, cohort=result["cohort"], docs_version=version)
+        _, issues = verifier.review(proposal)
+        expected = refocused_document_lookup(result["question"], version, result["required_sources"], proposal, issues, previous)
+    except (ClaimError, KeyError, TypeError, ValueError):
+        expected = None
+    if expected is None or issues != rejection.get("issues"):
+        raise ReplayError("Refocused documentation lookup differs from the original declaration or its scope")
+    if position + 1 == len(trace) and result["stop_reason"] in {"cancelled", "time_budget_exhausted", "tool_budget_exhausted"}:
+        return
+    step = trace[position + 1] if position + 1 < len(trace) else {}
+    if (step.get("name") != "search_docs" or step.get("origin") != DOCUMENT_RECOVERY_ORIGIN
+            or step.get("effective_arguments", step.get("arguments")) != expected):
+        raise ReplayError("Refocused documentation receipt differs from the verified lookup")
+
+
 def replay(result, *, require_references=False):
     """Resolve historical runtime receipts without changing the answer-level evaluation contract."""
     if not isinstance(result, dict):
@@ -306,6 +339,8 @@ def replay(result, *, require_references=False):
                 or answer["status"] != "insufficient_evidence" or citations or answer.get("refusal_evidence")):
             raise ReplayError("Tool failure does not match the unresolved tool receipt")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
+    if DOCUMENT_QUERY_REFOCUSED in codes:
+        verify_document_refocus(result, sources)
     if DOCUMENT_CITATIONS_REPAIRED in codes or "citation_repair" in answer:
         trace = result["trace"]
         markers = [index for index, row in enumerate(trace)

@@ -35,13 +35,14 @@ from .scoped_evidence import (
     timing_basis_requests, timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
-from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, ProfileDocumentation, inferred_trace_document_scope,
-                              profile_documentation, repair_document_citations)
+from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
+                              DOCUMENT_RECOVERY_ORIGIN as DOC_RECOVERY, ProfileDocumentation,
+                              inferred_trace_document_scope, profile_documentation, refocused_document_lookup,
+                              repair_document_citations)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
 
-DOC_RECOVERY = "documentation_recovery"
 BUDGET_RECEIPT_REASONS = {"tool_budget_exhausted", "context_budget_exhausted"}
 
 LANGGRAPH_VERSION = version("langgraph")
@@ -636,9 +637,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     pending = []
                     if (recover_docs and not fixed and "search_docs" in allowed
                         and state["tool_calls"] < budget.max_tools):
-                        pending = wider_document_lookup(proposal, issues, trace)
-                    if pending:
-                        trace.append({"event": "answer_check", "code": "document_window_expanded"})
+                        refocused = (refocused_document_lookup(question, docs_version, required_sources, proposal,
+                                                                issues, trace) if can_repair_documents else None)
+                        if refocused:
+                            pending = [{"function": {"name": "search_docs", "arguments": refocused}, "origin": DOC_RECOVERY}]
+                            trace.append({"event": "answer_check", "code": DOCUMENT_QUERY_REFOCUSED})
+                        elif pending := wider_document_lookup(proposal, issues, trace):
+                            trace.append({"event": "answer_check", "code": "document_window_expanded"})
                     return {"messages": [*state["messages"], {"role": "user", "content": hint}],
                             "coverage_repairs": state["coverage_repairs"] + 1, "pending": pending, "trace": trace}
                 answer = render(proposal.status, claims)

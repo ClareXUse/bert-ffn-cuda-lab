@@ -1,0 +1,91 @@
+{
+  "answer": {
+    "answer": "文档事实：PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。",
+    "citation_repair": {
+      "model_trace_index": 2
+    },
+    "citations": [
+      "E3"
+    ],
+    "claims": [
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E3"
+        ],
+        "claim": {
+          "citations": [
+            "E3"
+          ],
+          "fact": "profiler_activity_selection",
+          "kind": "documentation",
+          "version": "2.7"
+        },
+        "semantic_review": "pending_human_review",
+        "text": "PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。"
+      }
+    ],
+    "references": [
+      {
+        "id": "E3",
+        "kind": "official_docs",
+        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+        "title": "Parameters",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+      }
+    ],
+    "status": "answered"
+  },
+  "constraints": {
+    "citation": "claim_verification_failed",
+    "exact_query": "claim_verification_failed",
+    "version": "claim_verification_failed"
+  },
+  "http_sse_verified": true,
+  "models": 2,
+  "query": {
+    "kind": "official_docs",
+    "limit": 3,
+    "query": "ProfilerActivity activities CPU CUDA",
+    "version": "2.7"
+  },
+  "tampering_rejected": 3,
+  "tools": 2,
+  "trace_wording": {
+    "cases": {
+      "trace-large-encoder-cumulative": {
+        "before": [
+          "kernel_events"
+        ],
+        "matched_tool_receipts": 1,
+        "verified_fields": [
+          "kernel_duration_sum_us",
+          "kernel_events"
+        ]
+      },
+      "trace-small-ffn-gaps": {
+        "before": [
+          "kernel_events"
+        ],
+        "matched_tool_receipts": 1,
+        "verified_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_events"
+        ]
+      },
+      "trace-wide-short-coverage": {
+        "before": [
+          "kernel_union_us"
+        ],
+        "matched_tool_receipts": 1,
+        "verified_fields": [
+          "gaps_within_kernel_span_us",
+          "kernel_union_us"
+        ]
+      }
+    },
+    "incomplete_answer_rejections": 3,
+    "negative_wordings": 4
+  }
+}

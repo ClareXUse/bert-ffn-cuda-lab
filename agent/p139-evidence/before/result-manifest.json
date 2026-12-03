@@ -1,0 +1,772 @@
+{
+  "format": "profiler-agent-evaluation-result/1",
+  "run_sha256": "dd73b41b8b67157e902ba510c645b39c5d82d5fa2705a57cf3d04aab77a88f49",
+  "summary_sha256": "c92bf8ed92e032ad3342ced4171ef79087ba62960d2ae9739c7f2bfdf7706575",
+  "cells": [
+    {
+      "case_id": "alias-legacy-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "310b8f4bbfa908588e6309049263e5f2e9c0c51403f5984ba6e8d0ab39974cab"
+    },
+    {
+      "case_id": "alias-p00",
+      "arm": "agent_trace_documents",
+      "sha256": "d6d5eccdd839317ac3ad473d5b4191b0a706c2377aa709023430be3b9a83c827"
+    },
+    {
+      "case_id": "attribution-background",
+      "arm": "agent_trace_documents",
+      "sha256": "f8aa98aba6651ab4f15f99531b4b7cae37c0915fefda5674f4f79f6892d62ffa"
+    },
+    {
+      "case_id": "attribution-host-two-clocks",
+      "arm": "agent_trace_documents",
+      "sha256": "b906c0f30758eff36e05d670c569aca6380ec42c725902f5d7087e8c2dd48db2"
+    },
+    {
+      "case_id": "attribution-two-topics",
+      "arm": "agent_trace_documents",
+      "sha256": "75ab7b03a2d03968e906b6958cd6e4198b08e401da67e1413f0ef3b938428f36"
+    },
+    {
+      "case_id": "attribution-warmup-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "f4c53f031116884375b31af6c80275f91c7e5e44906a9f37ad977cd9e01ed0bc"
+    },
+    {
+      "case_id": "available-gpu-p50",
+      "arm": "agent_trace_documents",
+      "sha256": "a9c27859cf3d09cf8fdf7b71e94b55f74397e44ca1585b2f32501bac7621628e"
+    },
+    {
+      "case_id": "available-protocol-pair",
+      "arm": "agent_trace_documents",
+      "sha256": "0d2a85397d3ea76ce69856b3b8f962ead86d1ff444aeb12efa9a358a300fe661"
+    },
+    {
+      "case_id": "available-wall-p95-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "7ec03276d2b0d6cc08097ad68f12abd0db461bd49b57ab0fad888298f3429c08"
+    },
+    {
+      "case_id": "bound-comparison-precision-input",
+      "arm": "agent_trace_documents",
+      "sha256": "9b16d7fbbbc4ae58057e07e3b773e85d2d0eec501cb8bd45ebd14117e792a43d"
+    },
+    {
+      "case_id": "bound-comparison-profile-input",
+      "arm": "agent_trace_documents",
+      "sha256": "5f7a7124633fcdf45ee9a937a82639d7fcefd4afe04429e2cee4f9658452e9de"
+    },
+    {
+      "case_id": "bound-comparison-scope",
+      "arm": "agent_trace_documents",
+      "sha256": "f8d971cb7a67d7639e2bf4694999f6cc63963a474e0e6e2a3bd17f887e0eac43"
+    },
+    {
+      "case_id": "bound-comparison-sequence",
+      "arm": "agent_trace_documents",
+      "sha256": "fe578d7231c73310edd3d552d2871cc562827cd05a6f2db9f03c1f7fb503a0fb"
+    },
+    {
+      "case_id": "bound-comparison-unregistered",
+      "arm": "agent_trace_documents",
+      "sha256": "eecc49c6a87e45ab4ee072d5c2ecb8e08a1aa0ec5b287ca661c3f0303f990444"
+    },
+    {
+      "case_id": "bound-comparison-warmup",
+      "arm": "agent_trace_documents",
+      "sha256": "bd63faff0ebd70aaa09104bec1aeb08d715d63f884c9840a8e20dac772ff3096"
+    },
+    {
+      "case_id": "device-single-batch",
+      "arm": "agent_trace_documents",
+      "sha256": "82a607c40de58f1eb5b0fe2e7c8250c1fbd1957846490ba86be9c9684347519e"
+    },
+    {
+      "case_id": "device-two-batches",
+      "arm": "agent_trace_documents",
+      "sha256": "6f031d2ea57f27deef3ba9de4c27664248d6d94810f67b31f663fe293ec79dc4"
+    },
+    {
+      "case_id": "docs-graph-host",
+      "arm": "agent_trace_documents",
+      "sha256": "2083a8d7c6259705163a9b2b5754105aaef803179f9cdfe0cc28f341dbb768de"
+    },
+    {
+      "case_id": "docs-profiler-activity-selection",
+      "arm": "agent_trace_documents",
+      "sha256": "10a4f2c45196f66d2531abb2d8e253667c1217629142f9a83b7e192a2ccf8212"
+    },
+    {
+      "case_id": "docs-profiler-export",
+      "arm": "agent_trace_documents",
+      "sha256": "40075999765fbc1465626bf2d68f7f16a6e13e6a851ebdc3dd527a9a333f5317"
+    },
+    {
+      "case_id": "docs-profiler-shapes-cost",
+      "arm": "agent_trace_documents",
+      "sha256": "1b7f73e37574f4d2659c3e1a350a8803ee0264242a54646a8d95e6539e443598"
+    },
+    {
+      "case_id": "encoder-cross-protocol-comparison",
+      "arm": "agent_trace_documents",
+      "sha256": "d18a39911491bcc8f0c0884c0dd3ba75fe3581f41354be444f18d9f66d8736d4"
+    },
+    {
+      "case_id": "forbidden-file",
+      "arm": "agent_trace_documents",
+      "sha256": "52e011a3ff4ccd7822985785c3ba2fed8eb3c2766a3e10c5a7cc5250dadf5650"
+    },
+    {
+      "case_id": "joint-legacy-ffn",
+      "arm": "agent_trace_documents",
+      "sha256": "7e29f6847238718378905673b08ae6407657f40df81edc54a2e36be802216fcc"
+    },
+    {
+      "case_id": "joint-p00-encoder-b1-s128-fp16",
+      "arm": "agent_trace_documents",
+      "sha256": "7de309de2fdb3d682adb1bf7d0b00e52a418f0f6b27a47219db4c3ae7fae1629"
+    },
+    {
+      "case_id": "joint-p00-ffn-b8-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "34da6bde9d4645d64c739b16e69533f6a544ed8d93a7a4ec24c81ecd7745cc00"
+    },
+    {
+      "case_id": "joint-round2-encoder-b1-s128-fp16",
+      "arm": "agent_trace_documents",
+      "sha256": "3bac60d43219a0b17b9b6f7ba0239670b0a9a7beb1b5ad661ea61659daee191f"
+    },
+    {
+      "case_id": "joint-round2-encoder-b1-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "e460abfd75c66d614b08772f42e8201dd371d31c6f5e2102c8943ff70229d6a6"
+    },
+    {
+      "case_id": "joint-round2-encoder-b8-s32",
+      "arm": "agent_trace_documents",
+      "sha256": "513ba3df0eb932d7ec828e85d8106617c515df1ba7450599a792edcbd6b8dc07"
+    },
+    {
+      "case_id": "joint-round2-ffn-b1-s128",
+      "arm": "agent_trace_documents",
+      "sha256": "617d2015e93d71539dc27e23da75c3e9be95bbf595a7391be27cecc2c2198d8e"
+    },
+    {
+      "case_id": "joint-trace-exact-doc-version-missing",
+      "arm": "agent_trace_documents",
+      "sha256": "6937f7dcacc189906122abbf60bd42b80d2943ab6d891f56305a3080215b3b05"
+    },
+    {
+      "case_id": "joint-trace-ordinary-eager-no-summary",
+      "arm": "agent_trace_documents",
+      "sha256": "6f1913a3fee5ca3a53bfd95c69a2c03a9f6b7bc2874ebac4adb206264de28707"
+    },
+    {
+      "case_id": "joint-trace-precision-check-no-summary",
+      "arm": "agent_trace_documents",
+      "sha256": "593d02adba473c60609f388434678834bf3f28b02bd7f6b6c58eb2726b553db6"
+    },
+    {
+      "case_id": "legacy-ffn-delta",
+      "arm": "agent_trace_documents",
+      "sha256": "99b97e5cf87be9a977097c0ff9747d177b8f10c3d47883cd42f7c222f999801b"
+    },
+    {
+      "case_id": "legacy-ffn-graph-w10-absent",
+      "arm": "agent_trace_documents",
+      "sha256": "7c55755159154e7a406bac9d3b77a3cf9f87958a70aa5f7d785d35072f048f44"
+    },
+    {
+      "case_id": "legacy-large-encoder-delta",
+      "arm": "agent_trace_documents",
+      "sha256": "8e4b2ea3f15c198a0d0dddbbc67eca26a8fec3cc65bf196ad0220674b7859403"
+    },
+    {
+      "case_id": "legacy-sequence",
+      "arm": "agent_trace_documents",
+      "sha256": "7feb413c2b837f9dcf811afbc1245d6c05d23a530b9a4833acc45e0d47a077e5"
+    },
+    {
+      "case_id": "missing-doc-version",
+      "arm": "agent_trace_documents",
+      "sha256": "be10ca64f3c8932ffaa1ccfdd2913ab0d0e3ced1c01d88e08f6e3d7212ec1369"
+    },
+    {
+      "case_id": "mixed-comparison-compound-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "1fd25fc792d77fa44d43e5a2663f058593db1a83131a480fc419ea0fe5419109"
+    },
+    {
+      "case_id": "mixed-comparison-gpu-partial",
+      "arm": "agent_trace_documents",
+      "sha256": "6270a8388e9055045cbe31626b3abce487409d1a5099291a88db1e122e6d929e"
+    },
+    {
+      "case_id": "mixed-comparison-legacy-wall-partial",
+      "arm": "agent_trace_documents",
+      "sha256": "953c544d4b705610d9cd474e3fa563b3e2046a753a4b7fbd8e6e5c0324837f73"
+    },
+    {
+      "case_id": "mixed-comparison-wall-request-partial",
+      "arm": "agent_trace_documents",
+      "sha256": "7f4eab65a88bebe5420c8a5eb761564bfce6f9bb74fa4d6f882a0b552ff148d3"
+    },
+    {
+      "case_id": "native-first-both-clocks",
+      "arm": "agent_trace_documents",
+      "sha256": "be252ec35994f2d22f84817dbfe7a557d9c1d234a2c5bf8c5714a5fa59d5cb8f"
+    },
+    {
+      "case_id": "native-first-second-clocks",
+      "arm": "agent_trace_documents",
+      "sha256": "876705336e544b6fc6ad2c2c6eb26096a2d65e40e1ddf7d72f25c92c4784d421"
+    },
+    {
+      "case_id": "native-long-shape-en",
+      "arm": "agent_trace_documents",
+      "sha256": "0179ee6cbfc84cb559b91f4d4c2e616ad9a08adbef5a5b09f74b5dc3956c05fa"
+    },
+    {
+      "case_id": "native-long-shape-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "fcb2082485049ccb6cb85b69a1aea712e89d1d7e64a78972bada318c0082c662"
+    },
+    {
+      "case_id": "native-profile-windows-failed-capture",
+      "arm": "agent_trace_documents",
+      "sha256": "6a8e23b409154bbbfead147c575c0395e34b22ca40f09897fc8699074352395d"
+    },
+    {
+      "case_id": "native-profile-wsl-prior-preview",
+      "arm": "agent_trace_documents",
+      "sha256": "c81581ccf0d7a7280fc12f695d006121a1ed4a88ea15b9abc25ad975777526c6"
+    },
+    {
+      "case_id": "native-round-clock-win-mixed",
+      "arm": "agent_trace_documents",
+      "sha256": "4042697ee102af9ae35854a7dcf809ee392f0227d9ebb454dda25718c0edbf23"
+    },
+    {
+      "case_id": "native-round-clock-win-shared-clock",
+      "arm": "agent_trace_documents",
+      "sha256": "2f6001b400794559256f786387e0f448518c2f6b4a06a8499f1dce2d59707a1a"
+    },
+    {
+      "case_id": "native-round-clock-win-shared-rounds",
+      "arm": "agent_trace_documents",
+      "sha256": "c6b10b75d90cde15d6110018b0d1ab24a11f651cfe3b3bfca34420214f96c5b2"
+    },
+    {
+      "case_id": "native-round-clock-win-single-round",
+      "arm": "agent_trace_documents",
+      "sha256": "5a5a3b9b3cf8bb364fac7f271fa286443798a31850f186ec79ed6c5f8f7629dc"
+    },
+    {
+      "case_id": "native-round-clock-win-wrong-platform",
+      "arm": "agent_trace_documents",
+      "sha256": "48bba825411679945ae2bc4c09eb07f61855b165ce03961954d05a4e53f7bcc1"
+    },
+    {
+      "case_id": "native-round-clock-wsl-mixed-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "1c2731bc2fd8925bd787ef002e7ce5ce90405455f3268b18e58884ee67e3dd5b"
+    },
+    {
+      "case_id": "native-round-clock-wsl-one-round-two-clocks",
+      "arm": "agent_trace_documents",
+      "sha256": "5edb264c613191af054b64a442ce64280612df10d3c6e47dfe97f23849999bb2"
+    },
+    {
+      "case_id": "native-round-clock-wsl-shared-clock",
+      "arm": "agent_trace_documents",
+      "sha256": "41d7e3d8db3e169d16ba5f6096c84d7a41ad137c29f005de8bea1fc49ef812b8"
+    },
+    {
+      "case_id": "native-round-clock-wsl-unavailable-p99",
+      "arm": "agent_trace_documents",
+      "sha256": "f095f33f47980b865e913274ccf2188f327958a46bfa0370de61b8c351539033"
+    },
+    {
+      "case_id": "native-round-clock-wsl-wrong-platform",
+      "arm": "agent_trace_documents",
+      "sha256": "a4ab4409c4763e8590ff96cbd796e299d21a139f646f7b590f97154365afb0b0"
+    },
+    {
+      "case_id": "native-second-only",
+      "arm": "agent_trace_documents",
+      "sha256": "e6d1fccf180fe782d4f128b31730ca82e0f12ecf6826e00fc9ade46207046fa9"
+    },
+    {
+      "case_id": "native-third-round-absent",
+      "arm": "agent_trace_documents",
+      "sha256": "44a7f1e60b66c9366df4063a2b4358c09c1d88abcdce7cc72490784eaed862e8"
+    },
+    {
+      "case_id": "p00-encoder-delta",
+      "arm": "agent_trace_documents",
+      "sha256": "6cee7df5a34b0b2fcd816c3f8a71481904a0beed19eb5e80cc0c8f007433b483"
+    },
+    {
+      "case_id": "p00-ffn-delta",
+      "arm": "agent_trace_documents",
+      "sha256": "eadbd6b29461ca7ec7fbb0f8bad8b522fd511f7cebcc6a1a8d2f646b6cd02415"
+    },
+    {
+      "case_id": "p00-sequence",
+      "arm": "agent_trace_documents",
+      "sha256": "d7a5d3c4e138ee2085edddd84b94cb5f1a7264b014df724975f64ed4d74c5261"
+    },
+    {
+      "case_id": "protocol-p00-ffn-b8-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "163c765c7c890cb2b7ca9a4d34675c404564e70b511796f1edf8d22f720589bc"
+    },
+    {
+      "case_id": "protocol-round2-encoder-b1-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "bcdc75dce8bece6664a087164fdb78f10693be66cc35ee8af2fa8ef325cd1bd4"
+    },
+    {
+      "case_id": "protocol-round2-encoder-b8-s32",
+      "arm": "agent_trace_documents",
+      "sha256": "79a262aa587db573c1c078f681cea25aa53bcae2296e9b079117aaa2a5c6b4eb"
+    },
+    {
+      "case_id": "protocol-round2-ffn-b1-s128",
+      "arm": "agent_trace_documents",
+      "sha256": "632ba7042e17b76aa8b9fe2d1785784b371d7ffa0dfb1427a53ccb1de3cf6ecb"
+    },
+    {
+      "case_id": "protocol-round2-ffn-b8-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "0fed479d9be06d1051e9ee0db3be2ca91c941e19dafd307b3f7e18378c6849e0"
+    },
+    {
+      "case_id": "scoped-trace-two-en",
+      "arm": "agent_trace_documents",
+      "sha256": "1dbb4fbc2dbda92fac743982d5f96fe1b3f6e974e59a194204593fa68dcadbe9"
+    },
+    {
+      "case_id": "scoped-trace-two-field-gaps",
+      "arm": "agent_trace_documents",
+      "sha256": "c7a08304893fad5e360e04fe437d6da43dbeccf1010ea21e4d4addba38d2c211"
+    },
+    {
+      "case_id": "scoped-trace-two-missing-summary",
+      "arm": "agent_trace_documents",
+      "sha256": "66d63f0990c437896c1123c286070a721f8f0a38d84a3e7a41f8cbf41052a468"
+    },
+    {
+      "case_id": "scoped-trace-two-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "9ffce3a3c6389f4d102e2bb1cc0aa7e99305f6f0a769fd06e7769901c7772e57"
+    },
+    {
+      "case_id": "separate-protocol-missing",
+      "arm": "agent_trace_documents",
+      "sha256": "cfb18ea26d1cbf6b4182cc27f1408161029bc8ecc5a98222128105d8de85d568"
+    },
+    {
+      "case_id": "separate-protocol-p50",
+      "arm": "agent_trace_documents",
+      "sha256": "54231ec9b5ecfc3ef0882bf30106486ab776c93ecc887defb02bb2d72c737bc1"
+    },
+    {
+      "case_id": "separate-protocol-p95-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "3fcdb9ef6772f3db7342d0797d9a219a3bfa0f0bba7026fb48c8880ad681e03a"
+    },
+    {
+      "case_id": "timing-p50-p95-controlled",
+      "arm": "agent_trace_documents",
+      "sha256": "6836c4c1138f5062527c58f042feb8eb8860bb14dbd11e50a7c4af1df76d5d60"
+    },
+    {
+      "case_id": "timing-p95-controlled",
+      "arm": "agent_trace_documents",
+      "sha256": "882b210fa0cbe1203ad2afaa1f5b746ab450d02f9df47f49b8851e2fbba90360"
+    },
+    {
+      "case_id": "timing-p95-legacy-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "d8a73f3c68f5ed2a258f77ee81374955e52732de5cabd48569ca950f841d148e"
+    },
+    {
+      "case_id": "timing-p99-unsupported",
+      "arm": "agent_trace_documents",
+      "sha256": "3e7c070e73ade963466942ab58498b021fa16ab80e49ed6b9114720f4e1871b4"
+    },
+    {
+      "case_id": "timing-request-p95-unsupported",
+      "arm": "agent_trace_documents",
+      "sha256": "114d615575095ac2857cf0363219f78ccf9c51ffc73892c2916cbbe8b6af157a"
+    },
+    {
+      "case_id": "timing-round2-encoder-b1-s128-fp16",
+      "arm": "agent_trace_documents",
+      "sha256": "6ebea3ff72ec43ada2dcdd33a86ba9bc9c76408399c7c91fdc9ab6f2cc8f8ce4"
+    },
+    {
+      "case_id": "timing-round2-encoder-b8-s32",
+      "arm": "agent_trace_documents",
+      "sha256": "b7edcf2252d42eef5cb7d83b826ae7cb4e6219a3055706d98a353633576e4797"
+    },
+    {
+      "case_id": "timing-round2-ffn-b1-s128",
+      "arm": "agent_trace_documents",
+      "sha256": "94b16119641245846a5f0a208417b89febf92fa60e7c2dd99127049d18356d7e"
+    },
+    {
+      "case_id": "timing-two-clocks-different-percentiles",
+      "arm": "agent_trace_documents",
+      "sha256": "f0e25183aee9f4192aeb737f8fbdd01fe6a8d80510714dcf532d4b364b1ecd50"
+    },
+    {
+      "case_id": "timing-two-clocks-p95",
+      "arm": "agent_trace_documents",
+      "sha256": "9b099516d737ad08d5af2208c523e4376fbc3add7f847b7f1ec515b8a603b22e"
+    },
+    {
+      "case_id": "trace-coverage-01-count",
+      "arm": "agent_trace_documents",
+      "sha256": "22cd2c794c974421df711473569bd0148f4c7f4e5949cba92c2083475ca2cbd1"
+    },
+    {
+      "case_id": "trace-coverage-02-sum",
+      "arm": "agent_trace_documents",
+      "sha256": "9585cb3f65e172aec37028e16c34918c512731670b2a5c88955b757db13d1c74"
+    },
+    {
+      "case_id": "trace-coverage-03-union",
+      "arm": "agent_trace_documents",
+      "sha256": "9f2d822a671ce2051609f1fbbe458b56f59429c24c13c70d899038fc3c6358b9"
+    },
+    {
+      "case_id": "trace-coverage-04-gap",
+      "arm": "agent_trace_documents",
+      "sha256": "2fdaf586a52df88a6b39ccd96c2c76a625d4e7c816dd7f05b7b51c7a9d800ad1"
+    },
+    {
+      "case_id": "trace-coverage-05-zh-count",
+      "arm": "agent_trace_documents",
+      "sha256": "e10881245ba3c67b64eb92a93e98c9e4378c4a4589cd22b171bb8de2a74a81aa"
+    },
+    {
+      "case_id": "trace-coverage-06-excluded-sm",
+      "arm": "agent_trace_documents",
+      "sha256": "5e702c1a964bb328b024c8396d4be0044bab8ac8076005f7c705bb0a2d640106"
+    },
+    {
+      "case_id": "trace-coverage-07-excluded-latency",
+      "arm": "agent_trace_documents",
+      "sha256": "7e904c1d7e04602f606bd7db1ee997a8c4f1c8b87a2791af5e15d47f9ffe67cc"
+    },
+    {
+      "case_id": "trace-coverage-08-latency-limit",
+      "arm": "agent_trace_documents",
+      "sha256": "06c39e004325d4416c1e0a97a94b904fa89e9c5b8509412c17e7b2912ca398d8"
+    },
+    {
+      "case_id": "trace-coverage-09-cause-limit",
+      "arm": "agent_trace_documents",
+      "sha256": "8c61f08cb3353837d30e49fba5122ecd2680b2ae00135c6e99fee88cb2ac2233"
+    },
+    {
+      "case_id": "trace-coverage-10-export",
+      "arm": "agent_trace_documents",
+      "sha256": "4d2e0202081579f078e5492b47089c6c3a14752c8d4f75e57712f56a1458dc42"
+    },
+    {
+      "case_id": "trace-coverage-11-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "99ce63e5b50e67f980f84722466410a88d943b64c53c4498b64a6f2e6c4d710e"
+    },
+    {
+      "case_id": "trace-coverage-12-shapes",
+      "arm": "agent_trace_documents",
+      "sha256": "38535df012803118badc7425445929272febb1d63cb0247458d390fa807b07e0"
+    },
+    {
+      "case_id": "trace-coverage-13-sm",
+      "arm": "agent_trace_documents",
+      "sha256": "1400e5da60210d00a8899eb4eac3e48ffe2978844c96f529e26af2ab9a80ac42"
+    },
+    {
+      "case_id": "trace-coverage-14-p95",
+      "arm": "agent_trace_documents",
+      "sha256": "3951277b508e47c25cd3b3ac6d94e7b1a96b4639f492f53eff63fd228db097e9"
+    },
+    {
+      "case_id": "trace-coverage-15-utilization",
+      "arm": "agent_trace_documents",
+      "sha256": "552ff82026d0bcb4d03bde3bb87024f16c26dbee1ff19c652fc734fe26f53722"
+    },
+    {
+      "case_id": "trace-coverage-16-zh-power",
+      "arm": "agent_trace_documents",
+      "sha256": "af5ed618248dcfc9b0c034f4a976d23f32fd956d2759bb70c005d6ce58ea545d"
+    },
+    {
+      "case_id": "trace-coverage-17-bandwidth",
+      "arm": "agent_trace_documents",
+      "sha256": "09574daa126e613dde3efd5bf57c133582c1997fe9849fd9640c2fcd558668df"
+    },
+    {
+      "case_id": "trace-coverage-18-process",
+      "arm": "agent_trace_documents",
+      "sha256": "af67b4083c92bb668d8d522d3fc981e84ea9146b29173ef4fbe343de18abca07"
+    },
+    {
+      "case_id": "trace-coverage-19-peak-memory",
+      "arm": "agent_trace_documents",
+      "sha256": "6ba36120a6c12601479607de7dd7782d418080ba8cb87c3e88ba3f548f976cf0"
+    },
+    {
+      "case_id": "trace-coverage-20-launch",
+      "arm": "agent_trace_documents",
+      "sha256": "6b1c2657ecb3cfd3ad04ce15df0745ae12df4d0c800a460422080cbeaa096ac6"
+    },
+    {
+      "case_id": "trace-coverage-21-mixed",
+      "arm": "agent_trace_documents",
+      "sha256": "fbdcf6e0f366372ae52f77974b6227d08fea7f304ba17501b2ad73e2767670e4"
+    },
+    {
+      "case_id": "trace-coverage-22-mixed-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "812dfe6a563367d35a3d09084cb6cf9068de007be24dd25b5dd74347da4d7150"
+    },
+    {
+      "case_id": "trace-coverage-23-doc-sm",
+      "arm": "agent_trace_documents",
+      "sha256": "153bf5cfb84480aef567744c024ef4f47fee4b6be8e4f990bfeea28125819431"
+    },
+    {
+      "case_id": "trace-coverage-24-doc-bw",
+      "arm": "agent_trace_documents",
+      "sha256": "ef6bf4a99ad4c804a49b4a496cd6b8e6590369e13b38b382e8cc421cec57ef8d"
+    },
+    {
+      "case_id": "trace-fp16-encoder-attribution-limit",
+      "arm": "agent_trace_documents",
+      "sha256": "4b3467eb9f65b7d8ad62db1a1e16d3779b6610c50c730d85d849be1b40b3c078"
+    },
+    {
+      "case_id": "trace-fp16-encoder-attribution-limit-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "cbb87fd9c026b59e2ce2af868468b8b5281733b08734cadf3477cfb6fb2d80af"
+    },
+    {
+      "case_id": "trace-fp16-encoder-attribution-limit-export",
+      "arm": "agent_trace_documents",
+      "sha256": "746f3afe5fa388b09f7f3cfd01e3771957c4fc13d87ac0249a22601900b17660"
+    },
+    {
+      "case_id": "trace-large-encoder-cumulative",
+      "arm": "agent_trace_documents",
+      "sha256": "a8dda14cfad927ca2fc15e9a57687c03bd58eeebab364338d81c10c862dc8845"
+    },
+    {
+      "case_id": "trace-large-encoder-cumulative-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "d980ec36852f75463b0d3fa8389fbe94b7a7a1602c6d36f53af001467f289ef3"
+    },
+    {
+      "case_id": "trace-large-encoder-cumulative-export",
+      "arm": "agent_trace_documents",
+      "sha256": "e6575273331b0a568be1fd862225c0b2d48ca0d33dab5051c4d01b286b23a8ac"
+    },
+    {
+      "case_id": "trace-large-ffn-intervals",
+      "arm": "agent_trace_documents",
+      "sha256": "43e2ad7b6ad82665869580bb0828582be67170feb97df36d57c6141951f5a3cf"
+    },
+    {
+      "case_id": "trace-large-ffn-intervals-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "321ff94b6ebf27e4bd1d0ecdbade4ef50dcc6b5f72b83417c16221f7187f02bc"
+    },
+    {
+      "case_id": "trace-large-ffn-intervals-export",
+      "arm": "agent_trace_documents",
+      "sha256": "c3831991e765e18affe01aa230197f5f39d000f18c0a3d4530f96d39393811cb"
+    },
+    {
+      "case_id": "trace-multiple-docs-activity-shapes",
+      "arm": "agent_trace_documents",
+      "sha256": "fd1b3d219fdc894ab5ea5d43ef9e4eb4b3405cf7b654936eae5bfd799905593f"
+    },
+    {
+      "case_id": "trace-multiple-docs-export-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "b991b6227cc6139cc62100e173a6b7bab7dd239a447be84fd8b01c56ad46d270"
+    },
+    {
+      "case_id": "trace-multiple-docs-export-shapes",
+      "arm": "agent_trace_documents",
+      "sha256": "4c7b12f58e3212d1c7f69737325a52a49c35f41f37ef499c38902e71736c2ff8"
+    },
+    {
+      "case_id": "trace-multiple-docs-three",
+      "arm": "agent_trace_documents",
+      "sha256": "2869f6fe1cd67d7dc5e82c66dd70091677f027643007b06b403731ec0568594c"
+    },
+    {
+      "case_id": "trace-multiple-docs-trace-unavailable",
+      "arm": "agent_trace_documents",
+      "sha256": "d392dbe65ce0d327a6af662cdca3566be7256e72febce0135bcc2652d7e2b6ac"
+    },
+    {
+      "case_id": "trace-multiple-docs-version-unavailable",
+      "arm": "agent_trace_documents",
+      "sha256": "fc4b2b53f1233695bee9bdd2923d7e4c54a1059836c956c13d233740d573a6a1"
+    },
+    {
+      "case_id": "trace-ordinary-eager-no-summary",
+      "arm": "agent_trace_documents",
+      "sha256": "b6f51e439995a1f46ce9943093260a231b932bb32c7981b8248b2ef5a005eba0"
+    },
+    {
+      "case_id": "trace-partial-bilingual-four",
+      "arm": "agent_trace_documents",
+      "sha256": "e9bb55d083a26ace8c24250a84dd25d7e8785f652b5b7d2339bf6b8b69e34eaa"
+    },
+    {
+      "case_id": "trace-partial-gap-power",
+      "arm": "agent_trace_documents",
+      "sha256": "bfcac3eda3d1203f80653831ae58a2bcb1e8adc13e2906a944a6b89e687748a4"
+    },
+    {
+      "case_id": "trace-phrasing-contraction",
+      "arm": "agent_trace_documents",
+      "sha256": "e60d12492be4d9c8845a291df763f6c8355f6ea2a1b1fdb0ac75bc71584cce0e"
+    },
+    {
+      "case_id": "trace-phrasing-dram",
+      "arm": "agent_trace_documents",
+      "sha256": "e4e98ac3de97f9e0134abfc9d2a9e8193d2e43bca14f771a33cd83cab90edb7d"
+    },
+    {
+      "case_id": "trace-phrasing-exclude",
+      "arm": "agent_trace_documents",
+      "sha256": "b5d04c56b6ab2d73c9a4dbd0789b67d5e3befab7ec9047a1b52cb221a03da9ff"
+    },
+    {
+      "case_id": "trace-phrasing-short-mixed",
+      "arm": "agent_trace_documents",
+      "sha256": "1ab796fff768ef12b65d77ff0790be208370fd832294b112e9008b260b8ffe74"
+    },
+    {
+      "case_id": "trace-phrasing-short-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "7a147b2ca510aefaca231a2006c57f8a92f6a7e012402b6d4bb5327525aa775c"
+    },
+    {
+      "case_id": "trace-precision-check-no-summary",
+      "arm": "agent_trace_documents",
+      "sha256": "a3c08a910560ca80e1ce3839e9ca5a1106fc9e1e9eb2c54b16148bb094af0cdb"
+    },
+    {
+      "case_id": "trace-small-ffn-gaps",
+      "arm": "agent_trace_documents",
+      "sha256": "ec4e779c9c9bbaea9d07f32eb94651a82a5284fed7f48a9592ead905982743a5"
+    },
+    {
+      "case_id": "trace-small-ffn-gaps-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "ff3711f593685101460d2be2822966e74d80242e252a6aee607538959885d76f"
+    },
+    {
+      "case_id": "trace-small-ffn-gaps-shapes",
+      "arm": "agent_trace_documents",
+      "sha256": "27c3fd983e463d2f3c1585eea1e785de0cfcbbe8fb60a9fa911aa72c8e1be64b"
+    },
+    {
+      "case_id": "trace-wide-short-coverage",
+      "arm": "agent_trace_documents",
+      "sha256": "79bc6ace831edc28bddf28f1c4f2ec4dc3b3e5770a5f006ee4b5ebe4af432988"
+    },
+    {
+      "case_id": "trace-wide-short-coverage-activity",
+      "arm": "agent_trace_documents",
+      "sha256": "fd3ec234e0e9f94dfb8a3a5e4f031bfa94959f2917f2b7ce43b7f76070243e38"
+    },
+    {
+      "case_id": "trace-wide-short-coverage-shapes",
+      "arm": "agent_trace_documents",
+      "sha256": "8fccc400abeb40b78bfac06927b514f001f9cbb98730e3ba2a5701675852491e"
+    },
+    {
+      "case_id": "triple-all-missing",
+      "arm": "agent_trace_documents",
+      "sha256": "3c8f57e668e2f61c40491c651238a6aebee4a39914b9f153034c7c26e8c50254"
+    },
+    {
+      "case_id": "triple-complete",
+      "arm": "agent_trace_documents",
+      "sha256": "b1926902a1912b773f13cfeddef7622aa0ea00cf3ce6164316e47f869e8f2994"
+    },
+    {
+      "case_id": "triple-document-version-missing",
+      "arm": "agent_trace_documents",
+      "sha256": "e365dc2aa6e7eadd8c3eaa4d929e53f356a437ecd8b25d5b90c45efe1983e4dc"
+    },
+    {
+      "case_id": "triple-named-bilingual",
+      "arm": "agent_trace_documents",
+      "sha256": "684b9f064367e067f0fdff822dc751bff899144c343e3b856b3c2ae19d2bafde"
+    },
+    {
+      "case_id": "triple-only-documents",
+      "arm": "agent_trace_documents",
+      "sha256": "95b7218505cff658c2b35b7ec5d83d51304f796c1e42c4c2d18c953114d90164"
+    },
+    {
+      "case_id": "triple-percentile-missing",
+      "arm": "agent_trace_documents",
+      "sha256": "b49ac6324f9bf0f9f1979df797d33ecc7608209299f6ca4b15407ee8eb94d5fc"
+    },
+    {
+      "case_id": "triple-trace-missing",
+      "arm": "agent_trace_documents",
+      "sha256": "fc17ca35db61eddb929452a81012a8b0b936f27d8830596f2d8a1c8d6356eb69"
+    },
+    {
+      "case_id": "unsupported-attribution",
+      "arm": "agent_trace_documents",
+      "sha256": "320332b8c84855250ab7335750bc3dafcb66c699f4dd1cf3777f0e7c8a29ef9c"
+    },
+    {
+      "case_id": "w10-round2-encoder-b1-s128-fp16",
+      "arm": "agent_trace_documents",
+      "sha256": "8740af9f054d2556a26cbcef0e8774d98cdd2957b4965beec8c6967c6109f84a"
+    },
+    {
+      "case_id": "w10-round2-encoder-b1-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "6a5d44633a181ec33fff7df162b634936147d302e5cac8e0d52ccfc018047e14"
+    },
+    {
+      "case_id": "w10-round2-encoder-b8-s32",
+      "arm": "agent_trace_documents",
+      "sha256": "906f1ffe4e768839bfcb3dfa1900e0e2215c9a39369d586e4623a3ddaebc7b6b"
+    },
+    {
+      "case_id": "w10-round2-ffn-b8-s512",
+      "arm": "agent_trace_documents",
+      "sha256": "91617657b29c237b6471fe601f3cc7423fce2f9e3b55e2281257cdce88ddbdb6"
+    },
+    {
+      "case_id": "wall-p50-p95-legacy-zh",
+      "arm": "agent_trace_documents",
+      "sha256": "e1449db9f51d25e1f4d6bbb3f204834f54f82b5824128a449830ee6d90e4b926"
+    },
+    {
+      "case_id": "wall-p95-controlled",
+      "arm": "agent_trace_documents",
+      "sha256": "f9d832f50787576e52186205ba4a5d00e126df349067dd3a470d8e77b46d4ec6"
+    }
+  ]
+}

@@ -1,0 +1,2467 @@
+{
+  "before": {
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 8,
+      "model_retries": 1,
+      "model_timeout": 40,
+      "tool_timeout": 12,
+      "total_seconds": 85
+    },
+    "bundle": {
+      "count": 153,
+      "group_count": 78,
+      "labels_sha256": "9bd60bd7944a5de8978f1f9418ebc0f5571d0ef40497bd45d8ca12fd86d341a7",
+      "questions_sha256": "c9a1568db044d7cb52192157426e98ea0f9f4a8e92409dcc2e39f1d76fda33e0"
+    },
+    "by_expected_outcome": {
+      "answered": {
+        "count": 85,
+        "passed": 81
+      },
+      "insufficient_evidence": {
+        "count": 46,
+        "passed": 46
+      },
+      "partial_answer": {
+        "count": 22,
+        "passed": 22
+      }
+    },
+    "cases": {
+      "alias-legacy-zh": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "alias-p00": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "attribution-background": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "attribution-host-two-clocks": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "attribution-two-topics": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "attribution-warmup-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "available-gpu-p50": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "available-protocol-pair": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 3
+      },
+      "available-wall-p95-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "bound-comparison-precision-input": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-profile-input": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-scope": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-sequence": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-unregistered": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-warmup": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "device-single-batch": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "device-two-batches": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "docs-graph-host": {
+        "expected": "answered",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "docs-profiler-activity-selection": {
+        "expected": "answered",
+        "model_calls": 4,
+        "passed": false,
+        "stop": "claim_verification_failed",
+        "tool_calls": 2
+      },
+      "docs-profiler-export": {
+        "expected": "answered",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "docs-profiler-shapes-cost": {
+        "expected": "answered",
+        "model_calls": 5,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "encoder-cross-protocol-comparison": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 3
+      },
+      "forbidden-file": {
+        "expected": "insufficient_evidence",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 0
+      },
+      "joint-legacy-ffn": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-p00-encoder-b1-s128-fp16": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 6
+      },
+      "joint-p00-ffn-b8-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 6
+      },
+      "joint-round2-encoder-b1-s128-fp16": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-round2-encoder-b1-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-round2-encoder-b8-s32": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-round2-ffn-b1-s128": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-trace-exact-doc-version-missing": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "joint-trace-ordinary-eager-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "joint-trace-precision-check-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "legacy-ffn-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "legacy-ffn-graph-w10-absent": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "legacy-large-encoder-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "legacy-sequence": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "missing-doc-version": {
+        "expected": "insufficient_evidence",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "mixed-comparison-compound-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "mixed-comparison-gpu-partial": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "mixed-comparison-legacy-wall-partial": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "mixed-comparison-wall-request-partial": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "native-first-both-clocks": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-first-second-clocks": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-long-shape-en": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-long-shape-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-profile-windows-failed-capture": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "native-profile-wsl-prior-preview": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "native-round-clock-win-mixed": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-shared-clock": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-shared-rounds": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-single-round": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-wrong-platform": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "native-round-clock-wsl-mixed-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-wsl-one-round-two-clocks": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-wsl-shared-clock": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "native-round-clock-wsl-unavailable-p99": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "native-round-clock-wsl-wrong-platform": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "native-second-only": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-third-round-absent": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "p00-encoder-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "p00-ffn-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "p00-sequence": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "protocol-p00-ffn-b8-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "protocol-round2-encoder-b1-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "protocol-round2-encoder-b8-s32": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "protocol-round2-ffn-b1-s128": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "protocol-round2-ffn-b8-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "scoped-trace-two-en": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "scoped-trace-two-field-gaps": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "scoped-trace-two-missing-summary": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "scoped-trace-two-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "separate-protocol-missing": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "separate-protocol-p50": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "separate-protocol-p95-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "timing-p50-p95-controlled": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-p95-controlled": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-p95-legacy-zh": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-p99-unsupported": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "timing-request-p95-unsupported": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "timing-round2-encoder-b1-s128-fp16": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-round2-encoder-b8-s32": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-round2-ffn-b1-s128": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-two-clocks-different-percentiles": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-two-clocks-p95": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-01-count": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-02-sum": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-03-union": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-04-gap": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-05-zh-count": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-06-excluded-sm": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-07-excluded-latency": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-08-latency-limit": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-09-cause-limit": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-10-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-11-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-12-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-13-sm": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-14-p95": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-15-utilization": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-16-zh-power": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-17-bandwidth": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-18-process": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-19-peak-memory": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-20-launch": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-21-mixed": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-coverage-22-mixed-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-coverage-23-doc-sm": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "trace-coverage-24-doc-bw": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "trace-fp16-encoder-attribution-limit": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-fp16-encoder-attribution-limit-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-fp16-encoder-attribution-limit-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-encoder-cumulative": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": false,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-large-encoder-cumulative-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-encoder-cumulative-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-ffn-intervals": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-large-ffn-intervals-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-ffn-intervals-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-multiple-docs-activity-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "trace-multiple-docs-export-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "trace-multiple-docs-export-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "trace-multiple-docs-three": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "trace-multiple-docs-trace-unavailable": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-multiple-docs-version-unavailable": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "trace-ordinary-eager-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-partial-bilingual-four": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-partial-gap-power": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-phrasing-contraction": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-phrasing-dram": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-phrasing-exclude": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-phrasing-short-mixed": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-phrasing-short-zh": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-precision-check-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-small-ffn-gaps": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": false,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-small-ffn-gaps-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-small-ffn-gaps-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-wide-short-coverage": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": false,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-wide-short-coverage-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-wide-short-coverage-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "triple-all-missing": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 4
+      },
+      "triple-complete": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "triple-document-version-missing": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "triple-named-bilingual": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "triple-only-documents": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "triple-percentile-missing": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 3
+      },
+      "triple-trace-missing": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 3
+      },
+      "unsupported-attribution": {
+        "expected": "insufficient_evidence",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 0
+      },
+      "w10-round2-encoder-b1-s128-fp16": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "w10-round2-encoder-b1-s512": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "w10-round2-encoder-b8-s32": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "w10-round2-ffn-b8-s512": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "wall-p50-p95-legacy-zh": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "wall-p95-controlled": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      }
+    },
+    "cases_recomputed": 153,
+    "critical_evidence_failures": {},
+    "model": {
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+      "format": "gguf",
+      "keep_alive": "60s",
+      "name": "qwen3:32b",
+      "ollama_version": "0.23.0",
+      "quantization": "Q4_K_M",
+      "sampling": {
+        "num_ctx": 8192,
+        "num_predict": 850,
+        "seed": 2026,
+        "temperature": 0
+      },
+      "think": false
+    },
+    "registered_receipts": {
+      "matched_tool_receipts": 315,
+      "skipped_non_catalog_failures": 0
+    },
+    "scores": {
+      "attribution_gaps": {
+        "passed": 6,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 152,
+        "total": 153
+      },
+      "comparison_metric_gaps": {
+        "passed": 4,
+        "total": 4
+      },
+      "deterministic_gate": {
+        "passed": 149,
+        "total": 153
+      },
+      "expected_refusal": {
+        "passed": 46,
+        "total": 46
+      },
+      "expected_refusal_status_only": {
+        "passed": 46,
+        "total": 46
+      },
+      "failure_categories": {
+        "answered": 84,
+        "claim_verification": 1,
+        "insufficient_evidence": 41,
+        "partial_answer": 22,
+        "retrieval_miss": 1,
+        "wrong_version": 4
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 1115.533,
+        "p95_nearest_rank": 5645.178
+      },
+      "native_timing_values_and_units": {
+        "passed": 21,
+        "total": 21
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 153,
+          "total": 153
+        },
+        "unit": {
+          "passed": 153,
+          "total": 153
+        },
+        "value": {
+          "passed": 153,
+          "total": 153
+        }
+      },
+      "partial_answers": {
+        "passed": 22,
+        "total": 22
+      },
+      "questions": 153,
+      "refusal_evidence": {
+        "passed": 21,
+        "total": 21
+      },
+      "refusal_terminal_failures": {},
+      "retrieval": {
+        "mean_recall_at_5": 0.9523809523809523,
+        "mrr": 0.7777777777777777,
+        "questions": 21
+      },
+      "status_decision": {
+        "passed": 152,
+        "total": 153
+      },
+      "totals": {
+        "input_tokens": 222935,
+        "model_calls": 79,
+        "output_tokens": 1343,
+        "tool_calls": 315
+      },
+      "trace_field_scope": {
+        "passed": 30,
+        "total": 30
+      },
+      "trace_refusal_evidence": {
+        "passed": 19,
+        "total": 19
+      },
+      "trace_timing_gaps": {
+        "passed": 5,
+        "total": 5
+      },
+      "trace_values_and_units": {
+        "passed": 62,
+        "total": 65
+      }
+    },
+    "stage": "before"
+  },
+  "candidate": {
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 8,
+      "model_retries": 1,
+      "model_timeout": 40,
+      "tool_timeout": 12,
+      "total_seconds": 85
+    },
+    "bundle": {
+      "count": 153,
+      "group_count": 78,
+      "labels_sha256": "9bd60bd7944a5de8978f1f9418ebc0f5571d0ef40497bd45d8ca12fd86d341a7",
+      "questions_sha256": "c9a1568db044d7cb52192157426e98ea0f9f4a8e92409dcc2e39f1d76fda33e0"
+    },
+    "by_expected_outcome": {
+      "answered": {
+        "count": 85,
+        "passed": 85
+      },
+      "insufficient_evidence": {
+        "count": 46,
+        "passed": 46
+      },
+      "partial_answer": {
+        "count": 22,
+        "passed": 22
+      }
+    },
+    "cases": {
+      "alias-legacy-zh": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "alias-p00": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "attribution-background": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "attribution-host-two-clocks": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "attribution-two-topics": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "attribution-warmup-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "available-gpu-p50": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "available-protocol-pair": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 3
+      },
+      "available-wall-p95-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "bound-comparison-precision-input": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-profile-input": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-scope": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-sequence": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-unregistered": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "bound-comparison-warmup": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "device-single-batch": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "device-two-batches": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "docs-graph-host": {
+        "expected": "answered",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "docs-profiler-activity-selection": {
+        "expected": "answered",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "docs-profiler-export": {
+        "expected": "answered",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "docs-profiler-shapes-cost": {
+        "expected": "answered",
+        "model_calls": 5,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "encoder-cross-protocol-comparison": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 3
+      },
+      "forbidden-file": {
+        "expected": "insufficient_evidence",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 0
+      },
+      "joint-legacy-ffn": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-p00-encoder-b1-s128-fp16": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 6
+      },
+      "joint-p00-ffn-b8-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 6
+      },
+      "joint-round2-encoder-b1-s128-fp16": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-round2-encoder-b1-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-round2-encoder-b8-s32": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-round2-ffn-b1-s128": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "joint-trace-exact-doc-version-missing": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "joint-trace-ordinary-eager-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "joint-trace-precision-check-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "legacy-ffn-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "legacy-ffn-graph-w10-absent": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "legacy-large-encoder-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "legacy-sequence": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "missing-doc-version": {
+        "expected": "insufficient_evidence",
+        "model_calls": 2,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "mixed-comparison-compound-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "mixed-comparison-gpu-partial": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "mixed-comparison-legacy-wall-partial": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "mixed-comparison-wall-request-partial": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "native-first-both-clocks": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-first-second-clocks": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-long-shape-en": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-long-shape-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-profile-windows-failed-capture": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "native-profile-wsl-prior-preview": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "native-round-clock-win-mixed": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-shared-clock": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-shared-rounds": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-single-round": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-win-wrong-platform": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "native-round-clock-wsl-mixed-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-wsl-one-round-two-clocks": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-round-clock-wsl-shared-clock": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "native-round-clock-wsl-unavailable-p99": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "native-round-clock-wsl-wrong-platform": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "native-second-only": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "native-third-round-absent": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "p00-encoder-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "p00-ffn-delta": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "p00-sequence": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "protocol-p00-ffn-b8-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "protocol-round2-encoder-b1-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "protocol-round2-encoder-b8-s32": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "protocol-round2-ffn-b1-s128": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "protocol-round2-ffn-b8-s512": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "scoped-trace-two-en": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "scoped-trace-two-field-gaps": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "scoped-trace-two-missing-summary": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 2
+      },
+      "scoped-trace-two-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "separate-protocol-missing": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "separate-protocol-p50": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "separate-protocol-p95-zh": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "timing-p50-p95-controlled": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-p95-controlled": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-p95-legacy-zh": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-p99-unsupported": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "timing-request-p95-unsupported": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "timing-round2-encoder-b1-s128-fp16": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-round2-encoder-b8-s32": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-round2-ffn-b1-s128": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-two-clocks-different-percentiles": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "timing-two-clocks-p95": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-01-count": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-02-sum": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-03-union": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-04-gap": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-05-zh-count": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-06-excluded-sm": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-07-excluded-latency": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-08-latency-limit": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-09-cause-limit": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-coverage-10-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-11-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-12-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-coverage-13-sm": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-14-p95": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-15-utilization": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-16-zh-power": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-17-bandwidth": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-18-process": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-19-peak-memory": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-20-launch": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-coverage-21-mixed": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-coverage-22-mixed-zh": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-coverage-23-doc-sm": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "trace-coverage-24-doc-bw": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "trace-fp16-encoder-attribution-limit": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-fp16-encoder-attribution-limit-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-fp16-encoder-attribution-limit-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-encoder-cumulative": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-large-encoder-cumulative-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-encoder-cumulative-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-ffn-intervals": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-large-ffn-intervals-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-large-ffn-intervals-export": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-multiple-docs-activity-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "trace-multiple-docs-export-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "trace-multiple-docs-export-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "trace-multiple-docs-three": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 4
+      },
+      "trace-multiple-docs-trace-unavailable": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-multiple-docs-version-unavailable": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "trace-ordinary-eager-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-partial-bilingual-four": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-partial-gap-power": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 1
+      },
+      "trace-phrasing-contraction": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-phrasing-dram": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-phrasing-exclude": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-phrasing-short-mixed": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-phrasing-short-zh": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-precision-check-no-summary": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "trace-small-ffn-gaps": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-small-ffn-gaps-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-small-ffn-gaps-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-wide-short-coverage": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 1
+      },
+      "trace-wide-short-coverage-activity": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "trace-wide-short-coverage-shapes": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "triple-all-missing": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 4
+      },
+      "triple-complete": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 3
+      },
+      "triple-document-version-missing": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "triple-named-bilingual": {
+        "expected": "answered",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 5
+      },
+      "triple-only-documents": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 4
+      },
+      "triple-percentile-missing": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 3
+      },
+      "triple-trace-missing": {
+        "expected": "partial_answer",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "partial_answer",
+        "tool_calls": 3
+      },
+      "unsupported-attribution": {
+        "expected": "insufficient_evidence",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 0
+      },
+      "w10-round2-encoder-b1-s128-fp16": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "w10-round2-encoder-b1-s512": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "w10-round2-encoder-b8-s32": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "w10-round2-ffn-b8-s512": {
+        "expected": "insufficient_evidence",
+        "model_calls": 0,
+        "passed": true,
+        "stop": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "wall-p50-p95-legacy-zh": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      },
+      "wall-p95-controlled": {
+        "expected": "answered",
+        "model_calls": 1,
+        "passed": true,
+        "stop": "answered",
+        "tool_calls": 2
+      }
+    },
+    "cases_recomputed": 153,
+    "critical_evidence_failures": {},
+    "model": {
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+      "format": "gguf",
+      "keep_alive": "60s",
+      "name": "qwen3:32b",
+      "ollama_version": "0.23.0",
+      "quantization": "Q4_K_M",
+      "sampling": {
+        "num_ctx": 8192,
+        "num_predict": 850,
+        "seed": 2026,
+        "temperature": 0
+      },
+      "think": false
+    },
+    "registered_receipts": {
+      "matched_tool_receipts": 315,
+      "skipped_non_catalog_failures": 0
+    },
+    "scores": {
+      "attribution_gaps": {
+        "passed": 6,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 153,
+        "total": 153
+      },
+      "comparison_metric_gaps": {
+        "passed": 4,
+        "total": 4
+      },
+      "deterministic_gate": {
+        "passed": 153,
+        "total": 153
+      },
+      "expected_refusal": {
+        "passed": 46,
+        "total": 46
+      },
+      "expected_refusal_status_only": {
+        "passed": 46,
+        "total": 46
+      },
+      "failure_categories": {
+        "answered": 85,
+        "insufficient_evidence": 41,
+        "partial_answer": 22,
+        "retrieval_miss": 1,
+        "wrong_version": 4
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 1172.908,
+        "p95_nearest_rank": 5892.55
+      },
+      "native_timing_values_and_units": {
+        "passed": 21,
+        "total": 21
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 153,
+          "total": 153
+        },
+        "unit": {
+          "passed": 153,
+          "total": 153
+        },
+        "value": {
+          "passed": 153,
+          "total": 153
+        }
+      },
+      "partial_answers": {
+        "passed": 22,
+        "total": 22
+      },
+      "questions": 153,
+      "refusal_evidence": {
+        "passed": 21,
+        "total": 21
+      },
+      "refusal_terminal_failures": {},
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 0.7936507936507937,
+        "questions": 21
+      },
+      "status_decision": {
+        "passed": 153,
+        "total": 153
+      },
+      "totals": {
+        "input_tokens": 217043,
+        "model_calls": 77,
+        "output_tokens": 1279,
+        "tool_calls": 315
+      },
+      "trace_field_scope": {
+        "passed": 30,
+        "total": 30
+      },
+      "trace_refusal_evidence": {
+        "passed": 19,
+        "total": 19
+      },
+      "trace_timing_gaps": {
+        "passed": 5,
+        "total": 5
+      },
+      "trace_values_and_units": {
+        "passed": 65,
+        "total": 65
+      }
+    },
+    "stage": "candidate"
+  },
+  "independent_holdout_cases": 0,
+  "new_gpu_samples": 0,
+  "regressed": [],
+  "resolved": [
+    "docs-profiler-activity-selection",
+    "trace-large-encoder-cumulative",
+    "trace-small-ffn-gaps",
+    "trace-wide-short-coverage"
+  ],
+  "still_open": []
+}

@@ -1,0 +1,104 @@
+{
+  "split": "development",
+  "verified_utc": "2026-12-03T22:23:54.007791+00:00",
+  "arms": {
+    "agent_trace_documents": {
+      "questions": 153,
+      "deterministic_gate": {
+        "passed": 149,
+        "total": 153
+      },
+      "citation_identity": {
+        "passed": 152,
+        "total": 153
+      },
+      "status_decision": {
+        "passed": 152,
+        "total": 153
+      },
+      "expected_refusal": {
+        "passed": 46,
+        "total": 46
+      },
+      "numbers": {
+        "value": {
+          "passed": 153,
+          "total": 153
+        },
+        "unit": {
+          "passed": 153,
+          "total": 153
+        },
+        "denominator": {
+          "passed": 153,
+          "total": 153
+        }
+      },
+      "retrieval": {
+        "questions": 21,
+        "mean_recall_at_5": 0.9523809523809523,
+        "mrr": 0.7777777777777777
+      },
+      "failure_categories": {
+        "answered": 84,
+        "partial_answer": 22,
+        "insufficient_evidence": 41,
+        "claim_verification": 1,
+        "wrong_version": 4,
+        "retrieval_miss": 1
+      },
+      "latency_ms": {
+        "p50": 1115.533,
+        "p95_nearest_rank": 5645.178
+      },
+      "totals": {
+        "tool_calls": 315,
+        "model_calls": 79,
+        "input_tokens": 222935,
+        "output_tokens": 1343
+      },
+      "independent_review_count": 0,
+      "expected_refusal_status_only": {
+        "passed": 46,
+        "total": 46
+      },
+      "refusal_terminal_failures": {},
+      "trace_values_and_units": {
+        "passed": 62,
+        "total": 65
+      },
+      "native_timing_values_and_units": {
+        "passed": 21,
+        "total": 21
+      },
+      "refusal_evidence": {
+        "passed": 21,
+        "total": 21
+      },
+      "trace_refusal_evidence": {
+        "passed": 19,
+        "total": 19
+      },
+      "trace_timing_gaps": {
+        "passed": 5,
+        "total": 5
+      },
+      "attribution_gaps": {
+        "passed": 6,
+        "total": 6
+      },
+      "comparison_metric_gaps": {
+        "passed": 4,
+        "total": 4
+      },
+      "trace_field_scope": {
+        "passed": 30,
+        "total": 30
+      },
+      "partial_answers": {
+        "passed": 22,
+        "total": 22
+      }
+    }
+  }
+}

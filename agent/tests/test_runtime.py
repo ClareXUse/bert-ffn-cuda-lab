@@ -195,7 +195,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(exact_comparison(request + " Also compare P95.", None, **options).percentiles, ("p50", "p95"))
         self.assertIsNone(exact_comparison(request + " Also compare P99.", None, **options))
 
-    def test_rejected_documentation_citation_checks_one_more_rank(self):
+    def test_rejected_documentation_citation_refocuses_when_budget_allows(self):
         root = Path(__file__).resolve().parents[1] / "p19-evidence"
         failed = json.loads((root / "evaluation-smoke/docs-profiler-activity-selection.agent_grounded.json")
                             .read_bytes())["result"]
@@ -214,7 +214,7 @@ class RuntimeTests(unittest.TestCase):
             return {"content": json.dumps({"status": "answered", "claims": [{**claim, "citations": [citation]}]})}
 
         for budget, enabled, replies, expected in (
-            (Budget(max_tools=2), True, [answer("E1"), answer("E3")], "answered"),
+            (Budget(max_tools=2), True, [answer("E1")], "answered"),
             (Budget(max_tools=1), True, [answer("E1")] * 3, "claim_verification_failed"),
             (Budget(max_tools=2), False, [answer("E1")] * 3, "claim_verification_failed"),
         ):
@@ -227,7 +227,7 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(tools.calls[0], ("search_docs", effective))
                 self.assertEqual(result["stop_reason"], expected)
                 if expected == "answered":
-                    self.assertEqual(tools.calls[1:], [("search_docs", {**effective, "limit": 3})])
+                    self.assertEqual(tools.calls[1:], [("search_docs", {**effective, "query": "ProfilerActivity activities CPU CUDA", "limit": 3})])
                     self.assertEqual(result["answer"]["references"][0]["source_id"], expanded.sources[-1].source_id)
                 else:
                     self.assertEqual(len(tools.calls), 1)

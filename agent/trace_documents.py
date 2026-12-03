@@ -27,6 +27,11 @@ MULTI_DOC_EXCLUSION = re.compile(
     r"|(?:不要|无需|排除|跳过|忽略)[^。！？；]{0,40}"
 )
 DOCUMENT_CITATIONS_REPAIRED = "documentation_citations_repaired"
+DOCUMENT_QUERY_REFOCUSED = "document_query_refocused"
+DOCUMENT_RECOVERY_ORIGIN = "documentation_recovery"
+CITATION_ISSUES = {"irrelevant_citation", "mechanism_evidence_missing"}
+FIXED_DOCUMENT_QUERY = re.compile(r"\bsearch_docs\b|\b(?:exact|specific|only)\s+(?:search\s+)?query\b"
+                                 r"|(?:指定|固定|精确)(?:的)?(?:查询|检索)词", re.I)
 SOURCE_RESTRICTION = re.compile(
     r"https?://|\bE[1-9][0-9]*\b|\b(?:only|solely|exclusively)\s+(?:cite|use|refer to)\b"
     r"|\b(?:cite|use)\s+only\b|\b(?:quote|verbatim)\b|(?:只|仅)(?:能|可)?(?:引用|使用)"
@@ -42,8 +47,7 @@ def documentation_matches(question):
     return [(fact, query) for pattern, fact, query in REQUESTS if re.search(pattern, question.casefold())]
 
 
-def repair_document_citations(question, version, sources, trace, verifier):
-    """Check an unchanged model declaration with registered replacement citations."""
+def documentation_scope(question, version, sources):
     sources = set(sources)
     if (sources - {"official_docs"} or (not sources and not DOC_INTENT.search(question))
             or SOURCE_RESTRICTION.search(question)
@@ -53,9 +57,42 @@ def repair_document_citations(question, version, sources, trace, verifier):
     if version:
         versions.add(version)
     versions.update(VERSION_ALTERNATIVE.findall(question))
-    facts = {fact for fact, _ in documentation_matches(question)}
-    if len(versions) != 1 or not facts:
+    facts = dict(documentation_matches(question))
+    if len(versions) == 1 and facts:
+        return versions.pop(), facts
+    return None
+
+
+def refocused_document_lookup(question, version, sources, proposal, issues, trace):
+    """Recover a registered fact when the model's first search missed its supporting section."""
+    scope = documentation_scope(question, version, sources)
+    if (scope is None or FIXED_DOCUMENT_QUERY.search(question) or len(proposal.claims) != 1
+            or proposal.status != "answered" or not issues
+            or any(issue.get("claim") != 1 or issue["code"] not in CITATION_ISSUES for issue in issues)
+            or any(row.get("origin") == DOCUMENT_RECOVERY_ORIGIN for row in trace)):
         return None
+    version, facts = scope
+    claim = proposal.claims[0]
+    if len(facts) != 1 or claim.kind != "documentation" or claim.version != version or claim.fact not in facts:
+        return None
+    query = facts[claim.fact]
+    searches = [arguments(row) for row in trace
+                if row.get("name") == "search_docs" and row["result"]["status"] == "ok"]
+    if not any(item.get("version") == version and item.get("kind") == "official_docs" for item in searches):
+        return None
+    if any(item.get("version") == version and item.get("kind") == "official_docs"
+           and item.get("query", "").casefold() == query.casefold() for item in searches):
+        return None
+    return {"query": query, "version": version, "kind": "official_docs", "limit": 3}
+
+
+def repair_document_citations(question, version, sources, trace, verifier):
+    """Check an unchanged model declaration with registered replacement citations."""
+    scope = documentation_scope(question, version, sources)
+    if scope is None:
+        return None
+    version, matches = scope
+    facts = set(matches)
     latest = next(((index, row) for index, row in reversed(list(enumerate(trace)))
                    if row.get("event") in {"model", "model_error"}), None)
     if latest is None or latest[1]["event"] != "model":
@@ -67,11 +104,11 @@ def repair_document_citations(question, version, sources, trace, verifier):
     try:
         proposal = ProposedAnswer.model_validate_json(unfence(message["content"]))
         if (proposal.status != "answered" or len(proposal.claims) != len(facts)
-                or any(claim.kind != "documentation" or claim.version not in versions for claim in proposal.claims)
+                or any(claim.kind != "documentation" or claim.version != version for claim in proposal.claims)
                 or {claim.fact for claim in proposal.claims} != facts):
             return None
         _, issues = verifier.review(proposal)
-        if not issues or any(issue["code"] not in {"irrelevant_citation", "mechanism_evidence_missing"} for issue in issues):
+        if not issues or any(issue["code"] not in CITATION_ISSUES for issue in issues):
             return None
         claims = list(proposal.claims)
         candidates = sorted((key for key, evidence in verifier.evidence.items() if evidence["kind"] == "official_docs"),
