@@ -96,7 +96,7 @@ $private = 'D:\review-private'
 & $py -m agent.blind_review export --run "$private/run" --rubric "$preflight/rubric.md" --freeze "$private/freeze.json" --reviewer-id reviewer-b --origin independent_human --output "$private/blind-b"
 ```
 
-将各自包中的 `share/` 交给对应的审查人。收到评分后，审查端保留原发包目录，重放封存结果及其证据，再附回评分并生成聚合汇总。
+将各自包中的 `share/` 私下交给对应的评审人。打开 `review.html`，按页面上的评分口径核对问题、答案和引用。评审人可分次导出已完成的条目，并在下次打开同一评审页时载入续评。收到评分后，审查端保留原发包目录，重放封存结果及其证据，再附回评分并生成聚合汇总。[离线评审页](../../agent/P74_BLIND_REVIEW_PAGE.md)
 
 ```powershell
 & $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"

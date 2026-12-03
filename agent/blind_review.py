@@ -26,6 +26,7 @@ class CustodyKey(BaseModel):
     run_sha256: Digest
     result_manifest_sha256: Digest
     packet_sha256: Digest
+    review_page_sha256: Digest | None = None
     reviewer_id: ReviewerId | None = None
     reviewer_origin: ReviewOrigin | None = None
 
@@ -71,6 +72,13 @@ def reviewer_answer(result):
     return response
 
 
+def review_page(packet, packet_sha256, rubric):
+    data = json_bytes({"packet": json.loads(packet), "packet_sha256": packet_sha256,
+                       "rubric": rubric.decode("utf-8")}).decode("utf-8").replace("<", "\\u003c")
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    return template.replace("{{BLIND_REVIEW_DATA}}", data).encode("utf-8")
+
+
 def sealed_packet(run_dir, rubric, secret, reviewer_id=None, reviewer_origin=None):
     run = (run_dir / "run.json").read_bytes()
     manifest = (run_dir / RESULT_MANIFEST).read_bytes()
@@ -114,6 +122,8 @@ def export(run_dir, rubric, freeze, output, *, reviewer_id=None, reviewer_origin
     packet, key, mapping = sealed_packet(run_dir, rubric, token_bytes(32), reviewer_id, reviewer_origin)
     if hash_bytes(run) != key.run_sha256:
         raise ValueError("Evaluation run changed during review preparation")
+    page = review_page(packet, key.packet_sha256, rubric)
+    key = key.model_copy(update={"review_page_sha256": hash_bytes(page)})
     output.mkdir()
     private, share = output / "private", output / "share"
     private.mkdir(mode=0o700)
@@ -121,6 +131,7 @@ def export(run_dir, rubric, freeze, output, *, reviewer_id=None, reviewer_origin
     (private / "key.json").write_bytes(json_bytes(key.model_dump(exclude_none=True)))
     (share / "rubric.md").write_bytes(rubric)
     (share / "packet.json").write_bytes(packet)
+    (share / "review.html").write_bytes(page)
     (share / "grades-template.json").write_bytes(json_bytes({"format": FORMAT, "packet_sha256": key.packet_sha256,
         "reviewer": "", "grades": [{"item_id": item, "citations_support": None, "attribution": None,
                                      "completeness": None, "note": ""} for item in sorted(mapping)]}))
@@ -133,6 +144,8 @@ def attach(run_dir, exported, grades, origin, *, expected_rubric=None):
     returned = ReturnedGrades.model_validate_json(grades)
     if hash_bytes(delivered) != key.packet_sha256 or returned.packet_sha256 != key.packet_sha256:
         raise ValueError("Ratings or packet belong to a different review export")
+    if key.review_page_sha256 is not None and hash_bytes((share / "review.html").read_bytes()) != key.review_page_sha256:
+        raise ValueError("The archived review page changed after export")
     if key.reviewer_origin is not None and origin != key.reviewer_origin:
         raise ValueError("Review origin differs from its custody assignment")
     rubric = (share / "rubric.md").read_bytes()
@@ -140,7 +153,7 @@ def attach(run_dir, exported, grades, origin, *, expected_rubric=None):
         raise ValueError("Review used a different rubric from the frozen evaluation")
     packet, expected, mapping = sealed_packet(run_dir, rubric, bytes.fromhex(key.secret),
                                               key.reviewer_id, key.reviewer_origin)
-    if key != expected or delivered != packet:
+    if key.model_copy(update={"review_page_sha256": None}) != expected or delivered != packet:
         raise ValueError("Review export no longer matches the sealed run or rubric")
     ids = [row.item_id for row in returned.grades]
     if len(set(ids)) != len(ids) or not set(ids).issubset(mapping):

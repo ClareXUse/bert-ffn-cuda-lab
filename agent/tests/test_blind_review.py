@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from agent.blind_review import attach, export, json_bytes
+from agent.blind_review import attach, export, json_bytes, review_page
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_results import FILE, result_manifest
 from agent.review_evaluation import report
@@ -61,6 +61,13 @@ class BlindReviewTests(unittest.TestCase):
         for internal in (b"hidden-arm", b"private-test-case", b"orchestrator", b"deterministic_gate", b"trace_index"):
             self.assertNotIn(internal, raw)
         packet = json.loads(raw)
+        page = (one / "share/review.html").read_text(encoding="utf-8")
+        for internal in ("hidden-arm", "private-test-case", "orchestrator", "deterministic_gate", "trace_index"):
+            self.assertNotIn(internal, page)
+        marker = '<script type="application/json" id="assignment">'
+        embedded = json.loads(page.split(marker, 1)[1].split("</script>", 1)[0])
+        self.assertEqual(embedded, {"packet": packet, "packet_sha256": hash_bytes(raw),
+                                    "rubric": self.rubric.decode()})
         self.assertEqual(packet["items"][0]["response"]["references"], [{"id": "E1", **self.source}])
         first, second = self.grades(one), self.grades(two)
         self.assertFalse({row["item_id"] for row in first["grades"]} & {row["item_id"] for row in second["grades"]})
@@ -70,6 +77,31 @@ class BlindReviewTests(unittest.TestCase):
         self.assertFalse(report(self.run, [mapped])["independent_coverage_complete"])
         first["grades"].pop()
         self.assertEqual(len(attach(self.run, one, json_bytes(first), "development_human").grades), 1)
+
+    def test_html_preserves_special_text_and_attachment_checks_the_original_page(self):
+        target = self.issue("page")
+        rubric = b'</script><script>window.changed = true</script>'
+        packet = (target / "share/packet.json").read_bytes()
+        view = review_page(packet, hash_bytes(packet), rubric)
+        self.assertNotIn(rubric, view)
+        marker = b'<script type="application/json" id="assignment">'
+        data = json.loads(view.split(marker, 1)[1].split(b"</script>", 1)[0])
+        self.assertEqual(data["rubric"], rubric.decode())
+
+        grades = json_bytes(self.grades(target))
+        page = target / "share/review.html"
+        page.write_bytes(view)
+        with self.assertRaisesRegex(ValueError, "archived review page changed"):
+            attach(self.run, target, grades, "development_human")
+        page.unlink()
+        with self.assertRaises(FileNotFoundError):
+            attach(self.run, target, grades, "development_human")
+
+        custody = target / "private/key.json"
+        old_key = json.loads(custody.read_bytes())
+        del old_key["review_page_sha256"]
+        custody.write_bytes(json_bytes(old_key))
+        self.assertEqual(len(attach(self.run, target, grades, "development_human").grades), 2)
 
     def test_wrong_packet_duplicate_unknown_and_tampered_result_are_rejected(self):
         one, two = self.issue("one"), self.issue("two")
