@@ -15,6 +15,7 @@ from anyio import fail_after
 import httpx
 
 from .assemble_development import write_json
+from .evaluation_snapshot import encode
 from .model_outage_probe import service
 from .request_health import summarize
 from .service_smoke import COMPARE, check
@@ -50,7 +51,7 @@ async def exercise(base, mode):
             response = await client.post("/v1/tools/compare_runs", headers=owners["E"][0], json=COMPARE)
             data = response.raise_for_status().json()
             check(data and data.get("status") == "ok", "registered comparison succeeds")
-            return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            return sha256(encode(data)).hexdigest()
 
         initial_compare = await compare()
 
@@ -95,14 +96,17 @@ async def exercise(base, mode):
         )
         check((health.status_code, ready.status_code, foreign.status_code) == (200, 200, 404),
               "health and evidence readiness during saturation, with foreign stream isolated")
-        check(await compare() == initial_compare, "registered comparison stays identical during saturation")
+        saturated_compare = await compare()
+        check(saturated_compare == initial_compare, "registered comparison stays identical during saturation")
 
         first_connection = next(connection for _, connection in first if connection is not None)
         await first_connection[0].aclose()
         started = time.perf_counter()
+        attempts = []
         with fail_after(3):
             while True:
                 outcome, recovered = await connect("E")
+                attempts.append(outcome)
                 if outcome == ok:
                     break
                 check(outcome == global_full, "only global overload is expected before slot recovery")
@@ -126,7 +130,11 @@ async def exercise(base, mode):
                 "saturation_code": global_code, "saturation_retry_after": global_retry,
                 "http_while_saturated": {"health": health.status_code, "ready": ready.status_code, "foreign": foreign.status_code},
                 "comparison_sha256": initial_compare, "disconnect_recovery_ms": recovery_ms, "replay": TERMINAL,
-                "admission_rejections": dict(rejected)}
+                "admission_rejections": dict(rejected),
+                "comparison_hashes": [initial_compare, saturated_compare],
+                "offers": {owner: [outcome for outcome, _ in group]
+                           for owner, group in zip("ABCDE", (first, *peers, fifth))},
+                "recovery": {"attempts": attempts, "cursor": cursor, "live": live, "replay": replay}}
 
 
 def run(root, workdir, mode):
@@ -163,7 +171,7 @@ def main():
     args = parser.parse_args()
     result = run(args.root.resolve(strict=True), args.workdir.resolve(strict=True), args.mode)
     write_json(args.output, result)
-    print(json.dumps(result))
+    print(json.dumps({key: result[key] for key in ("mode", "counts", "admission_rejections", "replay")}))
 
 
 if __name__ == "__main__":

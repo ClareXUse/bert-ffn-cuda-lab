@@ -1,5 +1,6 @@
 """Verify service readiness and model-recovery receipts from a sealed review."""
 
+from collections import Counter
 import math
 
 from .eval_freeze import hash_bytes
@@ -13,6 +14,40 @@ from .task_store import MODEL_RETRY_DELAYS
 
 
 STORAGE = ("evidence_index", "corpus_index", "task_store")
+
+
+def verify_stream_admission(report, comparison, service_sha256):
+    ok = (200, None, None)
+    session_full = (429, "session_stream_full", "1")
+    global_full = (503, "stream_full", "1")
+    offers = {owner: Counter(map(tuple, rows)) for owner, rows in report["offers"].items()}
+    expected = {"A": Counter({ok: 4, session_full: 12}), "E": Counter({global_full: 8})}
+    expected.update({owner: Counter({ok: 4}) for owner in "BCD"})
+    comparison_digest = hash_bytes(encode(comparison))
+    if (report["mode"] != "session-limit" or report["session_limit"] != 4 or offers != expected
+        or report["counts"] != {"first_session": 4, "peers": [4, 4, 4], "rejected_at_global_limit": 8}
+        or (report["saturation_code"], report["saturation_retry_after"]) != global_full[1:]
+        or report["http_while_saturated"] != {"health": 200, "ready": 200, "foreign": 404}
+        or report["comparison_hashes"] != [comparison_digest, comparison_digest]
+        or report["comparison_sha256"] != comparison_digest or report["service_sha256"] != service_sha256):
+        raise ValueError("Event stream admission differs from the recorded workload or comparison")
+
+    recovery = report["recovery"]
+    attempts = [tuple(row) for row in recovery["attempts"]]
+    if not attempts or attempts[-1] != ok or any(row != global_full for row in attempts[:-1]):
+        raise ValueError("Event stream reconnect responses do not show release of a global slot")
+    failures = {"session_stream_full": 12, "stream_full": 8 + len(attempts) - 1}
+    events = [recovery["cursor"], *recovery["live"]]
+    ids = [event["id"] for event in events]
+    kinds = [event["kind"] for event in events]
+    elapsed = report["disconnect_recovery_ms"]
+    if (kinds != ["created", "cancel_requested", "cancelled"] or report["replay"] != kinds[1:]
+        or any(type(event_id) is not int or event_id <= 0 for event_id in ids) or ids != sorted(set(ids))
+        or recovery["live"] != recovery["replay"] or report["admission_rejections"] != failures
+        or report["stream_failure_spans"] != (failures | {"not_found": 1})
+        or type(elapsed) not in {int, float} or not math.isfinite(elapsed) or not 0 <= elapsed <= 3000):
+        raise ValueError("Event stream cursor replay or rejection telemetry does not reconcile")
+    return {"stream_offers": sum(sum(rows.values()) for rows in offers.values()), "stream_replayed_events": len(ids) - 1}
 
 
 def verify_readiness(report, comparison):

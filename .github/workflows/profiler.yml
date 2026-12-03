@@ -63,6 +63,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
@@ -70,7 +72,12 @@ jobs:
         run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
       - name: Build and replay the full reviewer delivery
-        run: python -m agent.reviewer_delivery --output release-preview
+        env:
+          CANDIDATE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
+          python -m agent.reviewer_delivery --output release-preview
+          python deliveries/profiler-agent/p89-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/offline-review-verification.json
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
@@ -130,6 +137,7 @@ jobs:
             release-preview/laptop-native.json
             release-preview/profiler-review-packet.zip
             release-preview/packet-verification.json
+            release-preview/offline-review-verification.json
           if-no-files-found: error
           retention-days: 14
 

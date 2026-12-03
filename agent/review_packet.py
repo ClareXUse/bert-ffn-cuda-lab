@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -17,19 +18,22 @@ from .claim_verification import CONTROLLED, LEGACY
 from .eval_freeze import Label, hash_bytes, parse_bundle
 from .evaluate_answers import score
 from .evaluation_snapshot import encode
+from .model_retry_probe import QUESTION
 from .native_timing_probe import CASES as NATIVE_CASES
 from .observability import replay
 from .preview_report import load_preview, local_bytes, render_page
 from .release_evaluation import audit_answer
 from .release_preflight import MANIFEST, checked_file, verify_implementation
-from .review_operations import verify_readiness, verify_recovery
+from .readiness_probe import MODEL_ROUTES
+from .review_operations import verify_events, verify_readiness, verify_recovery, verify_stream_admission
 from .session_fairness_probe import ARRIVALS, ROUND_ROBIN
 from .trace_requests import checked_trace_gap
 from .trace_wording_probe import CASES as TRACE_CASES, RUN
 
 
 MAX_BYTES = 8 * 1024 * 1024
-FORMAT = "profiler-review-packet/3"
+LEGACY_FORMAT = "profiler-review-packet/3"
+FORMAT = "profiler-review-packet/4"
 IDENTITY = "packet.json"
 PREVIEW_FILES = (
     "PREVIEW.html", "PREVIEW.md", "preview.json", "preflight/preflight.json",
@@ -39,15 +43,17 @@ PREVIEW_FILES = (
 PROBE_FILES = ("session-dispatch.json", "trace-wording.json", "native-timing.json", "attribution.json",
                "readiness.json", "model-retry.json")
 EVALUATION_FILES = ("preflight/rubric.md", "preflight/development/questions.json", "preflight/development/labels.json")
-FILES = frozenset(PREVIEW_FILES + PROBE_FILES + EVALUATION_FILES)
+LEGACY_FILES = frozenset(PREVIEW_FILES + PROBE_FILES + EVALUATION_FILES)
+FILES = LEGACY_FILES | {"sse-admission.json", "model-isolation.json"}
+FILES_BY_FORMAT = {LEGACY_FORMAT: LEGACY_FILES, FORMAT: FILES}
 
 
-def identity(files, commit):
-    if not re.fullmatch(r"[0-9a-f]{40}", commit) or set(files) != FILES:
+def identity(files, commit, *, format=FORMAT):
+    if format not in FILES_BY_FORMAT or not re.fullmatch(r"[0-9a-f]{40}", commit) or set(files) != FILES_BY_FORMAT[format]:
         raise ValueError("A review packet requires the exact public file roster and full checkout commit")
     if sum(map(len, files.values())) > MAX_BYTES:
         raise ValueError("The public review packet exceeds its size limit")
-    return {"format": FORMAT, "checkout_commit": commit,
+    return {"format": format, "checkout_commit": commit,
             "files": {name: {"bytes": len(data), "sha256": hash_bytes(data)} for name, data in sorted(files.items())}}
 
 
@@ -62,11 +68,12 @@ def read_packet(path, expected_sha256=None):
     with ZipFile(BytesIO(raw)) as archive:
         members = archive.infolist()
         names = {row.filename for row in members}
-        if names != FILES | {IDENTITY} or len(names) != len(members) or sum(row.file_size for row in members) > MAX_BYTES:
+        format = next((version for version, files in FILES_BY_FORMAT.items() if names == files | {IDENTITY}), None)
+        if format is None or len(names) != len(members) or sum(row.file_size for row in members) > MAX_BYTES:
             raise ValueError("Unexpected, duplicated or oversized ZIP members")
         files = {row.filename: archive.read(row) for row in members}
     saved = json.loads(files.pop(IDENTITY))
-    if saved != identity(files, saved["checkout_commit"]):
+    if saved != identity(files, saved["checkout_commit"], format=format):
         raise ValueError("A packet file differs from its recorded fingerprint")
     return files, saved, digest
 
@@ -212,7 +219,65 @@ def verify_comparisons(report, preflight, labels):
     return len(cases)
 
 
-def verify_contents(files):
+def verify_isolation(report, comparison, trace_sha256):
+    tasks = report["tasks"]
+    completed = {"a_first", "b_during_a_generation", "b_during_a_digest_failure", "a_after_digest_restored"}
+    if (set(tasks) != completed | {"a_wrong_digest"} or report["model_fixture"] is not True
+        or report["peer_while_running"] != {"status": "running", "result": None}
+        or (report["foreign_task_http"], report["foreign_token_http"], report["peer_model_http"]) != (404, 401, 200)
+        or report["isolated_model_failure"] != {"status": "unavailable", "code": "model_version_conflict"}
+        or report["evidence_tool_sha256"] != hash_bytes(encode(comparison))):
+        raise ValueError("Dual-instance prerequisites or isolation responses do not reconcile")
+
+    routes, during = report["backend_routes"], report["backend_routes_during_failure"]
+    if (len(routes) != 2 or len(during) != 2 or any(full[:len(prefix)] != prefix for full, prefix in zip(routes, during))
+        or any(not set(full) <= {*MODEL_ROUTES, "/api/chat"} for full in routes)
+        or [row.count("/api/chat") for row in during] != [1, 2]
+        or [row.count("/api/chat") for row in routes] != [2, 2] or report["backend_chat_calls"] != [2, 2]):
+        raise ValueError("Model call isolation during the digest failure does not reconcile")
+
+    failed, recovered = tasks["a_wrong_digest"], tasks["a_after_digest_restored"]
+    failed_events = verify_events(failed, "worker_error")
+    failure = failed["result"]
+    cached = [event["detail"]["cached_tool_attempts"] for event in recovered["events"] if event["kind"] == "resumed"]
+    recovered_result = recovered["result"]
+    if (failed["status"] != "queued" or failure["stop_reason"] != "model_version_conflict"
+        or failed_events[-1]["detail"] != {"code": "model_version_conflict"} or cached != [1]
+        or failure["tool_calls"] != 1 or [step for step in recovered_result["trace"] if step["event"] == "tool"] != failure["trace"]
+        or report["recovery_reused_tool"] is not True):
+        raise ValueError("The restored instance did not reuse its recorded tool checkpoint")
+
+    answer = recovered_result["answer"]
+    metric = {"field": "kernel_events", "value": 639, "unit": "count"}
+    for name in sorted(completed):
+        row = tasks[name]
+        if name == "a_after_digest_restored":
+            row = {**row, "events": [*failed_events, *row["events"]]}
+        else:
+            verify_events(row, "finished")
+        result, counts = verify_task(row, "answered")
+        if (row["events"][-1]["id"] != row["cursor"] or result["question"] != QUESTION or result["answer"] != answer
+            or trace_metrics(result) != [metric] or counts["model_calls"] != 1 or counts["tool_calls"] != 1
+            or tool_receipt(result, "summarize_trace") != trace_sha256):
+            raise ValueError(f"Dual-instance result differs from its registered Trace receipt for {name}")
+
+    def timestamp(task, kind):
+        rows = [event["at"] for event in tasks[task]["events"] if event["kind"] == kind]
+        if len(rows) != 1 or type(rows[0]) not in {int, float} or not math.isfinite(rows[0]):
+            raise ValueError("Expected one timed SSE event per isolation boundary")
+        return rows[0]
+
+    if (not timestamp("a_first", "started") < timestamp("b_during_a_generation", "finished") < timestamp("a_first", "finished")
+        or not timestamp("a_wrong_digest", "worker_error") < timestamp("b_during_a_digest_failure", "finished")
+        < timestamp("a_after_digest_restored", "resumed")
+        or report["parallel_finish_while_peer_running"] is not True or report["finished_tasks"] != len(completed)
+        or report["trace_metric"] != metric or report["verified_answer_sha256"] != hash_bytes(encode(answer))
+        or report["event_kinds"] != {name: [event["kind"] for event in row["events"]] for name, row in tasks.items()}):
+        raise ValueError("Dual-instance overlap or recovered task history does not reconcile")
+    return len(completed)
+
+
+def verify_contents(files, *, format=FORMAT):
     manifest = json.loads(MANIFEST.read_bytes())
     for file, key in (("preflight/evaluation-config.json", "evaluation_config"), ("preflight/rubric.md", "rubric")):
         if files[file] != checked_file(manifest[key]):
@@ -241,7 +306,7 @@ def verify_contents(files):
     if known != [wording["trace_receipt_sha256"]]:
         raise ValueError("The registered Trace receipt differs from release preflight")
     labels = {label.id: label for label in TypeAdapter(list[Label]).validate_json(label_bytes)}
-    return {"public_cases": summary["public_cases"], "preview_receipts": len(cases),
+    result = {"public_cases": summary["public_cases"], "preview_receipts": len(cases),
             "wording_receipts": verify_wording(wording),
             "queue_receipts": verify_dispatch(json.loads(files["session-dispatch.json"]), wording["trace_receipt_sha256"]),
             "native_receipts": verify_native(json.loads(files["native-timing.json"]), preflight, labels),
@@ -249,6 +314,11 @@ def verify_contents(files):
             "readiness_responses": verify_readiness(json.loads(files["readiness.json"]), comparison),
             "recovery_tasks": verify_recovery(json.loads(files["model-retry.json"]), known[0]),
             "html_sha256": hash_bytes(files["PREVIEW.html"]), "independent_cases": 0, "human_ratings": 0}
+    if format == FORMAT:
+        service_source = Path(__file__).with_name("service.py").read_bytes().replace(b"\r\n", b"\n")
+        result.update(verify_stream_admission(json.loads(files["sse-admission.json"]), comparison, hash_bytes(service_source)))
+        result["isolated_model_tasks"] = verify_isolation(json.loads(files["model-isolation.json"]), comparison, known[0])
+    return result
 
 
 def seal(preview, output, commit):
@@ -267,9 +337,12 @@ def seal(preview, output, commit):
     return {**result, "checkout_commit": commit, "archive_sha256": hash_bytes(raw)}
 
 
-def verify(packet, expected_sha256=None):
+def verify(packet, expected_sha256=None, *, expected_commit=None):
     files, manifest, digest = read_packet(packet, expected_sha256)
-    return {**verify_contents(files), "checkout_commit": manifest["checkout_commit"], "archive_sha256": digest}
+    commit = manifest["checkout_commit"]
+    if expected_commit is not None and expected_commit.lower() != commit:
+        raise ValueError("The ZIP does not match the separately supplied checkout commit")
+    return {**verify_contents(files, format=manifest["format"]), "checkout_commit": commit, "archive_sha256": digest}
 
 
 def main():
@@ -282,13 +355,14 @@ def main():
     check = actions.add_parser("verify", help="Read and replay a public packet without running a service")
     check.add_argument("--packet", required=True, type=Path)
     check.add_argument("--sha256", help="Check against an archive checksum obtained separately")
+    check.add_argument("--commit", help="Check against the candidate commit obtained separately")
     check.add_argument("--output", type=Path, help="Write the verified counts and fingerprints as JSON")
     args = parser.parse_args()
     try:
         if args.action == "seal":
             result = seal(args.preview, args.output, args.commit)
         else:
-            result = verify(args.packet, args.sha256)
+            result = verify(args.packet, args.sha256, expected_commit=args.commit)
             if args.output is not None:
                 write_json(args.output, result)
     except (OSError, BadZipFile, ValueError, RuntimeError, TypeError, KeyError, IndexError) as exc:

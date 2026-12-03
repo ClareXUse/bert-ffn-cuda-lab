@@ -32,13 +32,13 @@
 
 ## 离线核验发布工件
 
-从 CI 工件取出 `profiler-review-packet.zip`。使用对应候选的代码和锁定的 Python 环境，运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第三版工件还复核就绪状态、重试事件和恢复后的引用。校验无需证据数据库、Git 远端、Ollama 或网络连接。
+从候选提交对应的 CI 工件取出 `profiler-review-packet.zip`，在对应候选的代码和锁定的 Python 环境中运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第四版还复核多会话事件流接入、游标续读和双实例模型隔离。校验无需证据数据库、Git 远端、Ollama 或网络连接。[候选提交与审查包](P89_CANDIDATE_REVIEW_PACKET.md)
 
 ```powershell
-& $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 <CI日志的archive_sha256>
+& $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 $expectedArchiveSha --commit $expectedCandidateCommit
 ```
 
-`--sha256` 可从 CI 的 `Build and replay the full reviewer delivery` 步骤独立取得。核验也可省略它以检查内部清单、回执和评测配置。压缩包中的 `PREVIEW.html` 可直接用浏览器打开。使用新输出文件并加 `--output` 可保存核验摘要。[完整工件说明](P71_REVIEW_DELIVERY.md)
+将 `$expectedArchiveSha` 设为 CI `Build and replay the full reviewer delivery` 步骤公布的 `archive_sha256`，将 `$expectedCandidateCommit` 设为 PR 候选提交的完整 SHA。压缩包中的 `PREVIEW.html` 可直接用浏览器打开。使用新输出文件并加 `--output` 可保存核验摘要。
 
 ## 准备证据与环境
 

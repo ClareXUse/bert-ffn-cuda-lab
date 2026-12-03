@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_snapshot import encode
-from agent.review_packet import FILES, IDENTITY, identity, read_packet, tool_receipt, verify_dispatch
+from agent.review_packet import FILES, IDENTITY, LEGACY_FILES, LEGACY_FORMAT, identity, read_packet, tool_receipt, verify_dispatch
 from agent.review_operations import verify_readiness, verify_recovery
 
 
@@ -21,11 +21,11 @@ class ReviewPacketTests(TestCase):
             incoming.mkdir()
             packet = incoming / "packet.zip"
 
-            def pack(members):
+            def pack(members, index=manifest):
                 with ZipFile(packet, "w") as archive:
                     for name, data in members.items():
                         archive.writestr(name, data)
-                    archive.writestr(IDENTITY, encode(manifest))
+                    archive.writestr(IDENTITY, encode(index))
 
             pack(files)
             digest = hash_bytes(packet.read_bytes())
@@ -39,6 +39,13 @@ class ReviewPacketTests(TestCase):
             with self.assertRaisesRegex(ValueError, "ZIP members"):
                 read_packet(packet)
             self.assertFalse((Path(folder) / "private.json").exists())
+            old_files = {name: files[name] for name in LEGACY_FILES}
+            legacy = identity(old_files, commit, format=LEGACY_FORMAT)
+            pack(old_files, legacy)
+            self.assertEqual(read_packet(packet)[:2], (old_files, legacy))
+            pack(old_files)
+            with self.assertRaisesRegex(ValueError, "fingerprint"):
+                read_packet(packet)
 
     def test_replays_dispatch_order_even_if_a_changed_summary_is_resealed(self):
         source = Path(__file__).resolve().parents[2] / "deploy/p62-evidence/windows-receipts.zip"

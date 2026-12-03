@@ -47,7 +47,8 @@ def exercise(a, b, left, right, entered, release):
         foreign_token = b.get(f"/v1/tasks/{right_task}", headers={"Authorization": a.headers["Authorization"]}).status_code
         check((foreign_task, foreign_token) == (404, 401), "task and session isolation")
         right_finished = wait_for(b, right_task, "finished")
-        check(saved(a, left_task)["status"] == "running" and not release.is_set(),
+        peer_while_running = saved(a, left_task)
+        check(peer_while_running["status"] == "running" and not release.is_set(),
               "second instance completes during first model request")
     finally:
         release.set()
@@ -65,7 +66,8 @@ def exercise(a, b, left, right, entered, release):
     other = wait_for(b, submit(b, "digest-control", opt_in=False), "finished")
     check(first["status"] == "queued" and first["result"]["stop_reason"] == "model_version_conflict",
           "wrong backend digest still rejected at execution")
-    check(left["calls"].count("/api/chat") == 1 and right["calls"].count("/api/chat") == 2,
+    routes_during_failure = [state["calls"].copy() for state in (left, right)]
+    check([routes.count("/api/chat") for routes in routes_during_failure] == [1, 2],
           "only healthy backend generated during the failure")
 
     left["mode"] = "ready"
@@ -79,17 +81,19 @@ def exercise(a, b, left, right, entered, release):
               and row["result"]["tool_calls"] == 1 for row in finished), "same verified reference and count")
     counts = [state["calls"].count("/api/chat") for state in (left, right)]
     check(counts == [2, 2], "generation sent only to the assigned backend")
-    events = {name: [event["kind"] for event in row["events"]] for name, row in (
-        ("a_first", left_finished), ("b_during_a_generation", right_finished), ("a_wrong_digest", first),
-        ("b_during_a_digest_failure", other), ("a_after_digest_restored", recovered),
-    )}
+    tasks = {"a_first": left_finished, "b_during_a_generation": right_finished, "a_wrong_digest": first,
+             "b_during_a_digest_failure": other, "a_after_digest_restored": recovered}
     return {"model_fixture": True, "parallel_finish_while_peer_running": True,
             "foreign_task_http": foreign_task, "foreign_token_http": foreign_token,
             "isolated_model_failure": mismatch, "peer_model_http": 200,
             "evidence_tool_sha256": sha256(encode(comparisons[0])).hexdigest(),
             "verified_answer_sha256": sha256(encode(answer)).hexdigest(),
             "trace_metric": answer["claims"][0]["trace_metrics"][0], "backend_chat_calls": counts,
-            "finished_tasks": len(finished), "recovery_reused_tool": True, "event_kinds": events}
+            "finished_tasks": len(finished), "recovery_reused_tool": True,
+            "event_kinds": {name: [event["kind"] for event in row["events"]] for name, row in tasks.items()},
+            "tasks": tasks, "peer_while_running": peer_while_running,
+            "backend_routes": [state["calls"] for state in (left, right)],
+            "backend_routes_during_failure": routes_during_failure}
 
 
 def run(root, workdir):
@@ -126,7 +130,7 @@ def main():
     args = parser.parse_args()
     report = run(args.root.resolve(strict=True), args.workdir.resolve(strict=True))
     write_json(args.output, report)
-    print(json.dumps(report))
+    print(json.dumps({key: report[key] for key in ("finished_tasks", "backend_chat_calls", "recovery_reused_tool")}))
 
 
 if __name__ == "__main__":
