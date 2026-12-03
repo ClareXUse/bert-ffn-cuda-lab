@@ -18,12 +18,22 @@
 & $py -m agent.preview_report --preview tmp/reviewer-preview --output tmp/reviewer-evidence.html
 ```
 
-`Profiler validation` 的 `release-preview` 作业从浅检出补齐登记证据的 Git 历史，在线重建文档和索引，检查回环服务，并从保存的回执重新生成 HTML 后逐字节比较。可在对应 Actions 运行的工件中下载 `profiler-review-preview`。工件包括预检配置、回执和可直接打开的 HTML，该作业关闭模型调用。
+`Profiler validation` 的 `release-preview` 作业从浅检出补齐登记证据的 Git 历史，在线重建文档和索引，检查回环服务，并从保存的回执重新生成 HTML 后逐字节比较。可在对应 Actions 运行的工件中下载 `profiler-review-preview`。队列和 Trace 问法对照使用本地模型替身，发布预览及原生计时探测隔离实际模型。
+
+## 离线核验发布工件
+
+从 CI 工件取出 `profiler-review-packet.zip`。使用对应候选的代码和锁定的 Python 环境，运行以下命令。校验会核对 112 道公开题和标签的指纹、重放回执并逐字节重建 HTML。它无需证据数据库、Git 远端、Ollama 或网络连接。
+
+```powershell
+& $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 <CI日志的archive_sha256>
+```
+
+`--sha256` 可从 CI 的 `Seal and replay the public review packet` 步骤独立取得。核验也可省略它以检查内部清单、回执和评测配置。压缩包中的 `PREVIEW.html` 可直接用浏览器打开。使用新输出文件并加 `--output` 可保存核验摘要。[离线工件说明](P65_OFFLINE_REVIEW_PACKET.md)
 
 ## 准备证据与环境
 
 ```powershell
-git fetch origin home/bootstrap experiment/p00-timing-protocol
+git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol
 New-Item -ItemType Directory -Force tmp | Out-Null
 py -3.10 -m venv tmp/release-venv
 $py = "tmp\release-venv\Scripts\python.exe"

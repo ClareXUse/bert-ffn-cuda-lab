@@ -73,6 +73,10 @@ jobs:
         run: python -m agent.trace_wording_probe --root release-preview/evidence --output release-preview/trace-wording.json
       - name: Recompute native round and clock requests without the model
         run: python -m agent.native_timing_probe --root release-preview/evidence --output release-preview/native-timing.json
+      - name: Seal and replay the public review packet
+        run: |
+          python -m agent.review_packet seal --preview release-preview --output release-preview/profiler-review-packet.zip --commit "$(git rev-parse HEAD)"
+          python -m agent.review_packet verify --packet release-preview/profiler-review-packet.zip --output release-preview/packet-verification.json
       - name: Save the public review preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -87,6 +91,8 @@ jobs:
             release-preview/session-dispatch.json
             release-preview/trace-wording.json
             release-preview/native-timing.json
+            release-preview/profiler-review-packet.zip
+            release-preview/packet-verification.json
           if-no-files-found: error
           retention-days: 14
 
