@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from .evidence import Artifact, EvidenceError, inside
 from .evaluation_snapshot import PORTABLE_INDEX_SCHEME, portable_indexes
-from .ollama_local import ModelFailure, Ollama
+from .ollama_local import DEFAULT_PORT, ModelFailure, Ollama, add_model_port
 from .runtime import ToolTransport
 from .task_store import TaskError, TaskSpec, TaskStore, execute
 
@@ -96,8 +96,8 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
     return digest.hexdigest()
 
 
-def run_local(store, bearer, task_id, *, root, db, corpus, evidence_only=False):
-    model = Ollama(output_tokens=850)
+def run_local(store, bearer, task_id, *, root, db, corpus, evidence_only=False, model_port=DEFAULT_PORT):
+    model = Ollama(output_tokens=850, port=model_port)
     transport = ToolTransport(root, db, corpus)
     # This shared task entry point leaves Ollama's bounded idle lease in place.
     # An explicit unload here could interfere with another authenticated task.
@@ -120,6 +120,7 @@ def main():
             command.add_argument("--root", required=True, type=Path)
             command.add_argument("--db", required=True, type=Path)
             command.add_argument("--corpus", required=True, type=Path)
+            add_model_port(command)
     args = parser.parse_args()
     store = TaskStore(args.store)
     bearer = os.environ.get("PROFILER_SESSION_TOKEN")
@@ -129,7 +130,8 @@ def main():
         elif args.action == "create":
             output = store.create(bearer, TaskSpec.model_validate_json(args.spec.read_bytes()), args.request_id)
         elif args.action == "run":
-            output = run_local(store, bearer, args.task_id, root=args.root, db=args.db, corpus=args.corpus)
+            output = run_local(store, bearer, args.task_id, root=args.root, db=args.db, corpus=args.corpus,
+                               model_port=args.model_port)
         else:
             operation = store.inspect if args.action == "inspect" else store.cancel
             output = operation(bearer, args.task_id)

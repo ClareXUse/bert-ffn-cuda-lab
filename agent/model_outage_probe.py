@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -13,6 +14,7 @@ import time
 import httpx
 
 from .assemble_development import write_json
+from .ollama_local import DEFAULT_PORT
 from .service_smoke import read_events
 
 
@@ -45,11 +47,13 @@ main()
 
 @contextmanager
 def service(workdir, temp, client, port, flag, blocked_port, root, db, corpus, *, options=()):
-    argv = [sys.executable, "-c", BOOTSTRAP, str(flag), str(blocked_port), "--port", str(port),
+    entry = ["-m", "agent.service"] if flag is None else ["-c", BOOTSTRAP, str(flag), str(blocked_port)]
+    env = None if flag is None else {**os.environ, "PROFILER_MODEL_PORT": str(DEFAULT_PORT)}
+    argv = [sys.executable, *entry, "--port", str(port),
             "--store", str(temp / "tasks.sqlite"), "--root", str(root), "--db", str(db), "--corpus", str(corpus),
             *options]
     with (temp / "service.log").open("ab") as log:
-        proc = subprocess.Popen(argv, cwd=workdir, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+        proc = subprocess.Popen(argv, cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         try:
             deadline = time.monotonic() + 15

@@ -1,4 +1,5 @@
-from contextlib import redirect_stdout
+import argparse
+from contextlib import redirect_stderr, redirect_stdout
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
@@ -10,7 +11,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from agent.ollama_local import ModelFailure, Ollama
+from agent.ollama_local import DEFAULT_PORT, ModelFailure, Ollama, add_model_port
 from agent.runtime import Budget, DECLARATION_ENVELOPE, main, run
 
 
@@ -20,6 +21,20 @@ class NoTools:
 
 
 class OllamaBoundaryTests(unittest.TestCase):
+    def test_model_port_uses_default_environment_or_flag_without_accepting_urls(self):
+        for environment, options, port in (
+            ({}, [], DEFAULT_PORT),
+            ({"PROFILER_MODEL_PORT": "12345"}, [], 12345),
+            ({"PROFILER_MODEL_PORT": "12345"}, ["--model-port", "54321"], 54321),
+        ):
+            with self.subTest(options=options, environment=environment), patch.dict("os.environ", environment, clear=True):
+                parser = argparse.ArgumentParser()
+                add_model_port(parser)
+                self.assertEqual(parser.parse_args(options).model_port, port)
+        for invalid in ("0", "65536", "http://127.0.0.1:11434", "localhost"):
+            with self.subTest(invalid=invalid), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parser.parse_args(["--model-port", invalid])
+
     def test_reachable_service_distinguishes_missing_model_from_connection_failure(self):
         with patch.object(Ollama, "request", side_effect=[{"version": "0.23.0"}, {"models": []}]) as request:
             with self.assertRaises(ModelFailure) as missing:

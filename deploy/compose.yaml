@@ -21,7 +21,7 @@ services:
     image: ollama/ollama:0.23.0@sha256:5600a652d1081050f398152127c584222546354491f27fe47ccbc6351bc870bd
     network_mode: host
     environment:
-      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_HOST: "127.0.0.1:${PROFILER_MODEL_PORT:-11434}"
       OLLAMA_MODELS: /models
       OLLAMA_NO_CLOUD: "1"
       OLLAMA_NOPRUNE: "1"
@@ -44,6 +44,7 @@ services:
       dockerfile: deploy/Dockerfile
     network_mode: host
     environment:
+      PROFILER_MODEL_PORT: "${PROFILER_MODEL_PORT:-11434}"
       PROFILER_SEPARATE_EVIDENCE_WORKER: "${PROFILER_SEPARATE_EVIDENCE_WORKER:-0}"
       PROFILER_SESSION_QUEUE_LIMIT: "${PROFILER_SESSION_QUEUE_LIMIT:-0}"
       PROFILER_SESSION_STREAM_LIMIT: "${PROFILER_SESSION_STREAM_LIMIT:-0}"

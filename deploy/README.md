@@ -5,7 +5,7 @@ Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)�
 ## Linux Compose
 
 1. 准备只读证据目录，其中包括 `reports/`、已构建的 `evidence.sqlite` 与 `corpus.sqlite`。按[数据工具说明](../agent/README.md)生成快照，停写后再用于部署。
-2. 准备 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。先启动证据服务时，可以配置包含这两个子目录的空目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
+2. 准备 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。先启动证据服务时，可以配置包含这两个子目录的空目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 与 `PROFILER_MODEL_PORT`（默认 11434）未被其他进程使用。
 3. 从仓库根启动下列命令。数据库和证据服务可以先启动，随后单独启动 Ollama。Compose 在证据入口检查 `/ready`，模型容器用 `ollama list` 探测端点，并由应用的 `/ready/model` 检查登记模型。也可省略服务名一次启动全栈。
 
 ```bash
@@ -23,6 +23,8 @@ curl -fsS http://127.0.0.1:8765/ready/model
 能够由已核验回执直接完成的任务可在 Ollama 离线时结束。首次生成前失败会保留任务为 `queued`，任务查询中的 `result` 带有 `stop_reason` 和 `retryable: true`。`model_unavailable` 对应连接失败，`model_not_installed` 表示服务已连接但模型清单中缺少所需模型。模型恢复且原任务预算仍有剩余时，使用同一任务 ID 调用 `POST /v1/tasks/{task_id}/resume`，继续使用已保存的工具回执。[真实模型故障复现](../agent/P27_MODEL_OUTAGE.md)
 
 客户端可在入队请求上加 `/resume?retry_model=true`，让服务在模型准入暂时失败后按 1、2、4 秒退避自动续跑。等待占用原队列配额，其他已可运行的任务可以先执行。退避时间和剩余预算随任务库存储。任务查询和 SSE 提供尝试序号、计划时间和截止时间。[自动续跑对照](P70_MODEL_RETRY.md)
+
+`PROFILER_MODEL_PORT` 同时配置 Compose 中的 Ollama 和 Profiler，模型地址使用 IPv4 回环。直接运行服务时可用 `--model-port` 覆盖此值。两个独立实例可以共用只读证据，分别使用自己的 API 端口、任务库和模型端口。[双实例故障隔离实测](P73_MODEL_ISOLATION.md)
 
 本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
 

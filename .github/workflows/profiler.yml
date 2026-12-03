@@ -81,6 +81,7 @@ jobs:
             release-preview/readiness.json
             release-preview/model-retry.json
             release-preview/sse-admission.json
+            release-preview/model-isolation.json
             release-preview/profiler-review-packet.zip
             release-preview/packet-verification.json
           if-no-files-found: error
@@ -90,6 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      PROFILER_MODEL_PORT: "11436"
       PROFILER_SEPARATE_EVIDENCE_WORKER: "0"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

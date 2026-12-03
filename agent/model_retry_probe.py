@@ -23,7 +23,7 @@ QUESTION = f"For profiler trace {RUN}, give the recorded number of kernel events
 
 
 @contextmanager
-def model_fixture():
+def model_fixture(*, before_chat=None):
     state = {"mode": "empty", "calls": []}
 
     class Handler(BaseHTTPRequestHandler):
@@ -33,6 +33,8 @@ def model_fixture():
         def respond(self):
             state["calls"].append(self.path)
             mode = state["mode"]
+            if self.path == "/api/chat" and before_chat is not None:
+                before_chat()
             model = {"name": DEFAULT_MODEL, "digest": "0" * 64 if mode == "wrong_digest" else DEFAULT_DIGEST,
                      "details": {"format": "gguf", "quantization_level": "Q4_K_M"}}
             value = {

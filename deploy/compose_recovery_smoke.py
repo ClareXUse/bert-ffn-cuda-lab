@@ -14,7 +14,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
-from agent.ollama_local import DEFAULT_DIGEST, DEFAULT_MODEL
+from agent.ollama_local import DEFAULT_DIGEST, DEFAULT_MODEL, DEFAULT_PORT
 
 
 DEPLOY = ("docker", "compose", "-f", "deploy/compose.yaml")
@@ -26,7 +26,8 @@ REPORT = Path("reports/round02/3090-validation")
 REPORT_COMMIT = "3d949c5a4afcff12a49509d8ad3c3444a198335e"
 HTTP = build_opener(ProxyHandler({}))
 API = "http://127.0.0.1:8765"
-MODEL = "http://127.0.0.1:11434"
+MODEL_PORT = int(os.environ.get("PROFILER_MODEL_PORT", str(DEFAULT_PORT)))
+MODEL = f"http://127.0.0.1:{MODEL_PORT}"
 OLD_DEPENDENCY = """services:
   model:
     entrypoint: ["/bin/sleep", "600"]
@@ -201,7 +202,7 @@ def protocol_fixture(chat=None):
             except ConnectionError:
                 pass
 
-    with ThreadingHTTPServer(("127.0.0.1", 11434), Handler) as server:
+    with ThreadingHTTPServer(("127.0.0.1", MODEL_PORT), Handler) as server:
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
@@ -286,7 +287,7 @@ def verify(workdir, hashes):
     assert [row["detail"]["cached_tool_attempts"] for row in history if row["kind"] == "resumed"] == [1, 1]
     assert sum(row["kind"] == "tool" for row in history) == 1 and history[-1]["kind"] == "finished"
     print("Ollama and protocol-fixture stages verified on the unchanged profiler container.", flush=True)
-    return {"compose_version": command("docker", "compose", "version", "--short").stdout.strip(),
+    return {"compose_version": command("docker", "compose", "version", "--short").stdout.strip(), "model_port": MODEL_PORT,
             "control": {"returncode": before.returncode, "model_health": model_error, "profiler_started": profiler_started},
             "cold_start": {"profiler_health": "ok", "model_health": "unhealthy", "pgvector": db,
                            "mcp_unauthenticated": 401, "cross_session": 404, "direct_trace": tool, "refusal": refusal},

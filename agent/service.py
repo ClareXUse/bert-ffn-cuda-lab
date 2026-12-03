@@ -30,7 +30,7 @@ import uvicorn
 
 from .evidence import EvidenceRequest
 from .observability import error_code, OUTCOMES
-from .ollama_local import ModelFailure
+from .ollama_local import ModelFailure, add_model_port
 from .readiness import Readiness
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
@@ -592,6 +592,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", choices=("127.0.0.1", "::1"), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    add_model_port(parser)
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
     parser.add_argument("--reuse-tool-workers", action="store_true",
                         help="Reuse bounded subprocesses for direct HTTP and MCP tools")
@@ -622,12 +623,12 @@ def main():
         parser.error("The operator must provide an existing evidence root and both indexes")
     store = TaskStore(args.store, lease_seconds=TASK_LEASE_SECONDS, heartbeat_seconds=TASK_HEARTBEAT_SECONDS)
     locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
-    runner = partial(run_local, store, **locations)
+    runner = partial(run_local, store, **locations, model_port=args.model_port)
     evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
     app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
                      run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
                      session_stream_limit=args.session_stream_limit,
-                     readiness=Readiness(**locations, store=args.store))
+                     readiness=Readiness(**locations, store=args.store, model_port=args.model_port))
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)

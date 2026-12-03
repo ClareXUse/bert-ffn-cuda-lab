@@ -8,7 +8,7 @@ import time
 
 import anyio
 
-from .ollama_local import ModelFailure, Ollama
+from .ollama_local import DEFAULT_PORT, ModelFailure, Ollama
 from .task_store import contention
 
 
@@ -45,9 +45,9 @@ def evidence_status(root, db, corpus, store):
     }
 
 
-def model_status():
+def model_status(model_port):
     try:
-        Ollama(output_tokens=850).admit(timeout=MODEL_CHECK_SECONDS)
+        Ollama(output_tokens=850, port=model_port).admit(timeout=MODEL_CHECK_SECONDS)
     except ModelFailure as exc:
         return {"model": {"status": "unavailable", "code": exc.code}}
     return {"model": {"status": "ready"}}
@@ -69,10 +69,10 @@ class CachedCheck:
 
 
 class Readiness:
-    def __init__(self, root, db, corpus, store):
+    def __init__(self, root, db, corpus, store, *, model_port=DEFAULT_PORT):
         self.evidence = CachedCheck(partial(evidence_status, root.resolve(), db.resolve(),
                                             corpus.resolve(), store.resolve()))
-        self.model = CachedCheck(model_status)
+        self.model = CachedCheck(partial(model_status, model_port))
 
     async def check(self, *, include_model=False):
         if include_model:

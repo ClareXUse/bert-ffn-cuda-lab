@@ -1,13 +1,31 @@
-"""Ollama native chat/tool adapter for the Windows loopback service."""
+"""Ollama native chat/tool adapter for the loopback service."""
 
+import argparse
 import http.client
 import json
+import os
 import socket
 import threading
 import time
 
 DEFAULT_MODEL = "qwen3:32b"
 DEFAULT_DIGEST = "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840"
+DEFAULT_PORT = 11434
+
+
+def add_model_port(parser):
+    def port_number(raw):
+        try:
+            port = int(raw)
+        except ValueError:
+            port = 0
+        if not 1 <= port <= 65535:
+            raise argparse.ArgumentTypeError("Ollama loopback port must be an integer from 1 to 65535")
+        return port
+
+    parser.add_argument("--model-port", type=port_number,
+                        default=os.environ.get("PROFILER_MODEL_PORT", str(DEFAULT_PORT)),
+                        help="Ollama port on 127.0.0.1 (default 11434)")
 
 
 class ModelFailure(Exception):
@@ -48,18 +66,18 @@ def remaining_time(deadline):
 
 
 class Ollama:
-    def __init__(self, model=DEFAULT_MODEL, *, context=8192, output_tokens=640):
+    def __init__(self, model=DEFAULT_MODEL, *, context=8192, output_tokens=640, port=DEFAULT_PORT):
         self.model = model
+        self.port = port
         self.options = {"num_ctx": context, "num_predict": output_tokens, "seed": 2026, "temperature": 0}
 
-    @staticmethod
-    def request(path, payload=None, timeout=8):
+    def request(self, path, payload=None, timeout=8):
         deadline = time.perf_counter() + timeout
         body = json.dumps(payload, ensure_ascii=False).encode() if payload is not None else None
         timeout = deadline - time.perf_counter()
         if timeout <= 0:
             raise ModelFailure("model_timeout", "Ollama request time budget expired")
-        connection = http.client.HTTPConnection("127.0.0.1", 11434, timeout=timeout)
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         watchdog = None
         response = None
         expired = threading.Event()
