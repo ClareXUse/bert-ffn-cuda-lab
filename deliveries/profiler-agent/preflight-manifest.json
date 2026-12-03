@@ -1,17 +1,17 @@
 {
   "evaluation_config": {
-    "path": "agent/p64-evidence/evaluation-config.json",
-    "sha256": "d3397edbd76af14caa09922eef246463c06342e9306c163e4512e79a2d53117d"
+    "path": "agent/p66-evidence/evaluation-config.json",
+    "sha256": "f985eea457c97163e9f36fdf54aa975083f5070db80bb60692876cb94473a739"
   },
   "rubric": {
     "path": "agent/eval/RUBRIC.md",
     "sha256": "4d19fe35dd77c357af9e32820c290cc1d7e01dd7373d9652f09790599d425e1f"
   },
   "development_bundle": {
-    "count": 112,
-    "group_count": 63,
-    "questions_sha256": "b4eeb67f08b67ee9b1e8adc99ac0dd66c53bc3778630a0c7f98953877c7974eb",
-    "labels_sha256": "987cf9eb5f7f462361ad040cce0b3c65818aa3d86319c394805e655fef9aa4da"
+    "count": 116,
+    "group_count": 66,
+    "questions_sha256": "e0ea67bbecc44743ee2d0a4a8f480fbfe42ea6d3eaf7f7f37758cdd2a0d5e525",
+    "labels_sha256": "3ad5a4237dc0df83783a0a95b7073a91abe6d7b2f0ab53dad9d67c7dcb922c04"
   },
   "development_members": [
     [
@@ -69,6 +69,10 @@
     [
       "agent/eval/native-baseline-questions.json",
       "agent/eval/native-baseline-labels.json"
+    ],
+    [
+      "agent/eval/comparison-attribution-questions.json",
+      "agent/eval/comparison-attribution-labels.json"
     ]
   ]
 }

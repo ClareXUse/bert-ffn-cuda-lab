@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 
+from .comparison_attribution import CODE as ATTRIBUTION_GAP, replay_attribution
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .runtime_tools import TOOLS, ToolResult
 from .task_store import TaskError, TaskStore
@@ -29,7 +30,7 @@ ATTEMPT_ERRORS = {
     "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
-    COMPARISON_GAP,
+    COMPARISON_GAP, ATTRIBUTION_GAP,
 }
 OUTCOMES = {
     "answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
@@ -202,14 +203,22 @@ def replay(result, *, require_references=False):
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
-    if answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER:
+    proof_code = (answer.get("refusal_evidence") or {}).get("code")
+    if ATTRIBUTION_GAP in codes or proof_code == ATTRIBUTION_GAP:
+        try:
+            verified_attribution = ATTRIBUTION_GAP in codes and replay_attribution(result, sources)
+        except (KeyError, TypeError, ValueError):
+            verified_attribution = False
+        if not verified_attribution:
+            raise ReplayError("Partial attribution differs from the requested comparison or its saved receipt")
+    elif answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER:
         try:
             verified_partial = replay_trace_partial(result, sources)
         except (KeyError, TypeError, ValueError):
             verified_partial = False
         if not verified_partial:
             raise ReplayError("Partial answer differs from the requested fields or the saved Trace receipt")
-    if COMPARISON_GAP in codes or (answer.get("refusal_evidence") or {}).get("code") == COMPARISON_GAP:
+    if COMPARISON_GAP in codes or proof_code == COMPARISON_GAP:
         try:
             verified_gap = COMPARISON_GAP in codes and replay_comparison_gap(result)
         except (KeyError, TypeError, ValueError):

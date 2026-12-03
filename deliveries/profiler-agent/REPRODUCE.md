@@ -22,7 +22,7 @@
 
 ## 离线核验发布工件
 
-从 CI 工件取出 `profiler-review-packet.zip`。使用对应候选的代码和锁定的 Python 环境，运行以下命令。校验会核对 112 道公开题和标签的指纹、重放回执并逐字节重建 HTML。它无需证据数据库、Git 远端、Ollama 或网络连接。
+从 CI 工件取出 `profiler-review-packet.zip`。使用对应候选的代码和锁定的 Python 环境，运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。它无需证据数据库、Git 远端、Ollama 或网络连接。
 
 ```powershell
 & $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 <CI日志的archive_sha256>
@@ -51,7 +51,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
 ```
 
-命令将 112 道公开题从 14 组题目与标签合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[原生计时范围对照](../../agent/P64_NATIVE_TIMING_SCOPE.md)
+命令将 116 道公开题从 15 组题目与标签合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[原生计时范围对照](../../agent/P64_NATIVE_TIMING_SCOPE.md) · [计时归因对照](../../agent/P66_COMPARISON_ATTRIBUTION.md)
 
 ## 验证正在运行的服务
 
