@@ -3,10 +3,25 @@ import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
-from agent.scoped_evidence import named_timing_cohort, profile_trace, scoped_experiment, timing_basis_requests
+from agent.scoped_evidence import (exact_comparison, explicit_percentiles, named_timing_cohort, profile_trace,
+                                   scoped_experiment, timing_basis_requests)
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_percentile_aliases_preserve_decimal_requests_and_sentence_punctuation(self):
+        self.assertEqual(explicit_percentiles("P50中位数，P99.90，GPU Event 99.95th percentile and 第９５百分位数。"),
+                         ("p50", "p95", "p99.9", "p99.95"))
+        self.assertEqual(explicit_percentiles(f"Run {CONTROLLED}/003-encoder-b1-s128-fp16-eager-w100-p0. B95, 95% and P95."),
+                         ("p95",))
+        self.assertEqual(explicit_percentiles("99.1234567th percentile, P99.1234567 and P99.9.1"), ())
+
+    def test_default_source_scope_resolves_exact_timing_without_hiding_document_requests(self):
+        first = f"{CONTROLLED}/003-encoder-b1-s128-fp16-eager-w100-p0"
+        second = f"{CONTROLLED}/002-encoder-b1-s128-fp16-graph-w100-p0"
+        question = f"Compare baseline {first} and treatment {second} using GPU Event 95th percentile."
+        self.assertEqual(exact_comparison(question, None, set(), set(TOOLS)).percentiles, ("p95",))
+        self.assertIsNone(exact_comparison(question + " Also explain the official docs.", None, set(), set(TOOLS)))
+
     def test_mixed_clock_phrasing_preserves_requested_percentile_per_clock(self):
         question = "Compare eager and Graph GPU Event P50 and synchronized wall P95 for encoder B1/S128 FP16 at warmup 100."
         plan = scoped_experiment(question, CONTROLLED, {"experiment"}, 8, set(TOOLS))
@@ -17,6 +32,7 @@ class ScopedEvidenceTests(unittest.TestCase):
 
     def test_named_timing_scope_distinguishes_context_and_multi_cohort_requests(self):
         self.assertEqual(named_timing_cohort(f"For cohort {CONTROLLED}, compare eager and Graph P50."), CONTROLLED)
+        self.assertEqual(named_timing_cohort(f"在批次 {LEGACY} 比较第 99.95 百分位数。"), LEGACY)
         self.assertEqual(named_timing_cohort(f"在批次 {LEGACY} 中比较 P50，排除预热时间。"), LEGACY)
         for question in (f"Exclude batch {LEGACY} when reporting P50.",
                          f"不要用批次 {LEGACY}，比较 P50。",

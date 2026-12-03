@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import re
+import unicodedata
 
 from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, render, trace_artifacts
 from .evidence import LAPTOP_COHORT, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_WINDOWS, NATIVE_WSL
@@ -23,11 +24,26 @@ OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|end
                                 re.ASCII | re.IGNORECASE)
 TIMING_CLAUSE = re.compile(r"\band\b|以及|和|与|[,，、;；]", re.ASCII | re.IGNORECASE)
 NATIVE_ROUND = re.compile(r"\bround\s*([0-9]+)|第\s*([0-9]+)\s*轮", re.ASCII)
+PERCENTILE_NUMBER = r"(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{1,6})?"
+PERCENTILE_MENTION = re.compile(
+    rf"\bp(?P<symbol>{PERCENTILE_NUMBER})(?![a-z0-9_]|\.[0-9])|"
+    rf"(?<![a-z0-9_.])(?P<english>{PERCENTILE_NUMBER})(?:st|nd|rd|th)?[ -]+percentiles?\b|"
+    rf"(?<![a-z0-9_.])(?:第\s*)?(?P<chinese>{PERCENTILE_NUMBER})\s*百分位(?:数)?",
+    re.ASCII | re.IGNORECASE,
+)
+OTHER_SOURCE_REQUEST = re.compile(
+    r"\b(?:docs?|documentation|source code|implementation|api)\b|文档|源码|实现", re.ASCII | re.IGNORECASE)
 
 
 def explicit_percentiles(text):
-    description = COHORT_ID.sub("", RUN_ID.sub("", text.casefold()))
-    return tuple(sorted(set(re.findall(r"\bp[1-9]\d{0,2}\b", description, re.ASCII))))
+    description = unicodedata.normalize("NFKC", text).casefold()
+    description = COHORT_ID.sub("", RUN_ID.sub("", description))
+    selected = set()
+    for match in PERCENTILE_MENTION.finditer(description):
+        whole, _, fraction = match[match.lastgroup].partition(".")
+        fraction = fraction.rstrip("0")
+        selected.add(f"p{whole}.{fraction}" if fraction else f"p{whole}")
+    return tuple(sorted(selected))
 
 
 def timing_request_percentiles(question):
@@ -63,7 +79,7 @@ def timing_basis_requests(question, percentiles):
 def named_timing_cohort(question):
     """Bind a single explicit catalog ID in a timing request, leaving multi-run comparisons to their own path."""
     text = question.casefold()
-    if not re.search(r"\bp(?:50|95|99)\b|\btiming\b|中位数|计时", text, re.ASCII):
+    if not explicit_percentiles(text) and not re.search(r"\btiming\b|中位数|计时", text, re.ASCII):
         return None
     matches = list(COHORT_ID.finditer(text))
     cohorts = {match[0] for match in matches}
@@ -311,7 +327,8 @@ class ExactComparison:
 
 
 def exact_comparison(question, cohort, sources, allowed, *, allow_unregistered_metrics=False):
-    if sources != {"experiment"} or "compare_runs" not in allowed:
+    if (sources - {"experiment"} or "compare_runs" not in allowed
+            or (not sources and OTHER_SOURCE_REQUEST.search(question))):
         return None
     text = question.casefold()
     percentiles = explicit_percentiles(text)
@@ -538,8 +555,7 @@ def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False
             return None
         if not re.search(r"warmups?|preparation|capture|csv|预热|采样|捕获", text):
             return None
-    implicit_timing = (named and not sources and not re.search(
-        r"\b(?:docs?|documentation|source code|implementation|api)\b|文档|源码|实现", text, re.ASCII))
+    implicit_timing = named and not sources and not OTHER_SOURCE_REQUEST.search(text)
     percentiles = timing_request_percentiles(text)
     if not protocol_only and ((sources != {"experiment"} and not implicit_timing)
           or budget < 2 or not {"list_runs", "compare_runs"} <= allowed

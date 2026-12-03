@@ -15,7 +15,7 @@ from .scoped_evidence import (
 
 CODE = "requested_comparison_metric_unavailable"
 REQUEST_LATENCY = re.compile(
-    r"\b(?:end[ -]to[ -]end(?: request)?|(?:request|service|http)[ -]latency)\b|(?:请求|端到端)延迟", re.I)
+    r"\b(?:e2e|end[ -]to[ -]end(?: request)?|(?:request|service|http)[ -]latency)\b|端到端|请求(?:的)?延迟", re.I)
 NEGATION = re.compile(r"\b(?:exclude|excluding|without|except|ignore|instead|rather than|do not|don't)\b|排除|不含|不要|而非", re.I)
 DISPLAY = {GPU_EVENT: "GPU Event", SYNCHRONIZED_WALL: "同步墙钟", "request_latency": "端到端请求延迟"}
 

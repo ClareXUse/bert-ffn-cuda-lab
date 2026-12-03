@@ -23,14 +23,14 @@ QUESTION = f"For profiler trace {RUN}, give the recorded number of kernel events
 
 
 @contextmanager
-def model_fixture(*, before_chat=None):
+def model_fixture(*, before_chat=None, select_all_candidates=False):
     state = {"mode": "empty", "calls": []}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
-        def respond(self):
+        def respond(self, selected=("C1",)):
             state["calls"].append(self.path)
             mode = state["mode"]
             if self.path == "/api/chat" and before_chat is not None:
@@ -42,7 +42,8 @@ def model_fixture(*, before_chat=None):
                 "/api/version": {"version": "automatic-retry-fixture"},
                 "/api/tags": {"models": [] if mode == "empty" else [model]},
                 "/api/show": {"capabilities": ["tools"]},
-                "/api/chat": {"message": {"role": "assistant", "content": '{"status":"answered","selected":["C1"]}'},
+                "/api/chat": {"message": {"role": "assistant", "content": json.dumps(
+                    {"status": "answered", "selected": selected}, separators=(",", ":"))},
                               "done_reason": "stop", "prompt_eval_count": 1, "eval_count": 1},
             }.get(self.path)
             payload = json.dumps(value).encode()
@@ -58,7 +59,12 @@ def model_fixture(*, before_chat=None):
             self.respond()
 
         def do_POST(self):
-            self.rfile.read(int(self.headers["Content-Length"]))
+            raw = self.rfile.read(int(self.headers["Content-Length"]))
+            if select_all_candidates and self.path == "/api/chat":
+                for message in reversed(json.loads(raw)["messages"]):
+                    content = message.get("content", "")
+                    if content.startswith("Verified candidate claims.") and "Candidate data: " in content:
+                        return self.respond(list(json.loads(content.split("Candidate data: ", 1)[1])))
             self.respond()
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:

@@ -128,7 +128,7 @@ class TraceRefusalTarget(BaseModel):
 class ComparisonMetricGap(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     basis: RequestedTimingBasis
-    percentile: str = Field(pattern=r"^p[1-9][0-9]{0,2}$")
+    percentile: str = Field(pattern=r"^p(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{0,5}[1-9])?$")
 
 
 class Label(BaseModel):

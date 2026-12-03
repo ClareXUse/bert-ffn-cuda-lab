@@ -136,8 +136,7 @@ def partial_comparison(question, cohort, sources, budget, allowed):
     mixed = any(basis == "request_latency" or set(fields) - set(TIMING_PERCENTILES) for basis, fields in requests)
     if not topics and not mixed:
         return None
-    exact = exact_comparison(measurements, cohort, sources or {"experiment"}, allowed,
-                             allow_unregistered_metrics=bool(mixed))
+    exact = exact_comparison(measurements, cohort, sources, allowed, allow_unregistered_metrics=bool(mixed))
     route = exact or scoped_experiment(measurements, effective_cohort, sources, budget, allowed,
                                        named=bool(named), allow_unregistered_metrics=bool(mixed))
     if route and mixed:

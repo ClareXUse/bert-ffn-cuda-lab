@@ -121,6 +121,10 @@ jobs:
         run: |
           python agent/p104-evidence/probe.py --root release-preview/evidence --output release-preview/shared-store-gateway.json
           cmp release-preview/shared-store-gateway.json agent/p104-evidence/shared-store-gateway.json
+      - name: Check bilingual percentile requests against raw registered timing samples
+        run: |
+          python agent/p105-evidence/probe.py --root release-preview/evidence --output release-preview/percentile-requests.json
+          cmp release-preview/percentile-requests.json agent/p105-evidence/after.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -184,6 +188,7 @@ jobs:
             release-preview/durable-recovery-verification.json
             release-preview/terminal-event-recovery.json
             release-preview/shared-store-gateway.json
+            release-preview/percentile-requests.json
           if-no-files-found: error
           retention-days: 14
 
