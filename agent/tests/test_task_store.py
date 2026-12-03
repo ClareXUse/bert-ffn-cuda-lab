@@ -151,6 +151,35 @@ class DurableTaskTests(unittest.TestCase):
         self.assertEqual(reopened.enqueue(self.a, short, 1, queue_wait_seconds=10), ("failed", False))
         self.assertEqual(reopened.pending_dispatch()[1], next_task)
 
+    def test_session_turns_persist_and_evidence_leases_do_not_consume_them(self):
+        active = self.store.create(self.a, self.spec, "active-turn")["task_id"]
+        queued = [(owner, self.store.create(owner, self.spec, name)["task_id"])
+                  for owner, name in ((self.a, "a1"), (self.a, "a2"), (self.b, "b1"), (self.b, "b2"))]
+        for owner, task in queued:
+            self.store.enqueue(owner, task, 16)
+        with closing(sqlite3.connect(self.path)) as legacy, legacy:
+            legacy.execute("DROP TABLE session_model_turns")
+        store = TaskStore(self.path)
+        result = {"stop_reason": "answered", "answer": {"status": "answered"}}
+        store.finish(store.acquire(self.a, active, "snapshot"), result, "snapshot")
+
+        a1, a2, b1, b2 = [task for _, task in queued]
+        self.assertEqual(store.pending_session_dispatch(None)[1], b1)
+        lease = store.acquire(self.b, b1, "snapshot", evidence_only=True)
+        self.assertEqual(store.pending_session_dispatch(b1)[1], b2)
+        store.finish(lease, result, "snapshot")
+        self.assertEqual(store.pending_session_dispatch(None)[1], b2)
+        store.finish(store.acquire(self.b, b2, "snapshot"), result, "snapshot")
+        reopened = TaskStore(self.path)
+        self.assertEqual(reopened.pending_dispatch()[1], a1)
+        self.assertEqual(reopened.pending_session_dispatch(None)[1], a1)
+        self.assertEqual(reopened.pending_session_dispatch(a1)[1], a2)
+        b3 = reopened.create(self.b, self.spec, "b3")["task_id"]
+        reopened.enqueue(self.b, b3, 16)
+        lease = reopened.acquire(self.a, a1, "snapshot")
+        reopened.finish(lease, result, "snapshot")
+        self.assertEqual(TaskStore(self.path).pending_session_dispatch(None)[1], b3)
+
     def test_session_limit_is_atomic_across_store_instances(self):
         tasks = [self.store.create(self.a, self.spec, f"parallel-{index}")["task_id"] for index in range(4)]
         stores = [TaskStore(self.path) for _ in tasks]

@@ -177,6 +177,9 @@ class TaskStore:
                     task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE,
                     deadline REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS session_model_turns(
+                    owner TEXT PRIMARY KEY REFERENCES sessions(id), last_started_seq INTEGER NOT NULL
+                );
             """)
 
     def _connect(self):
@@ -207,10 +210,11 @@ class TaskStore:
             listener(changed)
 
     def _event(self, db, task, kind, detail=None):
-        db.execute("INSERT INTO task_events(task,at,kind,detail) VALUES (?,?,?,?)",
-                   (task, self.clock(), kind, dump(detail or {})))
+        event = db.execute("INSERT INTO task_events(task,at,kind,detail) VALUES (?,?,?,?)",
+                           (task, self.clock(), kind, dump(detail or {})))
         if self._pending_event_tasks is not None:
             self._pending_event_tasks.add(task)
+        return event.lastrowid
 
     def _owner(self, db, bearer):
         if isinstance(bearer, StoredOwner):
@@ -334,6 +338,15 @@ class TaskStore:
         return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
                              "ORDER BY q.seq LIMIT 1")
 
+    def pending_session_dispatch(self, evidence_task):
+        # Use the same event sequence for first admission and subsequent model turns.
+        return self._pending(
+            "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
+            "LEFT JOIN session_model_turns m ON m.owner=t.owner WHERE q.task IS NOT ? "
+            "ORDER BY COALESCE(m.last_started_seq, "
+            "(SELECT MAX(e.seq) FROM task_events e WHERE e.task=q.task AND e.kind='dispatch_requested')), "
+            "q.seq LIMIT 1", (evidence_task,))
+
     def pending_evidence(self, model_task):
         return self._pending(
             "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN task_evidence_queue e ON e.task=q.task "
@@ -382,7 +395,7 @@ class TaskStore:
                 return self._stop(db, row, "cancelled", "cancelled")
             return self._view(self._task(db, row["owner"], task_id))
 
-    def acquire(self, bearer, task_id, snapshot, *, record_reuse=True):
+    def acquire(self, bearer, task_id, snapshot, *, record_reuse=True, evidence_only=False):
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
             if row["status"] in TERMINAL:
@@ -408,9 +421,12 @@ class TaskStore:
             started = row["started"] if row["started"] is not None else now
             db.execute("UPDATE tasks SET started=?,snapshot=?,lease=?,lease_until=?,status='running',result=NULL WHERE id=?",
                        (started, snapshot, key, now + self.lease_seconds, task_id))
-            self._event(db, task_id, "resumed" if row["started"] is not None else "started",
-                        {"cached_tool_attempts": state["tool_calls"] if state else 0,
-                         "next_node": state.get("next_node") if state else "model"})
+            started_seq = self._event(db, task_id, "resumed" if row["started"] is not None else "started",
+                                      {"cached_tool_attempts": state["tool_calls"] if state else 0,
+                                       "next_node": state.get("next_node") if state else "model"})
+            if not evidence_only:
+                db.execute("INSERT INTO session_model_turns VALUES (?,?) ON CONFLICT(owner) "
+                           "DO UPDATE SET last_started_seq=excluded.last_started_seq", (row["owner"], started_seq))
             return Lease(self, task_id, row["owner"], key, TaskSpec.model_validate_json(row["request"]),
                          state, max(row["elapsed"], now-started), datetime.fromtimestamp(started, timezone.utc).isoformat())
 
@@ -552,7 +568,7 @@ def execute(store, bearer, task_id, adapter, transport, snapshot, *, bind_model=
     current = store.status(bearer, task_id)
     if current["status"] in TERMINAL:
         return reuse(current["status"])
-    acquired = store.acquire(bearer, task_id, snapshot(), record_reuse=not bind_model)
+    acquired = store.acquire(bearer, task_id, snapshot(), record_reuse=not bind_model, evidence_only=evidence_only)
     if not isinstance(acquired, Lease):
         # A different worker may have finished between the status read and the lease transaction.
         if bind_model and acquired["status"] in REUSABLE_RESULTS:

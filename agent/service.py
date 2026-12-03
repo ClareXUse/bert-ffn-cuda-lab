@@ -42,6 +42,7 @@ LOG = logging.getLogger(__name__)
 MAX_BODY = 16 * 1024
 TOOL_SLOTS = 4
 QUEUE_LIMIT = 16
+QUEUE_POLICIES = ("fifo", "session-round-robin")
 TASK_LEASE_SECONDS = 12
 TASK_HEARTBEAT_SECONDS = 2
 EVENT_FALLBACK_SECONDS = 1
@@ -250,7 +251,7 @@ class TaskEventSignal:
 
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
-               run_evidence_task=None, session_queue_limit=0):
+               run_evidence_task=None, session_queue_limit=0, queue_policy="fifo"):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -435,7 +436,9 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     raise
             async with dispatch_lock:
                 if "model" not in lanes and not stopping:
-                    if pending := await pending_worker(store.pending_dispatch):
+                    select = (partial(store.pending_session_dispatch, lanes.get("evidence"))
+                              if queue_policy == "session-round-robin" else store.pending_dispatch)
+                    if pending := await pending_worker(select):
                         start_worker(*pending, "model", run_task)
                 if run_evidence_task is not None and "model" in lanes and "evidence" not in lanes and not stopping:
                     pending = await pending_worker(partial(store.pending_evidence, lanes["model"]))
@@ -445,7 +448,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 await queue_changed.wait()
 
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,
-              description="Request durable FIFO dispatch with an optional queue wait limit, or try immediate dispatch.")
+              description="Request durable dispatch with an optional queue wait limit, or try immediate dispatch.")
     async def resume(task_id: str, token: Session, queued: bool = True,
                      queue_wait_seconds: Annotated[float | None, Query(ge=.1, le=300)] = None):
         if not queued and queue_wait_seconds is not None:
@@ -539,11 +542,16 @@ def main():
                         help="Allow one bounded evidence worker alongside the FIFO model worker")
     parser.add_argument("--session-queue-limit", type=int, default=os.environ.get("PROFILER_SESSION_QUEUE_LIMIT", "0"),
                         help="Maximum durable queue entries per session (0 disables the per-session limit)")
+    parser.add_argument("--queue-policy", choices=QUEUE_POLICIES,
+                        help="Order the model queue by arrival or by session turns")
     for arg in ("store", "root", "db", "corpus"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
     if not 0 <= args.session_queue_limit <= QUEUE_LIMIT:
         parser.error(f"--session-queue-limit must be between 0 and {QUEUE_LIMIT}")
+    queue_policy = args.queue_policy or os.environ.get("PROFILER_QUEUE_POLICY", "fifo")
+    if queue_policy not in QUEUE_POLICIES:
+        parser.error("PROFILER_QUEUE_POLICY must be fifo or session-round-robin")
     if args.separate_evidence_worker is None:
         setting = os.environ.get("PROFILER_SEPARATE_EVIDENCE_WORKER", "0")
         if setting not in {"0", "1"}:
@@ -556,7 +564,7 @@ def main():
     runner = partial(run_local, store, **locations)
     evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
     app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
-                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit)
+                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy)
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)

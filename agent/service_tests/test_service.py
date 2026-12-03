@@ -70,6 +70,22 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(stopped.exception.code, 2)
         self.assertIn("PROFILER_SEPARATE_EVIDENCE_WORKER must be 0 or 1", err.getvalue())
 
+    def test_queue_policy_configuration_and_flag_precedence(self):
+        data = self.path / "fixture.sqlite"
+        data.touch()
+        argv = ["service", "--store", str(self.store.path), "--root", str(self.path),
+                "--db", str(data), "--corpus", str(data)]
+        for flags, expected in (([], "session-round-robin"), (["--queue-policy", "fifo"], "fifo")):
+            with patch("sys.argv", argv + flags), patch.dict("os.environ", {"PROFILER_QUEUE_POLICY": "session-round-robin"}), \
+                 patch("agent.service.create_app") as create, patch("agent.service.uvicorn.run"):
+                main()
+                self.assertEqual(create.call_args.kwargs["queue_policy"], expected)
+        with patch("sys.argv", argv), patch.dict("os.environ", {"PROFILER_QUEUE_POLICY": "other"}), \
+             redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit) as stopped:
+            main()
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertIn("PROFILER_QUEUE_POLICY must be fifo or session-round-robin", err.getvalue())
+
     def test_shared_rate_limit_across_http_and_mcp(self):
         with self.client(rate=2) as client:
             first, other = self.auth(client), self.auth(client)

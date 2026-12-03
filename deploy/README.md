@@ -20,7 +20,7 @@ curl -fsS http://127.0.0.1:11434/api/version
 
 能够由已核验回执直接完成的任务可在 Ollama 离线时结束。首次生成前失败会保留任务为 `queued`，任务查询中的 `result` 带有 `stop_reason` 和 `retryable: true`。`model_unavailable` 对应连接失败，`model_not_installed` 表示服务已连接但模型清单中缺少所需模型。模型恢复且原任务预算仍有剩余时，使用同一任务 ID 调用 `POST /v1/tasks/{task_id}/resume`，继续使用已保存的工具回执。[真实模型故障复现](../agent/P27_MODEL_OUTAGE.md)
 
-本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量，模型任务沿用 FIFO。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
+本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
 
 Linux Compose 对照覆盖了 16 个队列位置全部占用、取消后重新接纳，以及模型返回错误后的续跑。开启独立证据槽后，模型阻塞期间有 2/2 个已知缺证任务完成。全部任务结束后重建服务容器，任务结果和 SSE 历史仍可核对。[满队列与容器重建实测](P30_COMPOSE_EVIDENCE_WORKER.md)
 
@@ -28,7 +28,9 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 提交持久排队时，可以调用 `POST /v1/tasks/{task_id}/resume?queue_wait_seconds=5` 给本次入队设置等待上限，范围为 0.1 到 300 秒。超出上限仍未开始的任务会结束为 `failed`，结果与 SSE 中可查到 `queue_wait_timeout`。重复 `/resume` 使用原入队记录，开始运行后的任务使用自己的执行预算。省略等待上限继续使用原排队行为。[突发入队对照](P39_QUEUE_WAIT_LIMIT.md)
 
-共享服务可设 `PROFILER_SESSION_QUEUE_LIMIT=8`，给每个会话限定最多 8 个持久队列条目，包括已从该队列开始执行、尚未结束的任务。本地服务等价参数为 `--session-queue-limit 8`。设置范围为 0 到 16，0 表示只使用全局容量上限。会话容量用尽时返回 `429 session_queue_full` 和 `Retry-After: 1`，全局容量用尽时返回 `503 queue_full`。接纳后的任务按原 FIFO 顺序执行。[双会话突发对照](P40_SESSION_QUEUE_LIMIT.md)
+共享服务可设 `PROFILER_SESSION_QUEUE_LIMIT=8`，给每个会话限定最多 8 个持久队列条目，包括已从该队列开始执行、尚未结束的任务。本地服务等价参数为 `--session-queue-limit 8`。设置范围为 0 到 16，0 表示只使用全局容量上限。会话容量用尽时返回 `429 session_queue_full` 和 `Retry-After: 1`，全局容量用尽时返回 `503 queue_full`。[双会话突发对照](P40_SESSION_QUEUE_LIMIT.md)
+
+模型队列默认按全局 FIFO 派发。共享实例可设置 `PROFILER_QUEUE_POLICY=session-round-robin`，或用 `--queue-policy session-round-robin`，让上次模型派发最早的会话先取得下一次派发。同一会话的待派发任务按入队顺序处理。首次参与的会话用队首入队事件确定顺位。模型槽开始执行时在 SQLite 保存轮次，重启后沿用。已占用模型槽的任务继续运行，独立证据槽的执行不占模型轮次。[三会话突发对照](P62_SESSION_QUEUE_FAIRNESS.md)
 
 SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒还会读取一次 SQLite，以获取其他进程提交的事件。重连时使用该任务最近收到的 `Last-Event-ID`，服务从已保存记录继续发送。[空闲读取与重连对照](P41_SSE_NOTIFICATIONS.md)
 
