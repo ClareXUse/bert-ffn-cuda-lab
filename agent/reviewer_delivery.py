@@ -48,7 +48,7 @@ def build(output, *, evidence=None, doc_cache=None):
     if checkout_commit() != commit:
         raise ValueError("The checkout changed during evidence collection")
     packet = output / "profiler-review-packet.zip"
-    receipt = seal(output, packet, commit)
+    receipt = seal(output, packet, commit, evidence=root)
     verified = verify(packet, receipt["archive_sha256"], expected_commit=commit)
     if verified != receipt:
         raise ValueError("The sealed packet did not replay to the same results")

@@ -7,7 +7,10 @@ from zipfile import ZipFile
 
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_snapshot import encode
-from agent.review_packet import FILES, IDENTITY, LEGACY_FILES, LEGACY_FORMAT, identity, read_packet, tool_receipt, verify_dispatch
+from agent.review_packet import (
+    FILES, IDENTITY, LEGACY_FILES, LEGACY_FORMAT, TRANSPORT_FILES, TRANSPORT_FORMAT,
+    identity, read_packet, tool_receipt, verify_dispatch,
+)
 from agent.review_operations import verify_readiness, verify_recovery
 
 
@@ -39,10 +42,11 @@ class ReviewPacketTests(TestCase):
             with self.assertRaisesRegex(ValueError, "ZIP members"):
                 read_packet(packet)
             self.assertFalse((Path(folder) / "private.json").exists())
-            old_files = {name: files[name] for name in LEGACY_FILES}
-            legacy = identity(old_files, commit, format=LEGACY_FORMAT)
-            pack(old_files, legacy)
-            self.assertEqual(read_packet(packet)[:2], (old_files, legacy))
+            for names, format in ((LEGACY_FILES, LEGACY_FORMAT), (TRANSPORT_FILES, TRANSPORT_FORMAT)):
+                old_files = {name: files[name] for name in names}
+                legacy = identity(old_files, commit, format=format)
+                pack(old_files, legacy)
+                self.assertEqual(read_packet(packet)[:2], (old_files, legacy))
             pack(old_files)
             with self.assertRaisesRegex(ValueError, "fingerprint"):
                 read_packet(packet)

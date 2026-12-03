@@ -32,7 +32,7 @@
 
 ## 离线核验发布工件
 
-从候选提交对应的 CI 工件取出 `profiler-review-packet.zip`，在对应候选的代码和锁定的 Python 环境中运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第四版还复核多会话事件流接入、游标续读和双实例模型隔离。校验无需证据数据库、Git 远端、Ollama 或网络连接。[候选提交与审查包](P89_CANDIDATE_REVIEW_PACKET.md)
+从候选提交对应的 CI 工件取出 `profiler-review-packet.zip`，在对应候选的代码和锁定的 Python 环境中运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第五版还从 ZIP 内的历史 CSV 重算两批 BERT 计时。校验无需外部证据数据库、Git 远端、Ollama 或网络连接。[跟随候选提交核验](P89_CANDIDATE_REVIEW_PACKET.md) · [原始采样复算](P90_OFFLINE_RAW_TIMING.md)
 
 ```powershell
 & $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 $expectedArchiveSha --commit $expectedCandidateCommit

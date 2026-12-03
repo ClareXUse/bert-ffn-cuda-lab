@@ -78,6 +78,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
           python -m agent.reviewer_delivery --output release-preview
           python deliveries/profiler-agent/p89-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/offline-review-verification.json
+          python deliveries/profiler-agent/p90-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/raw-timing-verification.json
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
@@ -138,6 +139,7 @@ jobs:
             release-preview/profiler-review-packet.zip
             release-preview/packet-verification.json
             release-preview/offline-review-verification.json
+            release-preview/raw-timing-verification.json
           if-no-files-found: error
           retention-days: 14
 

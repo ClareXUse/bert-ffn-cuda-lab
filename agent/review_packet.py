@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import re
+from sqlite3 import DatabaseError
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -26,6 +27,7 @@ from .release_evaluation import audit_answer
 from .release_preflight import MANIFEST, checked_file, verify_implementation
 from .readiness_probe import MODEL_ROUTES
 from .review_operations import verify_events, verify_readiness, verify_recovery, verify_stream_admission
+from .review_timing import TIMING_FILES, collect as collect_timing, verify_timing
 from .session_fairness_probe import ARRIVALS, ROUND_ROBIN
 from .trace_requests import checked_trace_gap
 from .trace_wording_probe import CASES as TRACE_CASES, RUN
@@ -33,7 +35,8 @@ from .trace_wording_probe import CASES as TRACE_CASES, RUN
 
 MAX_BYTES = 8 * 1024 * 1024
 LEGACY_FORMAT = "profiler-review-packet/3"
-FORMAT = "profiler-review-packet/4"
+TRANSPORT_FORMAT = "profiler-review-packet/4"
+FORMAT = "profiler-review-packet/5"
 IDENTITY = "packet.json"
 PREVIEW_FILES = (
     "PREVIEW.html", "PREVIEW.md", "preview.json", "preflight/preflight.json",
@@ -44,8 +47,9 @@ PROBE_FILES = ("session-dispatch.json", "trace-wording.json", "native-timing.jso
                "readiness.json", "model-retry.json")
 EVALUATION_FILES = ("preflight/rubric.md", "preflight/development/questions.json", "preflight/development/labels.json")
 LEGACY_FILES = frozenset(PREVIEW_FILES + PROBE_FILES + EVALUATION_FILES)
-FILES = LEGACY_FILES | {"sse-admission.json", "model-isolation.json"}
-FILES_BY_FORMAT = {LEGACY_FORMAT: LEGACY_FILES, FORMAT: FILES}
+TRANSPORT_FILES = LEGACY_FILES | {"sse-admission.json", "model-isolation.json"}
+FILES = TRANSPORT_FILES | TIMING_FILES
+FILES_BY_FORMAT = {LEGACY_FORMAT: LEGACY_FILES, TRANSPORT_FORMAT: TRANSPORT_FILES, FORMAT: FILES}
 
 
 def identity(files, commit, *, format=FORMAT):
@@ -314,16 +318,19 @@ def verify_contents(files, *, format=FORMAT):
             "readiness_responses": verify_readiness(json.loads(files["readiness.json"]), comparison),
             "recovery_tasks": verify_recovery(json.loads(files["model-retry.json"]), known[0]),
             "html_sha256": hash_bytes(files["PREVIEW.html"]), "independent_cases": 0, "human_ratings": 0}
-    if format == FORMAT:
+    if format != LEGACY_FORMAT:
         service_source = Path(__file__).with_name("service.py").read_bytes().replace(b"\r\n", b"\n")
         result.update(verify_stream_admission(json.loads(files["sse-admission.json"]), comparison, hash_bytes(service_source)))
         result["isolated_model_tasks"] = verify_isolation(json.loads(files["model-isolation.json"]), comparison, known[0])
+    if format == FORMAT:
+        result["raw_timing_replay"] = verify_timing(files, comparison, preflight)
     return result
 
 
-def seal(preview, output, commit):
+def seal(preview, output, commit, *, evidence=None):
     root = preview.resolve(strict=True)
-    files = {name: local_bytes(root, name) for name in FILES}
+    files = {name: local_bytes(root, name) for name in TRANSPORT_FILES}
+    files.update(collect_timing(evidence if evidence is not None else root / "evidence"))
     manifest = identity(files, commit)
     result = verify_contents(files)
     files[IDENTITY] = encode(manifest)
@@ -352,6 +359,7 @@ def main():
     for arg in ("preview", "output"):
         build.add_argument("--" + arg, required=True, type=Path)
     build.add_argument("--commit", required=True)
+    build.add_argument("--evidence", type=Path, help="Prepared evidence, if outside the preview directory")
     check = actions.add_parser("verify", help="Read and replay a public packet without running a service")
     check.add_argument("--packet", required=True, type=Path)
     check.add_argument("--sha256", help="Check against an archive checksum obtained separately")
@@ -360,12 +368,12 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "seal":
-            result = seal(args.preview, args.output, args.commit)
+            result = seal(args.preview, args.output, args.commit, evidence=args.evidence)
         else:
             result = verify(args.packet, args.sha256, expected_commit=args.commit)
             if args.output is not None:
                 write_json(args.output, result)
-    except (OSError, BadZipFile, ValueError, RuntimeError, TypeError, KeyError, IndexError) as exc:
+    except (OSError, BadZipFile, DatabaseError, ValueError, RuntimeError, TypeError, KeyError, IndexError) as exc:
         parser.exit(2, f"Review packet failed verification: {exc}\n")
     print(json.dumps(result, ensure_ascii=False))
 
