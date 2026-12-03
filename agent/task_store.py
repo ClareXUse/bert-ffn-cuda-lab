@@ -352,11 +352,11 @@ class TaskStore:
         with self._write() as db:
             return self._expire_queued(db, self.clock())
 
-    def pending_dispatch(self, *, include_waiting=False):
+    def pending_dispatch(self, *, include_waiting=False, evidence_task=None):
         return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
                              "LEFT JOIN task_model_retries r ON r.task=q.task "
-                             "WHERE ? OR r.not_before IS NULL OR r.not_before<=? "
-                             "ORDER BY q.seq LIMIT 1", (include_waiting, self.clock()))
+                             "WHERE q.task IS NOT ? AND (? OR r.not_before IS NULL OR r.not_before<=?) "
+                             "ORDER BY q.seq LIMIT 1", (evidence_task, include_waiting, self.clock()))
 
     def pending_session_dispatch(self, evidence_task):
         # Use the same event sequence for first admission and subsequent model turns.

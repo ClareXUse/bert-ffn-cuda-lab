@@ -38,6 +38,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 模型队列默认按全局 FIFO 派发。共享实例可设置 `PROFILER_QUEUE_POLICY=session-round-robin`，或用 `--queue-policy session-round-robin`，让上次模型派发最早的会话先取得下一次派发。同一会话的待派发任务按入队顺序处理。首次参与的会话用队首入队事件确定顺位。模型槽开始执行时在 SQLite 保存轮次，重启后沿用。已占用模型槽的任务继续运行，独立证据槽的执行不占模型轮次。[三会话突发对照](P62_SESSION_QUEUE_FAIRNESS.md)
 
+启用独立证据槽时，FIFO 派发会跳过本进程正在执行的证据任务，空闲的模型槽可处理下一项。真实 Qwen3 32B 的受控对照验证了先后关系和排队超时行为。[双槽 FIFO 实测](P86_INDEPENDENT_LANE_DISPATCH.md)
+
 SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒还会读取一次 SQLite，以获取其他进程提交的事件。重连时使用该任务最近收到的 `Last-Event-ID`，服务从已保存记录继续发送。[空闲读取与重连对照](P41_SSE_NOTIFICATIONS.md)
 
 共享服务可设 `PROFILER_SESSION_STREAM_LIMIT=4`，限制每个会话同时打开的 SSE 流。本地服务等价参数为 `--session-stream-limit 4`。允许值为 0–16，默认 0 表示仅启用进程级 16 条上限。会话配额用尽返回 `429 session_stream_full`，进程配额用尽返回 `503 stream_full`，两种响应均含 `Retry-After: 1`。[五会话突发实测](P72_SSE_ADMISSION.md)

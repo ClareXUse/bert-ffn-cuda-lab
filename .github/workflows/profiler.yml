@@ -77,6 +77,11 @@ jobs:
         run: python agent/p83-evidence/rehearse.py --root release-preview/evidence --output release-preview/telemetry-segments-audit.json
       - name: Restore compacted task backup and resume from the preserved checkpoint
         run: python agent/p84-evidence/rehearse.py --root release-preview/evidence --output release-preview/compact-task-backup-audit.json
+      - name: Verify FIFO dispatch while the evidence worker is still running
+        run: |
+          python agent/p86-evidence/probe.py --root release-preview/evidence --output release-preview/lane-dispatch.json --expect parallel
+          python agent/p86-evidence/replay.py --output lane-dispatch-replay.json
+          cmp lane-dispatch-replay.json agent/p86-evidence/replay-summary.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -112,6 +117,7 @@ jobs:
             release-preview/readiness.json
             release-preview/telemetry-segments-audit.json
             release-preview/compact-task-backup-audit.json
+            release-preview/lane-dispatch.json
             release-preview/model-retry.json
             release-preview/sse-admission.json
             release-preview/model-isolation.json

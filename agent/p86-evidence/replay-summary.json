@@ -1,0 +1,48 @@
+{
+  "queue_limit_seconds": 4,
+  "runs": {
+    "fifo-after": {
+      "model": "protocol_fixture",
+      "outcome": "parallel",
+      "policy": "fifo",
+      "second_queue_ms": 298.886
+    },
+    "fifo-before": {
+      "model": "protocol_fixture",
+      "outcome": "expired",
+      "policy": "fifo",
+      "second_queue_ms": 4269.916
+    },
+    "fifo-real-after": {
+      "model": "qwen3:32b",
+      "outcome": "parallel",
+      "policy": "fifo",
+      "second_queue_ms": 279.537
+    },
+    "fifo-real-before": {
+      "model": "qwen3:32b",
+      "outcome": "expired",
+      "policy": "fifo",
+      "second_queue_ms": 4248.639
+    },
+    "fifo-wsl-after": {
+      "model": "protocol_fixture",
+      "outcome": "parallel",
+      "policy": "fifo",
+      "second_queue_ms": 79.943
+    },
+    "round-robin-after": {
+      "model": "protocol_fixture",
+      "outcome": "parallel",
+      "policy": "session-round-robin",
+      "second_queue_ms": 271.793
+    },
+    "round-robin-before": {
+      "model": "protocol_fixture",
+      "outcome": "parallel",
+      "policy": "session-round-robin",
+      "second_queue_ms": 279.155
+    }
+  },
+  "validated_tasks": 21
+}

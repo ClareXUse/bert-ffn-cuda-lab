@@ -490,8 +490,12 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     raise
             async with dispatch_lock:
                 if "model" not in lanes and not stopping:
-                    select = (partial(store.pending_session_dispatch, lanes.get("evidence"))
-                              if queue_policy == "session-round-robin" else store.pending_dispatch)
+                    evidence_task = lanes.get("evidence")
+                    select = store.pending_dispatch
+                    if queue_policy == "session-round-robin":
+                        select = partial(store.pending_session_dispatch, evidence_task)
+                    elif evidence_task is not None:
+                        select = partial(store.pending_dispatch, evidence_task=evidence_task)
                     if pending := await pending_worker(select):
                         start_worker(*pending, "model", run_task)
                 if run_evidence_task is not None and "model" in lanes and "evidence" not in lanes and not stopping:
