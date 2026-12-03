@@ -1,0 +1,357 @@
+{
+  "new_gpu_samples": 0,
+  "observations": {
+    "baseline": {
+      "actual_model_metadata": false,
+      "baseline": true,
+      "direct_comparison_response_sha256": "be7c66bc52547327ebe9bf4fd08435c0844bb9e1efbe636c01007c05c4e2f020",
+      "model_generation": false,
+      "readiness": {
+        "/ready": {
+          "body": {
+            "detail": "Not Found"
+          },
+          "elapsed_ms": 0.937,
+          "http_status": 404
+        },
+        "/ready/model": {
+          "body": {
+            "detail": "Not Found"
+          },
+          "elapsed_ms": 0.729,
+          "http_status": 404
+        },
+        "health_with_missing_corpus": {
+          "body": {
+            "status": "ok"
+          },
+          "http_status": 200
+        }
+      },
+      "readiness_failure_codes_by_route": {
+        "/ready": {},
+        "/ready/model": {}
+      }
+    },
+    "faults": {
+      "actual_model_metadata": false,
+      "baseline": false,
+      "direct_comparison_response_sha256": "be7c66bc52547327ebe9bf4fd08435c0844bb9e1efbe636c01007c05c4e2f020",
+      "model_generation": false,
+      "readiness": {
+        "burst": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "ready"
+          },
+          "responses": 8,
+          "upstream_metadata_requests": [
+            "/api/ps",
+            "/api/version",
+            "/api/tags",
+            "/api/show"
+          ]
+        },
+        "busy": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "code": "model_busy",
+                "status": "unavailable"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 17.407,
+          "http_status": 503
+        },
+        "empty": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "code": "model_not_installed",
+                "status": "unavailable"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 19.193,
+          "http_status": 503
+        },
+        "evidence_model_down": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "ready"
+          },
+          "elapsed_ms": 5.559,
+          "http_status": 200
+        },
+        "mismatch": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "code": "model_version_conflict",
+                "status": "unavailable"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 33.136,
+          "http_status": 503
+        },
+        "missing_corpus": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "code": "file_missing",
+                "status": "unavailable"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 4.826,
+          "http_status": 503
+        },
+        "missing_evidence": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "code": "file_missing",
+                "status": "unavailable"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 6.999,
+          "http_status": 503
+        },
+        "model_down": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "code": "model_timeout",
+                "status": "unavailable"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 1006.506,
+          "http_status": 503
+        },
+        "restored_corpus": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "ready"
+          },
+          "elapsed_ms": 6.25,
+          "http_status": 200
+        },
+        "restored_evidence": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "ready"
+          },
+          "elapsed_ms": 9.83,
+          "http_status": 200
+        },
+        "timeout": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "code": "model_timeout",
+                "status": "unavailable"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 1010.583,
+          "http_status": 503
+        },
+        "unreadable_corpus": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "code": "sqlite_unreadable",
+                "status": "unavailable"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "unavailable"
+          },
+          "elapsed_ms": 9.841,
+          "http_status": 503
+        }
+      },
+      "readiness_failure_codes_by_route": {
+        "/ready": {
+          "dependency_unavailable": 3,
+          "forbidden_origin": 1
+        },
+        "/ready/model": {
+          "dependency_unavailable": 5
+        }
+      }
+    },
+    "live": {
+      "actual_model_metadata": true,
+      "baseline": false,
+      "direct_comparison_response_sha256": "be7c66bc52547327ebe9bf4fd08435c0844bb9e1efbe636c01007c05c4e2f020",
+      "model_generation": false,
+      "readiness": {
+        "evidence": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "ready"
+          },
+          "elapsed_ms": 6.022,
+          "http_status": 200
+        },
+        "model": {
+          "body": {
+            "checks": {
+              "corpus_index": {
+                "status": "ready"
+              },
+              "evidence_index": {
+                "status": "ready"
+              },
+              "model": {
+                "status": "ready"
+              },
+              "task_store": {
+                "status": "ready"
+              }
+            },
+            "status": "ready"
+          },
+          "elapsed_ms": 101.472,
+          "http_status": 200
+        }
+      },
+      "readiness_failure_codes_by_route": {
+        "/ready": {},
+        "/ready/model": {}
+      }
+    }
+  },
+  "windows_tests": {
+    "agent/service_tests": 23,
+    "agent/tests": 162,
+    "tests": 31
+  }
+}

@@ -6,15 +6,17 @@ Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)�
 
 1. 准备只读证据目录，其中包括 `reports/`、已构建的 `evidence.sqlite` 与 `corpus.sqlite`。按[数据工具说明](../agent/README.md)生成快照，停写后再用于部署。
 2. 准备 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。先启动证据服务时，可以配置包含这两个子目录的空目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 和 11434 未被其他进程使用。
-3. 从仓库根启动下列命令。数据库和证据服务可以先启动，随后单独启动 Ollama。模型健康检查只确认端点可达，具体任务仍会验证模型名称和 digest。三个服务都已就绪时，也可以省略服务名一次启动并等待全栈。
+3. 从仓库根启动下列命令。数据库和证据服务可以先启动，随后单独启动 Ollama。Compose 在证据入口检查 `/ready`，模型容器用 `ollama list` 探测端点，并由应用的 `/ready/model` 检查登记模型。也可省略服务名一次启动全栈。
 
 ```bash
 docker compose --env-file deploy/.env -f deploy/compose.yaml config --quiet
 docker compose --env-file deploy/.env -f deploy/compose.yaml up --build --wait --wait-timeout 180 profiler
-curl -fsS http://127.0.0.1:8765/health
+curl -fsS http://127.0.0.1:8765/ready
 docker compose --env-file deploy/.env -f deploy/compose.yaml up --wait --wait-timeout 180 model
-curl -fsS http://127.0.0.1:11434/api/version
+curl -fsS http://127.0.0.1:8765/ready/model
 ```
+
+进程存活使用 `/health`。证据就绪和模型就绪均返回各依赖的检查状态，失败时使用 503 和 `Retry-After: 1`。模型元数据探测有一秒预算，检查结果共用一秒缓存。配置空模型目录时，`/ready` 可通过，`/ready/model` 会报告缺少登记模型。[部署与探测实测](P69_SERVICE_READINESS.md)
 
 服务的任务库和 OTel 尾迹保存在 task_state，数据库保存在 postgres_state。配置保留 P09 回环授权；运行不要求把服务发布到外网。已有数据库迁移时请单独对照 PostgreSQL 主版本和数据卷结构。默认应用仍用只读 SQLite 资料和 BM25，向量库的部署与精确排序用独立命令验收。
 

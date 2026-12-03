@@ -68,7 +68,8 @@ def prepare(root):
         db.executemany("INSERT INTO artifacts VALUES (?, ?)",
                        [(entry["id"], json.dumps(entry)) for entry in artifacts.values()])
     with closing(sqlite3.connect(root / "corpus.sqlite")) as db, db:
-        db.execute("CREATE TABLE fixture(status TEXT)")
+        db.execute("CREATE TABLE documents(id TEXT PRIMARY KEY, source TEXT, metadata TEXT, active INTEGER)")
+        db.execute("CREATE TABLE chunks(id TEXT PRIMARY KEY, document TEXT, anchor TEXT, section TEXT, body TEXT)")
     return {name: entry["sha256"] for name, entry in artifacts.items()}
 
 
@@ -111,6 +112,20 @@ def require_down(endpoint):
         assert isinstance(exc.reason, ConnectionRefusedError), str(exc.reason)
     else:
         raise RuntimeError(f"{endpoint} unexpectedly reachable")
+
+
+def model_readiness(expected, code=None):
+    deadline = time.monotonic() + 4
+    while time.monotonic() < deadline:
+        try:
+            result = http(API + "/ready/model", expected=expected)
+        except AssertionError:
+            time.sleep(.15)
+            continue
+        if result["checks"]["model"].get("code") == code:
+            return result
+        time.sleep(.15)
+    raise RuntimeError(f"Model readiness did not reach {expected}/{code}")
 
 
 def create(owner, request_id, question, **spec):
@@ -217,6 +232,10 @@ def verify(workdir, hashes):
     assert state(DEPLOY, "model")["Health"]["Status"] == "unhealthy"
     require_down(MODEL + "/api/version")
     assert http(API + "/health") == {"status": "ok"}
+    ready = http(API + "/ready")
+    assert ready["status"] == "ready"
+    assert ready["checks"] == dict.fromkeys(("evidence_index", "corpus_index", "task_store"), {"status": "ready"})
+    disconnected = model_readiness(503, "model_unavailable")
     http(API + "/mcp/", expected=401, parse=False)
     owner = http(API + "/v1/sessions", post=True, expected=201)["token"]
     other = http(API + "/v1/sessions", post=True, expected=201)["token"]
@@ -244,11 +263,16 @@ def verify(workdir, hashes):
     assert state(DEPLOY, "model")["Health"]["Status"] == "healthy"
     installed = http(MODEL + "/api/version")["version"]
     assert installed == "0.23.0" and http(MODEL + "/api/tags")["models"] == []
+    empty_readiness = model_readiness(503, "model_not_installed")
     empty = resume(generated, owner, "queued", "model_not_installed")
     assert empty["retryable"] and empty["trace"] == unavailable["trace"]
     command(*DEPLOY, "stop", "model")
     require_down(MODEL + "/api/version")
     with protocol_fixture() as calls:
+        ready_model = model_readiness(200)
+        model_routes = calls[:]
+        assert model_routes == ["/api/ps", "/api/version", "/api/tags", "/api/show"]
+        calls.clear()
         recovered = resume(generated, owner, "answered", "answered")
         assert calls == ["/api/ps", "/api/version", "/api/tags", "/api/show", "/api/chat"]
     assert state(DEPLOY, "profiler")["StartedAt"] == started
@@ -266,6 +290,8 @@ def verify(workdir, hashes):
             "control": {"returncode": before.returncode, "model_health": model_error, "profiler_started": profiler_started},
             "cold_start": {"profiler_health": "ok", "model_health": "unhealthy", "pgvector": db,
                            "mcp_unauthenticated": 401, "cross_session": 404, "direct_trace": tool, "refusal": refusal},
+            "readiness": {"evidence_only": ready, "model_unreachable": disconnected, "real_empty_ollama": empty_readiness,
+                          "protocol_fixture": ready_model, "fixture_routes": model_routes},
             "model_task": {"unreachable": unavailable, "real_empty_ollama": empty,
                            "ollama_version": installed, "protocol_fixture": recovered, "fixture_routes": calls,
                            "profiler_restarted": False, "events": history}}
