@@ -142,6 +142,7 @@ class DurableTaskTests(unittest.TestCase):
         now[0] = 100.49
         reopened = TaskStore(self.path, clock=lambda: now[0])
         self.assertEqual(reopened.expire_queued(), 0)
+        self.assertEqual(reopened.sweep_queue_expirations(), (0, 100.5))
         self.assertEqual(reopened.enqueue(self.a, short, 1, queue_wait_seconds=10), ("queued", True))
         now[0] = 100.5
         self.assertEqual(reopened.enqueue(self.b, next_task, 1), ("queued", True))
@@ -243,6 +244,25 @@ class DurableTaskTests(unittest.TestCase):
         self.assertEqual(reopened.pending_dispatch()[1], self.task)
         self.assertEqual(reopened.acquire(self.a, self.task, "snapshot").elapsed_before, 1)
 
+    def test_retry_expiration_waits_for_the_active_lease(self):
+        now = [100.0]
+        store = TaskStore(self.path, clock=lambda: now[0], lease_seconds=2)
+        spec = TaskSpec(question="Retry once", budget=Budget(total_seconds=1.25))
+        task = store.create(self.a, spec, "retry-lease")["task_id"]
+        store.enqueue(self.a, task, 2, retry_model=True)
+        store.defer_model(store.acquire(self.a, task, "snapshot"), "model_busy")
+        self.assertEqual(store.sweep_queue_expirations(), (0, 101.25))
+
+        now[0] = 101
+        store.acquire(self.a, task, "snapshot")
+        now[0] = 101.25
+        self.assertEqual(store.sweep_queue_expirations(), (0, 103.0))
+        self.assertEqual(store.status(self.a, task)["status"], "running")
+
+        now[0] = 103
+        self.assertEqual(store.sweep_queue_expirations(), (1, None))
+        self.assertEqual(store.status(self.a, task)["result"]["stop_reason"], "time_budget_exhausted")
+
     def test_automatic_model_retries_honor_wall_budget_and_attempt_limit(self):
         now = [100.0]
         store = TaskStore(self.path, clock=lambda: now[0])
@@ -250,6 +270,7 @@ class DurableTaskTests(unittest.TestCase):
         store.enqueue(self.a, short, 2, retry_model=True)
         scheduled = store.defer_model(store.acquire(self.a, short, "snapshot"), "model_busy")
         self.assertEqual(scheduled["result"]["automatic_retry"]["not_before"], 100.4)
+        self.assertEqual(store.sweep_queue_expirations(), (0, 100.4))
         now[0] = 100.4
         self.assertEqual(store.expire_queued(), 1)
         ended = store.status(self.a, short)

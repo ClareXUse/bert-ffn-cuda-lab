@@ -55,6 +55,7 @@ QUEUE_LIMIT = 16
 QUEUE_POLICIES = ("fifo", "session-round-robin")
 TASK_LEASE_SECONDS = 12
 TASK_HEARTBEAT_SECONDS = 2
+DISPATCH_FALLBACK_SECONDS = .5
 EVENT_FALLBACK_SECONDS = 1
 HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", re.ASCII)
@@ -587,8 +588,9 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     async def dispatch_queue():
         while not stopping:
             queue_changed.clear()
+            deadline = None
             try:
-                await anyio.to_thread.run_sync(store.expire_queued)
+                _, deadline = await anyio.to_thread.run_sync(store.sweep_queue_expirations)
             except TaskError as exc:
                 if exc.code not in STORE_RETRYABLE:
                     raise
@@ -608,7 +610,10 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     pending = await pending_worker(partial(store.pending_evidence, lanes.get("model")))
                     if pending and ("model" in lanes or shared_slot_busy):
                         start_worker(*pending, "evidence", run_evidence_task)
-            with anyio.move_on_after(.5):
+            wait = DISPATCH_FALLBACK_SECONDS
+            if deadline is not None:
+                wait = min(wait, max(0, deadline - store.clock()))
+            with anyio.move_on_after(wait):
                 await queue_changed.wait()
 
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,

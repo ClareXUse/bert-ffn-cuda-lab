@@ -127,6 +127,10 @@ jobs:
         run: |
           python agent/p112-evidence/probe.py --root release-preview/evidence --output release-preview/shared-model-capacity.json
           cmp release-preview/shared-model-capacity.json agent/p112-evidence/after.json
+      - name: Check persisted queue expiration timing during shared model contention
+        run: |
+          python agent/p113-evidence/probe.py --root release-preview/evidence --output release-preview/queue-expiration-timing.json --raw-output release-preview/queue-expiration-events.json
+          cmp release-preview/queue-expiration-timing.json agent/p113-evidence/after.json
       - name: Check bilingual percentile requests against raw registered timing samples
         run: |
           python agent/p105-evidence/probe.py --root release-preview/evidence --output release-preview/percentile-requests.json
@@ -161,7 +165,7 @@ jobs:
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p112-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p113-evidence/holdout-authoring.zip
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -213,6 +217,8 @@ jobs:
             release-preview/terminal-event-recovery.json
             release-preview/shared-store-gateway.json
             release-preview/shared-model-capacity.json
+            release-preview/queue-expiration-timing.json
+            release-preview/queue-expiration-events.json
             release-preview/percentile-requests.json
             release-preview/trace-timing.json
             release-preview/trace-timing-partial.json

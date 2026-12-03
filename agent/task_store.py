@@ -401,13 +401,27 @@ class TaskStore:
         return len(expired) + len(retries)
 
     def expire_queued(self):
-        now = self.clock()
-        fields = "SELECT t.id,t.owner,t.lease_until"
-        if self._pending(f"{fields} {QUEUE_DEADLINE} UNION ALL {fields} {MODEL_RETRY_DEADLINE} LIMIT 1",
-                         (now, now, now)) is None:
-            return 0
+        expired, _ = self.sweep_queue_expirations()
+        return expired
+
+    @staticmethod
+    def _next_queue_expiration(db):
+        return db.execute(
+            "SELECT MIN(expiration) FROM ("
+            "SELECT deadline AS expiration FROM task_queue_deadlines UNION ALL "
+            "SELECT MAX(r.deadline, COALESCE(t.lease_until, r.deadline)) AS expiration "
+            "FROM task_model_retries r JOIN tasks t ON t.id=r.task WHERE r.deadline IS NOT NULL)"
+        ).fetchone()[0]
+
+    def sweep_queue_expirations(self):
+        """Finalize due tasks and return the next deadline that can expire."""
+        with self._read() as db:
+            deadline = self._next_queue_expiration(db)
+        if deadline is None or deadline > self.clock():
+            return 0, deadline
         with self._write() as db:
-            return self._expire_queued(db, self.clock())
+            expired = self._expire_queued(db, self.clock())
+            return expired, self._next_queue_expiration(db)
 
     def pending_dispatch(self, *, include_waiting=False, evidence_task=None):
         return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
