@@ -51,14 +51,19 @@
       "sha256": "0c5a60b9f41635d275e4d714196ed594ae93a5726dd140b4dc05d52532f39497"
     },
     {
+      "bytes": 1917,
+      "path": "deliveries/profiler-agent/preflight-manifest.json",
+      "sha256": "88d4f721384b1f40b40e2d1c1208423b289203f82f8aebe53a85ff48ad6c19ce"
+    },
+    {
       "bytes": 272,
       "path": "deploy/.env.example",
       "sha256": "566d8dacb9f28464478a553f960b2d1bd82fe019ca7bb546ecd3e4c61bbc665e"
     },
     {
-      "bytes": 2122,
+      "bytes": 2529,
       "path": "deploy/P62_SESSION_QUEUE_FAIRNESS.md",
-      "sha256": "de81d8879eb27ff441f65499fe756d93be53ed707f06d0c10cbb126900ef58f4"
+      "sha256": "a49249de56cddacb7b85d23a7fe243b976a61b539d970d11adf59379703bb457"
     },
     {
       "bytes": 9568,
@@ -71,13 +76,29 @@
       "sha256": "bc48d86de569222eff919911e3fcf52f26283e9be895e990dd9d691e15b3d1aa"
     },
     {
+      "bytes": 3745,
+      "path": "deploy/p62-evidence/evaluation-config.json",
+      "sha256": "e96bf9fb21097f099260c700395e59667a2c23ec5eeec8fa86fae9ada1252364"
+    },
+    {
       "bytes": 6907,
       "path": "deploy/p62-evidence/windows-receipts.zip",
       "sha256": "4e29c8ba72f19da6e895507679222e1cab177d917a5ffe153752dbcb5fac55dd"
+    },
+    {
+      "bytes": 337,
+      "path": "deploy/p62-evidence/windows-restart.json",
+      "sha256": "e63fef975280386a9337e27436b87b40da84747292a667ec27e8c2718a66e4f3"
     }
   ],
   "fixture": "loopback model substitute and actual HTTP/SSE service",
   "raw_json_sha256": "afba4c7b9e375d52057683ea4cc59f0bca713ae1a1702f5dbe02edf4412618cd",
+  "windows_restart_order": [
+    "B1",
+    "C1",
+    "A1",
+    "A2"
+  ],
   "windows_tests": {
     "agent/service_tests": 23,
     "agent/tests": 152,

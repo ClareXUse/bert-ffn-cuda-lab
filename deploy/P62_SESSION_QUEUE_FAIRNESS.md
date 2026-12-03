@@ -11,10 +11,12 @@ A 持有首个模型槽，再提交 7 项。B、C 各提交 2 项，均在首项
 
 轮转按会话上次模型派发的事件顺序计算优先级，初次派发的会话使用队首的入队事件。同一会话与同一策略内仍按入队顺序处理。会话轮次与模型任务的开始事件在同一个 SQLite 事务保存。回归覆盖旧库打开、轮次在重新打开数据库后保留，以及证据任务不占模型轮次。
 
+另做一次 Windows 服务重启演练。进程退出后，在原库写入 A1、A2、B1、C1 和一条晚于这些入队事件的 A 会话派发记录。新服务读取同一库，按 B1、C1、A1、A2 派发并全部完成。[重启结果](p62-evidence/windows-restart.json)
+
 默认策略为 FIFO。启用轮转使用 `--queue-policy session-round-robin`，Compose 对应 `PROFILER_QUEUE_POLICY=session-round-robin`。本次证据支持一个模型槽、三个已登记会话、指定突发顺序下的派发结论。实际推理延迟、吞吐和多设备容量需要另测。[部署说明](README.md)
 
 ```powershell
 python -m agent.session_fairness_probe --root <prepared-evidence> --output tmp/session-dispatch.json
 ```
 
-证据根目录可由发布预览生成。Linux CI 运行同一个对照，保存 `session-dispatch.json`。记录包含逐项原始回执和事件，校验清单给出 Windows 工件指纹。[审查预览](../deliveries/profiler-agent/REPRODUCE.md#一次运行审查预览) · [清单](p62-evidence/artifact-manifest.json)
+证据根目录可由发布预览生成。Linux CI 运行同一个对照，保存 `session-dispatch.json`。记录包含逐项原始回执和事件，校验清单给出 Windows 工件指纹。候选版按更新后的持久化代码重新计算评测运行指纹，沿用原有题目、模型配置和工具回执校验。[审查预览](../deliveries/profiler-agent/REPRODUCE.md#一次运行审查预览) · [清单](p62-evidence/artifact-manifest.json)
