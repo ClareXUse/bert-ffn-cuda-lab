@@ -129,6 +129,37 @@ class TaskClientTests(unittest.IsolatedAsyncioTestCase):
                     db.execute("DELETE FROM events WHERE id = 8")
                 self.assertIsNone(journal.saved_result(journal.task()))
 
+    async def test_stream_failover_respects_backoff_on_both_gateways_and_keeps_shared_errors_local(self):
+        task_id = "b" * 32
+        for payload, ports in (
+            ({"error": {"code": "session_stream_full"}}, [8765, 8877]),
+            ({"error": {"code": "rate_limited"}}, [8765]),
+            ({"error": {"code": ["session_stream_full"]}}, [8765]),
+        ):
+            with self.subTest(payload=payload), closing(sqlite3.connect(":memory:")) as db:
+                journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Read queued evidence"))
+                journal.bind(task_id)
+                journal.mark_dispatched()
+                streams = []
+
+                def handle(request):
+                    if request.url.path == TASK_STORE_ROUTE:
+                        return httpx.Response(200, json={"affinity": "a" * 64})
+                    if request.url.path.endswith("/events"):
+                        streams.append(request.url.port)
+                        self.assertEqual(request.headers[TASK_STORE_HEADER], "a" * 64)
+                        return httpx.Response(429, headers={"Retry-After": "10"}, json=payload)
+                    return httpx.Response(200, json={"task_id": task_id, "status": "running"})
+
+                transport = httpx.MockTransport(handle)
+                async with httpx.AsyncClient(base_url=ORIGIN, transport=transport) as primary, httpx.AsyncClient(
+                    base_url="http://127.0.0.1:8877", transport=transport,
+                ) as standby:
+                    with self.assertRaises(asyncio.TimeoutError):
+                        await asyncio.wait_for(follow(primary, journal, fallback=standby), timeout=.2)
+                self.assertEqual(streams, ports)
+                self.assertIsNone(journal.task()["final"])
+
     async def test_persistently_missing_terminal_history_times_out_without_caching(self):
         task_id = "b" * 32
 

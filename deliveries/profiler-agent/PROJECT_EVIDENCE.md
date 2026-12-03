@@ -17,7 +17,7 @@
 
 ## 面向 Agent 平台岗位
 
-- 将七个只读工具接入 FastAPI、SSE 和 MCP，支持会话隔离、任务检查点、取消和断线续读。主网关退出后，持久客户端经备用网关续读固定 Qwen3 的原任务，核对了全部 7 条事件。用 OpenTelemetry 追溯模型或工具失败。[故障切换实测](../../deploy/P118_GATEWAY_FAILOVER.md)
+- 将七个只读工具接入 FastAPI、SSE 和 MCP，支持会话隔离、任务检查点、取消和断线续读。主网关退出或 SSE 配额满载时，持久客户端经备用网关续读原任务。固定 Qwen3 的会话配额实测核对了完整的 7 条事件和工具引用。用 OpenTelemetry 追溯模型或工具失败。[进程退出实测](../../deploy/P118_GATEWAY_FAILOVER.md) · [配额满载实测](../../deploy/P123_STREAM_CAPACITY_FAILOVER.md)
 - 固定 Compose 环境和跨平台回归，通过独立的数据库/模型/API 健康探测；在原生 pgvector 上建 330 条向量，与 SQLite 比对 5 个过滤范围的 Top 5。[服务与部署证据](../../deploy/README.md)
 
 简历中的三源演示属于已知场景的端到端实测。独立诊断正确率、融合算子性能、生产流量与线上吞吐仍缺相应证据。

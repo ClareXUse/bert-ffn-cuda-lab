@@ -32,7 +32,7 @@ curl -fsS http://127.0.0.1:8765/ready/model
 
 网关和调度进程分别启用 `--telemetry-file` 并使用各自的文件时，可以用同一个 `trace_id` 查找入队请求、后台执行和模型重试。执行记录的 `parent_id` 指向首次成功入队的请求 span。来源是服务内部生成的追踪上下文。[跨进程与重启实测](P117_DURABLE_DISPATCH_TRACING.md)
 
-在同一主机运行备用网关时，持久客户端可配置 `--fallback-port`。客户端核对两个端口是否访问同一份任务库，随后在主连接中断时从备用端口续读原任务。[固定 Qwen3 的故障切换实测](P118_GATEWAY_FAILOVER.md)
+在同一主机运行备用网关时，持久客户端可配置 `--fallback-port`。客户端核对两个端口是否访问同一份任务库，随后在主连接中断或 SSE 配额用尽时从备用端口续读原任务。[连接中断实测](P118_GATEWAY_FAILOVER.md) · [SSE 配额满载实测](P123_STREAM_CAPACITY_FAILOVER.md)
 
 本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
 

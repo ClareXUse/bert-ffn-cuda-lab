@@ -20,6 +20,7 @@ from .task_store import REUSABLE_RESULTS, TERMINAL, TaskSpec, dump
 
 
 RETRY_HTTP = {429, 502, 503, 504}
+STREAM_CAPACITY = {(429, "session_stream_full"), (503, "stream_full")}
 STATUSES = {"queued", "running"} | TERMINAL
 TASK_ID = re.compile(r"[a-f0-9]{32}")
 SESSION_TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
@@ -31,8 +32,9 @@ class ClientError(ValueError):
 
 
 class RetryRequest(Exception):
-    def __init__(self, seconds):
+    def __init__(self, seconds, *, stream_capacity=False):
         self.seconds = seconds
+        self.stream_capacity = stream_capacity
 
 
 class Journal:
@@ -132,10 +134,11 @@ class Journal:
             self.db.execute("UPDATE task SET final = ? WHERE singleton = 1", (dump(status),))
 
 
-def check_response(response):
+def check_response(response, *, stream_capacity=False):
     if response.status_code in RETRY_HTTP:
         delay = response.headers.get("retry-after", "")
-        raise RetryRequest(int(delay) if re.fullmatch(r"[0-9]{1,9}", delay) else 1)
+        raise RetryRequest(int(delay) if re.fullmatch(r"[0-9]{1,9}", delay) else 1,
+                           stream_capacity=stream_capacity)
     if not response.is_success:
         raise ClientError(f"Service returned HTTP {response.status_code}.")
 
@@ -161,11 +164,29 @@ def event_receipt(status):
     return receipt
 
 
-async def capture(client, path, journal, *, after=None):
+async def stream_capacity_error(response):
+    if response.status_code not in (429, 503):
+        return False
+    body = bytearray()
+    async for chunk in response.aiter_bytes():
+        if len(body) + len(chunk) > 4096:
+            return False
+        body.extend(chunk)
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return False
+    error = data.get("error") if isinstance(data, dict) else None
+    code = error.get("code") if isinstance(error, dict) else None
+    return isinstance(code, str) and (response.status_code, code) in STREAM_CAPACITY
+
+
+async def capture(client, path, journal, *, after=None, allow_failover=False):
     cursor = journal.cursor() if after is None else after
     async with aconnect_sse(client, "GET", path + "/events", params={"wait_seconds": 4},
                              headers={"Last-Event-ID": str(cursor)}) as stream:
-        check_response(stream.response)
+        limited = allow_failover and await stream_capacity_error(stream.response)
+        check_response(stream.response, stream_capacity=limited)
         async for frame in stream.aiter_sse():
             if frame.data:
                 data = frame.json()
@@ -192,10 +213,15 @@ async def check_store(client, journal):
 
 async def follow(client, journal, *, fallback=None):
     primary = client
+    loop = asyncio.get_running_loop()
+    stream_retry_at = {}
     while True:
         saved = journal.task()
         if final := journal.saved_result(saved):
             return final
+        delay = stream_retry_at.get(client, 0) - loop.time()
+        if delay > 0:
+            await asyncio.sleep(delay)
         try:
             if (fallback is not None or journal.affinity() is not None) and TASK_STORE_HEADER not in client.headers:
                 await check_store(client, journal)
@@ -215,16 +241,24 @@ async def follow(client, journal, *, fallback=None):
                 journal.mark_dispatched()
             terminal = status["status"] in TERMINAL
             if not terminal or not journal.history_matches(status, receipt):
-                await capture(client, path, journal)
+                await capture(client, path, journal, allow_failover=fallback is not None)
             if terminal:
                 if receipt and journal.cursor() >= receipt["cursor"] and not journal.history_matches(status, receipt):
-                    await capture(client, path, journal, after=0)
+                    await capture(client, path, journal, after=0, allow_failover=fallback is not None)
                 if journal.history_matches(status, receipt):
                     journal.finish(status, receipt)
                     return status
                 await asyncio.sleep(.1)
         except RetryRequest as exc:
-            await asyncio.sleep(max(.1, exc.seconds))
+            delay = max(.1, exc.seconds)
+            if exc.stream_capacity and fallback is not None:
+                stream_retry_at[client] = loop.time() + delay
+                other = fallback if client is primary else primary
+                if stream_retry_at.get(other, 0) < stream_retry_at[client]:
+                    client = other
+                    client.headers.pop(TASK_STORE_HEADER, None)
+            else:
+                await asyncio.sleep(delay)
         except httpx.TransportError:
             if fallback is not None and journal.affinity() is not None:
                 client = fallback if client is primary else primary

@@ -135,6 +135,10 @@ jobs:
         run: |
           python agent/p118-evidence/probe.py --root release-preview/evidence --output release-preview/gateway-failover.json --raw-output release-preview/gateway-failover-receipt.json
           cmp release-preview/gateway-failover.json agent/p118-evidence/failover.json
+      - name: Recover a durable event stream from a saturated gateway
+        run: |
+          python agent/p123-evidence/probe.py --root release-preview/evidence --output release-preview/gateway-stream-failover.json --require-failover
+          cmp release-preview/gateway-stream-failover.json agent/p123-evidence/after.json
       - name: Verify shared model capacity and independent evidence dispatch
         run: |
           python agent/p112-evidence/probe.py --root release-preview/evidence --output release-preview/shared-model-capacity.json
@@ -264,6 +268,7 @@ jobs:
             release-preview/queued-dispatch-spans.json
             release-preview/gateway-failover.json
             release-preview/gateway-failover-receipt.json
+            release-preview/gateway-stream-failover.json
             release-preview/shared-model-capacity.json
             release-preview/queue-expiration-timing.json
             release-preview/queue-expiration-events.json
