@@ -19,12 +19,29 @@ PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float1
 RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
 COHORT_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9]{1,16}-(?:round\d{2}|p\d{2})-\d{8}-\d{2})"
                        r"(?![a-z0-9_/-]|\.[a-z0-9])", re.ASCII)
-GPU_BASIS = re.compile(r"\b(?:(?:gpu|cuda)[ -]event|gpu_ms)\b", re.ASCII | re.IGNORECASE)
+GPU_BASIS = re.compile(r"\b(?:(?:gpu|cuda)[ -]event|gpu_ms)\b|(?:gpu|cuda)\s*事件(?:计时)?",
+                       re.ASCII | re.IGNORECASE)
 WALL_BASIS = re.compile(r"\b(?:wall[ -]?(?:clock|time)|wall_ms|synchronized wall)\b|墙钟", re.ASCII | re.IGNORECASE)
 OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|end[ -]to[ -]end|e2e|ttft|"
                                 r"(?:cpu|host|request|service|http)[ -]latency)\b|微秒|纳秒|吞吐|端到端|主机延迟|请求延迟",
                                 re.ASCII | re.IGNORECASE)
 TIMING_CLAUSE = re.compile(r"\band\b|以及|和|与|[,，、;；]", re.ASCII | re.IGNORECASE)
+CLOCK_EXCLUSION = r"(?:ignore\b|omit\b|exclude\b|excluding\b|except\b|without\b|rather than\b|instead of\b|do not\b|don't\b|not\b|忽略|排除|不要|不计|无需)"
+CLOCK_BREAK = re.compile(
+    rf"(\b(?:and|plus|but)\b|以及|和|与|但是|[、;；/／|。！？!?()（）]|\.(?![0-9])|"
+    rf"\s+(?=(?:without|rather than|instead of)\b)|"
+    rf"[,，](?=\s*(?:please\s+|请\s*)?{CLOCK_EXCLUSION}))",
+    re.ASCII | re.IGNORECASE,
+)
+NEGATED_CLOCK = re.compile(rf"^\s*(?:please\s+|请\s*)?{CLOCK_EXCLUSION}", re.ASCII | re.IGNORECASE)
+SHARED_CLOCKS = re.compile(
+    r"\bboth\s+(?:the\s+)?(?:clocks?|timing (?:bases|clocks)|(?:gpu|cuda)[ -]event|"
+    r"wall[ -]?(?:clock|time)|synchronized wall)\b|两种(?:计时|时钟|口径)|两个(?:时钟|口径)|双时钟",
+    re.ASCII | re.IGNORECASE,
+)
+CLOCK_PATTERNS = ((GPU_EVENT, GPU_BASIS), (SYNCHRONIZED_WALL, WALL_BASIS))
+TIMING_CLOCK_BINDING_AMBIGUOUS = "timing_clock_binding_ambiguous"
+CLOCK_CONTINUATIONS = {"and", "plus", "以及", "和", "与", "、"}
 ROUND_WORDS = {"first": 0, "second": 1, "third": 2, "fourth": 3, "一": 0, "二": 1, "三": 2, "四": 3,
                "首轮": 0, "次轮": 1}
 ENGLISH_ROUND = r"(?:first|second|third|fourth)"
@@ -41,6 +58,11 @@ PERCENTILE_MENTION = re.compile(
     rf"\bp(?P<symbol>{PERCENTILE_NUMBER})(?![a-z0-9_]|\.[0-9])|"
     rf"(?<![a-z0-9_.])(?P<english>{PERCENTILE_NUMBER})(?:st|nd|rd|th)?[ -]+percentiles?\b|"
     rf"(?<![a-z0-9_.])(?:第\s*)?(?P<chinese>{PERCENTILE_NUMBER})\s*百分位(?:数)?",
+    re.ASCII | re.IGNORECASE,
+)
+BARE_PERCENTILE = re.compile(
+    rf"\s*(?:p{PERCENTILE_NUMBER}|{PERCENTILE_NUMBER}(?:st|nd|rd|th)?[ -]+percentiles?"
+    rf"|(?:第\s*)?{PERCENTILE_NUMBER}\s*百分位(?:数)?)\s*[,，]?\s*",
     re.ASCII | re.IGNORECASE,
 )
 OTHER_SOURCE_REQUEST = re.compile(
@@ -72,7 +94,9 @@ def timing_request_percentiles(question):
     text = question.casefold()
     modes = requested_timing_modes(text)
     if len(modes) == 2 or (modes and (GPU_BASIS.search(text) or WALL_BASIS.search(text) or OTHER_TIMING_BASIS.search(text))):
-        return explicit_percentiles(text)
+        requested = explicit_percentiles(text)
+        bases = timing_basis_requests(text, requested) if requested else ()
+        return tuple(sorted({field for _, fields in bases for field in fields})) if bases else requested
     return ()
 
 
@@ -80,22 +104,67 @@ def requested_timing_modes(text):
     return tuple(mode for mode in ("eager", "graph") if re.search(rf"\b{mode}\b", text, re.ASCII | re.IGNORECASE))
 
 
+def timing_clock_clauses(question):
+    # Remove exact run and batch IDs before splitting slashes, periods, or conjunctions.
+    description = COHORT_ID.sub(" ", RUN_ID.sub(" ", unicodedata.normalize("NFKC", question).casefold()))
+    pieces = CLOCK_BREAK.split(description)
+    for separator, part in zip(["", *pieces[1::2]], pieces[::2]):
+        clocks = {basis for basis, pattern in CLOCK_PATTERNS if pattern.search(part)}
+        if len(clocks) < 2:
+            yield separator, part
+            continue
+        fragments = re.split(r"[,，]", part)
+        if len(fragments) > 1 and all(
+            len([basis for basis, pattern in CLOCK_PATTERNS if pattern.search(fragment)]) == 1
+            and explicit_percentiles(fragment) for fragment in fragments
+        ):
+            for fragment in fragments:
+                yield ",", fragment
+        else:
+            yield separator, part
+
+
 def timing_basis_requests(question, percentiles):
-    patterns = ((GPU_EVENT, GPU_BASIS), (SYNCHRONIZED_WALL, WALL_BASIS))
-    present = [(basis, pattern) for basis, pattern in patterns if pattern.search(question)]
-    if not present:
-        return ((GPU_EVENT, percentiles),)
-    if len(present) == 1 or len(percentiles) == 1:
-        return tuple((basis, percentiles) for basis, _ in present)
-    # Recognize clauses such as "GPU Event P50 and synchronized wall P95".
-    paired = {basis: set() for basis, _ in present}
-    for clause in TIMING_CLAUSE.split(question):
-        matches = [basis for basis, pattern in present if pattern.search(clause)]
-        if len(matches) == 1:
-            paired[matches[0]].update(explicit_percentiles(clause))
-    if all(paired.values()) and set.union(*paired.values()) == set(percentiles):
-        return tuple((basis, tuple(sorted(paired[basis]))) for basis, _ in present)
-    return tuple((basis, percentiles) for basis, _ in present)
+    """Bind each percentile to the named clock. An empty result requires clarification."""
+    paired = {}
+    excluded = set()
+    shown = set()
+    inherited = None
+    for separator, clause in timing_clock_clauses(question):
+        clocks = {basis for basis, pattern in CLOCK_PATTERNS if pattern.search(clause)}
+        selected = set(explicit_percentiles(clause)).intersection(percentiles)
+        if not clocks:
+            shown.update(selected)
+            if inherited and separator in CLOCK_CONTINUATIONS and BARE_PERCENTILE.fullmatch(clause):
+                paired[inherited].update(selected)
+                continue
+        elif NEGATED_CLOCK.search(clause):
+            excluded.update(clocks)
+        else:
+            shown.update(selected)
+            for clock in clocks:
+                paired.setdefault(clock, set()).update(selected if len(clocks) == 1 else ())
+            if len(clocks) == 1 and selected:
+                inherited = next(iter(clocks))
+                continue
+        inherited = None
+    if set(paired) & excluded:
+        return ()
+    available = tuple(value for value in percentiles if value in shown)
+    if not shown and not explicit_percentiles(question):
+        available = percentiles
+    if not paired:
+        return ((GPU_EVENT, available),) if available and not excluded else ()
+    if not available:
+        return ()
+    if len(paired) == 1 or len(available) == 1:
+        return tuple((clock, available) for clock, _ in CLOCK_PATTERNS if clock in paired)
+    if all(paired.values()) and set.union(*paired.values()) == set(available):
+        return tuple((clock, tuple(sorted(paired[clock]))) for clock, _ in CLOCK_PATTERNS if clock in paired)
+    assigned = {frozenset(fields) for fields in paired.values() if fields}
+    if SHARED_CLOCKS.search(question) and len(assigned) <= 1:
+        return tuple((clock, available) for clock, _ in CLOCK_PATTERNS if clock in paired)
+    return ()
 
 
 def named_timing_cohort(question):
@@ -395,7 +464,8 @@ def experiment_shape(text):
     if batches and sequences:
         shapes.add((next(iter(batches)), next(iter(sequences))))
     warmups = {int(next(value for value in parts if value)) for parts in re.findall(
-        r"(\d+)\s*次(?:正式)?预热|(?:正式)?预热\s*(\d+)\s*次|warmup[ =-]*(\d+)\b|\bw(\d+)\b", text, re.ASCII)}
+        r"(\d+)\s*次(?:正式)?预热|(?:正式)?预热\s*(\d+)\s*次|warmup[ =-]*(\d+)\b"
+        r"|\b(\d+)\s+warmups?\b|\bw(\d+)\b", text, re.ASCII)}
     precisions = {PRECISION.get(word) for word in re.findall(
         r"\b(?:bfloat\d+|bf\d+|float\d+|fp\d+|tf32|half|double|u?int\d+)\b", text, re.ASCII)}
     if len(scopes) != 1 or len(shapes) != 1 or len(warmups) > 1 or len(precisions) > 1 or None in precisions:
@@ -520,6 +590,11 @@ def exact_comparison(question, cohort, sources, allowed, *, allow_unregistered_m
     percentiles = explicit_percentiles(text)
     if not re.search(r"compar|对比|比较", text) or not (percentiles or re.search(r"median|中位数", text)):
         return None
+    percentiles = percentiles or ("p50",)
+    bases = timing_basis_requests(text, percentiles)
+    if not bases:
+        return None
+    percentiles = tuple(sorted({field for _, fields in bases for field in fields}))
     description = RUN_ID.sub("", text)
     if ((not allow_unregistered_metrics
          and (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(description)))
@@ -538,8 +613,7 @@ def exact_comparison(question, cohort, sources, allowed, *, allow_unregistered_m
         if len(found) != 1 or found[0] in roles or (cohort and match[0].split("/", 1)[0] != cohort):
             return None
         roles[found[0]] = match[0]
-    percentiles = percentiles or ("p50",)
-    return ExactComparison(**roles, percentiles=percentiles, basis_requests=timing_basis_requests(text, percentiles))
+    return ExactComparison(**roles, percentiles=percentiles, basis_requests=bases)
 
 
 @dataclass(frozen=True)
@@ -760,5 +834,8 @@ def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False
         return None
     shape = experiment_shape(text)
     if shape and (protocol_only or shape[-1] is not None):
-        return ScopedExperiment(cohort, *shape, protocol_only=protocol_only, percentiles=("p50",) if protocol_only else percentiles,
-                                basis_requests=() if protocol_only else timing_basis_requests(text, percentiles))
+        bases = () if protocol_only else timing_basis_requests(text, percentiles)
+        if protocol_only or bases:
+            return ScopedExperiment(cohort, *shape, protocol_only=protocol_only,
+                                    percentiles=("p50",) if protocol_only else percentiles, basis_requests=bases)
+    return None

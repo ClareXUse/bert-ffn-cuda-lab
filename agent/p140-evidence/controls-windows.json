@@ -1,0 +1,75 @@
+{
+  "clarification": {
+    "model_calls": 0,
+    "status": "insufficient_evidence",
+    "tampering_rejected": true,
+    "tool_calls": 0
+  },
+  "parse_cases": {
+    "exclude_unsupported": [
+      [
+        "gpu_event",
+        [
+          "p95"
+        ]
+      ]
+    ],
+    "explicit_shared": [
+      [
+        "gpu_event",
+        [
+          "p50",
+          "p95"
+        ]
+      ],
+      [
+        "synchronized_wall",
+        [
+          "p50",
+          "p95"
+        ]
+      ]
+    ],
+    "keep_conjoined_percentiles": [
+      [
+        "gpu_event",
+        [
+          "p50",
+          "p99"
+        ]
+      ],
+      [
+        "synchronized_wall",
+        [
+          "p95"
+        ]
+      ]
+    ],
+    "reference_ambiguity": [],
+    "reversed_clock_phrases": [
+      [
+        "gpu_event",
+        [
+          "p50"
+        ]
+      ],
+      [
+        "synchronized_wall",
+        [
+          "p95"
+        ]
+      ]
+    ]
+  },
+  "previous_public_archive": {
+    "case_count": 153,
+    "deterministic_gates": {
+      "passed": 153,
+      "total": 153
+    },
+    "registered_receipts": {
+      "matched_tool_receipts": 315,
+      "skipped_non_catalog_failures": 0
+    }
+  }
+}

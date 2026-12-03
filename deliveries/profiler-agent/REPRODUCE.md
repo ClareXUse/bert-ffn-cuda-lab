@@ -85,11 +85,11 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 发布候选还使用固定模型执行了 12 道公开题的成对对照，并对其中三道题移除结构化参数复测。可以离线重算分数和回源复查工具收据。[题面取证和开发对照](../../agent/P137_PROSE_SOURCE_SCOPE.md) · [双协议计时的固定工作流复测](../../agent/P138_FIXED_PROTOCOL_PARITY.md)
 
-最新候选已在固定模型上跑完 153 道公开开发题。两版均保存逐题轨迹，可用各自的实现离线重算分数，并从登记目录逐条核对引用及工具回执。[完整公开开发复测](../../agent/P139_FULL_DEVELOPMENT_REPLAY.md)
+最新候选已在固定模型上跑完 153 道公开开发题。两版均保存逐题轨迹，可用各自的实现离线重算分数，并从登记目录逐条核对引用及工具回执。[完整公开开发复测](../../agent/P139_FULL_DEVELOPMENT_REPLAY.md) · [改写问法与计时口径复测](../../agent/P140_CLOCK_WORDING.md)
 
 ## 审查端独立评测
 
-独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。针对明确接受部分结果的旧协议与 P00 对照，可在完整 JSON 中用 `within_protocol_gaps` 按批次标注缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p139-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
+独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。针对明确接受部分结果的旧协议与 P00 对照，可在完整 JSON 中用 `within_protocol_gaps` 按批次标注缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p140-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
 
 用同一版本的仓库和 Python 环境可脱离证据库核对包内文件及回执。将下载的 ZIP 放在 `tmp/downloads`。用更新后的发布预检目录重新导出时，运行最后一条命令。
 

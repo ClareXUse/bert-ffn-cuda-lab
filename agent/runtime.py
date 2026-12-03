@@ -28,7 +28,8 @@ from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, unresolved_tool_failure, validate_call
 from .scoped_evidence import (
-    AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison,
+    AMBIGUOUS_RTX3090_BATCH, GPU_BASIS, NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS,
+    TIMING_CLOCK_BINDING_AMBIGUOUS, WALL_BASIS, CrossComparison,
     ExactComparison, NativeTimingScope, ProfileTrace, RTX3090Comparison, ScopedExperiment, VERIFIED_RTX3090_BATCH,
     cross_comparison, exact_comparison, inferred_joint_scope, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes,
     rtx3090_comparison, scoped_experiment,
@@ -234,7 +235,12 @@ def timing_claims_cover(answer, requests, modes):
         for measurement in measurements:
             key = (timing_basis(measurement.get("basis")), measurement["field"])
             by_receipt.setdefault(measurement["receipt"], set()).add(key)
-    return any(expected <= fields for fields in by_receipt.values())
+    allowed = expected | {
+        (basis, "relative_change_percent" if metric == "p50" else f"relative_{metric}_change_percent")
+        for basis, percentiles in requests for metric in percentiles if len(sides) == 2
+    }
+    return (any(expected <= fields for fields in by_receipt.values())
+            and all(fields <= allowed for fields in by_receipt.values()))
 
 
 def evidence_worker_candidate(question, cohort, docs_version, required_sources, budget):
@@ -307,7 +313,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     cohort = cohort or named_cohort
     requested_percentiles = timing_request_percentiles(question) if verify_claims else ()
     timing_requests = timing_basis_requests(question, requested_percentiles) if requested_percentiles else ()
-    structured_timing = bool(timing_requests and timing_requests != ((GPU_EVENT, ("p50",)),))
+    clock_conflict = bool(requested_percentiles and not timing_requests)
+    structured_timing = bool(timing_requests and (timing_requests != ((GPU_EVENT, ("p50",)),)
+                             or (GPU_BASIS.search(question) and WALL_BASIS.search(question))))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
     paired = (trace_pair(question, cohort, required_sources, max(2, budget.max_tools), allowed)
@@ -422,6 +430,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             answer = render("insufficient_evidence", [])
             answer["answer"] = (f"问题指定的 PyTorch 文档版本 {inferred_scope['document_version']} 与请求参数 "
                                 f"{docs_version} 冲突。请确认应使用哪个版本。")
+            return stop("insufficient_evidence", trace, answer)
+        if clock_conflict:
+            trace.append({"event": "answer_check", "code": TIMING_CLOCK_BINDING_AMBIGUOUS})
+            answer = render("insufficient_evidence", [])
+            answer["answer"] = "无法确定分位数与计时口径的对应关系。请明确 GPU Event 或同步墙钟各自需要哪些分位数。"
             return stop("insufficient_evidence", trace, answer)
         if (can_repair_documents and trace and trace[-1].get("origin") == DOC_RECOVERY
                 and trace[-1]["result"]["status"] == "ok"):
@@ -851,7 +864,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     if durability and durability.resume_state:
         initial = durability.resume_state
-    if scope_conflict or version_conflict or (paired and budget.max_tools < 2):
+    if scope_conflict or version_conflict or clock_conflict or (paired and budget.max_tools < 2):
         initial["pending"], initial["next_node"] = [], "model"
     elif workflow is not None:
         initial["pending"] = workflow_call()

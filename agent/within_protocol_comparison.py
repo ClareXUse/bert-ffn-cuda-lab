@@ -124,6 +124,8 @@ def within_protocol_comparison(question, cohort, sources, budget, allowed):
         or (not allow_partial and set(percentiles) - set(TIMING_PERCENTILES))):
         return None
     bases = timing_basis_requests(text, percentiles)
+    if not bases:
+        return None
     legacy, p00 = (ScopedExperiment(batch, *shape, protocol_only=False, percentiles=percentiles, basis_requests=bases)
                    for batch in (LEGACY, CONTROLLED))
     return WithinProtocolComparison((legacy, p00), allow_partial=allow_partial)

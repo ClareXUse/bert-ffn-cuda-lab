@@ -109,7 +109,8 @@ def registered_candidates(case, max_tools):
         if comparison:
             requested = timing_request_percentiles(case.question)
             if requested and set(requested) <= set(TIMING_PERCENTILES):
-                return checked_options(comparison, verifier, timing_basis_requests(case.question, requested))
+                bases = timing_basis_requests(case.question, requested)
+                return checked_options(comparison, verifier, bases) if bases else []
             return checked_options(comparison, verifier)
         if sources == {"official_docs"} and len(facts) == 1 and case.docs_version:
             for ref, evidence in verifier.evidence.items():

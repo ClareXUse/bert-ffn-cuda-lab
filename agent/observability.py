@@ -15,7 +15,8 @@ from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfenc
 from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
-                              native_timing_scope, replay_rtx3090_comparison)
+                              TIMING_CLOCK_BINDING_AMBIGUOUS, native_timing_scope, replay_rtx3090_comparison,
+                              timing_basis_requests, timing_request_percentiles)
 from .task_client import TASK_ID
 from .task_store import QUEUE_WAIT_TIMEOUT, REUSABLE_RESULTS, TERMINAL, TaskError, TaskStore
 from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED, DOCUMENT_RECOVERY_ORIGIN,
@@ -33,7 +34,7 @@ ATTEMPT_ERRORS = {
     "unknown_tool", "invalid_arguments", "document_version_conflict", "source_version_missing",
     *TOOL_OPERATIONAL_ERRORS, "duplicate_tool_call", "no_match", "no_runs", "unknown_evidence",
     "unknown_run", "config_conflict", "comparison_direction_conflict", "evidence_unavailable", "cohort_conflict",
-    "requested_document_version_conflict",
+    "requested_document_version_conflict", TIMING_CLOCK_BINDING_AMBIGUOUS,
     "requested_cohort_conflict", "cohort_mismatch", "integrity_error",
     "path_outside_root", "model_digest_mismatch", "worker_failed", "store_busy", "store_unavailable", "model_not_installed",
     "task_admission_paused",
@@ -338,6 +339,13 @@ def replay(result, *, require_references=False):
                 or type(answer["tool_failure"].get("trace_index")) is not int
                 or answer["status"] != "insufficient_evidence" or citations or answer.get("refusal_evidence")):
             raise ReplayError("Tool failure does not match the unresolved tool receipt")
+    if TIMING_CLOCK_BINDING_AMBIGUOUS in codes:
+        requested_fields = timing_request_percentiles(result["question"])
+        if (not requested_fields or timing_basis_requests(result["question"], requested_fields)
+                or result.get("claim_verification") is not True or reason != "insufficient_evidence"
+                or answer["status"] != "insufficient_evidence" or citations or answer.get("claims")
+                or result["trace"] != [{"event": "answer_check", "code": TIMING_CLOCK_BINDING_AMBIGUOUS}]):
+            raise ReplayError("The timing clock clarification does not match the original question")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
     if DOCUMENT_QUERY_REFOCUSED in codes:
         verify_document_refocus(result, sources)
