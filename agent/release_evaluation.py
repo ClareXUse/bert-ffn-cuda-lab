@@ -15,11 +15,12 @@ from .evaluate_answers import RELEASE_AGENT, score, summarize
 from .evaluation_results import FILE, verify_results
 from .inspect_eval_overlap import evidence_coverage
 from .numeric_evidence_audit import NumericEvidenceAudit
+from .observability import ReplayError, replay
 from .release_preflight import MANIFEST, checked_file, verify_implementation
 from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
-from .trace_requests import PARTIAL_ANSWER, trace_request
+from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_request
 from .trace_timing import VERIFIED as TRACE_TIMING_VERIFIED, trace_timing
 
 
@@ -28,6 +29,12 @@ PLANNED_CASES = 40
 
 def audit_answer(result):
     answer = result["answer"]
+    if any(row.get("code") in PAIR_MARKERS.values() for row in result["trace"]):
+        try:
+            replay(result, require_references=True)
+        except ReplayError as exc:
+            raise FreezeError("Saved paired Trace answer does not match the registered receipts") from exc
+        return
     if answer["status"] != "answered":
         return  # The scorer replays partial Trace answers and their bound gap receipts.
     refs = {row["id"]: {key: value for key, value in row.items() if key != "id"} for row in answer["references"]}

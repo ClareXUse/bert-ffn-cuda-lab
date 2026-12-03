@@ -24,7 +24,7 @@ from .registered_workflow import fixed_workflow, registered_candidates, register
 from .runtime import Budget, ToolTransport, run
 from .runtime_tools import TOOLS
 from .tasks import source_snapshot
-from .trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
+from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
 from .trace_timing import PARTIAL as TRACE_TIMING_PARTIAL
 from .trace_timing import UNAVAILABLE as TRACE_TIMING_UNAVAILABLE
 
@@ -156,6 +156,12 @@ def matches_refusal(target, trace):
 def checked_trace_answer(result, targets):
     answer = result["answer"]
     traces = [row for row in answer["claims"] if row["claim"]["kind"] == "trace_summary"]
+    if answer["status"] in {"answered", PARTIAL_ANSWER} and any(
+        row.get("code") == PAIR_MARKERS[answer["status"]] for row in result["trace"]
+    ):
+        # The scorer has already replayed the paired answer against the saved receipts.
+        observed = {(row["claim"]["run_id"], item["field"]) for row in traces for item in row["trace_metrics"]}
+        return observed == {(target.run_id, target.field) for target in targets}
     if answer["status"] not in {"answered", PARTIAL_ANSWER} or len(traces) != 1:
         return False
     target_run = targets[0].run_id
@@ -169,6 +175,24 @@ def checked_trace_answer(result, targets):
     checked, issues = verifier.review(proposal)
     return (not issues and checked == traces and (answer["status"] == PARTIAL_ANSWER
             or render("answered", answer["claims"])["answer"] == answer["answer"]))
+
+
+def checked_trace_pair_gaps(answer, targets):
+    proof = answer.get("refusal_evidence") or {}
+    if answer["status"] not in {PARTIAL_ANSWER, "insufficient_evidence"} or proof.get("code") != PAIR_MARKERS[answer["status"]]:
+        return False
+    observed = {row["run_id"]: row for row in proof.get("trace_gaps", ())}
+    if observed.keys() != {row.run_id for row in targets}:
+        return False
+    for target in targets:
+        row = observed[target.run_id]
+        if hasattr(target, "error"):
+            if row["code"] != target.error:
+                return False
+        elif (row.get("original_trace_sha256") != target.original_trace_sha256
+              or set(row["missing_metrics"]) != set(target.missing_metrics)):
+            return False
+    return True
 
 
 def checked_trace_timing_gap(answer, target):
@@ -273,6 +297,10 @@ def score(label, result, *, evaluator_version=0):
     if trace_refusal is not None:
         result["trace_refusal_evidence"] = trace_refusal
         result["deterministic_gate"] &= trace_refusal
+    if label.trace_pair_gaps:
+        paired_gaps = checked_trace_pair_gaps(answer, label.trace_pair_gaps)
+        result["trace_pair_gaps"] = paired_gaps
+        result["deterministic_gate"] &= paired_gaps
     if label.trace_timing_gap:
         compound = checked_trace_timing_gap(answer, label.trace_timing_gap)
         result["trace_timing_gap"] = compound

@@ -22,7 +22,7 @@ from .inspect_eval_overlap import inspect_bytes
 from .runtime import run
 from .runtime_tools import dispatch
 from .scoped_evidence import named_timing_cohort
-from .trace_requests import PARTIAL_ANSWER
+from .trace_requests import PARTIAL_ANSWER, trace_pair
 from .trace_timing import trace_timing
 
 
@@ -43,6 +43,19 @@ def comparison_label_issues(catalog, case, label, *, corpus=None):
     """Reproduce a declared or detected partial comparison before holding out its label."""
     named = named_timing_cohort(case.question)
     cohort = case.cohort or named
+    if trace_pair(case.question, cohort, case.required_sources, BUDGET.max_tools, COMPOUND_TOOLS):
+        result = run(case.question, None, ComparisonTransport(catalog, corpus), budget=BUDGET,
+                     required_sources=case.required_sources, cohort=case.cohort, verify_claims=True,
+                     tool_names={"summarize_trace"}, grounded_diagnostics=True)
+        has_claims = bool(result["answer"]["claims"])
+        has_gaps = bool(result["answer"].get("refusal_evidence"))
+        if (result["stop_reason"] != label.outcome or (has_claims and not label.exact_trace_fields)
+                or bool(label.trace_pair_gaps) != has_gaps or not (has_claims or has_gaps)
+                or not score(label, result)["deterministic_gate"]):
+            return {"trace_pair_evidence_mismatch"}
+        return set()
+    if label.trace_pair_gaps or (label.exact_trace_fields and len({row.run_id for row in label.trace_numbers}) > 1):
+        return {"trace_pair_request_unrecognized"}
     route = trace_timing(case.question, cohort, case.required_sources, BUDGET.max_tools, COMPOUND_TOOLS,
                          docs_version=case.docs_version)
     if route:

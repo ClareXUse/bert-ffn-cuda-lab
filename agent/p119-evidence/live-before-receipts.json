@@ -1,0 +1,1040 @@
+{
+  "count-both": {
+    "expected": {
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          }
+        ],
+        "sources": [
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+        ]
+      },
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 750
+          }
+        ],
+        "sources": [
+          "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+          "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+          "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+        ]
+      }
+    },
+    "missing": {},
+    "result": {
+      "answer": {
+        "answer": "Profiler 记录：Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。\nProfiler 记录：Kernel 事件数为 750 个。Kernel 持续时间之和为 13515.164 us。Kernel 区间并集为 13515.170 us。首尾 Kernel 时间窗内的空档为 5279.557 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+        "citations": [
+          "E1",
+          "E2",
+          "E4",
+          "E5",
+          "E6",
+          "E8"
+        ],
+        "claims": [
+          {
+            "check_status": "deterministic_checks_passed",
+            "citations": [
+              "E1",
+              "E2",
+              "E4"
+            ],
+            "claim": {
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "kind": "trace_summary",
+              "receipt": "T1",
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+            "semantic_review": "pending_human_review",
+            "text": "Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+            "trace_metrics": [
+              {
+                "field": "kernel_events",
+                "unit": "count",
+                "value": 639
+              },
+              {
+                "field": "kernel_duration_sum_us",
+                "unit": "us",
+                "value": 26333.239999999983
+              },
+              {
+                "field": "kernel_union_us",
+                "unit": "us",
+                "value": 26333.232421875
+              },
+              {
+                "field": "gaps_within_kernel_span_us",
+                "unit": "us",
+                "value": 4189.9130859375
+              }
+            ]
+          },
+          {
+            "check_status": "deterministic_checks_passed",
+            "citations": [
+              "E5",
+              "E6",
+              "E8"
+            ],
+            "claim": {
+              "citations": [
+                "E5",
+                "E6",
+                "E8"
+              ],
+              "kind": "trace_summary",
+              "receipt": "T2",
+              "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+            },
+            "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+            "semantic_review": "pending_human_review",
+            "text": "Kernel 事件数为 750 个。Kernel 持续时间之和为 13515.164 us。Kernel 区间并集为 13515.170 us。首尾 Kernel 时间窗内的空档为 5279.557 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+            "trace_metrics": [
+              {
+                "field": "kernel_events",
+                "unit": "count",
+                "value": 750
+              },
+              {
+                "field": "kernel_duration_sum_us",
+                "unit": "us",
+                "value": 13515.164000000002
+              },
+              {
+                "field": "kernel_union_us",
+                "unit": "us",
+                "value": 13515.169921875
+              },
+              {
+                "field": "gaps_within_kernel_span_us",
+                "unit": "us",
+                "value": 5279.556640625
+              }
+            ]
+          }
+        ],
+        "references": [
+          {
+            "id": "E1",
+            "kind": "experiment",
+            "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+            "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+            "title": "gaps.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+          },
+          {
+            "id": "E2",
+            "kind": "experiment",
+            "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+            "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+            "title": "kernels.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+          },
+          {
+            "id": "E4",
+            "kind": "experiment",
+            "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+            "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+          },
+          {
+            "id": "E5",
+            "kind": "experiment",
+            "sha256": "c5f1a2eb12ae7ad7ac66c19cecfb41a588c9ee2b266dcb0b486e72ba68fdcf98",
+            "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+            "title": "gaps.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+          },
+          {
+            "id": "E6",
+            "kind": "experiment",
+            "sha256": "e911690c1154a21f29181c602dbe71885f933decf68a3c8ea16d990b3019a4de",
+            "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+            "title": "kernels.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+          },
+          {
+            "id": "E8",
+            "kind": "experiment",
+            "sha256": "d37d87a55ca0c42fbed5a8a8392324562889a4c70640478a2f61ed310c7f154e",
+            "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+          }
+        ],
+        "status": "answered"
+      },
+      "budget": {
+        "context_bytes": 23000,
+        "max_tools": 8,
+        "model_retries": 1,
+        "model_timeout": 40,
+        "tool_timeout": 12,
+        "total_seconds": 85
+      },
+      "case_hints": [],
+      "claim_verification": true,
+      "cohort": null,
+      "document_version": null,
+      "elapsed_seconds": 23.13868810000713,
+      "langgraph": "1.2.24",
+      "question": "For traces 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report only the kernel event count for each.",
+      "required_sources": [
+        "experiment"
+      ],
+      "started_utc": "2026-12-03T15:39:09.956577+00:00",
+      "stop_reason": "answered",
+      "tokens": {
+        "input": 8170,
+        "output": 399
+      },
+      "tool_calls": 2,
+      "trace": [
+        {
+          "attempt": 1,
+          "context_bytes": 10474,
+          "done_reason": "stop",
+          "eval_count": 119,
+          "eval_duration": 4099714200,
+          "event": "model",
+          "load_duration": 4933598200,
+          "message": {
+            "content": "",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "index": 0,
+                  "name": "summarize_trace"
+                },
+                "id": "call_e093l4sm"
+              },
+              {
+                "function": {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+                  },
+                  "index": 1,
+                  "name": "summarize_trace"
+                },
+                "id": "call_nxenkr8f"
+              }
+            ]
+          },
+          "prompt_eval_count": 2285,
+          "prompt_eval_duration": 2274525600,
+          "total_duration": 11341534600,
+          "wall_seconds": 11.342819300014526
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "elapsed_seconds": 0.28610029999981634,
+          "event": "tool",
+          "name": "summarize_trace",
+          "receipt": "T1",
+          "reference_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "result": {
+            "data": {
+              "gaps_within_kernel_span_us": 4189.9130859375,
+              "kernel_duration_sum_us": 26333.239999999983,
+              "kernel_events": 639,
+              "kernel_union_us": 26333.232421875,
+              "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+              "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+              "status": "summary_only",
+              "unit": "microseconds"
+            },
+            "error": null,
+            "sources": [
+              {
+                "kind": "experiment",
+                "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                "title": "gaps.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                "title": "kernels.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                "title": "ffn-layers.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                "title": "metadata.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+              }
+            ],
+            "status": "ok"
+          }
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+          },
+          "elapsed_seconds": 0.282956600014586,
+          "event": "tool",
+          "name": "summarize_trace",
+          "receipt": "T2",
+          "reference_ids": [
+            "E5",
+            "E6",
+            "E7",
+            "E8"
+          ],
+          "result": {
+            "data": {
+              "gaps_within_kernel_span_us": 5279.556640625,
+              "kernel_duration_sum_us": 13515.164000000002,
+              "kernel_events": 750,
+              "kernel_union_us": 13515.169921875,
+              "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+              "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+              "status": "summary_only",
+              "unit": "microseconds"
+            },
+            "error": null,
+            "sources": [
+              {
+                "kind": "experiment",
+                "sha256": "c5f1a2eb12ae7ad7ac66c19cecfb41a588c9ee2b266dcb0b486e72ba68fdcf98",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+                "title": "gaps.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "e911690c1154a21f29181c602dbe71885f933decf68a3c8ea16d990b3019a4de",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+                "title": "kernels.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "86d95c418c20125596547ae67d9e039d54811557c11cf330834d0bc098df3b37",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/ffn-layers.json",
+                "title": "ffn-layers.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/ffn-layers.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "d37d87a55ca0c42fbed5a8a8392324562889a4c70640478a2f61ed310c7f154e",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+                "title": "metadata.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+              }
+            ],
+            "status": "ok"
+          }
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 12455,
+          "done_reason": "stop",
+          "eval_count": 143,
+          "eval_duration": 4917962700,
+          "event": "model",
+          "load_duration": 56015000,
+          "message": {
+            "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"trace_summary\",\"receipt\":\"T1\",\"run_id\":\"3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0\",\"citations\":[\"E1\",\"E2\",\"E3\",\"E4\"]},{\"kind\":\"trace_summary\",\"receipt\":\"T2\",\"run_id\":\"3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0\",\"citations\":[\"E5\",\"E6\",\"E7\",\"E8\"]}]}",
+            "role": "assistant"
+          },
+          "prompt_eval_count": 2901,
+          "prompt_eval_duration": 673561300,
+          "total_duration": 5657945700,
+          "wall_seconds": 5.659216299973195
+        },
+        {
+          "code": "claim_verification_failed",
+          "event": "answer_check",
+          "issues": [
+            {
+              "claim": 1,
+              "code": "trace_citation_mismatch",
+              "message": "Cite the registered gaps, kernels and metadata from this trace receipt"
+            },
+            {
+              "claim": 2,
+              "code": "trace_citation_mismatch",
+              "message": "Cite the registered gaps, kernels and metadata from this trace receipt"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 12878,
+          "done_reason": "stop",
+          "eval_count": 137,
+          "eval_duration": 4758175400,
+          "event": "model",
+          "load_duration": 55160800,
+          "message": {
+            "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"trace_summary\",\"receipt\":\"T1\",\"run_id\":\"3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0\",\"citations\":[\"E1\",\"E2\",\"E4\"]},{\"kind\":\"trace_summary\",\"receipt\":\"T2\",\"run_id\":\"3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0\",\"citations\":[\"E5\",\"E6\",\"E8\"]}]}",
+            "role": "assistant"
+          },
+          "prompt_eval_count": 2984,
+          "prompt_eval_duration": 732666800,
+          "total_duration": 5555255500,
+          "wall_seconds": 5.556285300001036
+        }
+      ]
+    }
+  },
+  "different-order-two-fields": {
+    "expected": {
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 26333.232421875
+          }
+        ],
+        "sources": [
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+        ]
+      },
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 750
+          },
+          {
+            "field": "kernel_union_us",
+            "unit": "us",
+            "value": 13515.169921875
+          }
+        ],
+        "sources": [
+          "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+          "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+          "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+        ]
+      }
+    },
+    "missing": {},
+    "result": {
+      "answer": {
+        "answer": "Profiler 记录：Kernel 事件数为 750 个。Kernel 持续时间之和为 13515.164 us。Kernel 区间并集为 13515.170 us。首尾 Kernel 时间窗内的空档为 5279.557 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。\nProfiler 记录：Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+        "citations": [
+          "E1",
+          "E2",
+          "E4",
+          "E5",
+          "E6",
+          "E8"
+        ],
+        "claims": [
+          {
+            "check_status": "deterministic_checks_passed",
+            "citations": [
+              "E1",
+              "E2",
+              "E4"
+            ],
+            "claim": {
+              "citations": [
+                "E1",
+                "E2",
+                "E4"
+              ],
+              "kind": "trace_summary",
+              "receipt": "T1",
+              "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+            },
+            "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+            "semantic_review": "pending_human_review",
+            "text": "Kernel 事件数为 750 个。Kernel 持续时间之和为 13515.164 us。Kernel 区间并集为 13515.170 us。首尾 Kernel 时间窗内的空档为 5279.557 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+            "trace_metrics": [
+              {
+                "field": "kernel_events",
+                "unit": "count",
+                "value": 750
+              },
+              {
+                "field": "kernel_duration_sum_us",
+                "unit": "us",
+                "value": 13515.164000000002
+              },
+              {
+                "field": "kernel_union_us",
+                "unit": "us",
+                "value": 13515.169921875
+              },
+              {
+                "field": "gaps_within_kernel_span_us",
+                "unit": "us",
+                "value": 5279.556640625
+              }
+            ]
+          },
+          {
+            "check_status": "deterministic_checks_passed",
+            "citations": [
+              "E5",
+              "E6",
+              "E8"
+            ],
+            "claim": {
+              "citations": [
+                "E5",
+                "E6",
+                "E8"
+              ],
+              "kind": "trace_summary",
+              "receipt": "T2",
+              "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+            },
+            "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+            "semantic_review": "pending_human_review",
+            "text": "Kernel 事件数为 639 个。Kernel 持续时间之和为 26333.240 us。Kernel 区间并集为 26333.232 us。首尾 Kernel 时间窗内的空档为 4189.913 us。时长总和可重复累计重叠区间，并集只计一次重叠，空档仅在首尾 Kernel 的时间窗内。这些指标无法单独证明端到端延迟或空档原因。",
+            "trace_metrics": [
+              {
+                "field": "kernel_events",
+                "unit": "count",
+                "value": 639
+              },
+              {
+                "field": "kernel_duration_sum_us",
+                "unit": "us",
+                "value": 26333.239999999983
+              },
+              {
+                "field": "kernel_union_us",
+                "unit": "us",
+                "value": 26333.232421875
+              },
+              {
+                "field": "gaps_within_kernel_span_us",
+                "unit": "us",
+                "value": 4189.9130859375
+              }
+            ]
+          }
+        ],
+        "references": [
+          {
+            "id": "E1",
+            "kind": "experiment",
+            "sha256": "c5f1a2eb12ae7ad7ac66c19cecfb41a588c9ee2b266dcb0b486e72ba68fdcf98",
+            "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+            "title": "gaps.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+          },
+          {
+            "id": "E2",
+            "kind": "experiment",
+            "sha256": "e911690c1154a21f29181c602dbe71885f933decf68a3c8ea16d990b3019a4de",
+            "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+            "title": "kernels.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+          },
+          {
+            "id": "E4",
+            "kind": "experiment",
+            "sha256": "d37d87a55ca0c42fbed5a8a8392324562889a4c70640478a2f61ed310c7f154e",
+            "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+          },
+          {
+            "id": "E5",
+            "kind": "experiment",
+            "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+            "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+            "title": "gaps.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+          },
+          {
+            "id": "E6",
+            "kind": "experiment",
+            "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+            "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+            "title": "kernels.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+          },
+          {
+            "id": "E8",
+            "kind": "experiment",
+            "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+            "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+          }
+        ],
+        "status": "answered"
+      },
+      "budget": {
+        "context_bytes": 23000,
+        "max_tools": 8,
+        "model_retries": 1,
+        "model_timeout": 40,
+        "tool_timeout": 12,
+        "total_seconds": 85
+      },
+      "case_hints": [],
+      "claim_verification": true,
+      "cohort": null,
+      "document_version": null,
+      "elapsed_seconds": 16.473051600012695,
+      "langgraph": "1.2.24",
+      "question": "Trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0 与 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，请分别给出 Kernel 事件数和区间并集。",
+      "required_sources": [
+        "experiment"
+      ],
+      "started_utc": "2026-12-03T15:39:33.102247+00:00",
+      "stop_reason": "answered",
+      "tokens": {
+        "input": 8176,
+        "output": 399
+      },
+      "tool_calls": 2,
+      "trace": [
+        {
+          "attempt": 1,
+          "context_bytes": 10476,
+          "done_reason": "stop",
+          "eval_count": 119,
+          "eval_duration": 4377808200,
+          "event": "model",
+          "load_duration": 53871500,
+          "message": {
+            "content": "",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+                  },
+                  "index": 0,
+                  "name": "summarize_trace"
+                },
+                "id": "call_zd8hz940"
+              },
+              {
+                "function": {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "index": 1,
+                  "name": "summarize_trace"
+                },
+                "id": "call_li9qynxz"
+              }
+            ]
+          },
+          "prompt_eval_count": 2287,
+          "prompt_eval_duration": 125048500,
+          "total_duration": 4567016200,
+          "wall_seconds": 4.568221299996367
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+          },
+          "elapsed_seconds": 0.2796410000009928,
+          "event": "tool",
+          "name": "summarize_trace",
+          "receipt": "T1",
+          "reference_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "result": {
+            "data": {
+              "gaps_within_kernel_span_us": 5279.556640625,
+              "kernel_duration_sum_us": 13515.164000000002,
+              "kernel_events": 750,
+              "kernel_union_us": 13515.169921875,
+              "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+              "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+              "status": "summary_only",
+              "unit": "microseconds"
+            },
+            "error": null,
+            "sources": [
+              {
+                "kind": "experiment",
+                "sha256": "c5f1a2eb12ae7ad7ac66c19cecfb41a588c9ee2b266dcb0b486e72ba68fdcf98",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+                "title": "gaps.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "e911690c1154a21f29181c602dbe71885f933decf68a3c8ea16d990b3019a4de",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+                "title": "kernels.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "86d95c418c20125596547ae67d9e039d54811557c11cf330834d0bc098df3b37",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/ffn-layers.json",
+                "title": "ffn-layers.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/ffn-layers.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "d37d87a55ca0c42fbed5a8a8392324562889a4c70640478a2f61ed310c7f154e",
+                "source_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+                "title": "metadata.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+              }
+            ],
+            "status": "ok"
+          }
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "elapsed_seconds": 0.28628980001667514,
+          "event": "tool",
+          "name": "summarize_trace",
+          "receipt": "T2",
+          "reference_ids": [
+            "E5",
+            "E6",
+            "E7",
+            "E8"
+          ],
+          "result": {
+            "data": {
+              "gaps_within_kernel_span_us": 4189.9130859375,
+              "kernel_duration_sum_us": 26333.239999999983,
+              "kernel_events": 639,
+              "kernel_union_us": 26333.232421875,
+              "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+              "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+              "status": "summary_only",
+              "unit": "microseconds"
+            },
+            "error": null,
+            "sources": [
+              {
+                "kind": "experiment",
+                "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                "title": "gaps.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                "title": "kernels.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                "title": "ffn-layers.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                "title": "metadata.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+              }
+            ],
+            "status": "ok"
+          }
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 12457,
+          "done_reason": "stop",
+          "eval_count": 143,
+          "eval_duration": 5005630200,
+          "event": "model",
+          "load_duration": 51786500,
+          "message": {
+            "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"trace_summary\",\"receipt\":\"T1\",\"run_id\":\"3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0\",\"citations\":[\"E1\",\"E2\",\"E3\",\"E4\"]},{\"kind\":\"trace_summary\",\"receipt\":\"T2\",\"run_id\":\"3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0\",\"citations\":[\"E5\",\"E6\",\"E7\",\"E8\"]}]}",
+            "role": "assistant"
+          },
+          "prompt_eval_count": 2903,
+          "prompt_eval_duration": 675762800,
+          "total_duration": 5742839300,
+          "wall_seconds": 5.744312800001353
+        },
+        {
+          "code": "claim_verification_failed",
+          "event": "answer_check",
+          "issues": [
+            {
+              "claim": 1,
+              "code": "trace_citation_mismatch",
+              "message": "Cite the registered gaps, kernels and metadata from this trace receipt"
+            },
+            {
+              "claim": 2,
+              "code": "trace_citation_mismatch",
+              "message": "Cite the registered gaps, kernels and metadata from this trace receipt"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 12880,
+          "done_reason": "stop",
+          "eval_count": 137,
+          "eval_duration": 4752160800,
+          "event": "model",
+          "load_duration": 51099200,
+          "message": {
+            "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"trace_summary\",\"receipt\":\"T1\",\"run_id\":\"3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0\",\"citations\":[\"E1\",\"E2\",\"E4\"]},{\"kind\":\"trace_summary\",\"receipt\":\"T2\",\"run_id\":\"3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0\",\"citations\":[\"E5\",\"E6\",\"E8\"]}]}",
+            "role": "assistant"
+          },
+          "prompt_eval_count": 2986,
+          "prompt_eval_duration": 755457100,
+          "total_duration": 5570056500,
+          "wall_seconds": 5.587104600010207
+        }
+      ]
+    }
+  },
+  "one-summary-missing": {
+    "expected": {
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          }
+        ],
+        "sources": [
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+          "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+        ]
+      }
+    },
+    "missing": {
+      "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0": "evidence_unavailable"
+    },
+    "result": {
+      "answer": {
+        "answer": "本次证据不足，无法给出可核对的结论。",
+        "citations": [],
+        "claims": [],
+        "references": [],
+        "status": "insufficient_evidence"
+      },
+      "budget": {
+        "context_bytes": 23000,
+        "max_tools": 8,
+        "model_retries": 1,
+        "model_timeout": 40,
+        "tool_timeout": 12,
+        "total_seconds": 85
+      },
+      "case_hints": [],
+      "claim_verification": true,
+      "cohort": null,
+      "document_version": null,
+      "elapsed_seconds": 6.295060599979479,
+      "langgraph": "1.2.24",
+      "question": "For traces 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and 3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0, report only the kernel event count for each.",
+      "required_sources": [
+        "experiment"
+      ],
+      "started_utc": "2026-12-03T15:39:49.579371+00:00",
+      "stop_reason": "insufficient_evidence",
+      "tokens": {
+        "input": 4975,
+        "output": 133
+      },
+      "tool_calls": 2,
+      "trace": [
+        {
+          "attempt": 1,
+          "context_bytes": 10477,
+          "done_reason": "stop",
+          "eval_count": 121,
+          "eval_duration": 4488066900,
+          "event": "model",
+          "load_duration": 53455400,
+          "message": {
+            "content": "",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+                  },
+                  "index": 0,
+                  "name": "summarize_trace"
+                },
+                "id": "call_0d72q7m3"
+              },
+              {
+                "function": {
+                  "arguments": {
+                    "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+                  },
+                  "index": 1,
+                  "name": "summarize_trace"
+                },
+                "id": "call_kcqzufga"
+              }
+            ]
+          },
+          "prompt_eval_count": 2287,
+          "prompt_eval_duration": 116190300,
+          "total_duration": 4667854500,
+          "wall_seconds": 4.669310199999018
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "elapsed_seconds": 0.30366949999006465,
+          "event": "tool",
+          "name": "summarize_trace",
+          "receipt": "T1",
+          "reference_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "result": {
+            "data": {
+              "gaps_within_kernel_span_us": 4189.9130859375,
+              "kernel_duration_sum_us": 26333.239999999983,
+              "kernel_events": 639,
+              "kernel_union_us": 26333.232421875,
+              "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+              "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+              "status": "summary_only",
+              "unit": "microseconds"
+            },
+            "error": null,
+            "sources": [
+              {
+                "kind": "experiment",
+                "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+                "title": "gaps.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+                "title": "kernels.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "d7e3072efd75beb6b92ef508c57fe8bc595f15a940d5344f51598c7801ed60ae",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+                "title": "ffn-layers.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json"
+              },
+              {
+                "kind": "experiment",
+                "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+                "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+                "title": "metadata.json",
+                "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+              }
+            ],
+            "status": "ok"
+          }
+        },
+        {
+          "arguments": {
+            "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+          },
+          "elapsed_seconds": 0.27711309998994693,
+          "event": "tool",
+          "name": "summarize_trace",
+          "reference_ids": [],
+          "result": {
+            "data": null,
+            "error": {
+              "code": "evidence_unavailable",
+              "message": "No registered trace summary"
+            },
+            "sources": [],
+            "status": "error"
+          }
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 11854,
+          "done_reason": "stop",
+          "eval_count": 12,
+          "eval_duration": 509534000,
+          "event": "model",
+          "load_duration": 53778900,
+          "message": {
+            "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}",
+            "role": "assistant"
+          },
+          "prompt_eval_count": 2688,
+          "prompt_eval_duration": 469029600,
+          "total_duration": 1037507800,
+          "wall_seconds": 1.0388033000053838
+        }
+      ]
+    }
+  }
+}

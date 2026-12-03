@@ -2,9 +2,11 @@
 
 from dataclasses import dataclass
 import re
+import unicodedata
 
 from .claim_verification import ClaimError, TRACE_METRICS, VerifyClaims, render, trace_artifacts, trace_measurements
 from .evidence import NATIVE_TRACE_COHORTS
+from .joint_evidence import arguments
 from .native_baseline import NATIVE_TRACE_METRICS
 from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
 
@@ -82,6 +84,23 @@ _METRIC_SEPARATOR = r"\s*(?:[,，、/]|\band\b|\bor\b|和|与|及)(?:\s*\b(?:and
 SHORTHAND = re.compile(rf"{_METRIC}(?:{_METRIC_SEPARATOR}{_METRIC})*", re.IGNORECASE | re.ASCII)
 TRACE_REFUSAL_CODE = "requested_trace_measurement_unavailable"
 PARTIAL_ANSWER = "partial_answer"
+PAIR_MARKERS = {"answered": "trace_pair_verified", PARTIAL_ANSWER: "trace_pair_partial",
+                "insufficient_evidence": "trace_pair_unavailable"}
+PAIR_GAPS = {"evidence_unavailable": "缺少登记的 Profiler 摘要", "unknown_run": "未登记该运行"}
+_METRIC_LIST = rf"{_METRIC}(?:{_METRIC_SEPARATOR}{_METRIC})*"
+_PAIR_IDS = (
+    rf"[`\"]?(?P<first>{RUN_ID.pattern})[`\"]?\s*(?:and\b|和|与|、|,)\s*"
+    rf"(?:the\s+)?(?:trace\s+)?[`\"]?(?P<second>{RUN_ID.pattern})[`\"]?"
+)
+PAIR_REQUESTS = (
+    re.compile(rf"(?:for|from|in)\s+(?:the\s+)?(?:(?:registered|saved|profiler)\s+)?traces?\s+{_PAIR_IDS}"
+               rf"\s*[,;:]?\s*(?:please\s+)?(?:report|give|show|list|return|provide)\s+(?:only\s+)?(?:the\s+)?"
+               rf"(?P<metrics>{_METRIC_LIST})\s+(?:for\s+each(?:\s+(?:trace|run))?|for\s+both(?:\s+traces)?|side\s+by\s+side)[.!?]?",
+               re.IGNORECASE | re.ASCII),
+    re.compile(rf"(?:核对\s*|对照\s*|读取\s*)?(?:trace|跟踪)\s*{_PAIR_IDS}\s*[,;:]?\s*"
+               rf"(?:请\s*)?分别\s*(?:只\s*)?(?:给出|报告|显示|返回|列出)\s*(?P<metrics>{_METRIC_LIST})[。.!?]?",
+               re.IGNORECASE | re.ASCII),
+)
 
 
 def trace_missing_scope(receipt, run_id, missing_metrics):
@@ -207,6 +226,91 @@ def trace_request(question, cohort, required_sources, allowed):
         return TraceRequest(scope, tuple(field for field in fields if field in available),
                             tuple(field for field in fields if field not in available))
     return None
+
+
+@dataclass(frozen=True)
+class TracePair:
+    runs: tuple[str, str]
+    fields: tuple[str, ...]
+
+    def calls(self):
+        return [ProfileTrace(run).start() for run in self.runs]
+
+    def answer(self, trace, verifier_for):
+        claims, gaps, display = [], [], []
+        for run in self.runs:
+            found = [(index, event) for index, event in enumerate(trace) if event.get("name") == "summarize_trace"
+                     and arguments(event) == {"run_id": run}]
+            if len(found) != 1:
+                return None
+            index, event = found[0]
+            scope = ProfileTrace(run)
+            receipt = event["result"]
+            missing = {}
+            if receipt["status"] == "ok":
+                verified = scope.checked_receipt(event, verifier_for((run, self.fields)))
+                if not verified:
+                    return None
+                claim, = verified
+                obtained = {row["field"] for row in claim["trace_metrics"]}
+                absent = set(self.fields) - obtained
+                if absent:
+                    if not (scope_gap := trace_missing_scope(receipt, run, absent)):
+                        return None
+                    missing = {**scope_gap, "code": TRACE_REFUSAL_CODE}
+                if obtained:
+                    claims.append(claim)
+                    display.append(f"{run}\n{claim['text']}")
+            else:
+                code = (receipt.get("error") or {}).get("code")
+                if code not in PAIR_GAPS:
+                    return None
+                missing = {"run_id": run, "code": code, "missing_metrics": list(self.fields)}
+            if missing:
+                gaps.append({"trace_index": index, "tool": "summarize_trace", **missing})
+                message = PAIR_GAPS.get(missing["code"])
+                if message is None:
+                    names = "、".join(TRACE_METRICS[key][0] if key in TRACE_METRICS else MEASUREMENTS[key][1]
+                                     for key in missing["missing_metrics"])
+                    message = f"登记摘要缺少{names}"
+                display.append(f"{run}\n{message}。")
+
+        status = (PARTIAL_ANSWER if claims else "insufficient_evidence") if gaps else "answered"
+        answer = render(status, claims)
+        original_lines = answer["answer"].split("\n")
+        display.extend(original_lines[len(claims):] if claims else [])
+        answer["answer"] = "\n".join(display)
+        if gaps:
+            answer["refusal_evidence"] = {"code": PAIR_MARKERS[status], "trace_gaps": gaps}
+        return answer
+
+
+def trace_pair(question, cohort, required_sources, max_tools, allowed):
+    if set(required_sources) - {"experiment"} or "summarize_trace" not in allowed or max_tools < 2:
+        return None
+    text = unicodedata.normalize("NFKC", question).casefold().strip()
+    for pattern in PAIR_REQUESTS:
+        if match := pattern.fullmatch(text):
+            runs = match["first"], match["second"]
+            if runs[0] == runs[1] or not all(profile_trace(f"trace {run}", cohort, {"experiment"}, allowed) for run in runs):
+                return None
+            fields = tuple(sorted(field for field, form in PATTERNS.items() if form.search(match["metrics"])))
+            return TracePair(runs, fields) if fields else None
+
+
+def replay_trace_pair(result, sources, marker):
+    if result.get("claim_verification") is not True:
+        return False
+    route = trace_pair(result["question"], result["cohort"], result["required_sources"], result["budget"]["max_tools"],
+                       {"summarize_trace"})
+    if route is None:
+        return False
+    evidence = {key: {field: value for field, value in row.items() if field != "id"} for key, row in sources.items()}
+    expected = route.answer(result["trace"], lambda projection: VerifyClaims(
+        evidence, result["trace"], cohort=result["cohort"], docs_version=result["document_version"],
+        trace_projection=projection))
+    return (expected is not None and result["stop_reason"] == expected["status"] and marker == PAIR_MARKERS[expected["status"]]
+            and expected == {key: value for key, value in result["answer"].items() if key != "references"})
 
 
 def replay_trace_partial(result, sources):

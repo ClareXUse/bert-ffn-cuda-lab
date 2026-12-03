@@ -15,6 +15,7 @@ from .scoped_evidence import (
     timing_request_percentiles,
 )
 from .trace_documents import ProfileDocumentation, documentation_matches, profile_documentation
+from .trace_requests import TracePair, trace_pair
 from .trace_timing import TraceTiming, trace_timing
 
 
@@ -77,6 +78,8 @@ def scoped_route(case, max_tools):
     named = named_timing_cohort(question)
     cohort = cohort or named
     sources, allowed = set(case.required_sources), set(TOOLS)
+    if paired := trace_pair(question, cohort, sources, max_tools, allowed):
+        return paired
     compound = trace_timing(question, cohort, sources, max_tools, allowed, docs_version=version)
     if compound:
         return compound
@@ -126,6 +129,10 @@ def registered_workflow(case, max_tools):
     if route is None:
         gap = comparison_gap(question, cohort or named_timing_cohort(question), sources, max_tools, set(TOOLS))
         route = gap.route if gap else None
+    if isinstance(route, TracePair):
+        for call in route.calls():
+            yield tool_call(call)
+        return
     if isinstance(route, TraceTiming):
         yield tool_call(route.start())
         result = yield tool_call(route.timing.start())

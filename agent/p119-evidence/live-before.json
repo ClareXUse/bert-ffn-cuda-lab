@@ -1,0 +1,80 @@
+{
+  "cases": {
+    "count-both": {
+      "actual_claim_runs": [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+      ],
+      "actual_fields": [
+        "kernel_events",
+        "kernel_duration_sum_us",
+        "kernel_union_us",
+        "gaps_within_kernel_span_us",
+        "kernel_events",
+        "kernel_duration_sum_us",
+        "kernel_union_us",
+        "gaps_within_kernel_span_us"
+      ],
+      "expected_status": "answered",
+      "model_generations": 3,
+      "pass": false,
+      "requested_run_and_field_claims_match": false,
+      "stop_reason": "answered",
+      "tool_calls": 2
+    },
+    "different-order-two-fields": {
+      "actual_claim_runs": [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      ],
+      "actual_fields": [
+        "kernel_events",
+        "kernel_duration_sum_us",
+        "kernel_union_us",
+        "gaps_within_kernel_span_us",
+        "kernel_events",
+        "kernel_duration_sum_us",
+        "kernel_union_us",
+        "gaps_within_kernel_span_us"
+      ],
+      "expected_status": "answered",
+      "model_generations": 3,
+      "pass": false,
+      "requested_run_and_field_claims_match": false,
+      "stop_reason": "answered",
+      "tool_calls": 2
+    },
+    "one-summary-missing": {
+      "actual_claim_runs": [],
+      "actual_fields": [],
+      "expected_status": "partial_answer",
+      "model_generations": 2,
+      "pass": false,
+      "requested_run_and_field_claims_match": false,
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 2
+    }
+  },
+  "model_identity": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "new_gpu_samples": 0,
+  "passed": 0
+}

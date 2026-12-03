@@ -186,6 +186,7 @@ class Label(BaseModel):
     exact_native_fields: bool = False
     exact_trace_fields: bool = False
     trace_refusal: TraceRefusalTarget | None = None
+    trace_pair_gaps: list[TraceRefusalTarget | TraceReceiptError] = Field(default_factory=list, max_length=2)
     trace_timing_gap: TraceTimingGapTarget | None = None
     attribution_gap: list[AttributionTopic] = Field(default_factory=list, max_length=3)
     comparison_metric_gaps: list[ComparisonMetricGap] = Field(default_factory=list, max_length=12)
@@ -204,10 +205,19 @@ class Label(BaseModel):
         if (self.outcome == "answered" and (self.refusal_receipts or self.trace_refusal is not None)
             or self.outcome == "insufficient_evidence" and self.trace_numbers):
             raise ValueError("Receipt and trace targets must match the expected decision")
-        if self.exact_trace_fields and (len({target.run_id for target in self.trace_numbers}) != 1
-            or len({target.field for target in self.trace_numbers}) != len(self.trace_numbers)):
-            raise ValueError("An exact Trace answer requires distinct metrics from one registered run")
+        trace_runs = {target.run_id for target in self.trace_numbers}
+        if self.exact_trace_fields and (not 1 <= len(trace_runs) <= 2
+            or len({(target.run_id, target.field) for target in self.trace_numbers}) != len(self.trace_numbers)):
+            raise ValueError("An exact Trace answer requires distinct metrics for each of up to two registered runs")
         partial_comparison = self.attribution_gap or self.comparison_metric_gaps
+        if self.trace_pair_gaps:
+            gap_runs = {row.run_id for row in self.trace_pair_gaps}
+            expected = PARTIAL_ANSWER if self.trace_numbers else "insufficient_evidence"
+            if (self.outcome != expected or (self.trace_numbers and not self.exact_trace_fields)
+                    or len(gap_runs) != len(self.trace_pair_gaps) or len(gap_runs | trace_runs) != 2
+                    or self.trace_refusal or self.trace_timing_gap or partial_comparison or self.refusal_receipts
+                    or self.numbers or self.native_timings or self.facts):
+                raise ValueError("Paired Trace gaps require one outcome scoped to both requested runs")
         if gap := self.trace_timing_gap:
             outputs = bool(self.numbers or self.trace_numbers or self.facts)
             expected = PARTIAL_ANSWER if outputs else "insufficient_evidence"
@@ -220,7 +230,7 @@ class Label(BaseModel):
             or self.trace_numbers or self.refusal_receipts or len(set(self.attribution_gap)) != len(self.attribution_gap)
             or len({(gap.basis, gap.percentile) for gap in self.comparison_metric_gaps}) != len(self.comparison_metric_gaps)):
             raise ValueError("A partial comparison requires timing targets and distinct evidence gaps")
-        if self.outcome == PARTIAL_ANSWER and not (partial_comparison or self.trace_timing_gap) and (not self.exact_trace_fields
+        if self.outcome == PARTIAL_ANSWER and not (partial_comparison or self.trace_timing_gap or self.trace_pair_gaps) and (not self.exact_trace_fields
             or self.trace_refusal is None or self.trace_refusal.run_id != self.trace_numbers[0].run_id or self.refusal_receipts):
             raise ValueError("A partial Trace answer requires exact metrics and a missing-field proof for the same run")
         if self.native_timings and (self.outcome != "answered" or len({(row.run_id,row.basis,row.percentile,row.round)

@@ -14,7 +14,7 @@ from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .runtime_tools import TOOLS, ToolResult
 from .scoped_evidence import NATIVE_CLOCK_CONFLICT, native_timing_scope
 from .task_store import TaskError, TaskStore
-from .trace_requests import PARTIAL_ANSWER, replay_trace_partial
+from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 
 KINDS = {"official_docs", "experiment", "code", "experiment_report", "review_case"}
@@ -36,7 +36,7 @@ ATTEMPT_ERRORS = {
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
     COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL, NATIVE_CLOCK_CONFLICT,
-    *COMPOUND_MARKERS,
+    *COMPOUND_MARKERS, *PAIR_MARKERS.values(), "trace_pair_unverified",
 }
 OUTCOMES = {
     "answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
@@ -210,6 +210,14 @@ def replay(result, *, require_references=False):
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
+    paired = codes.intersection(PAIR_MARKERS.values())
+    if paired or proof_code in PAIR_MARKERS.values():
+        try:
+            verified_pair = len(paired) == 1 and replay_trace_pair(result, sources, next(iter(paired)))
+        except (KeyError, TypeError, ValueError):
+            verified_pair = False
+        if not verified_pair:
+            raise ReplayError("Paired Trace output differs from the requested runs or saved receipts")
     compound = codes & COMPOUND_MARKERS
     if compound or proof_code == TRACE_TIMING_PARTIAL:
         try:
@@ -237,7 +245,7 @@ def replay(result, *, require_references=False):
             verified_partial = False
         if not verified_partial:
             raise ReplayError("Partial comparison differs from the requested metrics, attribution, or saved receipt")
-    elif not compound and (answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
+    elif not (compound or paired) and (answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
         try:
             verified_partial = replay_trace_partial(result, sources)
         except (KeyError, TypeError, ValueError):

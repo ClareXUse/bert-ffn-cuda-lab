@@ -1,0 +1,60 @@
+{
+  "altered_receipts_rejected": true,
+  "cases": {
+    "count-both": {
+      "actual_claim_runs": [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+      ],
+      "actual_fields": [
+        "kernel_events",
+        "kernel_events"
+      ],
+      "expected_status": "answered",
+      "model_generations": 0,
+      "pass": true,
+      "requested_run_and_field_claims_match": true,
+      "stop_reason": "answered",
+      "tool_calls": 2
+    },
+    "different-order-two-fields": {
+      "actual_claim_runs": [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      ],
+      "actual_fields": [
+        "kernel_events",
+        "kernel_union_us",
+        "kernel_events",
+        "kernel_union_us"
+      ],
+      "expected_status": "answered",
+      "model_generations": 0,
+      "pass": true,
+      "requested_run_and_field_claims_match": true,
+      "stop_reason": "answered",
+      "tool_calls": 2
+    },
+    "one-summary-missing": {
+      "actual_claim_runs": [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      ],
+      "actual_fields": [
+        "kernel_events"
+      ],
+      "expected_status": "partial_answer",
+      "model_generations": 0,
+      "pass": true,
+      "requested_run_and_field_claims_match": true,
+      "stop_reason": "partial_answer",
+      "tool_calls": 2
+    }
+  },
+  "exact_fields_and_gap_preflight": true,
+  "fixed_workflow_parity": true,
+  "http_sse_cases": 3,
+  "new_gpu_samples": 0,
+  "passed": 3,
+  "transient_timeout_and_short_budget_handled": true,
+  "unsupported_requests_not_prefetched": true
+}

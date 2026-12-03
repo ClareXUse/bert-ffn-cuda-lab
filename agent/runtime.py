@@ -34,7 +34,7 @@ from .scoped_evidence import (
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
-from .trace_requests import PARTIAL_ANSWER, trace_request
+from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 
 DOC_RECOVERY = "documentation_recovery"
@@ -239,6 +239,8 @@ def timing_claims_cover(answer, requests, modes):
 def evidence_worker_candidate(question, cohort, docs_version, required_sources, budget):
     """Select bounded evidence checks that can finish without model generation."""
     sources, allowed = set(required_sources), set(TOOLS)
+    if trace_pair(question, cohort, sources, budget.max_tools, allowed):
+        return True
     if cross_comparison(question, cohort, sources, budget.max_tools, allowed):
         return True
     named = named_timing_cohort(question)
@@ -290,6 +292,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     structured_timing = bool(timing_requests and timing_requests != ((GPU_EVENT, ("p50",)),))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
+    paired = (trace_pair(question, cohort, required_sources, max(2, budget.max_tools), allowed)
+              if verify_claims and ((workflow is None and grounded_diagnostics) or fixed_candidates is not None) else None)
     compound = (trace_timing(question, cohort, required_sources, budget.max_tools, allowed, docs_version=docs_version)
                 if verify_claims and ((workflow is None and bind_explicit_runs) or fixed_candidates is not None) else None)
     native_scope = native_timing_scope(question, cohort, required_sources, allowed) if verify_claims else None
@@ -359,6 +363,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             answer["answer"] = f"问题指定的批次 {named_cohort} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
             return stop("insufficient_evidence", trace, answer)
         options = []
+        if paired:
+            if budget.max_tools < 2:
+                return stop("tool_budget_exhausted", trace)
+            answer = paired.answer(trace, lambda projection: claims_verifier(state, trace, projection=projection))
+            code = PAIR_MARKERS[answer["status"]] if answer else "trace_pair_unverified"
+            trace.append({"event": "answer_check", "code": code})
+            return stop(answer["status"] if answer else "insufficient_evidence", trace, answer)
         if compound:
             answer = compound.answer(trace, claims_verifier(state, trace))
             trace.append({"event": "answer_check", "code": TRACE_TIMING_MARKERS[answer["status"]]})
@@ -746,14 +757,16 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     if durability and durability.resume_state:
         initial = durability.resume_state
-    if scope_conflict:
+    if scope_conflict or (paired and budget.max_tools < 2):
         initial["pending"], initial["next_node"] = [], "model"
     elif workflow is not None:
         initial["pending"] = workflow_call()
         initial["prefetching"] = bool(initial["pending"])
         initial["next_node"] = next_node(initial)
     elif not (durability and durability.resume_state):
-        if scoped:
+        if paired:
+            initial["pending"] = paired.calls()
+        elif scoped:
             initial["pending"] = [scoped.start()]
         elif complete_sources and verify_claims and {"list_runs", "compare_runs"} <= allowed:
             initial["pending"] = starting_call(question, cohort, docs_version, required_sources, budget.max_tools)
