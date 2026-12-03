@@ -1,0 +1,171 @@
+{
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "receipt_audit": {
+    "matched_tool_receipts": 1,
+    "skipped_non_catalog_failures": 0
+  },
+  "result": {
+    "answer": {
+      "answer": "The `enable_timing` parameter in `torch.cuda.Event` enables timing measurement between events.",
+      "citations": [
+        "E1"
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "official_docs",
+          "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+          "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11",
+          "title": "Asynchronous execution",
+          "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#asynchronous-execution"
+        }
+      ],
+      "status": "answered"
+    },
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 3,
+      "model_retries": 0,
+      "model_timeout": 55,
+      "tool_timeout": 8,
+      "total_seconds": 100
+    },
+    "case_hints": [],
+    "claim_verification": false,
+    "cohort": null,
+    "document_version": null,
+    "elapsed_seconds": 12.354352599999402,
+    "langgraph": "1.2.24",
+    "question": "Look up the official PyTorch torch.cuda.Event documentation with search_docs before answering. What does enable_timing control? Cite the documentation retrieved by the tool.",
+    "required_sources": [
+      "official_docs"
+    ],
+    "started_utc": "2026-12-03T19:31:55.980087+00:00",
+    "stop_reason": "answered",
+    "tokens": {
+      "input": 2201,
+      "output": 172
+    },
+    "tool_calls": 1,
+    "trace": [
+      {
+        "attempt": 1,
+        "context_bytes": 2557,
+        "done_reason": "stop",
+        "eval_count": 45,
+        "eval_duration": 1497248400,
+        "event": "model",
+        "load_duration": 4934030400,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 1,
+                  "query": "torch.cuda.Event enable_timing",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_i88nfw3l"
+            }
+          ]
+        },
+        "prompt_eval_count": 561,
+        "prompt_eval_duration": 574378500,
+        "total_duration": 7033015900,
+        "wall_seconds": 7.050327700009802
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 1,
+          "query": "torch.cuda.Event enable_timing",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 0.30818019999423996,
+        "event": "tool",
+        "name": "search_docs",
+        "reference_ids": [
+          "E1"
+        ],
+        "result": {
+          "data": [
+            {
+              "excerpt": "start_event = torch.cuda.Event(enable_timing=True)\nend_event = torch.cuda.Event(enable_timing=True)\nstart_event.record()\n\n# Run some things here\n\nend_event.record()\ntorch.cuda.synchronize()  # Wait for the events to be recorded!\nelapsed_time_ms = start_event.elapsed_time(end_event)\n\nAs an exception, several functions such as to() and copy_() admit an explicit non_blocking argument, which lets the caller bypass synchronization when it is unnecessary. Another exception is CUDA streams, explained below.",
+              "version": "2.7"
+            }
+          ],
+          "error": null,
+          "sources": [
+            {
+              "kind": "official_docs",
+              "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+              "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11",
+              "title": "Asynchronous execution",
+              "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#asynchronous-execution"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 3554,
+        "done_reason": "stop",
+        "eval_count": 85,
+        "eval_duration": 2795374400,
+        "event": "model",
+        "load_duration": 58829800,
+        "message": {
+          "content": "The `enable_timing` parameter in `torch.cuda.Event` controls whether timing is enabled for the event. When set to `True`, it allows measuring the elapsed time between events using methods like `elapsed_time()`. This is demonstrated in the example where `start_event` and `end_event` are created with `enable_timing=True`, and the time between them is measured after synchronization.\n\nCitations: [\"E1\"]",
+          "role": "assistant"
+        },
+        "prompt_eval_count": 757,
+        "prompt_eval_duration": 235398200,
+        "total_duration": 3094246100,
+        "wall_seconds": 3.1189013999828603
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 4170,
+        "done_reason": "stop",
+        "eval_count": 42,
+        "eval_duration": 1443821900,
+        "event": "model",
+        "load_duration": 55056800,
+        "message": {
+          "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"The `enable_timing` parameter in `torch.cuda.Event` enables timing measurement between events.\",\n  \"citations\": [\"E1\"]\n}",
+          "role": "assistant"
+        },
+        "prompt_eval_count": 883,
+        "prompt_eval_duration": 344583400,
+        "total_duration": 1848092200,
+        "wall_seconds": 1.849584900017362
+      }
+    ]
+  }
+}

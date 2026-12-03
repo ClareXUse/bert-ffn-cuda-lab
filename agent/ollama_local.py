@@ -8,6 +8,8 @@ import socket
 import threading
 import time
 
+from .model_deadline import windows_exchange
+
 DEFAULT_MODEL = "qwen3:32b"
 DEFAULT_DIGEST = "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840"
 DEFAULT_PORT = 11434
@@ -74,49 +76,62 @@ class Ollama:
     def request(self, path, payload=None, timeout=8):
         deadline = time.perf_counter() + timeout
         body = json.dumps(payload, ensure_ascii=False).encode() if payload is not None else None
-        timeout = deadline - time.perf_counter()
-        if timeout <= 0:
-            raise ModelFailure("model_timeout", "Ollama request time budget expired")
-        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
-        watchdog = None
-        response = None
         expired = threading.Event()
+        sock = None
 
-        def abort(sock):
+        def abort():
             # Interrupt send, headers and body even if bytes are trickling in.
             expired.set()
-            try:
-                sock.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
+            connected = sock
+            if connected is not None:
+                try:
+                    connected.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
 
         def check_deadline():
             if expired.is_set() or time.perf_counter() >= deadline:
                 raise TimeoutError
 
+        def exchange(*, portable=False):
+            nonlocal sock
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=remaining_time(deadline))
+            watchdog = response = None
+            try:
+                check_deadline()
+                # There is a single numeric loopback address, with no DNS or retries.
+                connection.connect()
+                # HTTP/1.0 can detach connection.sock while its file is still open.
+                sock = connection.sock
+                if portable:
+                    watchdog = threading.Timer(max(0, deadline - time.perf_counter()), abort)
+                    watchdog.daemon = True
+                    watchdog.start()
+                check_deadline()
+                connection.request("POST" if body is not None else "GET", path, body,
+                                   {"Content-Type": "application/json"})
+                response = connection.getresponse()
+                check_deadline()
+                if response.status != 200:
+                    raise ModelFailure("model_http_error", f"Ollama returned HTTP {response.status}",
+                                       retryable=response.status in {502, 503, 504})
+                raw = response.read(4_000_001)
+                check_deadline()
+                if len(raw) > 4_000_000:
+                    raise ModelFailure("model_response_invalid", "Ollama reply exceeds the response budget")
+                reply = object_response(json.loads(raw, parse_constant=reject_constant))
+                check_deadline()
+                return reply
+            finally:
+                if watchdog is not None:
+                    watchdog.cancel()
+                if response is not None:
+                    response.close()
+                connection.close()
+
         try:
-            # There is a single numeric loopback address, with no DNS or retries.
-            connection.connect()
-            check_deadline()
-            # Keep the original socket: HTTP/1.0 can detach connection.sock
-            # while HTTPResponse still has an open file over it.
-            watchdog = threading.Timer(max(0, deadline - time.perf_counter()), abort, (connection.sock,))
-            watchdog.daemon = True
-            watchdog.start()
-            connection.request("POST" if body is not None else "GET", path, body,
-                               {"Content-Type": "application/json"})
-            response = connection.getresponse()
-            check_deadline()
-            if response.status != 200:
-                raise ModelFailure("model_http_error", f"Ollama returned HTTP {response.status}",
-                                   retryable=response.status in {502, 503, 504})
-            raw = response.read(4_000_001)
-            check_deadline()
-            if len(raw) > 4_000_000:
-                raise ModelFailure("model_response_invalid", "Ollama reply exceeds the response budget")
-            reply = object_response(json.loads(raw, parse_constant=reject_constant))
-            check_deadline()
-            return reply
+            reply = windows_exchange(deadline, exchange, abort)
+            return exchange(portable=True) if reply is None else reply
         except TimeoutError as exc:
             # The server may still be unwinding the timed-out request.
             raise ModelFailure("model_timeout", "Ollama did not respond before the deadline") from exc
@@ -126,12 +141,6 @@ class Ollama:
             raise ModelFailure("model_unavailable", "Cannot reach the local Ollama service", retryable=True) from exc
         except (ValueError, UnicodeError) as exc:
             raise ModelFailure("model_response_invalid", "Ollama reply is not valid JSON") from exc
-        finally:
-            if watchdog is not None:
-                watchdog.cancel()
-            if response is not None:
-                response.close()
-            connection.close()
 
     def describe(self, timeout=8):
         deadline = time.perf_counter() + timeout

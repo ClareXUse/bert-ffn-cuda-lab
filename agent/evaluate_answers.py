@@ -69,7 +69,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
                             "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
                             "comparison_attribution.py",
         "claim_verification.py", "official-diagnostic-facts.json", "official-document-sections.json",
-        "ollama_local.py", "frozen_receipts.py", "trace_requests.py", "blind_review.py", "blind_review.html")]
+        "ollama_local.py", "model_deadline.py", "frozen_receipts.py", "trace_requests.py", "blind_review.py", "blind_review.html")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
               "source_snapshot_scheme": PORTABLE_INDEX_SCHEME,

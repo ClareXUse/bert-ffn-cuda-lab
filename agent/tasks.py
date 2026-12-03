@@ -76,7 +76,7 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
     implementation = [code / name for name in (
         "tasks.py", "snapshot_artifacts.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
-        "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
+        "ollama_local.py", "model_deadline.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json", "official-diagnostic-facts.json", "official-document-sections.json",
         "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "comparison_attribution.py", "trace_documents.py", "trace_requests.py",
         "trace_timing.py", "within_protocol_comparison.py",

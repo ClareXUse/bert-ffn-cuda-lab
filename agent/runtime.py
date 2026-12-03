@@ -42,6 +42,8 @@ from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, With
 
 DOC_RECOVERY = "documentation_recovery"
 
+LANGGRAPH_VERSION = version("langgraph")
+
 PROMPT = """You answer questions about BERT timing and PyTorch using only the tools' evidence.
 Choose tools dynamically. Use just the sources the question calls for. Traceable numbers come from
 compare_runs, never from guessing or mental calculation. For cohort comparisons, use list_runs with
@@ -801,7 +803,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             tokens["input"] += event["prompt_eval_count"] or 0
             tokens["output"] += event["eval_count"] or 0
     return {"question": question, "started_utc": started_utc, "elapsed_seconds": time.perf_counter() - started,
-            "langgraph": version("langgraph"), "budget": vars(budget), "tokens": tokens,
+            "langgraph": LANGGRAPH_VERSION, "budget": vars(budget), "tokens": tokens,
             "required_sources": sorted(required_sources), "cohort": cohort,
             "claim_verification": verify_claims, "document_version": docs_version,
             "case_hints": [{"case_id": item["case_id"], "revision": item["revision"]} for item in case_hints],

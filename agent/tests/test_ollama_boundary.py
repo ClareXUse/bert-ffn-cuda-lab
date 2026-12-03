@@ -5,12 +5,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 from pathlib import Path
+import sys
 import tempfile
 import threading
 import time
 import unittest
 from unittest.mock import patch
 
+from agent.model_deadline import windows_exchange
 from agent.ollama_local import DEFAULT_PORT, ModelFailure, Ollama, add_model_port
 from agent.runtime import Budget, DECLARATION_ENVELOPE, main, run
 
@@ -127,6 +129,32 @@ class OllamaBoundaryTests(unittest.TestCase):
                 self.assertEqual(result["stop_reason"], "model_response_invalid")
                 self.assertEqual(result["trace"][-1]["code"], "model_response_invalid")
                 self.assertEqual(result["tokens"], {"input": 0, "output": 0})
+
+    @unittest.skipUnless(sys.platform == "win32", "Requires Windows waitable timers")
+    def test_windows_timeout_returns_while_network_worker_is_still_exiting(self):
+        entered, abort_requested, allow_exit, exited = (threading.Event() for _ in range(4))
+
+        def exchange():
+            entered.set()
+            allow_exit.wait(2)
+            exited.set()
+            return {"late": True}
+
+        try:
+            try:
+                native = windows_exchange(time.perf_counter() + .08, exchange, abort_requested.set)
+            except TimeoutError:
+                self.assertTrue(entered.is_set())
+                self.assertTrue(abort_requested.is_set())
+                self.assertFalse(exited.is_set())
+            else:
+                if native is None:
+                    self.skipTest("High-resolution waitable timer unavailable")
+                self.fail("An overdue transport completed inside the request budget")
+        finally:
+            allow_exit.set()
+            if entered.is_set():
+                self.assertTrue(exited.wait(1))
 
     def test_cli_saves_invalid_chat_response_as_trace(self):
         with tempfile.TemporaryDirectory() as directory:
