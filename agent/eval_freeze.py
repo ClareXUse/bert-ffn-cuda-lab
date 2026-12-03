@@ -10,7 +10,7 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
-from .claim_verification import TimingBasis, TimingField, TimingPercentile, official_document_sections, official_facts
+from .claim_verification import CONTROLLED, LEGACY, TimingBasis, TimingField, TimingPercentile, official_document_sections, official_facts, timing_basis
 from .comparison_attribution import AttributionTopic, TimingBasis as RequestedTimingBasis
 from .evidence import NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS
 from .eval_overlap import evidence_keys
@@ -173,6 +173,22 @@ class TraceTimingGapTarget(BaseModel):
         return self
 
 
+class WithinProtocolGap(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    cohort: str
+    code: Literal["no_runs", "incomplete_mode_pair", "requested_comparison_metric_unavailable"]
+    missing_metrics: list[ComparisonMetricGap] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def registered_gap(self):
+        metrics = {(row.basis, row.percentile) for row in self.missing_metrics}
+        if (self.cohort not in {LEGACY, CONTROLLED} or len(metrics) != len(self.missing_metrics)
+            or any(basis not in {"gpu_event", "synchronized_wall"} for basis, _ in metrics)
+            or bool(metrics) != (self.code == "requested_comparison_metric_unavailable")):
+            raise ValueError("A protocol gap requires a registered cohort and a matching missing metric or roster")
+        return self
+
+
 class Label(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     id: CaseId
@@ -190,6 +206,7 @@ class Label(BaseModel):
     trace_timing_gap: TraceTimingGapTarget | None = None
     attribution_gap: list[AttributionTopic] = Field(default_factory=list, max_length=3)
     comparison_metric_gaps: list[ComparisonMetricGap] = Field(default_factory=list, max_length=12)
+    within_protocol_gaps: list[WithinProtocolGap] = Field(default_factory=list, max_length=2)
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
     facts: list[str] = Field(default_factory=list, max_length=6)
     reviewer_checks: list[str] = Field(min_length=1, max_length=12)
@@ -230,7 +247,21 @@ class Label(BaseModel):
             or self.trace_numbers or self.refusal_receipts or len(set(self.attribution_gap)) != len(self.attribution_gap)
             or len({(gap.basis, gap.percentile) for gap in self.comparison_metric_gaps}) != len(self.comparison_metric_gaps)):
             raise ValueError("A partial comparison requires timing targets and distinct evidence gaps")
-        if self.outcome == PARTIAL_ANSWER and not (partial_comparison or self.trace_timing_gap or self.trace_pair_gaps) and (not self.exact_trace_fields
+        if self.within_protocol_gaps:
+            timed_cohorts = {row.cohort for row in self.numbers}
+            gap_cohorts = {gap.cohort for gap in self.within_protocol_gaps}
+            conditions = {(row.case, row.warmup) for row in self.numbers}
+            measured = {(row.cohort, timing_basis(row.basis), "p95" if "p95" in row.field else "p50") for row in self.numbers}
+            absent_metrics = {(gap.cohort, row.basis, row.percentile) for gap in self.within_protocol_gaps
+                              for row in gap.missing_metrics}
+            if (self.outcome != PARTIAL_ANSWER or len(conditions) != 1 or len(gap_cohorts) != len(self.within_protocol_gaps)
+                or timed_cohorts | gap_cohorts != {LEGACY, CONTROLLED} or measured & absent_metrics
+                or any((gap.cohort in timed_cohorts) for gap in self.within_protocol_gaps if not gap.missing_metrics)
+                or self.trace_numbers or self.native_timings or self.trace_refusal or self.trace_timing_gap
+                or self.trace_pair_gaps or partial_comparison or self.refusal_receipts or self.facts):
+                raise ValueError("A partial protocol comparison requires timing targets and gaps for the two registered cohorts")
+        if self.outcome == PARTIAL_ANSWER and not (partial_comparison or self.trace_timing_gap or self.trace_pair_gaps
+                                                  or self.within_protocol_gaps) and (not self.exact_trace_fields
             or self.trace_refusal is None or self.trace_refusal.run_id != self.trace_numbers[0].run_id or self.refusal_receipts):
             raise ValueError("A partial Trace answer requires exact metrics and a missing-field proof for the same run")
         if self.native_timings and (self.outcome != "answered" or len({(row.run_id,row.basis,row.percentile,row.round)

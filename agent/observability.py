@@ -17,8 +17,7 @@ from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VE
 from .task_store import TaskError, TaskStore
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
-from .within_protocol_comparison import (MISSING as WITHIN_PROTOCOL_MISSING, VERIFIED as WITHIN_PROTOCOL_VERIFIED,
-                                        replay_within_protocol_comparison)
+from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
 
 KINDS = {"official_docs", "experiment", "code", "experiment_report", "review_case"}
 COMPOUND_MARKERS = {LEGACY_UNAVAILABLE, *TRACE_TIMING_MARKERS.values()}
@@ -39,7 +38,7 @@ ATTEMPT_ERRORS = {
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
     COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL, NATIVE_CLOCK_CONFLICT, AMBIGUOUS_RTX3090_BATCH, VERIFIED_RTX3090_BATCH,
-    WITHIN_PROTOCOL_MISSING, WITHIN_PROTOCOL_VERIFIED,
+    *WITHIN_PROTOCOL_MARKERS.values(),
     *COMPOUND_MARKERS, *PAIR_MARKERS.values(), "trace_pair_unverified",
 }
 OUTCOMES = {
@@ -214,8 +213,8 @@ def replay(result, *, require_references=False):
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
-    within_protocols = codes.intersection({WITHIN_PROTOCOL_MISSING, WITHIN_PROTOCOL_VERIFIED})
-    if within_protocols or proof_code == WITHIN_PROTOCOL_MISSING:
+    within_protocols = codes.intersection(WITHIN_PROTOCOL_MARKERS.values())
+    if within_protocols or proof_code in WITHIN_PROTOCOL_MARKERS.values():
         try:
             verified_within = len(within_protocols) == 1 and replay_within_protocol_comparison(
                 result, sources, next(iter(within_protocols)))
@@ -266,7 +265,7 @@ def replay(result, *, require_references=False):
             verified_partial = False
         if not verified_partial:
             raise ReplayError("Partial comparison differs from the requested metrics, attribution, or saved receipt")
-    elif not (compound or paired) and (answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
+    elif not (compound or paired or within_protocols) and (answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
         try:
             verified_partial = replay_trace_partial(result, sources)
         except (KeyError, TypeError, ValueError):

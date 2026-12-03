@@ -233,7 +233,7 @@ class ScopedExperiment:
 @dataclass(frozen=True)
 class ComparisonRosters:
     plans: tuple[ScopedExperiment, ScopedExperiment]
-    pairs_to_measure = 2
+    measurement_counts = (2,)
 
     def start(self):
         return self.plans[0].start()
@@ -269,13 +269,13 @@ class ComparisonRosters:
         if arguments(trace[-1]) == self.start()["function"]["arguments"]:
             return [self.plans[1].start()]
         candidates = self.candidates(trace)
-        if len(candidates) == self.pairs_to_measure:
+        if len(candidates) in self.measurement_counts:
             return [call for plan, index, _ in candidates for call in plan.followups(trace[index]["result"])]
         return []
 
 
 class RTX3090Comparison(ComparisonRosters):
-    pairs_to_measure = 1
+    measurement_counts = (1,)
 
     def options(self, trace, verifier):
         candidates = self.candidates(trace)

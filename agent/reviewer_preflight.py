@@ -25,6 +25,7 @@ from .runtime_tools import dispatch
 from .scoped_evidence import named_timing_cohort
 from .trace_requests import PARTIAL_ANSWER, trace_pair
 from .trace_timing import trace_timing
+from .within_protocol_comparison import within_protocol_comparison
 
 
 COMPARISON_TOOLS = {"list_runs", "compare_runs"}
@@ -44,6 +45,18 @@ def comparison_label_issues(catalog, case, label, *, corpus=None):
     """Reproduce a declared or detected partial comparison before holding out its label."""
     named = named_timing_cohort(case.question)
     cohort = case.cohort or named
+    protocol = within_protocol_comparison(case.question, cohort, set(case.required_sources),
+                                          BUDGET.max_tools, COMPARISON_TOOLS)
+    if label.within_protocol_gaps or (protocol and protocol.allow_partial):
+        if not protocol or not protocol.allow_partial:
+            return {"within_protocol_gap_request_unrecognized"}
+        result = run(case.question, None, ComparisonTransport(catalog, corpus), budget=BUDGET,
+                     required_sources=case.required_sources, cohort=case.cohort, docs_version=case.docs_version,
+                     verify_claims=True, tool_names=COMPARISON_TOOLS, grounded_diagnostics=True)
+        if (result["stop_reason"] != label.outcome or (result["stop_reason"] == PARTIAL_ANSWER) != bool(label.within_protocol_gaps)
+            or not score(label, result)["deterministic_gate"]):
+            return {"within_protocol_evidence_mismatch"}
+        return set()
     if trace_pair(case.question, cohort, case.required_sources, BUDGET.max_tools, COMPOUND_TOOLS):
         result = run(case.question, None, ComparisonTransport(catalog, corpus), budget=BUDGET,
                      required_sources=case.required_sources, cohort=case.cohort, verify_claims=True,

@@ -27,6 +27,7 @@ from .tasks import source_snapshot
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
 from .trace_timing import PARTIAL as TRACE_TIMING_PARTIAL
 from .trace_timing import UNAVAILABLE as TRACE_TIMING_UNAVAILABLE
+from .within_protocol_comparison import PARTIAL as WITHIN_PROTOCOL_PARTIAL
 
 BASE_ARMS = ("rag", "workflow", "agent")
 RELEASE_AGENT = "agent_trace_documents"
@@ -320,6 +321,20 @@ def score(label, result, *, evaluator_version=0):
                and proof.get("topics", []) == sorted(label.attribution_gap))
         result["comparison_metric_gaps"] = gap
         result["deterministic_gate"] &= gap
+    if label.within_protocol_gaps:
+        proof = answer.get("refusal_evidence") or {}
+        expected = {(gap.cohort, gap.code, frozenset((row.basis, row.percentile) for row in gap.missing_metrics))
+                    for gap in label.within_protocol_gaps}
+        observed_rows = proof.get("unavailable", ())
+        observed = {(row["cohort"], row["code"], frozenset((field["basis"], field["percentile"])
+                     for field in row.get("missing_metrics", ()))) for row in observed_rows}
+        expected_scope = Counter((row.cohort, row.case, row.warmup, timing_basis(row.basis), row.field) for row in label.numbers)
+        measured_scope = Counter((row["cohort"], row["case"], row["warmup"], timing_basis(row.get("basis")), row["field"])
+                                 for row in measurements)
+        passed = (proof.get("code") == WITHIN_PROTOCOL_PARTIAL and len(observed_rows) == len(expected)
+                  and observed == expected and measured_scope == expected_scope)
+        result["within_protocol_gaps"] = passed
+        result["deterministic_gate"] &= passed
     return result
 
 

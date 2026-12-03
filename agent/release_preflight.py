@@ -120,6 +120,7 @@ def verify_release(root, output, *, check_model=False, service_url=None):
               "partial_trace_answers_verified": sum(label.outcome == PARTIAL_ANSWER and label.trace_refusal is not None
                                                     for label in labels),
               "partial_comparison_labels": sum(bool(label.comparison_metric_gaps or label.attribution_gap) for label in labels),
+              "partial_protocol_labels": sum(bool(label.within_protocol_gaps) for label in labels),
               "holdout_evidence_coverage": held_source_coverage,
               "laptop_diagnostic": audit_laptop(catalog, workspace[2]),
               "native_baseline": audit_native(catalog, workspace[2]), "native_targets_verified": len(native_targets),

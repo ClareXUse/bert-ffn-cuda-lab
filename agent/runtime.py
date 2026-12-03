@@ -38,8 +38,7 @@ from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
-from .within_protocol_comparison import (MISSING as WITHIN_PROTOCOL_MISSING, VERIFIED as WITHIN_PROTOCOL_VERIFIED,
-                                        WithinProtocolComparison, within_protocol_comparison)
+from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -399,8 +398,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if answer is None:
                 trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
                 return stop("insufficient_evidence", trace)
-            code = WITHIN_PROTOCOL_VERIFIED if answer["status"] == "answered" else WITHIN_PROTOCOL_MISSING
-            trace.append({"event": "answer_check", "code": code})
+            trace.append({"event": "answer_check", "code": WITHIN_PROTOCOL_MARKERS[answer["status"]]})
             return stop(answer["status"], trace, answer)
         if isinstance(scoped, ExactComparison) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "explicit_comparison_refusal"})

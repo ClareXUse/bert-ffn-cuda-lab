@@ -41,6 +41,8 @@ def evidence_keys(case, label, document_facts, document_sections):
     run_ids.update(target.run_id for target in label.trace_numbers)
     run_ids.update(target.run_id for target in label.native_timings)
     keys = {("experiment_family", target.cohort.casefold(), target.case.casefold()) for target in label.numbers}
+    keys.update(("experiment_family", gap.cohort, target.case.casefold())
+                for gap in label.within_protocol_gaps for target in label.numbers)
     for fact in label.facts:
         if fact in document_facts:
             keys.update(document_fact_keys(fact, document_facts[fact]))
