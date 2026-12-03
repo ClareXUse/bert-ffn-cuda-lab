@@ -9,6 +9,8 @@ import re
 import subprocess
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
+from agent.local_lock import FileLockUnavailable, exclusive_file_lock
+
 
 SERVICE = "profiler"
 TASKS = "/state/tasks.sqlite"
@@ -37,20 +39,11 @@ def docker(*args, timeout=20):
 
 @contextmanager
 def rollout_guard(path):
-    with path.open("a+b") as mutex:
-        try:
-            if os.name == "nt":
-                import msvcrt
-
-                mutex.seek(0)
-                msvcrt.locking(mutex.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(mutex.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as exc:
-            raise RolloutError("A rollout or recovery already holds this image overlay") from exc
-        yield
+    try:
+        with exclusive_file_lock(path):
+            yield
+    except FileLockUnavailable as exc:
+        raise RolloutError("A rollout or recovery already holds this image overlay") from exc
 
 
 def write_atomic(file, value):

@@ -32,6 +32,7 @@ import uvicorn
 
 from .evidence import EvidenceError, EvidenceRequest
 from .http_metrics import RequestMetrics
+from .local_lock import FileLockUnavailable, exclusive_file_lock
 from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure, add_model_port
 from .queue_preflight import assess
@@ -355,7 +356,7 @@ class TaskEventSignal:
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
                run_evidence_task=None, session_queue_limit=0, session_stream_limit=0, queue_policy="fifo", readiness=None,
-               expose_metrics=False):
+               expose_metrics=False, gateway_only=False):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -423,14 +424,16 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
         async with manager.run(), (tool_pool if tool_pool is not None else nullcontext()):
             stopping = False
             store.event_listener = task_events_committed
-            dispatcher = asyncio.create_task(dispatch_queue())
+            if not gateway_only:
+                dispatcher = asyncio.create_task(dispatch_queue())
             try:
                 yield
             finally:
                 stopping = True
                 queue_changed.set()
                 try:
-                    await dispatcher
+                    if dispatcher is not None:
+                        await dispatcher
                     if workers:
                         await asyncio.gather(*workers.values(), return_exceptions=True)
                 finally:
@@ -596,6 +599,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             raise TaskError("invalid_request", "Queue wait limits and automatic model retries require queued dispatch")
         async with dispatch_lock:
             current = await anyio.to_thread.run_sync(store.status, token, task_id)
+            if gateway_only and not queued:
+                raise TaskError("invalid_request", "This API gateway only supports queued dispatch")
             if task_id in workers:
                 return {"task_id": task_id, "status": current["status"], "scheduled": True}
             if queued and current["status"] not in TERMINAL:
@@ -605,7 +610,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 status, scheduled = await anyio.to_thread.run_sync(enqueue)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
-            if current["status"] in {"failed", "cancelled"}:
+            if gateway_only or current["status"] in {"failed", "cancelled"}:
                 return {"task_id": task_id, "status": current["status"], "scheduled": False}
             if current["status"] not in TERMINAL:
                 await anyio.to_thread.run_sync(store.require_admission_open)
@@ -684,6 +689,31 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     return app
 
 
+def serve(args, queue_policy, parser):
+    if not args.gateway_only and args.store.exists() and not args.allow_incompatible_queue:
+        try:
+            preflight = assess(args.store, lambda: source_snapshot(args.root, args.db, args.corpus), queued_only=True)
+        except (OSError, ValueError, sqlite3.Error, EvidenceError):
+            parser.exit(2, "Cannot check the existing task queue against the candidate sources.\n")
+        if preflight["blockers"]:
+            parser.exit(3, f"Queue preflight blocked startup: {json.dumps(preflight, sort_keys=True)}\n")
+    store = TaskStore(args.store, lease_seconds=TASK_LEASE_SECONDS, heartbeat_seconds=TASK_HEARTBEAT_SECONDS)
+    locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
+    runner = partial(run_local, store, **locations, model_port=args.model_port)
+    evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
+    app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
+                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
+                     session_stream_limit=args.session_stream_limit,
+                     readiness=Readiness(**locations, store=args.store, model_port=args.model_port),
+                     expose_metrics=args.prometheus_metrics, gateway_only=args.gateway_only)
+    span_target = args.telemetry_file
+    if args.telemetry_segment_bytes:
+        span_target = SegmentedSpans(span_target, args.telemetry_segment_bytes, args.telemetry_retained_segments)
+    with telemetry_file(span_target):
+        uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
+                    limit_concurrency=64, timeout_graceful_shutdown=12)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", choices=("127.0.0.1", "::1"), default="127.0.0.1")
@@ -694,6 +724,8 @@ def main():
                         help="Expose per-process HTTP metrics at /metrics on the loopback listener")
     parser.add_argument("--allow-incompatible-queue", action="store_true",
                         help="Let dispatch fail tasks bound to a different source snapshot")
+    parser.add_argument("--gateway-only", action="store_true",
+                        help="Serve HTTP, SSE and MCP without starting a task dispatcher")
     parser.add_argument("--telemetry-segment-bytes", type=int, default=os.environ.get("PROFILER_TELEMETRY_SEGMENT_BYTES", "0"),
                         help="Maximum bytes per JSONL segment (0 writes one append-only file)")
     parser.add_argument("--telemetry-retained-segments", type=int,
@@ -735,28 +767,13 @@ def main():
         args.separate_evidence_worker = setting == "1"
     if not args.root.is_dir() or not args.db.is_file() or not args.corpus.is_file():
         parser.error("The operator must provide an existing evidence root and both indexes")
-    if args.store.exists() and not args.allow_incompatible_queue:
-        try:
-            preflight = assess(args.store, lambda: source_snapshot(args.root, args.db, args.corpus), queued_only=True)
-        except (OSError, ValueError, sqlite3.Error, EvidenceError):
-            parser.exit(2, "Cannot check the existing task queue against the candidate sources.\n")
-        if preflight["blockers"]:
-            parser.exit(3, f"Queue preflight blocked startup: {json.dumps(preflight, sort_keys=True)}\n")
-    store = TaskStore(args.store, lease_seconds=TASK_LEASE_SECONDS, heartbeat_seconds=TASK_HEARTBEAT_SECONDS)
-    locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
-    runner = partial(run_local, store, **locations, model_port=args.model_port)
-    evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
-    app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
-                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
-                     session_stream_limit=args.session_stream_limit,
-                     readiness=Readiness(**locations, store=args.store, model_port=args.model_port),
-                     expose_metrics=args.prometheus_metrics)
-    span_target = args.telemetry_file
-    if args.telemetry_segment_bytes:
-        span_target = SegmentedSpans(span_target, args.telemetry_segment_bytes, args.telemetry_retained_segments)
-    with telemetry_file(span_target):
-        uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
-                    limit_concurrency=64, timeout_graceful_shutdown=12)
+    args.store = args.store.resolve()
+    guard = nullcontext() if args.gateway_only else exclusive_file_lock(args.store.with_name(args.store.name + ".dispatcher.lock"))
+    try:
+        with guard:
+            serve(args, queue_policy, parser)
+    except FileLockUnavailable as exc:
+        parser.exit(2, f"{exc}. Use one dispatcher per local task store or start this process with --gateway-only.\n")
 
 
 if __name__ == "__main__":

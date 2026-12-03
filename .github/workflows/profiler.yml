@@ -75,7 +75,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch registered evidence and source history
-        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
       - name: Build and replay the full reviewer delivery
         env:
@@ -117,6 +117,10 @@ jobs:
           cmp release-preview/task-client-recovery.json agent/p93-evidence/recovery.json
           python agent/p103-evidence/probe.py --root release-preview/evidence --output release-preview/terminal-event-recovery.json
           cmp release-preview/terminal-event-recovery.json agent/p103-evidence/terminal-event-recovery.json
+      - name: Verify one dispatcher across two HTTP processes sharing a local task store
+        run: |
+          python agent/p104-evidence/probe.py --root release-preview/evidence --output release-preview/shared-store-gateway.json
+          cmp release-preview/shared-store-gateway.json agent/p104-evidence/shared-store-gateway.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -179,6 +183,7 @@ jobs:
             release-preview/raw-timing-verification.json
             release-preview/durable-recovery-verification.json
             release-preview/terminal-event-recovery.json
+            release-preview/shared-store-gateway.json
           if-no-files-found: error
           retention-days: 14
 
