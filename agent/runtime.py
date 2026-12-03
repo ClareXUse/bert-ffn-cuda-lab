@@ -19,7 +19,7 @@ from typing_extensions import TypedDict
 
 from .claim_verification import (
     GPU_EVENT, TIMING_PERCENTILES, ClaimError, ProposedAnswer, SCHEMA, VerifyClaims, compact_receipt, document_prompt,
-    render, timing_basis,
+    render, timing_basis, unfence,
 )
 from .comparison_attribution import partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, comparison_gap
@@ -35,7 +35,8 @@ from .scoped_evidence import (
     timing_basis_requests, timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
-from .trace_documents import ProfileDocumentation, profile_documentation
+from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, ProfileDocumentation, profile_documentation,
+                              repair_document_citations)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
@@ -207,13 +208,6 @@ def parse_answer(text, evidence):
     return result.model_dump()
 
 
-def unfence(text):
-    text = text.strip()
-    if text.startswith("```") and text.endswith("```"):
-        return text.partition("\n")[2].rsplit("```", 1)[0].strip()
-    return text
-
-
 def apply_cohort(name, arguments, cohort):
     if not cohort:
         return arguments
@@ -346,6 +340,19 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         return VerifyClaims(state["evidence"], trace, cohort=cohort, docs_version=docs_version,
                             trace_projection=projection)
 
+    can_repair_documents = (
+        recover_docs and verify_claims and not fixed and required_sources <= {"official_docs"}
+        and not (paired or compound or scoped or trace_projection or native_scope or requested_partial
+                 or require_trace_refusal or other_timing_basis or structured_timing)
+    )
+
+    def document_repair(trace, verifier):
+        if repaired := repair_document_citations(question, docs_version, required_sources, trace, verifier):
+            index, answer = repaired
+            trace.append({"event": "answer_check", "code": DOCUMENT_CITATIONS_REPAIRED, "model_trace_index": index})
+            return stop("answered", trace, answer)
+        return None
+
     def workflow_call(result=None):
         try:
             name, arguments = workflow.send(result)
@@ -379,6 +386,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             answer = render("insufficient_evidence", [])
             answer["answer"] = f"问题指定的批次 {named_cohort} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
             return stop("insufficient_evidence", trace, answer)
+        if (can_repair_documents and trace and trace[-1].get("origin") == DOC_RECOVERY
+                and trace[-1]["result"]["status"] == "ok"):
+            if repaired := document_repair(trace, claims_verifier(state, trace)):
+                return repaired
         options = []
         if paired:
             if budget.max_tools < 2:
@@ -565,6 +576,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     claims, issues = verifier.review(proposal)
                 except ClaimError as exc:
                     claims, issues = [], [{"code": exc.code, "message": str(exc)}]
+                if issues and can_repair_documents:
+                    if repaired := document_repair(trace, verifier):
+                        return repaired
                 # A timing-only request already gets the verified receipt's limit.
                 # Extra protocol claims need their own code evidence on protocol questions.
                 if (issues and required_sources == {"experiment"}

@@ -660,6 +660,13 @@ class VerifyClaims:
         return claims, issues
 
 
+def unfence(text):
+    text = text.strip()
+    if text.startswith("```") and text.endswith("```"):
+        return text.partition("\n")[2].rsplit("```", 1)[0].strip()
+    return text
+
+
 def render(status, claims):
     labels = {"measurement": "测量事实", "timing_summary": "测量事实", "native_timing": "基线记录", "trace_summary": "Profiler 记录",
               "documentation": "文档事实", "protocol": "协议事实",

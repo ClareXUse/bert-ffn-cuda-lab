@@ -11,10 +11,12 @@ import re
 
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
+from .claim_verification import VerifyClaims
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               native_timing_scope, replay_rtx3090_comparison)
 from .task_store import TaskError, TaskStore
+from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, repair_document_citations
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
@@ -34,7 +36,8 @@ ATTEMPT_ERRORS = {
     "model_tools_unavailable", "model_version_conflict",
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
-    "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
+    "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED,
+    "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
     COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL, NATIVE_CLOCK_CONFLICT, AMBIGUOUS_RTX3090_BATCH, VERIFIED_RTX3090_BATCH,
@@ -223,6 +226,23 @@ def replay(result, *, require_references=False):
                 or answer["status"] != "insufficient_evidence" or citations or answer.get("refusal_evidence")):
             raise ReplayError("Tool failure does not match the unresolved tool receipt")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
+    if DOCUMENT_CITATIONS_REPAIRED in codes or "citation_repair" in answer:
+        trace = result["trace"]
+        markers = [index for index, row in enumerate(trace)
+                   if row.get("event") == "answer_check" and row.get("code") == DOCUMENT_CITATIONS_REPAIRED]
+        recorded = trace[-1]
+        if (markers != [len(trace) - 1] or reason != "answered" or result.get("claim_verification") is not True
+                or type(recorded.get("model_trace_index")) is not int):
+            raise ReplayError("Documentation citation repair is missing its terminal model declaration")
+        evidence = {key: {field: value for field, value in row.items() if field != "id"} for key, row in sources.items()}
+        try:
+            verifier = VerifyClaims(evidence, trace[:-1], docs_version=result["document_version"])
+            expected = repair_document_citations(result["question"], result["document_version"], result["required_sources"],
+                                                 trace[:-1], verifier)
+        except (KeyError, TypeError, ValueError):
+            expected = None
+        if expected != (recorded["model_trace_index"], {key: value for key, value in answer.items() if key != "references"}):
+            raise ReplayError("Documentation citation repair differs from the model declaration or registered receipts")
     within_protocols = codes.intersection(WITHIN_PROTOCOL_MARKERS.values())
     if within_protocols or proof_code in WITHIN_PROTOCOL_MARKERS.values():
         try:

@@ -3,13 +3,14 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import render
+from .claim_verification import ClaimError, ProposedAnswer, render, unfence
 from .joint_evidence import arguments, verified_options
 from .scoped_evidence import ORIGIN, ProfileTrace, planned, profile_trace
 
 REQUESTS = (
     (r"\bexport_chrome_trace\b", "profiler_export_trace", "export_chrome_trace path Kineto profiler trace export"),
-    (r"\b(?:profileractivity|cpu activity and cuda kernel activity)\b",
+    (r"\b(?:profileractivity|cpu activity and cuda kernel activity|cpu and cuda (?:kernel )?activit(?:y|ies))\b"
+     r"|cpu\s*(?:与|和|及)\s*cuda\s*(?:内核)?活动",
      "profiler_activity_selection", "ProfilerActivity activities CPU CUDA"),
     (r"\brecord_shapes\b", "profiler_record_shapes_overhead", "record_shapes additional overhead"),
     (r"\bblocked_autorange\b", "benchmark_blocked_autorange", "blocked_autorange"),
@@ -25,11 +26,78 @@ MULTI_DOC_EXCLUSION = re.compile(
     r"\b(?:do not|don't|exclude|omit|ignore|skip|except|without|rather than)\b[^.!?;。！？；]{0,80}"
     r"|(?:不要|无需|排除|跳过|忽略)[^。！？；]{0,40}"
 )
+DOCUMENT_CITATIONS_REPAIRED = "documentation_citations_repaired"
+SOURCE_RESTRICTION = re.compile(
+    r"https?://|\bE[1-9][0-9]*\b|\b(?:only|solely|exclusively)\s+(?:cite|use|refer to)\b"
+    r"|\b(?:cite|use)\s+only\b|\b(?:quote|verbatim)\b|(?:只|仅)(?:能|可)?(?:引用|使用)"
+    r"|指定(?:来源|段落|章节|片段|文档|锚点)|逐字|原文", re.I,
+)
+DOC_VERSION = re.compile(r"\bpytorch\s+v?(\d+\.\d+(?:\.\d+)?)\b", re.I)
+VERSION_ALTERNATIVE = re.compile(r"(?:\b(?:and|or|versus|vs\.?|through|to)\s+|[和与或至/])\s*v?(\d+\.\d+(?:\.\d+)?)\b", re.I)
+DOC_INTENT = re.compile(r"\baccording to (?:the )?pytorch\b|\b(?:official (?:docs|documentation)|pytorch\s+"
+                        r"(?:v?\d+(?:\.\d+)+\s+)?(?:docs|documentation|api))\b|官方文档|(?:根据|按照)\s*pytorch", re.I)
 
 
 def documentation_matches(question):
     return [(fact, query) for pattern, fact, query in REQUESTS if re.search(pattern, question.casefold())]
 
+
+def repair_document_citations(question, version, sources, trace, verifier):
+    """Check an unchanged model declaration with registered replacement citations."""
+    sources = set(sources)
+    if (sources - {"official_docs"} or (not sources and not DOC_INTENT.search(question))
+            or SOURCE_RESTRICTION.search(question)
+            or MULTI_DOC_EXCLUSION.search(question.casefold())):
+        return None
+    versions = set(DOC_VERSION.findall(question))
+    if version:
+        versions.add(version)
+    versions.update(VERSION_ALTERNATIVE.findall(question))
+    facts = {fact for fact, _ in documentation_matches(question)}
+    if len(versions) != 1 or not facts:
+        return None
+    latest = next(((index, row) for index, row in reversed(list(enumerate(trace)))
+                   if row.get("event") in {"model", "model_error"}), None)
+    if latest is None or latest[1]["event"] != "model":
+        return None
+    index, model = latest
+    message = model.get("message")
+    if not isinstance(message, dict) or message.get("tool_calls") or not isinstance(message.get("content"), str):
+        return None
+    try:
+        proposal = ProposedAnswer.model_validate_json(unfence(message["content"]))
+        if (proposal.status != "answered" or len(proposal.claims) != len(facts)
+                or any(claim.kind != "documentation" or claim.version not in versions for claim in proposal.claims)
+                or {claim.fact for claim in proposal.claims} != facts):
+            return None
+        _, issues = verifier.review(proposal)
+        if not issues or any(issue["code"] not in {"irrelevant_citation", "mechanism_evidence_missing"} for issue in issues):
+            return None
+        claims = list(proposal.claims)
+        candidates = sorted((key for key, evidence in verifier.evidence.items() if evidence["kind"] == "official_docs"),
+                            key=lambda key: int(key[1:]))
+        for issue in issues:
+            position = issue["claim"] - 1
+            original = claims[position]
+
+            def supports(citation):
+                replacement = original.model_copy(update={"citations": [citation]})
+                _, rejected = verifier.review(proposal.model_copy(update={"claims": [replacement]}))
+                return not rejected
+
+            valid = [citation for citation in original.citations if supports(citation)]
+            if not valid:
+                fallback = next((citation for citation in candidates if supports(citation)), None)
+                if fallback is None:
+                    return None
+                valid = [fallback]
+            claims[position] = original.model_copy(update={"citations": valid})
+        checked, issues = verifier.review(proposal.model_copy(update={"claims": claims}))
+        if not issues:
+            return index, render("answered", checked) | {"citation_repair": {"model_trace_index": index}}
+    except (ClaimError, ValueError):
+        return None
+    return None
 
 @dataclass(frozen=True)
 class ProfileDocumentation(ProfileTrace):
@@ -99,7 +167,7 @@ def profile_documentation(question, cohort, version, sources, budget, allowed):
     if sources != {"experiment", "official_docs"} or budget < 2 or not {"summarize_trace", "search_docs"} <= allowed:
         return None
     text = question.casefold()
-    version_mentions = set(re.findall(r"\bpytorch\s+v?(\d+\.\d+(?:\.\d+)?)\b", text))
+    version_mentions = set(DOC_VERSION.findall(text))
     if len(version_mentions) > 1 or (version and version_mentions and version_mentions != {version}):
         return None
     selected = version or next(iter(version_mentions), None)

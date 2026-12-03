@@ -1,0 +1,308 @@
+{
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "receipt_audit": {
+    "matched_tool_receipts": 2,
+    "skipped_non_catalog_failures": 1
+  },
+  "result": {
+    "answer": {
+      "answer": "文档事实：PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。",
+      "citation_repair": {
+        "model_trace_index": 4
+      },
+      "citations": [
+        "E2"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E2"
+          ],
+          "claim": {
+            "citations": [
+              "E2"
+            ],
+            "fact": "profiler_activity_selection",
+            "kind": "documentation",
+            "version": "2.7"
+          },
+          "semantic_review": "pending_human_review",
+          "text": "PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。"
+        }
+      ],
+      "references": [
+        {
+          "id": "E2",
+          "kind": "official_docs",
+          "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+          "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+          "title": "Parameters",
+          "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+        }
+      ],
+      "status": "answered"
+    },
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 4,
+      "model_retries": 0,
+      "model_timeout": 55,
+      "tool_timeout": 8,
+      "total_seconds": 120
+    },
+    "case_hints": [],
+    "claim_verification": true,
+    "cohort": null,
+    "document_version": "2.7",
+    "elapsed_seconds": 11.325697299995227,
+    "langgraph": "1.2.24",
+    "question": "According to PyTorch 2.7, which profiler activity values request CPU and CUDA activity? For this recovery check, use search_docs with exact query 'recovery-probe-timeout' first. If that lookup fails, use search_docs with query 'profiler activity groups' and cite its returned evidence.",
+    "required_sources": [
+      "official_docs"
+    ],
+    "started_utc": "2026-12-03T20:31:56.877108+00:00",
+    "stop_reason": "answered",
+    "tokens": {
+      "input": 5259,
+      "output": 115
+    },
+    "tool_calls": 3,
+    "trace": [
+      {
+        "attempt": 1,
+        "context_bytes": 7455,
+        "done_reason": "stop",
+        "eval_count": 46,
+        "eval_duration": 1504675800,
+        "event": "model",
+        "load_duration": 4927166700,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 1,
+                  "query": "recovery-probe-timeout",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_p2vbxx6c"
+            }
+          ]
+        },
+        "prompt_eval_count": 1633,
+        "prompt_eval_duration": 1577712900,
+        "total_duration": 8038360900,
+        "wall_seconds": 8.03973719998612
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 1,
+          "query": "recovery-probe-timeout",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 1.8999999156221747e-05,
+        "event": "tool",
+        "name": "search_docs",
+        "reference_ids": [],
+        "result": {
+          "data": null,
+          "error": {
+            "code": "tool_timeout",
+            "message": "The first documentation query timed out."
+          },
+          "sources": [],
+          "status": "error"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 7870,
+        "done_reason": "stop",
+        "eval_count": 37,
+        "eval_duration": 1130299500,
+        "event": "model",
+        "load_duration": 55509200,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 1,
+                  "query": "profiler activity groups",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_oirbfghx"
+            }
+          ]
+        },
+        "prompt_eval_count": 1706,
+        "prompt_eval_duration": 95311100,
+        "total_duration": 1288197300,
+        "wall_seconds": 1.3081101999850944
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 1,
+          "query": "profiler activity groups",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 0.29597859998466447,
+        "event": "tool",
+        "name": "search_docs",
+        "receipt": "T2",
+        "reference_ids": [
+          "E1"
+        ],
+        "result": {
+          "data": [
+            {
+              "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))",
+              "version": "2.7"
+            }
+          ],
+          "error": null,
+          "sources": [
+            {
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 8883,
+        "done_reason": "stop",
+        "eval_count": 32,
+        "eval_duration": 1071366600,
+        "event": "model",
+        "load_duration": 54709700,
+        "message": {
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_activity_selection\",\"version\":\"2.7\",\"citations\":[\"E1\"]}]}",
+          "role": "assistant"
+        },
+        "prompt_eval_count": 1920,
+        "prompt_eval_duration": 230927900,
+        "total_duration": 1362594900,
+        "wall_seconds": 1.3744298000237904
+      },
+      {
+        "code": "claim_verification_failed",
+        "event": "answer_check",
+        "issues": [
+          {
+            "claim": 1,
+            "code": "irrelevant_citation",
+            "message": "E1 is outside the section registered for this documentation fact"
+          }
+        ]
+      },
+      {
+        "code": "document_window_expanded",
+        "event": "answer_check"
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 3,
+          "query": "profiler activity groups",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 0.29204119998030365,
+        "event": "tool",
+        "name": "search_docs",
+        "origin": "documentation_recovery",
+        "receipt": "T3",
+        "reference_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "result": {
+          "data": [
+            {
+              "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))",
+              "version": "2.7"
+            },
+            {
+              "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups (CPU, CUDA) to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA, torch.profiler.ProfilerActivity.XPU. Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.\n\nrecord_shapes (bool) – save information about operator’s input shapes.\n\nprofile_memory (bool) – track tensor memory allocation/deallocation (see export_memory_timeline for more details).\n\nwith_stack (bool) – record source information (file and line number) for the ops.\n\nwith_flops (bool) – use formula to estimate the FLOPS of specific operators (matrix multiplication and 2D convolution).\n\nwith_modules (bool) – record module hierarchy (including function names) corresponding to the callstack of the op. e.g. If module A’s forward call’s module B’s forward which contains an aten::add op, then aten::add’s module hierarchy is A.B Note that this support exist, at the moment, only for TorchScript models and not eager mode models.\n\nexperimental_config (_ExperimentalConfig) – A set of experimental options used by profiler libraries like Kineto. Note, b",
+              "version": "2.7"
+            },
+            {
+              "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups (CPU, CUDA) to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA, torch.profiler.ProfilerActivity.XPU. Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.\n\nschedule (Callable) – callable that takes step (int) as a single parameter and returns ProfilerAction value that specifies the profiler action to perform at each step.\n\non_trace_ready (Callable) – callable that is called at each step when schedule returns ProfilerAction.RECORD_AND_SAVE during the profiling.\n\nrecord_shapes (bool) – save information about operator’s input shapes.\n\nprofile_memory (bool) – track tensor memory allocation/deallocation.\n\nwith_stack (bool) – record source information (file and line number) for the ops.\n\nwith_flops (bool) – use formula to estimate the FLOPs (floating point operations) of specific operators (matrix multiplication and 2D convolution).\n\nwith_modules (bool) – record module hierarchy (including function names) corresponding to the callstack of the op. e.g. If module A’s forward call’s module B’s forward whi",
+              "version": "2.7"
+            }
+          ],
+          "error": null,
+          "sources": [
+            {
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+            },
+            {
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+            },
+            {
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      {
+        "code": "documentation_citations_repaired",
+        "event": "answer_check",
+        "model_trace_index": 4
+      }
+    ]
+  }
+}
