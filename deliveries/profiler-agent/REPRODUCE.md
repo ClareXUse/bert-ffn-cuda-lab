@@ -4,13 +4,19 @@
 
 ## 一次运行审查预览
 
-按下方步骤准备 Git 对象与锁定依赖后运行以下命令。它重建登记的只读证据，启动临时回环服务，核对 HTTP/MCP、SSE 和公开评测包，并保存计时比较、缺证拒答和部分 Trace 应答。完成后停止临时服务。入口是输出目录中的 `PREVIEW.md`。同目录的 `preview.json` 包含评测指纹和回执哈希。
+按下方步骤准备 Git 对象与锁定依赖后运行以下命令。它重建登记的只读证据，启动临时回环服务，核对 HTTP/MCP、SSE 和公开评测包，并保存计时比较、缺证拒答和部分 Trace 应答。完成后停止临时服务。浏览器可离线打开输出目录中的 `PREVIEW.html` 查看结论、工具轨迹和原始回执。`PREVIEW.md` 提供简要列表，`preview.json` 包含评测指纹和回执哈希。
 
 ```powershell
 & $py -m agent.reviewer_preview --output tmp/reviewer-preview
 ```
 
 机器能读取固定 Git 发布对象时，默认通过 curl 取得 PyTorch 文档。有已验证文档缓存时加 `--doc-cache <缓存目录>`，或用 `--evidence <已准备的证据目录>` 省去重建。默认在隔离的子进程中断开模型端点。加 `--with-model` 会实际使用并验证本机固定模型，同时运行已知三源诊断题。每次使用新的输出目录。[预览实测](P59_REVIEWER_PREVIEW.md)
+
+可从已有预览目录独立生成证据页。生成前核对回执哈希、评测配置、工具计数和 SSE 事件顺序。
+
+```powershell
+& $py -m agent.preview_report --preview tmp/reviewer-preview --output tmp/reviewer-evidence.html
+```
 
 ## 准备证据与环境
 

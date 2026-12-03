@@ -18,6 +18,7 @@ from .evidence import EvidenceError, NATIVE_WSL
 from .model_outage_probe import service
 from .observability import replay
 from .prepare_demo import prepare
+from .preview_report import write_report
 from .release_preflight import REPO, verify_release
 from .service_smoke import COMPARE, check
 
@@ -121,6 +122,7 @@ def preview(output, *, evidence=None, doc_cache=None, with_model=False):
     with (output / "PREVIEW.md").open("x", encoding="utf-8", newline="\n") as file:
         file.write("\n".join(lines))
     write_json(output / "preview.json", summary)
+    write_report(output, output / "PREVIEW.html")
     return summary
 
 
