@@ -83,6 +83,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 命题前查看公开预检的 `preflight.json`。其中 `holdout_evidence_coverage.authoring_groups` 按原始证据分组列出可用于命题的运行和模式。当前清单有七组、73 条运行。具有相同物理分片的输入形状共用一组，原 FP32 与对应的时钟复测归在同组。检索目标中登记的实验也纳入冻结隔离。[登记证据清单与隔离复核](../../agent/P75_HOLDOUT_INVENTORY.md) · [新增早期基线](../../agent/P76_LAPTOP_NATIVE_EVIDENCE.md)
 
+`holdout_evidence_coverage.documentation_facts.authoring_sources` 列出尚未用于公开开发题的六条 PyTorch 2.7 文档事实与证据锚点。引用或检索同一登记小节的其他段落时，也按同一小节做拆分检查。[官方文档来源与复核](../../agent/P77_OFFICIAL_DOCUMENT_HOLDOUT.md)
+
 以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。第一条预检命令生成私有报告，复核 `case_checks`、措辞相似和未类型化来源重叠后，再用第二条命令冻结。任何硬性检查失败都会阻止生成冻结文件。若命令退出码非零，先处理报告中列出的项目再继续。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
 
 混合计时的预检会从同一登记比较重放可回答字段、缺失字段和归因限制。正式执行读取冻结承诺所用的发布配置，并同时核对当前模型、证据、公开开发包和评分口径。需要更新模型或口径时，用新发布配置和私有输出目录重新预检与冻结。[冻结流程实测](../../agent/P68_HOLDOUT_INTAKE.md)

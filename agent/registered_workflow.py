@@ -14,7 +14,7 @@ from .scoped_evidence import (
     cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, scoped_experiment, timing_basis_requests,
     timing_request_percentiles,
 )
-from .trace_documents import REQUESTS, ProfileDocumentation, profile_documentation
+from .trace_documents import ProfileDocumentation, documentation_matches, profile_documentation
 
 
 def fixed_workflow(case, with_experiment):
@@ -90,7 +90,7 @@ def registered_candidates(case, max_tools):
     """Prepare checked claims using the same scoped routes as the fixed prefetch."""
     route = scoped_route(case, max_tools)
     sources = set(case.required_sources)
-    facts = [fact for pattern, fact, _ in REQUESTS if re.search(pattern, case.question.casefold())]
+    facts = [fact for fact, _ in documentation_matches(case.question)]
 
     def candidates(trace, verifier):
         tool_events = [event for event in trace if event["event"] == "tool"]
@@ -168,4 +168,9 @@ def registered_workflow(case, max_tools):
         for step in route.followups(listing.model_dump(mode="json")):
             yield tool_call(step)
         return
+    if sources == {"official_docs"} and version:
+        matches = documentation_matches(question)
+        if len(matches) == 1:
+            yield "search_docs", {"query": matches[0][1], "kind": "official_docs", "version": version, "limit": 3}
+            return
     yield from fixed_workflow(case, True)

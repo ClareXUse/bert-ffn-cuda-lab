@@ -28,14 +28,25 @@ def run_keys(run_id):
     return keys
 
 
-def evidence_keys(case, label, document_facts):
+def document_fact_keys(fact, registered):
+    return {("registered_document_fact", fact)} | {
+        ("registered_document_section", proof["url"]) for proof in registered["proofs"]
+    }
+
+
+def evidence_keys(case, label, document_facts, document_sections):
     run_ids = {match[1] for match in RUN_ID.finditer(case.question.casefold())}
     run_ids.update(label.source_ids)
     run_ids.update(label.retrieval_ids)
     run_ids.update(target.run_id for target in label.trace_numbers)
     run_ids.update(target.run_id for target in label.native_timings)
     keys = {("experiment_family", target.cohort.casefold(), target.case.casefold()) for target in label.numbers}
-    keys.update(("registered_document_fact", fact) for fact in label.facts if fact in document_facts)
+    for fact in label.facts:
+        if fact in document_facts:
+            keys.update(document_fact_keys(fact, document_facts[fact]))
+    documents = set(label.source_ids) | set(label.retrieval_ids)
+    keys.update(("registered_document_section", url) for url, chunks in document_sections.items()
+                if documents.intersection(chunks))
     if gap := label.trace_refusal:
         run_ids.add(gap.run_id)
         keys.add(("original_trace_digest", gap.original_trace_sha256))
@@ -70,7 +81,8 @@ def registered_coverage(runs, keyed_development, document_facts):
         if publication:
             available_native.add(publication)
         groups[publication or family].append(run)
-    facts = {("registered_document_fact", fact) for fact in document_facts}
+    available_facts = {fact: registered for fact, registered in document_facts.items()
+                       if not document_fact_keys(fact, registered) & used}
     available_runs = sum(len(group) for group in groups.values())
     return {
         "registered_runs": len(runs),
@@ -78,8 +90,15 @@ def registered_coverage(runs, keyed_development, document_facts):
         "experiment_families": {"total": len(families), "used_in_development": len(families & used),
                                 "blocked_by_split": len(families - available_families),
                                 "outside_development": [list(key[1:]) for key in sorted(available_families)]},
-        "documentation_facts": {"total": len(facts), "used_in_development": len(facts & used),
-                                "outside_development": [key[1] for key in sorted(facts - used)]},
+        "documentation_facts": {"total": len(document_facts),
+                                "used_in_development": sum(("registered_document_fact", fact) in used for fact in document_facts),
+                                "blocked_by_split": len(document_facts) - len(available_facts),
+                                "outside_development": sorted(available_facts),
+                                "authoring_sources": [
+                                    {"fact_id": fact, "version": registered["version"],
+                                     "proofs": [{"id": proof["id"], "url": proof["url"]} for proof in registered["proofs"]]}
+                                    for fact, registered in sorted(available_facts.items())
+                                ]},
         "native_publication_slices": {"total": len(native), "used_in_development": len(native & used),
                                       "outside_development": [list(key[1:]) for key in sorted(available_native)]},
         "authoring_groups": [

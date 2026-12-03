@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from agent.assemble_development import assemble
+from agent.claim_verification import official_document_sections, official_facts
 from agent.eval_freeze import FreezeError, commitment, verify_commitment
 from agent.eval_overlap import registered_coverage, run_keys
 from agent.inspect_eval_overlap import inspect
@@ -107,7 +108,23 @@ class FreezeTests(unittest.TestCase):
         self.labeled()
         self.set_labels({"facts":["cuda_graph_launch"],"source_ids":["dev-passage"]},
                         {"facts":["cuda_graph_launch"],"source_ids":["held-passage"]})
-        self.assert_evidence_blockers("registered_document_fact")
+        self.assert_evidence_blockers("registered_document_fact", "registered_document_section")
+
+    def test_retrieval_target_from_a_different_chunk_of_the_same_section_is_blocked(self):
+        fact = official_facts()["profiler_activity_selection"]
+        proof = fact["proofs"][0]
+        siblings = official_document_sections()[proof["url"]]
+        sibling = next(source for source in siblings if source not in {row["id"] for row in fact["proofs"]})
+        self.set_labels({"source_ids": [proof["id"]], "facts": ["profiler_activity_selection"]},
+                        {"source_ids": ["non-overlapping-source"], "retrieval_ids": [sibling]})
+        self.assert_evidence_blockers("registered_document_section")
+
+    def test_a_different_official_anchor_on_the_same_page_remains_eligible(self):
+        facts = official_facts()
+        for label, fact in (("development", "profiler_export_trace"), ("holdout", "profiler_schedule_steps")):
+            self.set_labels(**{label: {"source_ids": [facts[fact]["proofs"][0]["id"]], "facts": [fact]}})
+        self.assertEqual(inspect(*self.paths[:4])["blocked_pairs"], 0)
+        self.assertEqual(commitment(*self.paths)["holdout"]["count"], 1)
 
     def test_untyped_shared_source_and_similar_wording_remain_review_flags(self):
         self.dev["question"] = "Explain the synchronization operation after completion of a registered kernel invocation."
@@ -140,7 +157,7 @@ class FreezeTests(unittest.TestCase):
                  "cohort": cohort, "case": shape, "mode": "eager"} for index, shape in enumerate((
             "encoder-b1-s128-fp32", "encoder-b8-s512-fp32", "encoder-b1-s128-fp16", "encoder-b8-s512-fp16",
         ))]
-        coverage = registered_coverage(runs, {"dev": run_keys(runs[0]["id"])}, {"cuda_graph_launch"})
+        coverage = registered_coverage(runs, {"dev": run_keys(runs[0]["id"])}, {})
         self.assertEqual(coverage["experiment_families"], {
             "total": 4, "used_in_development": 1, "blocked_by_split": 2,
             "outside_development": [[cohort, row["case"]] for row in runs[2:]],

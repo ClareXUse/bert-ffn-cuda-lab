@@ -180,7 +180,12 @@ def official_facts():
               "version": "2.7", "text": GRAPH_TEXT,
               "proofs": json.loads((base / "official-claim-proofs.json").read_bytes())}
     profilers = json.loads((base / "official-profiler-facts.json").read_bytes())
-    return {"cuda_graph_launch": graphs, **profilers}
+    diagnostics = json.loads((base / "official-diagnostic-facts.json").read_bytes())
+    return {"cuda_graph_launch": graphs, **profilers, **diagnostics}
+
+
+def official_document_sections():
+    return json.loads(Path(__file__).with_name("official-document-sections.json").read_bytes())
 
 
 def document_prompt():

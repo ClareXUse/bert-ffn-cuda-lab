@@ -10,7 +10,7 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, ValidationError, model_validator
 
-from .claim_verification import TimingBasis, TimingField, TimingPercentile, official_facts
+from .claim_verification import TimingBasis, TimingField, TimingPercentile, official_document_sections, official_facts
 from .comparison_attribution import AttributionTopic, TimingBasis as RequestedTimingBasis
 from .evidence import NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS
 from .eval_overlap import evidence_keys
@@ -214,7 +214,8 @@ def parse_bundle(question_data, label_data, split):
                "labels_sha256": hash_bytes(label_data)}
     by_id = {label.id: label for label in gold}
     document_facts = official_facts()
-    keyed = {case.id: evidence_keys(case, by_id[case.id], document_facts) for case in cases}
+    document_sections = official_document_sections()
+    keyed = {case.id: evidence_keys(case, by_id[case.id], document_facts, document_sections) for case in cases}
     return summary, ids, groups, set(normalized), keyed
 
 

@@ -74,7 +74,7 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         "tasks.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
-        "official-profiler-facts.json",
+        "official-profiler-facts.json", "official-diagnostic-facts.json", "official-document-sections.json",
         "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "comparison_attribution.py", "trace_documents.py", "trace_requests.py",
         "native_baseline.py", "laptop-native-pins.json", "telemetry.py")]
     if portable:

@@ -12,7 +12,19 @@ REQUESTS = (
     (r"\b(?:profileractivity|cpu activity and cuda kernel activity)\b",
      "profiler_activity_selection", "ProfilerActivity activities CPU CUDA"),
     (r"\brecord_shapes\b", "profiler_record_shapes_overhead", "record_shapes additional overhead"),
+    (r"\bblocked_autorange\b", "benchmark_blocked_autorange", "blocked_autorange"),
+    (r"\badaptive_autorange\b", "benchmark_adaptive_autorange", "adaptive_autorange iqr median threshold min_run_time"),
+    (r"\b(?:elapsed_time|enable_timing)\b", "cuda_event_timing", "cuda Event elapsed_time enable_timing"),
+    (r"\b(?:wait_stream|record_stream)\b", "cuda_stream_tensor_lifetime", "wait_stream record_stream normal_"),
+    (r"\b(?:torch\.profiler\.schedule|skip_first_wait)\b", "profiler_schedule_steps",
+     "torch.profiler.schedule skip_first_wait"),
+    (r"\ballow_(?:fp16|bf16)_reduced_precision_reduction\b", "gemm_reduced_precision_reduction",
+     "allow_fp16_reduced_precision_reduction"),
 )
+
+
+def documentation_matches(question):
+    return [(fact, query) for pattern, fact, query in REQUESTS if re.search(pattern, question.casefold())]
 
 
 @dataclass(frozen=True)
@@ -82,7 +94,7 @@ def profile_documentation(question, cohort, version, sources, budget, allowed):
         return None
     selected = version or next(iter(version_mentions), None)
     trace = profile_trace(question, cohort, {"experiment"}, allowed)
-    facts = [(fact, query) for pattern, fact, query in REQUESTS if re.search(pattern, text)]
+    facts = documentation_matches(question)
     if trace and selected and len(facts) == 1:
         fact, query = facts[0]
         return ProfileDocumentation(trace.run_id, selected, fact, query)

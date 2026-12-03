@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tarfile
 
-from .claim_verification import official_facts, snapshot_digests
+from .claim_verification import official_document_sections, official_facts, snapshot_digests
 from .code_index import build_code_index
 from .corpus import DEFAULT, DOC_URL, digest, passages, update
 from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
@@ -46,14 +46,22 @@ def verify_documents(corpus, manifest):
     if matched != set(expected):
         raise ValueError("Document content differs from the registered snapshot")
     proofs = {row["id"]: row for fact in official_facts().values() for row in fact["proofs"]}
+    sections = official_document_sections()
+    if set(sections) != {row["url"] for row in proofs.values()}:
+        raise ValueError("Registered documentation sections differ from the declared fact anchors")
+    observed = {url: [] for url in sections}
     found = set()
     for passage in passages(corpus, "2.7", "official_docs"):
         proof = proofs.get(passage["id"])
-        if (proof and proof["url"] == passage["url"] and
+        if passage["url"] in observed:
+            observed[passage["url"]].append(passage["id"])
+        if (proof and proof["url"] == passage["url"] and proof["source_digest"] == passage["source"]["source_digest"] and
             proof["excerpt_sha256"] == sha256(passage["body"][:1200].encode()).hexdigest()):
             found.add(passage["id"])
     if found != set(proofs):
         raise ValueError("A registered claim paragraph did not match the rebuilt corpus")
+    if {url: sorted(ids) for url, ids in observed.items()} != sections:
+        raise ValueError("Registered documentation section membership differs from the rebuilt corpus")
     return len(matched), len(found)
 
 
