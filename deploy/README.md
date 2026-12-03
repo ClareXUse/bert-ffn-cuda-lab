@@ -38,6 +38,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 单实例 Compose 镜像升级可使用 `python -m deploy.compose_rollout`。该命令检查当前配置，排空已接纳任务，用候选镜像做一次队列预检，然后切换镜像并等待就绪。候选镜像启动失败时回到已记录的上一镜像。[镜像切换、回滚与复现](P99_COMPOSE_ROLLOUT.md)
 
+升级进程异常退出后，使用相同的 Compose 配置和镜像覆盖文件加 `--recover`。命令核对持久记录中的 Docker 引擎、配置、镜像和任务卷，再继续已确认的切换或恢复上一镜像。如果 Docker 更换容器的动作仍未确认，接纳状态保留，需先人工核对实际容器。[进程中断恢复](P102_COMPOSE_INTERRUPTION_RECOVERY.md)
+
 提交持久排队时，可以调用 `POST /v1/tasks/{task_id}/resume?queue_wait_seconds=5` 给本次入队设置等待上限，范围为 0.1 到 300 秒。超出上限仍未开始的任务会结束为 `failed`，结果与 SSE 中可查到 `queue_wait_timeout`。重复 `/resume` 使用原入队记录，开始运行后的任务使用自己的执行预算。省略等待上限继续使用原排队行为。[突发入队对照](P39_QUEUE_WAIT_LIMIT.md)
 
 共享服务可设 `PROFILER_SESSION_QUEUE_LIMIT=8`，给每个会话限定最多 8 个持久队列条目，包括已从该队列开始执行、尚未结束的任务。本地服务等价参数为 `--session-queue-limit 8`。设置范围为 0 到 16，0 表示只使用全局容量上限。会话容量用尽时返回 `429 session_queue_full` 和 `Retry-After: 1`，全局容量用尽时返回 `503 queue_full`。[双会话突发对照](P40_SESSION_QUEUE_LIMIT.md)

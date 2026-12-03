@@ -12,7 +12,27 @@ import time
 
 from .compose_evidence_dispatch_smoke import history, resume, wait_result
 from .compose_recovery_smoke import API, DEPLOY, MODEL, RUN, command, create, http, protocol_fixture, require_down, selection_response
-from .compose_rollout import Compose, IMAGE_ID
+from .compose_rollout import Compose, IMAGE_ID, configured_image, pinned_reference
+
+
+INTERRUPT = """
+import os, sys
+from deploy import compose_rollout as rollout
+
+cut = sys.argv.pop(1)
+if cut == 'before_commit':
+    original = rollout.checkpoint
+    def checkpoint(journal, record, phase):
+        original(journal, record, phase)
+        if phase == 'candidate_verified':
+            os._exit(79)
+    rollout.checkpoint = checkpoint
+elif cut == 'after_commit':
+    def reopen(*args):
+        os._exit(79)
+    rollout.reopen = reopen
+raise SystemExit(rollout.main())
+"""
 
 
 def candidate(container, name, *, broken=False):
@@ -26,14 +46,46 @@ def candidate(container, name, *, broken=False):
     return reference, image
 
 
-def invoke(image_file, reference, *, expected, check_model=False):
+def invoke(image_file, reference=None, *, expected, check_model=False, interrupt=None):
     flags = ("--check-model",) if check_model else ()
+    mode = ("--candidate-image", reference) if reference else ("--recover",)
+    entry = ("-c", INTERRUPT, interrupt) if interrupt else ("-m", "deploy.compose_rollout")
     run = subprocess.run([
-        sys.executable, "-m", "deploy.compose_rollout", "--image-file", str(image_file),
-        "--candidate-image", reference, "--drain-seconds", "18", "--startup-seconds", "18", *flags,
+        sys.executable, *entry, "--image-file", str(image_file), *mode,
+        "--drain-seconds", "18", "--startup-seconds", "18", *flags,
     ], capture_output=True, encoding="utf-8", timeout=135, check=False)
     assert run.returncode == expected, (run.returncode, run.stdout, run.stderr)
-    return json.loads(run.stdout)
+    return json.loads(run.stdout) if run.stdout else run.stderr
+
+
+def check_interruptions(live, image_file, previous, task, token, answer, events):
+    journal = image_file.with_name(image_file.name + ".lock")
+    reference, replacement_id = candidate(previous, "interrupted")
+    observations = {}
+    for stage, committed in (("before_commit", False), ("after_commit", True)):
+        invoke(image_file, reference, expected=79, interrupt=stage)
+        assert json.loads(journal.read_bytes())["phase"] == "candidate_verified"
+        interrupted = live.current()
+        assert interrupted["image"] == replacement_id and interrupted["healthy"]
+        assert interrupted["state"] == previous["state"]
+        assert live.admission(interrupted, "status")["drained"]
+        expected_image = replacement_id if committed else previous["image"]
+        assert configured_image(image_file) == pinned_reference(expected_image)
+        denied = http(API + "/v1/tasks", token,
+                      {"request_id": stage + "-paused", "spec": {"question": "Check interruption admission"}}, expected=503)
+        assert denied["error"]["code"] == "task_admission_paused"
+        report = invoke(image_file, expected=0)
+        assert report["status"] == ("recovered_candidate" if committed else "recovered_previous")
+        assert report["active_image"] == expected_image and report["admission_open"]
+        healed = live.current()
+        assert healed["state"] == previous["state"] and healed["image"] == expected_image and healed["healthy"]
+        assert (healed["id"] == interrupted["id"]) == committed
+        assert not journal.exists()
+        assert http(task, token)["result"] == answer and history(task, token) == events
+        observations[stage] = {"interrupted_exit": 79, "admission_http_before_recovery": 503,
+                               "outcome": report["status"], "image_verified": True,
+                               "reused_candidate_container": committed, "same_result_and_event_history": True}
+    return observations
 
 
 def run(workdir):
@@ -70,6 +122,8 @@ def run(workdir):
                                   {"request_id": "during-rollout", "spec": {"question": "Check upgrade admission"}},
                                   expected=503)
                     assert denied["error"]["code"] == "task_admission_paused"
+                    concurrent = invoke(image_file, expected=2)
+                    assert "already holds this image overlay" in concurrent
                     break
                 time.sleep(.15)
             else:
@@ -96,12 +150,14 @@ def run(workdir):
     assert recovered["id"] != candidate_container["id"] and recovered["image"] == good_id and recovered["healthy"]
     assert recovered["state"] == original["state"]
     assert http(task, token)["result"] == answer and history(task, token) == events
+    interruptions = check_interruptions(live, image_file, recovered, task, token, answer, events)
     new_task = create(token, "after-rollout-rollback", "Read the registered profiler evidence.")
     assert http(new_task, token)["status"] == "queued"
     return {"drain_admission_http": 503, "completed_before_replacement": 1,
             "deployed_candidate_verified": True, "failed_candidate_restored_previous_image": True,
             "rollback_report": failed["status"], "existing_result_and_events_preserved": True,
-            "reopened_registration_http": 201, "shared_volume_retained": True, "model_fixture": True}
+            "reopened_registration_http": 201, "shared_volume_retained": True, "model_fixture": True,
+            "concurrent_recovery_refused": True, "process_interruption_recovery": interruptions}
 
 
 def main():
