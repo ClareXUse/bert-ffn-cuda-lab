@@ -22,7 +22,7 @@ HTTP_FAILURE_CODES = {
     "already_running", "auth_rate_limited", "body_timeout", "body_too_large", "dependency_unavailable",
     "forbidden_origin", "idempotency_conflict", "ingress_rate_limited",
     "invalid_arguments", "invalid_cursor", "invalid_request", "not_found", "queue_full", "rate_limited",
-    "session_queue_full", "session_stream_full", "store_busy", "store_unavailable", "stream_full",
+    "session_queue_full", "session_stream_full", "store_busy", "store_unavailable", "stream_full", "task_admission_paused",
     "tool_busy", "tool_failed", "tool_timeout", "unauthorized",
     "unknown_evidence", "unknown_tool", "worker_busy",
 }

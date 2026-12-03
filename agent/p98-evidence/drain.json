@@ -1,0 +1,40 @@
+{
+  "completed_while_draining": 2,
+  "drained": {
+    "active_leases": 0,
+    "drained": true,
+    "manual_tasks": 1,
+    "paused": true,
+    "queue_depth": 0
+  },
+  "duplicate_durable_dispatch": "retained",
+  "duplicate_registration_same_task": true,
+  "initial_timeout": {
+    "active_leases": 1,
+    "drained": false,
+    "manual_tasks": 1,
+    "paused": true,
+    "queue_depth": 2
+  },
+  "metrics_match_http": true,
+  "model_fixture": true,
+  "reopened_registration_http": 201,
+  "request_rejections": {
+    "after_restart": {
+      "code": "task_admission_paused",
+      "status": 503
+    },
+    "immediate_dispatch": {
+      "code": "task_admission_paused",
+      "status": 503
+    },
+    "new_queue_entry": {
+      "code": "task_admission_paused",
+      "status": 503
+    },
+    "new_task": {
+      "code": "task_admission_paused",
+      "status": 503
+    }
+  }
+}

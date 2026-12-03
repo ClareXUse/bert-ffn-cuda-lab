@@ -23,6 +23,7 @@ from .trace_requests import PARTIAL_ANSWER
 
 BUSY_WAIT_SECONDS = 3
 STORE_RETRYABLE = {"store_busy", "store_unavailable"}
+ADMISSION_PAUSED = "task_admission_paused"
 LOG = logging.getLogger(__name__)
 REUSABLE_RESULTS = {"answered", PARTIAL_ANSWER, "insufficient_evidence"}
 TERMINAL = REUSABLE_RESULTS | {"cancelled", "failed"}
@@ -199,6 +200,9 @@ class TaskStore:
                 CREATE TABLE IF NOT EXISTS task_queue(
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT NOT NULL UNIQUE REFERENCES tasks(id)
                 );
+                CREATE TABLE IF NOT EXISTS task_admission(
+                    singleton INTEGER PRIMARY KEY CHECK (singleton = 1), paused_at REAL NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS task_models(
                     task TEXT PRIMARY KEY REFERENCES tasks(id), fingerprint TEXT NOT NULL
                 );
@@ -291,6 +295,18 @@ class TaskStore:
         with self._read() as db:
             return self._owner(db, bearer)
 
+    @staticmethod
+    def _require_admission_open(db, *, queued_task=None):
+        if db.execute("SELECT 1 FROM task_admission WHERE singleton=1").fetchone() is None:
+            return
+        if queued_task is not None and db.execute("SELECT 1 FROM task_queue WHERE task=?", (queued_task,)).fetchone():
+            return
+        raise TaskError(ADMISSION_PAUSED, "New task admission is paused for maintenance")
+
+    def require_admission_open(self):
+        with self._read() as db:
+            self._require_admission_open(db)
+
     def create(self, bearer, spec: TaskSpec, request_id):
         if not isinstance(request_id, str) or not 1 <= len(request_id) <= 128:
             raise TaskError("invalid_request_id", "Use a request ID of 1 to 128 characters")
@@ -304,6 +320,7 @@ class TaskStore:
                     raise TaskError("idempotency_conflict", "Request ID is already bound to different arguments")
                 self._event(db, row["id"], "duplicate_request")
                 return self._view(row)
+            self._require_admission_open(db)
             key = secrets.token_hex(16)
             db.execute("INSERT INTO tasks(id,owner,idempotency_key,request,status) VALUES (?,?,?,?,'queued')",
                        (key, owner, hash_value(request_id), payload))
@@ -346,6 +363,7 @@ class TaskStore:
             if row["status"] in TERMINAL:
                 return row["status"], False
             if not db.execute("SELECT 1 FROM task_queue WHERE task=?", (task_id,)).fetchone():
+                self._require_admission_open(db)
                 if db.execute("SELECT COUNT(*) FROM task_queue").fetchone()[0] >= limit:
                     raise TaskError("queue_full", "The task queue is full; retry shortly")
                 if session_limit:
@@ -460,6 +478,7 @@ class TaskStore:
                 raise TaskError("already_running", "A worker already holds the task lease")
             if row["cancelled"]:
                 return self._stop(db, row, "cancelled", "cancelled")
+            self._require_admission_open(db, queued_task=task_id)
             retry = db.execute("SELECT not_before,deadline FROM task_model_retries WHERE task=?", (task_id,)).fetchone()
             if retry is not None and retry["not_before"] is not None:
                 if retry["deadline"] <= now:

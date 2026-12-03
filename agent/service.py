@@ -39,7 +39,9 @@ from .readiness import Readiness
 from .span_files import SegmentedSpans
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
-from .task_store import QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore, hash_value
+from .task_store import (
+    ADMISSION_PAUSED, QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore, hash_value,
+)
 from .tasks import run_local, source_snapshot
 from .telemetry import REQUEST_ROUTES, active, http_failure_code, phase, telemetry_file
 from .tool_workers import ToolWorkers
@@ -62,7 +64,7 @@ ERROR_STATUS = {
     "unauthorized": 401, "not_found": 404, "unknown_tool": 404,
     "idempotency_conflict": 409, "already_running": 409,
     "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422, "session_queue_full": 429,
-    "worker_busy": 503, "store_busy": 503, "store_unavailable": 503, "queue_full": 503,
+    "worker_busy": 503, "store_busy": 503, "store_unavailable": 503, "queue_full": 503, ADMISSION_PAUSED: 503,
     "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
     "stream_full": 503, "session_stream_full": 429,
     "unknown_evidence": 404,
@@ -82,7 +84,7 @@ class ErrorResponse(JSONResponse):
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
-    elif code in STORE_RETRYABLE or code in {"queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
+    elif code in STORE_RETRYABLE | {ADMISSION_PAUSED, "queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
         headers = {"Retry-After": "1"}
     return ErrorResponse(code, message, status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
 
@@ -603,6 +605,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
             if current["status"] in {"failed", "cancelled"}:
                 return {"task_id": task_id, "status": current["status"], "scheduled": False}
+            if current["status"] not in TERMINAL:
+                await anyio.to_thread.run_sync(store.require_admission_open)
             pending = partial(store.pending_dispatch, include_waiting=True)
             if workers or await anyio.to_thread.run_sync(pending) is not None:
                 raise TaskError("worker_busy", "The model worker is busy; retry shortly")

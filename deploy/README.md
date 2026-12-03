@@ -34,6 +34,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 升级前可用 `python -m agent.queue_preflight` 从候选环境只读检查旧任务库。停下旧调度器后，候选服务启动时会核对持久队列已绑定的来源与实现签名，发现不匹配时返回退出码 3 并保留原队列与检查点。已登记但还未绑定快照的任务可以随候选服务正常派发。需要提前核对模型时为预检命令加 `--check-model`。[跨版本演练与复现](P97_QUEUE_UPGRADE_PREFLIGHT.md)
 
+支持接纳控制的旧实例可在升级前用 `python -m agent.task_admission --store <任务库> close --wait-seconds 30` 关闭新任务接纳，并等待已接纳的任务排空。看到 `drained: true` 后即可停止旧实例并执行候选版预检。关闭状态随任务库跨重启保留，验证新版本后用同一命令的 `open` 操作恢复接纳。[排空操作与实测](P98_TASK_DRAIN.md)
+
 提交持久排队时，可以调用 `POST /v1/tasks/{task_id}/resume?queue_wait_seconds=5` 给本次入队设置等待上限，范围为 0.1 到 300 秒。超出上限仍未开始的任务会结束为 `failed`，结果与 SSE 中可查到 `queue_wait_timeout`。重复 `/resume` 使用原入队记录，开始运行后的任务使用自己的执行预算。省略等待上限继续使用原排队行为。[突发入队对照](P39_QUEUE_WAIT_LIMIT.md)
 
 共享服务可设 `PROFILER_SESSION_QUEUE_LIMIT=8`，给每个会话限定最多 8 个持久队列条目，包括已从该队列开始执行、尚未结束的任务。本地服务等价参数为 `--session-queue-limit 8`。设置范围为 0 到 16，0 表示只使用全局容量上限。会话容量用尽时返回 `429 session_queue_full` 和 `Retry-After: 1`，全局容量用尽时返回 `503 queue_full`。[双会话突发对照](P40_SESSION_QUEUE_LIMIT.md)
