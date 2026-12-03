@@ -1,0 +1,75 @@
+{
+  "evaluator_version": 26,
+  "arms": [
+    "rag",
+    "workflow_registered_candidates",
+    "agent_trace_documents"
+  ],
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 85,
+    "tool_timeout": 12,
+    "model_timeout": 40,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "source_snapshot": "51ea4bf0ba58b339e70e2cec4091e497724a834e2cbb714b5ab271cf0d3b06f6",
+  "source_snapshot_scheme": "portable-index/2",
+  "implementation": {
+    "evaluate_answers.py": "df49292a32e8e3fafaaf141fa428c735ef9768cd4873f68e473bc39abb66254e",
+    "eval_freeze.py": "5f0b243a4dbd7f194ad4a351e314e8b75b38147eb0af63eb2b1d5e68f5ee9fb9",
+    "eval_overlap.py": "8e6bc9dd7ecca02cb9096e07cacec1122fccdfbcdae387ecbc2e4ab378725ceb",
+    "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+    "reviewer_preflight.py": "ded66afcdb7c2dc3fa7f491651acf84756f9315088c00b4e7da91603de8dedbf",
+    "observability.py": "cb97b59ab3a4fa854ada7e354cfe5ffb976f937206c639c46f0455da3de25bcb",
+    "release_evaluation.py": "867dc9e5b3dd14cce31c82b7c1fbdb1cec20ac1a6dd3d14efae102b8fe9d4844",
+    "release_preflight.py": "a60deffa0ec5359e88fc5ed27146193f3e25b0b1e52db6a8cb481c6048b40aa0",
+    "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+    "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+    "runtime.py": "681d51390a936dce0adce0b6823299a3d7fe613a849142fa9a92070c2895702a",
+    "runtime_tools.py": "5475a37f8adcfa202b4dbd5a1d8667fa05133a22079e5d7a077b3ededccb88d0",
+    "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+    "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+    "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+    "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+    "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+    "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+    "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+    "scoped_evidence.py": "5e069f98b4ff9a268b24944ad8638134129e2c495ae3ff568f0053eaea142d23",
+    "comparison_refusals.py": "872762c17a475a3039da0551416ba432a4c74ab0bd4ee100d1c370c341ebd63a",
+    "trace_documents.py": "51e44bbb68f8d2c9fa38ffae073ecb22b0e3ebe584021d599828e2d5d6827f7b",
+    "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+    "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+    "review_evaluation.py": "bde362156b19fce25ba9522d1e4ca075ea9e7c1eb17a0d6fddad65a64122e297",
+    "registered_workflow.py": "af920d1d7b1489ddcc017ef11502508fe130688af14ef9c4aeea61a819763150",
+    "comparison_attribution.py": "b9df2b39519e87bc81697b024e22a96b7eb2e07eb9831b4e5a6556b3ecead84f",
+    "claim_verification.py": "4a446db338d15553297905c161395875881d63f386b33b86a6ee3640b1a693e5",
+    "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+    "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+    "ollama_local.py": "b9e3f475e0ec5ab853a2da19ee8c26e465574b45aa44c2bf98f96fb3b1025fd8",
+    "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+    "trace_requests.py": "4ee9adab0ae774393c7d6b11f4502715b0c864e75d1f6c9fcd2aa82eb80f11cc",
+    "blind_review.py": "a3fb5ca6d637da857498106bdbcacf3f826ee31e1f7e87cc758bece044e51368",
+    "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900"
+  }
+}

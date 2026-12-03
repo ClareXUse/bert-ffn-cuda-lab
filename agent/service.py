@@ -2,11 +2,12 @@
 
 import argparse
 import asyncio
-from collections import deque
+from collections import OrderedDict, deque
 from contextlib import asynccontextmanager, nullcontext
 from functools import partial
 import json
 import logging
+import math
 import os
 from pathlib import Path
 import re
@@ -36,7 +37,7 @@ from .readiness import Readiness
 from .span_files import SegmentedSpans
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
-from .task_store import QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore
+from .task_store import QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore, hash_value
 from .tasks import run_local
 from .telemetry import REQUEST_ROUTES, active, http_failure_code, phase, telemetry_file
 from .tool_workers import ToolWorkers
@@ -142,19 +143,37 @@ class RequestGate:
         self.app = app
         self.store = store
         self.request_limit = request_limit
+        self.shared_limit = 4 * request_limit
         self.buckets = {}
+        self.known_credentials = OrderedDict()
 
-    def admit(self, key, limit):
-        now = time.monotonic()
+    def prune(self, now):
         for old in list(self.buckets):
             if self.buckets[old][-1] <= now - 60:
                 del self.buckets[old]
-        times = self.buckets.setdefault(key, deque())
+
+    def retry_after(self, key, limit, now):
+        times = self.buckets.get(key)
+        if times is None:
+            return None
         while times and times[0] <= now - 60:
             times.popleft()
-        if len(times) == limit:
-            return max(1, int(times[0] + 61 - now))
-        times.append(now)
+        if len(times) >= limit:
+            return max(1, math.ceil(times[0] + 60 - now))
+        if not times:
+            del self.buckets[key]
+        return None
+
+    def charge(self, key, now):
+        self.buckets.setdefault(key, deque()).append(now)
+
+    def verified_limit(self, owner, now):
+        session = self.retry_after(owner, self.request_limit, now)
+        ingress = self.retry_after("ingress", self.shared_limit, now)
+        if session is not None and (ingress is None or session >= ingress):
+            return "rate_limited", session
+        if ingress is not None:
+            return "ingress_rate_limited", ingress
         return None
 
     async def __call__(self, scope, receive, send):
@@ -164,6 +183,10 @@ class RequestGate:
 
         async def respond(code, message, **kwargs):
             await error_response(code, message, **kwargs)(scope, receive, send)
+
+        async def limited(code, retry):
+            await respond(code, "Retry after the request limit resets", status=429,
+                          headers={"Retry-After": str(retry)})
 
         headers = Headers(scope=scope)
         host = headers.get("host", "")
@@ -176,27 +199,47 @@ class RequestGate:
         mint = path == SESSION and scope["method"] == "POST"
         protected = (path.startswith("/v1/") and not mint) or path == "/mcp" or path.startswith("/mcp/")
         if protected or mint:
-            retry = self.admit("mint" if mint else "ingress", 12 if mint else 4 * self.request_limit)
-            if retry:
-                await respond("rate_limited", "Retry after the request limit resets", status=429,
-                              headers={"Retry-After": str(retry)})
+            now = time.monotonic()
+            self.prune(now)
+        if mint:
+            if retry := self.retry_after("mint", 12, now):
+                await limited("rate_limited", retry)
                 return
+            self.charge("mint", now)
         if protected:
             match = AUTH.fullmatch(headers.get("authorization", ""))
             if not match:
                 await respond("unauthorized", "A valid session credential is required")
                 return
             bearer = match[1]
+            fingerprint = hash_value(bearer)
+            known_owner = self.known_credentials.get(fingerprint)
+            if known_owner is None:
+                if retry := self.retry_after("credentials", self.shared_limit, now):
+                    await limited("auth_rate_limited", retry)
+                    return
+                self.charge("credentials", now)
+            elif rejection := self.verified_limit(known_owner, now):
+                await limited(*rejection)
+                return
             try:
                 owner = await anyio.to_thread.run_sync(self.store.authenticate, bearer)
             except TaskError as exc:
+                if exc.code == "unauthorized":
+                    self.known_credentials.pop(fingerprint, None)
                 await respond(exc.code, str(exc))
                 return
-            retry = self.admit(owner, self.request_limit)
-            if retry:
-                await respond("rate_limited", "Retry after the request limit resets", status=429,
-                              headers={"Retry-After": str(retry)})
+            now = time.monotonic()
+            if rejection := self.verified_limit(owner, now):
+                await limited(*rejection)
                 return
+            self.charge(owner, now)
+            self.charge("ingress", now)
+            # This cache can reject a saturated session early; accepted requests still check SQLite.
+            self.known_credentials[fingerprint] = owner
+            self.known_credentials.move_to_end(fingerprint)
+            if len(self.known_credentials) > self.shared_limit:
+                self.known_credentials.popitem(last=False)
             scope.setdefault("state", {}).update(bearer=bearer, owner=owner)
 
         if scope["method"] == "POST":

@@ -59,6 +59,10 @@ jobs:
         run: python -m agent.sse_notification_probe --workdir . --output sse-notification-audit.json
       - name: Check reported HTTP reasons against actual responses
         run: python -m agent.request_health_probe --workdir . --output request-health-audit.json
+      - name: Check per-session, shared and credential admission over loopback HTTP
+        run: |
+          python -m agent.rate_isolation_probe --output rate-isolation.json
+          python -c "from pathlib import Path; assert Path('rate-isolation.json').read_bytes() == Path('agent/p96-evidence/after.json').read_bytes()"
 
   release-preview:
     runs-on: ubuntu-latest

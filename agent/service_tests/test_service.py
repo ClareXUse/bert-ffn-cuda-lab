@@ -96,6 +96,34 @@ class ServiceTests(unittest.TestCase):
             self.assertGreater(int(limited.headers["Retry-After"]), 0)
             self.assertEqual(client.get("/v1/tasks/absent", headers=other).status_code, 404)
 
+    def test_concurrent_requests_charge_a_verified_session_after_authentication(self):
+        with self.client(rate=4) as client, ThreadPoolExecutor(max_workers=4) as readers:
+            owner = self.auth(client)
+            self.assertEqual(client.get("/v1/tasks/absent", headers=owner).status_code, 404)
+            gate = threading.Barrier(4, timeout=5)
+            authenticate = self.store.authenticate
+
+            def verify_together(bearer):
+                gate.wait()
+                return authenticate(bearer)
+
+            def read(_):
+                return client.get("/v1/tasks/absent", headers=owner)
+
+            with patch.object(self.store, "authenticate", side_effect=verify_together):
+                replies = list(readers.map(read, range(4)))
+            self.assertEqual(sorted(reply.status_code for reply in replies), [404, 404, 404, 429])
+            rejected = next(reply for reply in replies if reply.status_code == 429)
+            self.assertEqual(rejected.json()["error"]["code"], "rate_limited")
+
+    def test_known_credential_cannot_authorize_a_later_request_without_the_store(self):
+        with self.client(rate=4) as client:
+            owner = self.auth(client)
+            self.assertEqual(client.get("/v1/tasks/absent", headers=owner).status_code, 404)
+            with patch.object(self.store, "authenticate", side_effect=TaskError("unauthorized", "Session absent")):
+                reply = client.get("/v1/tasks/absent", headers=owner)
+            self.assertEqual(reply.status_code, 401)
+
     def test_sse_observes_local_commits_and_falls_back_for_another_store(self):
         for external, interval in ((False, 5), (True, .1)):
             with self.subTest(external=external), patch("agent.service.EVENT_FALLBACK_SECONDS", interval), \
