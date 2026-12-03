@@ -37,7 +37,7 @@ def read_lines(paths, segmented, scan):
 
 def summarize(path, *, since=None, segments=False):
     counts, statuses, failures = Counter(), Counter(), Counter()
-    latency = defaultdict(list)
+    latency, response_start = defaultdict(list), defaultdict(list)
     failures_by_route = defaultdict(Counter)
     request_count = undated = excluded = invalid = without_status = 0
     start_ns = round(since * 1_000_000_000) if since is not None else None
@@ -74,6 +74,9 @@ def summarize(path, *, since=None, segments=False):
         if type(status) is not int or not 100 <= status < 600:
             without_status += 1
             continue
+        headers = attrs.get("response_start_ms")
+        if type(headers) in {float, int} and math.isfinite(headers) and headers >= 0:
+            response_start[route].append(headers)
         statuses[str(status)] += 1
         if status >= 400:
             code = http_failure_code(attrs["failure_code"]) if "failure_code" in attrs else "unclassified"
@@ -86,7 +89,9 @@ def summarize(path, *, since=None, segments=False):
             "undated_request_spans_seen": undated, "excluded_by_window": excluded,
             "invalid_rows": invalid, "incomplete_tail": scan["incomplete_tail"], **retained,
             "routes": {route: {"request_spans": count, "failure_codes": dict(failures_by_route[route]),
-                               "request_duration": precise_stats(latency[route])} for route, count in counts.items()}}
+                               "request_duration": precise_stats(latency[route]),
+                               "response_start_duration": precise_stats(response_start[route])}
+                       for route, count in counts.items()}}
 
 
 def main():

@@ -54,7 +54,9 @@ SQLite 短暂锁定时，查询支持 HTTP 退避，已打开的事件流支持�
 
 运维人员可从持久任务库生成只读汇总。本地运行 `python -m agent.task_health --store tmp/release-tasks.sqlite`。Compose 可执行 `docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T profiler python -m agent.task_health --store /state/tasks.sqlite`。默认查看最近一小时登记的任务，可通过 `--since` 指定带时区的起点。输出包含状态、终止原因和各段耗时的有效样本数。[运维汇总与恢复实测](P42_TASK_HEALTH.md)
 
-启用服务的 `--telemetry-file` 后，运行 `python -m agent.request_health --spans tmp/release-agent-spans.jsonl` 查看 HTTP 请求状态、拒绝原因和各路由耗时。Compose 中的追踪位于 `/state/agent-spans.jsonl`。`--since` 按请求 span 的结束时间过滤，默认读取整份文件的完整记录。旧版缺少结束时间的记录另行计数。[HTTP 拒绝原因实测](P43_REQUEST_HEALTH.md)
+启用服务的 `--telemetry-file` 后，运行 `python -m agent.request_health --spans tmp/release-agent-spans.jsonl` 查看 HTTP 状态、拒绝原因，以及各路由发出响应头前的耗时和请求总时长。Compose 中的追踪位于 `/state/agent-spans.jsonl`。`--since` 按请求 span 的结束时间过滤，默认读取整份文件的完整记录。旧版缺少结束时间的记录另行计数。[HTTP 拒绝原因实测](P43_REQUEST_HEALTH.md)
+
+直接启动时加 `--prometheus-metrics`，或在 Compose 环境中设 `PROFILER_PROMETHEUS_METRICS=1`，可以在回环地址 `http://127.0.0.1:8765/metrics` 抓取请求数、拒绝原因、在途请求数和两种延迟直方图。计数按服务进程保存。旧日志中缺少响应头计时的记录会保留其总时长，响应头耗时的分母只包含有该字段的记录。[监控指标与实测](P95_HTTP_METRICS.md)
 
 需要限制追踪日志的磁盘占用时，在 `deploy/.env` 设置 `PROFILER_TELEMETRY_SEGMENT_BYTES=8388608` 和 `PROFILER_TELEMETRY_RETAINED_SEGMENTS=4`。直接启动服务可用 `--telemetry-segment-bytes 8388608 --telemetry-retained-segments 4`。这个例子最多保留 4 个 8 MiB 的受管分段，其中包括当前分段。基础路径上的旧 JSONL 可单独读取。每个路径由一个服务进程写入。开启分段后，用 `--segments` 汇总当前保留的文件，读取期间被轮转删除的分段单独计数。[分段追踪实测](P83_TELEMETRY_SEGMENTS.md)
 

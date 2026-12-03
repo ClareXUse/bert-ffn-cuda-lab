@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from agent.assemble_development import write_json
 from agent.evaluation_snapshot import encode
-from agent.review_durable_recovery import EVENT_ROUTE, STORE_FAILURE
+from agent.review_durable_recovery import EVENT_ROUTE, STORE_FAILURE, http_attributes
 from agent.review_packet import IDENTITY, identity, read_packet, verify
 
 
@@ -39,7 +39,7 @@ def rehearse(packet, sha256, commit, directory):
         cursor = client["journal_events_before"][-1]["id"]
         resumed = next(i for i, row in enumerate(client["http_spans"])
                        if row["attributes"].get("route") == EVENT_ROUTE and row["attributes"].get("event_after") == cursor)
-        outage = next(i for i, row in enumerate(client["http_spans"]) if row["attributes"] == STORE_FAILURE)
+        outage = next(i for i, row in enumerate(client["http_spans"]) if http_attributes(row) == STORE_FAILURE)
         tool = next(i for i, row in enumerate(store["final_task"]["result"]["trace"]) if row["event"] == "tool")
         cases = {
             "cursor_reset_to_zero": (client_file, ["http_spans", resumed, "attributes", "event_after"], 0,

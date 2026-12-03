@@ -86,6 +86,8 @@ jobs:
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
         run: python agent/p83-evidence/rehearse.py --root release-preview/evidence --output release-preview/telemetry-segments-audit.json
+      - name: Separate response-start latency from a held-open event stream
+        run: python -m agent.http_metrics_probe --root release-preview/evidence --output release-preview/http-metrics.json --exposition release-preview/http-metrics.prom
       - name: Restore compacted task backup and resume from the preserved checkpoint
         run: python agent/p84-evidence/rehearse.py --root release-preview/evidence --output release-preview/compact-task-backup-audit.json
       - name: Verify FIFO dispatch while the evidence worker is still running
@@ -135,6 +137,8 @@ jobs:
             release-preview/attribution.json
             release-preview/readiness.json
             release-preview/telemetry-segments-audit.json
+            release-preview/http-metrics.json
+            release-preview/http-metrics.prom
             release-preview/compact-task-backup-audit.json
             release-preview/lane-dispatch.json
             release-preview/snapshot-reader.json
@@ -159,6 +163,7 @@ jobs:
     env:
       PROFILER_MODEL_PORT: "11436"
       PROFILER_SEPARATE_EVIDENCE_WORKER: "0"
+      PROFILER_PROMETHEUS_METRICS: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Prepare local test mounts
@@ -241,13 +246,28 @@ jobs:
           report = json.loads(Path("tmp/compose-ci/request-health.json").read_bytes())
           admission = report["routes"]["/v1/tasks/{id}/resume"]["failure_codes"]
           assert admission["queue_full"] > 0 and admission["session_queue_full"] > 0
+          assert report["routes"]["/v1/tasks/{id}/events"]["response_start_duration"]["count"] > 0
           assert report["undated_request_spans_seen"] == 0 and report["invalid_rows"] == 0
+          PY
+      - name: Scrape live HTTP metrics from the profiler container
+        run: |
+          docker compose -f deploy/compose.yaml exec -T profiler python -c "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8765/metrics', timeout=2).read().decode(), end='')" > tmp/compose-ci/http-metrics.prom
+          python - <<'PY'
+          from pathlib import Path
+
+          text = Path("tmp/compose-ci/http-metrics.prom").read_text()
+          prefix = 'profiler_http_failures_total{route="/v1/tasks/{id}/resume",reason="session_queue_full"} '
+          counts = [int(line.removeprefix(prefix)) for line in text.splitlines() if line.startswith(prefix)]
+          assert len(counts) == 1 and counts[0] > 0
+          assert 'profiler_http_in_flight{route="/v1/tasks/{id}/events"} 0' in text
           PY
       - name: Save HTTP rejection audit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: compose-request-health
-          path: tmp/compose-ci/request-health.json
+          path: |
+            tmp/compose-ci/request-health.json
+            tmp/compose-ci/http-metrics.prom
           if-no-files-found: error
           retention-days: 14
       - name: Show service startup errors

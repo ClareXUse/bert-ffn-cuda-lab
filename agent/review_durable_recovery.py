@@ -52,6 +52,16 @@ def readiness(code=None):
             "retry_after": None if code is None else "1", "status": 200 if code is None else 503}
 
 
+def http_attributes(span):
+    attributes = span["attributes"]
+    if "response_start_ms" not in attributes:
+        return attributes
+    elapsed = attributes["response_start_ms"]
+    if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0:
+        raise ValueError("Invalid response-start timing in the durable recovery receipt")
+    return {key: value for key, value in attributes.items() if key != "response_start_ms"}
+
+
 def verify_store(report, trace_sha256):
     before, after = report["initial_events"], report["recovered_events"]
     task, registration = report["final_task"], report["registered"]
@@ -94,7 +104,7 @@ def verify_client(report, trace_sha256):
         or [event["kind"] for event in events[len(before):]] != ["checkpoint", "finished"]
         or metrics["model_calls"] != 1 or report["model_routes"] != [*MODEL_ROUTES, "/api/chat"]):
         raise ValueError("Client recovery did not preserve one dispatch and one model fixture call")
-    first_outage = next((row for row in report["http_spans"] if row["attributes"] == STORE_FAILURE), None)
+    first_outage = next((row for row in report["http_spans"] if http_attributes(row) == STORE_FAILURE), None)
     if (first_outage is None or first_outage["name"] != "service.request"
         or type(first_outage["ended_unix_ns"]) is not int
         or not before[-1]["at"] < first_outage["ended_unix_ns"] / 1e9 < events[-1]["at"]):
@@ -103,8 +113,8 @@ def verify_client(report, trace_sha256):
                     if row["ended_unix_ns"] > first_outage["ended_unix_ns"]
                     and row["attributes"].get("route") == EVENT_ROUTE), None)
     if (resumed is None or resumed["name"] != "service.request"
-        or resumed["attributes"] != {"method": "GET", "route": EVENT_ROUTE,
-                                     "http_status": 200, "event_after": before[-1]["id"]}):
+        or http_attributes(resumed) != {"method": "GET", "route": EVENT_ROUTE,
+                                       "http_status": 200, "event_after": before[-1]["id"]}):
         raise ValueError("The first resumed HTTP stream did not use the saved event cursor")
     metric = server_task["result"]["answer"]["claims"][0]["trace_metrics"]
     observed = report["observations"]

@@ -1,0 +1,31 @@
+{
+  "disabled_status": 404,
+  "failure_code": "session_stream_full",
+  "in_flight": {
+    "closed": 0,
+    "open": 1
+  },
+  "nonlocal_host": 403,
+  "requests": {
+    "200": 1,
+    "429": 1
+  },
+  "scope": "loopback",
+  "scrapes_excluded": true,
+  "trace": {
+    "failure_codes": {
+      "session_stream_full": 1
+    },
+    "request_duration": {
+      "count": 2,
+      "p50_ms": 764.911,
+      "p95_ms": 1524.826
+    },
+    "request_spans": 2,
+    "response_start_duration": {
+      "count": 2,
+      "p50_ms": 5.001,
+      "p95_ms": 5.644
+    }
+  }
+}

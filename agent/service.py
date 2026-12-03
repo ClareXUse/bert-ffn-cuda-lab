@@ -17,7 +17,7 @@ from weakref import WeakValueDictionary
 import anyio
 from fastapi import FastAPI, Header, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.security import HTTPBearer
 from mcp import types
 from mcp.server.lowlevel import Server
@@ -29,6 +29,7 @@ from starlette.routing import Mount
 import uvicorn
 
 from .evidence import EvidenceRequest
+from .http_metrics import RequestMetrics
 from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure, add_model_port
 from .readiness import Readiness
@@ -84,14 +85,18 @@ def error_response(code, message, *, status=None, headers=None):
 
 
 class RequestTelemetry:
-    def __init__(self, app):
+    def __init__(self, app, prometheus=None):
         self.app = app
+        self.prometheus = prometheus
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not active():
+        if scope["type"] != "http" or (self.prometheus is None and not active()):
             await self.app(scope, receive, send)
             return
         path = scope["path"]
+        if self.prometheus is not None and path == "/metrics":
+            await self.app(scope, receive, send)
+            return
         task_path = re.fullmatch(r"/v1/tasks/[^/]+(?:/(events|cancel|resume))?", path)
         if task_path:
             route = "/v1/tasks/{id}" + ("/" + task_path[1] if task_path[1] else "")
@@ -102,21 +107,34 @@ class RequestTelemetry:
         else:
             route = "unmatched"
         method = scope["method"]
-        with phase("service.request", {"route": route,
-                                       "method": method if method in {"GET", "POST", "DELETE"} else "other"}) as metrics:
+        method = method if method in {"GET", "POST", "DELETE"} else "other"
+        started = time.perf_counter()
+        if self.prometheus is not None:
+            self.prometheus.begin(route)
+        with phase("service.request", {"route": route, "method": method}) as metrics:
             async def observe_response(message):
                 if message["type"] == "http.response.start":
                     status = message["status"]
+                    elapsed = time.perf_counter() - started
                     metrics["http_status"] = status
+                    metrics["response_start_ms"] = round(elapsed * 1000, 6)
                     if (after := scope.get("state", {}).get("event_after")) is not None:
                         metrics["event_after"] = after
+                    reason = None
                     if status >= 400:
                         metrics["error"] = "http_response"
                         if code := scope.get("state", {}).get("failure_code"):
                             metrics["failure_code"] = code
+                        reason = metrics.get("failure_code", "unclassified")
+                    if self.prometheus is not None:
+                        self.prometheus.headers(route, method, str(status), reason, elapsed)
                 await send(message)
 
-            await self.app(scope, receive, observe_response)
+            try:
+                await self.app(scope, receive, observe_response)
+            finally:
+                if self.prometheus is not None:
+                    self.prometheus.finish(route, method, "http_status" in metrics, time.perf_counter() - started)
 
 
 class RequestGate:
@@ -289,7 +307,8 @@ class TaskEventSignal:
 
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
-               run_evidence_task=None, session_queue_limit=0, session_stream_limit=0, queue_policy="fifo", readiness=None):
+               run_evidence_task=None, session_queue_limit=0, session_stream_limit=0, queue_policy="fifo", readiness=None,
+               expose_metrics=False):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -374,7 +393,8 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     app = FastAPI(title="BERT FFN Profiler Agent", version="1.0.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None)
     app.add_middleware(RequestGate, store=store, request_limit=request_limit)
-    app.add_middleware(RequestTelemetry)
+    prometheus = RequestMetrics() if expose_metrics else None
+    app.add_middleware(RequestTelemetry, prometheus=prometheus)
     app.router.routes.append(Mount("/mcp", app=manager.handle_request))
 
     def session(request: Request, _credentials=Security(BEARER)):
@@ -393,6 +413,12 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    if prometheus is not None:
+        @app.get("/metrics", include_in_schema=False)
+        async def scrape_metrics():
+            return Response(prometheus.render(), headers={"Content-Type": "text/plain; version=0.0.4; charset=utf-8",
+                                                         "Cache-Control": "no-store"})
 
     if readiness is not None:
         async def readiness_response(request, *, include_model):
@@ -613,6 +639,8 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     add_model_port(parser)
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
+    parser.add_argument("--prometheus-metrics", action=argparse.BooleanOptionalAction, default=None,
+                        help="Expose per-process HTTP metrics at /metrics on the loopback listener")
     parser.add_argument("--telemetry-segment-bytes", type=int, default=os.environ.get("PROFILER_TELEMETRY_SEGMENT_BYTES", "0"),
                         help="Maximum bytes per JSONL segment (0 writes one append-only file)")
     parser.add_argument("--telemetry-retained-segments", type=int,
@@ -635,6 +663,11 @@ def main():
         parser.error("Use a nonnegative segment size and a positive retained segment count")
     if args.telemetry_segment_bytes and args.telemetry_file is None:
         parser.error("A telemetry base path is required when segmenting spans")
+    if args.prometheus_metrics is None:
+        metrics_setting = os.environ.get("PROFILER_PROMETHEUS_METRICS", "0")
+        if metrics_setting not in {"0", "1"}:
+            parser.error("PROFILER_PROMETHEUS_METRICS must be 0 or 1")
+        args.prometheus_metrics = metrics_setting == "1"
     if not 0 <= args.session_queue_limit <= QUEUE_LIMIT:
         parser.error(f"--session-queue-limit must be between 0 and {QUEUE_LIMIT}")
     if not 0 <= args.session_stream_limit <= STREAM_SLOTS:
@@ -656,7 +689,8 @@ def main():
     app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
                      run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
                      session_stream_limit=args.session_stream_limit,
-                     readiness=Readiness(**locations, store=args.store, model_port=args.model_port))
+                     readiness=Readiness(**locations, store=args.store, model_port=args.model_port),
+                     expose_metrics=args.prometheus_metrics)
     span_target = args.telemetry_file
     if args.telemetry_segment_bytes:
         span_target = SegmentedSpans(span_target, args.telemetry_segment_bytes, args.telemetry_retained_segments)
