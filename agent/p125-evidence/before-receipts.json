@@ -1,0 +1,1490 @@
+{
+  "cases": {
+    "native-first-both-clocks": {
+      "label": {
+        "exact_native_fields": true,
+        "id": "native-first-both-clocks",
+        "native_timings": [
+          {
+            "basis": "gpu_event",
+            "percentile": "p50",
+            "round": 0,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 3.2337920665740967
+          },
+          {
+            "basis": "synchronized_wall",
+            "percentile": "p95",
+            "round": 0,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 5.545812
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check the platform, round, clock, unit, and value against the raw CSV."
+        ],
+        "source_ids": [
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "基线记录：WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P50 为 3.2338 ms。第 2 轮（50 条）GPU Event P50 为 3.2412 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。\n基线记录：WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.5458 ms。第 2 轮（50 条）同步墙钟 P95 为 5.3667 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E3"
+              ],
+              "claim": {
+                "basis": "gpu_event",
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ],
+                "kind": "native_timing",
+                "percentiles": [
+                  "p50"
+                ],
+                "receipt": "T2",
+                "round": null,
+                "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+              },
+              "native_metrics": [
+                {
+                  "basis": "gpu_event",
+                  "percentile": "p50",
+                  "round": 0,
+                  "unit": "ms",
+                  "value": 3.2337920665740967
+                },
+                {
+                  "basis": "gpu_event",
+                  "percentile": "p50",
+                  "round": 1,
+                  "unit": "ms",
+                  "value": 3.241152048110962
+                }
+              ],
+              "semantic_review": "pending_human_review",
+              "study_context": {
+                "device": "NVIDIA GeForce RTX 3090",
+                "platform": "WSL",
+                "protocol": "native-wsl-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "pytorch": "2.7.1+cu126",
+                "source_dirty": true
+              },
+              "text": "WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P50 为 3.2338 ms。第 2 轮（50 条）GPU Event P50 为 3.2412 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。"
+            },
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E3"
+              ],
+              "claim": {
+                "basis": "synchronized_wall",
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ],
+                "kind": "native_timing",
+                "percentiles": [
+                  "p95"
+                ],
+                "receipt": "T2",
+                "round": null,
+                "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+              },
+              "native_metrics": [
+                {
+                  "basis": "synchronized_wall",
+                  "percentile": "p95",
+                  "round": 0,
+                  "unit": "ms",
+                  "value": 5.545812
+                },
+                {
+                  "basis": "synchronized_wall",
+                  "percentile": "p95",
+                  "round": 1,
+                  "unit": "ms",
+                  "value": 5.3667
+                }
+              ],
+              "semantic_review": "pending_human_review",
+              "study_context": {
+                "device": "NVIDIA GeForce RTX 3090",
+                "platform": "WSL",
+                "protocol": "native-wsl-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "pytorch": "2.7.1+cu126",
+                "source_dirty": true
+              },
+              "text": "WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.5458 ms。第 2 轮（50 条）同步墙钟 P95 为 5.3667 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "4539868458e6ba1f5dbad2f151697b77a640a075425addd67c574d96133acf7b",
+              "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/metadata.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "ac29de22ea9a93a9bc1179d301ad3ea49e526ec8cf50fb2310949026f9ad231d",
+              "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+              "title": "raw.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/raw.csv"
+            },
+            {
+              "id": "E3",
+              "kind": "experiment",
+              "sha256": "a2af5d6a16be353f8e98a6f189fc5ff16e9dc86f1d90dc175a0b41856bb6558c",
+              "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+              "title": "summary.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/summary.csv"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.5680024999892339,
+        "langgraph": "1.2.24",
+        "question": "WSL encoder B1/S128 FP32: in the first round, report GPU Event P50 and synchronized wall P95.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T17:50:27.309454+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-wsl-20261201-01",
+              "mode": "eager"
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-wsl-20261201-01",
+              "limit": 12,
+              "mode": "eager"
+            },
+            "elapsed_seconds": 0.28136789999553,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 1,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp32",
+                    "id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                    "mode": "eager",
+                    "protocol": "native-wsl-eager-v1",
+                    "warmup": 10
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+            },
+            "elapsed_seconds": 0.28108750001410954,
+            "event": "tool",
+            "name": "get_run_config",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "result": {
+              "data": {
+                "args": {
+                  "batch": 1,
+                  "dtype": "float32",
+                  "mode": "eager",
+                  "samples": 50,
+                  "scope": "encoder",
+                  "sequence": 128,
+                  "warmup": 10
+                },
+                "evidence_ids": [
+                  "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+                ],
+                "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+                "native_timing": [
+                  {
+                    "gpu_p50_ms": 3.2337920665740967,
+                    "gpu_p95_ms": 5.095424175262451,
+                    "round": 0,
+                    "samples": 50,
+                    "wall_p50_ms": 3.551795,
+                    "wall_p95_ms": 5.545812
+                  },
+                  {
+                    "gpu_p50_ms": 3.241152048110962,
+                    "gpu_p95_ms": 4.765696048736572,
+                    "round": 1,
+                    "samples": 50,
+                    "wall_p50_ms": 3.565261,
+                    "wall_p95_ms": 5.3667
+                  }
+                ],
+                "protocol": "native-wsl-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                "source_commit": "2d52d5813ce86f6b9782c00c782ef14d2e2cd21e",
+                "stages": [],
+                "study_context": {
+                  "device": "NVIDIA GeForce RTX 3090",
+                  "platform": "WSL",
+                  "protocol": "native-wsl-eager-v1",
+                  "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                  "pytorch": "2.7.1+cu126",
+                  "source_dirty": true
+                },
+                "timer": "CUDA event stream elapsed (may include host submission gaps) + synchronized wall time; no profiler during samples"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "4539868458e6ba1f5dbad2f151697b77a640a075425addd67c574d96133acf7b",
+                  "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/metadata.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "ac29de22ea9a93a9bc1179d301ad3ea49e526ec8cf50fb2310949026f9ad231d",
+                  "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "title": "raw.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/raw.csv"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a2af5d6a16be353f8e98a6f189fc5ff16e9dc86f1d90dc175a0b41856bb6558c",
+                  "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+                  "title": "summary.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/summary.csv"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "code": "native_timing_verified",
+            "event": "answer_check"
+          }
+        ]
+      }
+    },
+    "native-first-second-clocks": {
+      "label": {
+        "exact_native_fields": true,
+        "id": "native-first-second-clocks",
+        "native_timings": [
+          {
+            "basis": "gpu_event",
+            "percentile": "p50",
+            "round": 0,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 3.2337920665740967
+          },
+          {
+            "basis": "synchronized_wall",
+            "percentile": "p95",
+            "round": 1,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 5.3667
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check the platform, round, clock, unit, and value against the raw CSV."
+        ],
+        "source_ids": [
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "基线记录：WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P50 为 3.2338 ms。第 2 轮（50 条）GPU Event P50 为 3.2412 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。\n基线记录：WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.5458 ms。第 2 轮（50 条）同步墙钟 P95 为 5.3667 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E3"
+              ],
+              "claim": {
+                "basis": "gpu_event",
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ],
+                "kind": "native_timing",
+                "percentiles": [
+                  "p50"
+                ],
+                "receipt": "T2",
+                "round": null,
+                "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+              },
+              "native_metrics": [
+                {
+                  "basis": "gpu_event",
+                  "percentile": "p50",
+                  "round": 0,
+                  "unit": "ms",
+                  "value": 3.2337920665740967
+                },
+                {
+                  "basis": "gpu_event",
+                  "percentile": "p50",
+                  "round": 1,
+                  "unit": "ms",
+                  "value": 3.241152048110962
+                }
+              ],
+              "semantic_review": "pending_human_review",
+              "study_context": {
+                "device": "NVIDIA GeForce RTX 3090",
+                "platform": "WSL",
+                "protocol": "native-wsl-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "pytorch": "2.7.1+cu126",
+                "source_dirty": true
+              },
+              "text": "WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P50 为 3.2338 ms。第 2 轮（50 条）GPU Event P50 为 3.2412 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。"
+            },
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E3"
+              ],
+              "claim": {
+                "basis": "synchronized_wall",
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ],
+                "kind": "native_timing",
+                "percentiles": [
+                  "p95"
+                ],
+                "receipt": "T2",
+                "round": null,
+                "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+              },
+              "native_metrics": [
+                {
+                  "basis": "synchronized_wall",
+                  "percentile": "p95",
+                  "round": 0,
+                  "unit": "ms",
+                  "value": 5.545812
+                },
+                {
+                  "basis": "synchronized_wall",
+                  "percentile": "p95",
+                  "round": 1,
+                  "unit": "ms",
+                  "value": 5.3667
+                }
+              ],
+              "semantic_review": "pending_human_review",
+              "study_context": {
+                "device": "NVIDIA GeForce RTX 3090",
+                "platform": "WSL",
+                "protocol": "native-wsl-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "pytorch": "2.7.1+cu126",
+                "source_dirty": true
+              },
+              "text": "WSL，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.5458 ms。第 2 轮（50 条）同步墙钟 P95 为 5.3667 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。采样元数据记录了工作树改动。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "4539868458e6ba1f5dbad2f151697b77a640a075425addd67c574d96133acf7b",
+              "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/metadata.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "ac29de22ea9a93a9bc1179d301ad3ea49e526ec8cf50fb2310949026f9ad231d",
+              "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+              "title": "raw.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/raw.csv"
+            },
+            {
+              "id": "E3",
+              "kind": "experiment",
+              "sha256": "a2af5d6a16be353f8e98a6f189fc5ff16e9dc86f1d90dc175a0b41856bb6558c",
+              "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+              "title": "summary.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/summary.csv"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.596878900018055,
+        "langgraph": "1.2.24",
+        "question": "WSL encoder B1/S128 FP32: first round GPU Event P50 and second round synchronized wall P95.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T17:50:26.117794+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-wsl-20261201-01",
+              "mode": "eager"
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-wsl-20261201-01",
+              "limit": 12,
+              "mode": "eager"
+            },
+            "elapsed_seconds": 0.29170000000158325,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 1,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp32",
+                    "id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                    "mode": "eager",
+                    "protocol": "native-wsl-eager-v1",
+                    "warmup": 10
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+            },
+            "elapsed_seconds": 0.28868440000223927,
+            "event": "tool",
+            "name": "get_run_config",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "result": {
+              "data": {
+                "args": {
+                  "batch": 1,
+                  "dtype": "float32",
+                  "mode": "eager",
+                  "samples": 50,
+                  "scope": "encoder",
+                  "sequence": 128,
+                  "warmup": 10
+                },
+                "evidence_ids": [
+                  "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+                ],
+                "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+                "native_timing": [
+                  {
+                    "gpu_p50_ms": 3.2337920665740967,
+                    "gpu_p95_ms": 5.095424175262451,
+                    "round": 0,
+                    "samples": 50,
+                    "wall_p50_ms": 3.551795,
+                    "wall_p95_ms": 5.545812
+                  },
+                  {
+                    "gpu_p50_ms": 3.241152048110962,
+                    "gpu_p95_ms": 4.765696048736572,
+                    "round": 1,
+                    "samples": 50,
+                    "wall_p50_ms": 3.565261,
+                    "wall_p95_ms": 5.3667
+                  }
+                ],
+                "protocol": "native-wsl-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                "source_commit": "2d52d5813ce86f6b9782c00c782ef14d2e2cd21e",
+                "stages": [],
+                "study_context": {
+                  "device": "NVIDIA GeForce RTX 3090",
+                  "platform": "WSL",
+                  "protocol": "native-wsl-eager-v1",
+                  "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                  "pytorch": "2.7.1+cu126",
+                  "source_dirty": true
+                },
+                "timer": "CUDA event stream elapsed (may include host submission gaps) + synchronized wall time; no profiler during samples"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "4539868458e6ba1f5dbad2f151697b77a640a075425addd67c574d96133acf7b",
+                  "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/metadata.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "ac29de22ea9a93a9bc1179d301ad3ea49e526ec8cf50fb2310949026f9ad231d",
+                  "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "title": "raw.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/raw.csv"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "a2af5d6a16be353f8e98a6f189fc5ff16e9dc86f1d90dc175a0b41856bb6558c",
+                  "source_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+                  "title": "summary.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/fp32/summary.csv"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "code": "native_timing_verified",
+            "event": "answer_check"
+          }
+        ]
+      }
+    },
+    "native-long-shape-en": {
+      "label": {
+        "exact_native_fields": true,
+        "id": "native-long-shape-en",
+        "native_timings": [
+          {
+            "basis": "gpu_event",
+            "percentile": "p95",
+            "round": 0,
+            "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 5.321536064147949
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check the platform, round, clock, unit, and value against the raw CSV."
+        ],
+        "source_ids": [
+          "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "本次证据不足，无法给出可核对的结论。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 10.048810800013598,
+        "langgraph": "1.2.24",
+        "question": "Windows FP32 encoder with batch size 1 and sequence length 128: report GPU Event P95 for the first round.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T17:50:27.880612+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 4539,
+          "output": 76
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "attempt": 1,
+            "context_bytes": 10398,
+            "done_reason": "stop",
+            "eval_count": 64,
+            "eval_duration": 2109525200,
+            "event": "model",
+            "load_duration": 4936916100,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "encoder-b1-s128",
+                      "cohort": "3090-windows-20261201-01",
+                      "mode": "profile",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_2gzr0zri"
+                }
+              ]
+            },
+            "prompt_eval_count": 2224,
+            "prompt_eval_duration": 2138064000,
+            "total_duration": 9214523800,
+            "wall_seconds": 9.228276400011964
+          },
+          {
+            "arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-windows-20261201-01",
+              "mode": "profile",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-windows-20261201-01",
+              "limit": 12,
+              "mode": "profile",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.292914199992083,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 10812,
+            "done_reason": "stop",
+            "eval_count": 12,
+            "eval_duration": 342727000,
+            "event": "model",
+            "load_duration": 55963100,
+            "message": {
+              "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2315,
+            "prompt_eval_duration": 116557400,
+            "total_duration": 520231900,
+            "wall_seconds": 0.5215277000097558
+          }
+        ]
+      }
+    },
+    "native-long-shape-zh": {
+      "label": {
+        "exact_native_fields": true,
+        "id": "native-long-shape-zh",
+        "native_timings": [
+          {
+            "basis": "gpu_event",
+            "percentile": "p95",
+            "round": 0,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 5.095424175262451
+          },
+          {
+            "basis": "synchronized_wall",
+            "percentile": "p50",
+            "round": 1,
+            "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 3.565261
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check the platform, round, clock, unit, and value against the raw CSV."
+        ],
+        "source_ids": [
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "本次证据不足，无法给出可核对的结论。",
+          "citations": [],
+          "claims": [],
+          "references": [],
+          "status": "insufficient_evidence"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 3.1176320999802556,
+        "langgraph": "1.2.24",
+        "question": "WSL FP32 编码器，批量大小 1、序列长度 128，给出首轮 GPU Event P95 和次轮同步墙钟 P50。",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T17:50:37.934054+00:00",
+        "stop_reason": "insufficient_evidence",
+        "tokens": {
+          "input": 4561,
+          "output": 78
+        },
+        "tool_calls": 1,
+        "trace": [
+          {
+            "attempt": 1,
+            "context_bytes": 10405,
+            "done_reason": "stop",
+            "eval_count": 66,
+            "eval_duration": 2165676200,
+            "event": "model",
+            "load_duration": 55012700,
+            "message": {
+              "content": "",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": {
+                      "case": "encoder-b1-s128",
+                      "cohort": "3090-wsl-20261201-01",
+                      "mode": "eager",
+                      "warmup": 100
+                    },
+                    "index": 0,
+                    "name": "list_runs"
+                  },
+                  "id": "call_nkxgfivc"
+                }
+              ]
+            },
+            "prompt_eval_count": 2234,
+            "prompt_eval_duration": 78460100,
+            "total_duration": 2308801200,
+            "wall_seconds": 2.3097792000044137
+          },
+          {
+            "arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-wsl-20261201-01",
+              "mode": "eager",
+              "warmup": 100
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128",
+              "cohort": "3090-wsl-20261201-01",
+              "limit": 12,
+              "mode": "eager",
+              "warmup": 100
+            },
+            "elapsed_seconds": 0.2854894000047352,
+            "event": "tool",
+            "name": "list_runs",
+            "reference_ids": [],
+            "result": {
+              "data": null,
+              "error": {
+                "code": "no_runs",
+                "message": "No registered runs match these filters."
+              },
+              "sources": [],
+              "status": "error"
+            }
+          },
+          {
+            "attempt": 1,
+            "context_bytes": 10813,
+            "done_reason": "stop",
+            "eval_count": 12,
+            "eval_duration": 340483700,
+            "event": "model",
+            "load_duration": 52666800,
+            "message": {
+              "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}",
+              "role": "assistant"
+            },
+            "prompt_eval_count": 2327,
+            "prompt_eval_duration": 117926200,
+            "total_duration": 515261400,
+            "wall_seconds": 0.5164808999979869
+          }
+        ]
+      }
+    },
+    "native-second-only": {
+      "label": {
+        "exact_native_fields": true,
+        "id": "native-second-only",
+        "native_timings": [
+          {
+            "basis": "synchronized_wall",
+            "percentile": "p95",
+            "round": 1,
+            "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+            "unit": "ms",
+            "value": 5.7912
+          }
+        ],
+        "outcome": "answered",
+        "reviewer_checks": [
+          "Check the platform, round, clock, unit, and value against the raw CSV."
+        ],
+        "source_ids": [
+          "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+          "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+          "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "基线记录：Windows，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.6869 ms。第 2 轮（50 条）同步墙钟 P95 为 5.7912 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E3"
+              ],
+              "claim": {
+                "basis": "synchronized_wall",
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ],
+                "kind": "native_timing",
+                "percentiles": [
+                  "p95"
+                ],
+                "receipt": "T2",
+                "round": null,
+                "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+              },
+              "native_metrics": [
+                {
+                  "basis": "synchronized_wall",
+                  "percentile": "p95",
+                  "round": 0,
+                  "unit": "ms",
+                  "value": 5.6869
+                },
+                {
+                  "basis": "synchronized_wall",
+                  "percentile": "p95",
+                  "round": 1,
+                  "unit": "ms",
+                  "value": 5.7912
+                }
+              ],
+              "semantic_review": "pending_human_review",
+              "study_context": {
+                "device": "NVIDIA GeForce RTX 3090",
+                "platform": "Windows",
+                "protocol": "native-windows-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "pytorch": "2.5.1+cu121",
+                "source_dirty": false
+              },
+              "text": "Windows，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）同步墙钟 P95 为 5.6869 ms。第 2 轮（50 条）同步墙钟 P95 为 5.7912 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "87e1ae61404e219582cbd4baec2a2e7a66106b4a5ae46eed17883404332315b9",
+              "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/metadata.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "50fe63b1786a47767c86c092702911c4eb9d36f4c0ed944ba58e19b0ea39facd",
+              "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+              "title": "raw.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/raw.csv"
+            },
+            {
+              "id": "E3",
+              "kind": "experiment",
+              "sha256": "8877b2330672d2843e2a47fd15a9467e5f6fdd3ebe1eaf2486cf5b4accea1c6d",
+              "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+              "title": "summary.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/summary.csv"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.5869997999980114,
+        "langgraph": "1.2.24",
+        "question": "Windows encoder B1/S128 FP32: report second round synchronized wall P95.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T17:50:26.718435+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-windows-20261201-01",
+              "mode": "eager"
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-windows-20261201-01",
+              "limit": 12,
+              "mode": "eager"
+            },
+            "elapsed_seconds": 0.2864594999991823,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 1,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp32",
+                    "id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                    "mode": "eager",
+                    "protocol": "native-windows-eager-v1",
+                    "warmup": 10
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+            },
+            "elapsed_seconds": 0.29412939999019727,
+            "event": "tool",
+            "name": "get_run_config",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "result": {
+              "data": {
+                "args": {
+                  "batch": 1,
+                  "dtype": "float32",
+                  "mode": "eager",
+                  "samples": 50,
+                  "scope": "encoder",
+                  "sequence": 128,
+                  "warmup": 10
+                },
+                "evidence_ids": [
+                  "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+                ],
+                "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+                "native_timing": [
+                  {
+                    "gpu_p50_ms": 4.476928234100342,
+                    "gpu_p95_ms": 5.321536064147949,
+                    "round": 0,
+                    "samples": 50,
+                    "wall_p50_ms": 4.8014,
+                    "wall_p95_ms": 5.6869
+                  },
+                  {
+                    "gpu_p50_ms": 4.429823875427246,
+                    "gpu_p95_ms": 5.4036478996276855,
+                    "round": 1,
+                    "samples": 50,
+                    "wall_p50_ms": 4.9572,
+                    "wall_p95_ms": 5.7912
+                  }
+                ],
+                "protocol": "native-windows-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                "source_commit": "dde2488a03a4fe4bc5ad9df0f6fd1484ced0edc6",
+                "stages": [],
+                "study_context": {
+                  "device": "NVIDIA GeForce RTX 3090",
+                  "platform": "Windows",
+                  "protocol": "native-windows-eager-v1",
+                  "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                  "pytorch": "2.5.1+cu121",
+                  "source_dirty": false
+                },
+                "timer": "CUDA event stream elapsed (may include host submission gaps) + synchronized wall time; no profiler during samples"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "87e1ae61404e219582cbd4baec2a2e7a66106b4a5ae46eed17883404332315b9",
+                  "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/metadata.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "50fe63b1786a47767c86c092702911c4eb9d36f4c0ed944ba58e19b0ea39facd",
+                  "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "title": "raw.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/raw.csv"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "8877b2330672d2843e2a47fd15a9467e5f6fdd3ebe1eaf2486cf5b4accea1c6d",
+                  "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+                  "title": "summary.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/summary.csv"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "code": "native_timing_verified",
+            "event": "answer_check"
+          }
+        ]
+      }
+    },
+    "native-third-round-absent": {
+      "label": {
+        "id": "native-third-round-absent",
+        "outcome": "insufficient_evidence",
+        "reviewer_checks": [
+          "The selected native baseline has only two recorded rounds."
+        ]
+      },
+      "result": {
+        "answer": {
+          "answer": "基线记录：Windows，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P50 为 4.4769 ms。第 2 轮（50 条）GPU Event P50 为 4.4298 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claims": [
+            {
+              "check_status": "deterministic_checks_passed",
+              "citations": [
+                "E1",
+                "E2",
+                "E3"
+              ],
+              "claim": {
+                "basis": "gpu_event",
+                "citations": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ],
+                "kind": "native_timing",
+                "percentiles": [
+                  "p50"
+                ],
+                "receipt": "T2",
+                "round": null,
+                "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+              },
+              "native_metrics": [
+                {
+                  "basis": "gpu_event",
+                  "percentile": "p50",
+                  "round": 0,
+                  "unit": "ms",
+                  "value": 4.476928234100342
+                },
+                {
+                  "basis": "gpu_event",
+                  "percentile": "p50",
+                  "round": 1,
+                  "unit": "ms",
+                  "value": 4.429823875427246
+                }
+              ],
+              "semantic_review": "pending_human_review",
+              "study_context": {
+                "device": "NVIDIA GeForce RTX 3090",
+                "platform": "Windows",
+                "protocol": "native-windows-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "pytorch": "2.5.1+cu121",
+                "source_dirty": false
+              },
+              "text": "Windows，NVIDIA GeForce RTX 3090，encoder B1/S128，float32。第 1 轮（50 条）GPU Event P50 为 4.4769 ms。第 2 轮（50 条）GPU Event P50 为 4.4298 ms。两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。"
+            }
+          ],
+          "references": [
+            {
+              "id": "E1",
+              "kind": "experiment",
+              "sha256": "87e1ae61404e219582cbd4baec2a2e7a66106b4a5ae46eed17883404332315b9",
+              "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/metadata.json"
+            },
+            {
+              "id": "E2",
+              "kind": "experiment",
+              "sha256": "50fe63b1786a47767c86c092702911c4eb9d36f4c0ed944ba58e19b0ea39facd",
+              "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+              "title": "raw.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/raw.csv"
+            },
+            {
+              "id": "E3",
+              "kind": "experiment",
+              "sha256": "8877b2330672d2843e2a47fd15a9467e5f6fdd3ebe1eaf2486cf5b4accea1c6d",
+              "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+              "title": "summary.csv",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/summary.csv"
+            }
+          ],
+          "status": "answered"
+        },
+        "budget": {
+          "context_bytes": 23000,
+          "max_tools": 8,
+          "model_retries": 1,
+          "model_timeout": 40,
+          "tool_timeout": 12,
+          "total_seconds": 85
+        },
+        "case_hints": [],
+        "claim_verification": true,
+        "cohort": null,
+        "document_version": null,
+        "elapsed_seconds": 0.5778477000130806,
+        "langgraph": "1.2.24",
+        "question": "Windows encoder B1/S128 FP32: report third round GPU Event P50.",
+        "required_sources": [
+          "experiment"
+        ],
+        "started_utc": "2026-12-03T17:50:41.055736+00:00",
+        "stop_reason": "answered",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "tool_calls": 2,
+        "trace": [
+          {
+            "arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-windows-20261201-01",
+              "mode": "eager"
+            },
+            "effective_arguments": {
+              "case": "encoder-b1-s128-fp32",
+              "cohort": "3090-windows-20261201-01",
+              "limit": 12,
+              "mode": "eager"
+            },
+            "elapsed_seconds": 0.280634899972938,
+            "event": "tool",
+            "name": "list_runs",
+            "origin": "scoped_experiment",
+            "receipt": "T1",
+            "reference_ids": [],
+            "result": {
+              "data": {
+                "matches": 1,
+                "runs": [
+                  {
+                    "case": "encoder-b1-s128-fp32",
+                    "id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                    "mode": "eager",
+                    "protocol": "native-windows-eager-v1",
+                    "warmup": 10
+                  }
+                ]
+              },
+              "error": null,
+              "sources": [],
+              "status": "ok"
+            }
+          },
+          {
+            "arguments": {
+              "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0"
+            },
+            "elapsed_seconds": 0.2917963999789208,
+            "event": "tool",
+            "name": "get_run_config",
+            "origin": "scoped_experiment",
+            "receipt": "T2",
+            "reference_ids": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "result": {
+              "data": {
+                "args": {
+                  "batch": 1,
+                  "dtype": "float32",
+                  "mode": "eager",
+                  "samples": 50,
+                  "scope": "encoder",
+                  "sequence": 128,
+                  "warmup": 10
+                },
+                "evidence_ids": [
+                  "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+                ],
+                "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+                "native_timing": [
+                  {
+                    "gpu_p50_ms": 4.476928234100342,
+                    "gpu_p95_ms": 5.321536064147949,
+                    "round": 0,
+                    "samples": 50,
+                    "wall_p50_ms": 4.8014,
+                    "wall_p95_ms": 5.6869
+                  },
+                  {
+                    "gpu_p50_ms": 4.429823875427246,
+                    "gpu_p95_ms": 5.4036478996276855,
+                    "round": 1,
+                    "samples": 50,
+                    "wall_p50_ms": 4.9572,
+                    "wall_p95_ms": 5.7912
+                  }
+                ],
+                "protocol": "native-windows-eager-v1",
+                "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+                "source_commit": "dde2488a03a4fe4bc5ad9df0f6fd1484ced0edc6",
+                "stages": [],
+                "study_context": {
+                  "device": "NVIDIA GeForce RTX 3090",
+                  "platform": "Windows",
+                  "protocol": "native-windows-eager-v1",
+                  "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+                  "pytorch": "2.5.1+cu121",
+                  "source_dirty": false
+                },
+                "timer": "CUDA event stream elapsed (may include host submission gaps) + synchronized wall time; no profiler during samples"
+              },
+              "error": null,
+              "sources": [
+                {
+                  "kind": "experiment",
+                  "sha256": "87e1ae61404e219582cbd4baec2a2e7a66106b4a5ae46eed17883404332315b9",
+                  "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+                  "title": "metadata.json",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/metadata.json"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "50fe63b1786a47767c86c092702911c4eb9d36f4c0ed944ba58e19b0ea39facd",
+                  "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+                  "title": "raw.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/raw.csv"
+                },
+                {
+                  "kind": "experiment",
+                  "sha256": "8877b2330672d2843e2a47fd15a9467e5f6fdd3ebe1eaf2486cf5b4accea1c6d",
+                  "source_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv",
+                  "title": "summary.csv",
+                  "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/fp32/summary.csv"
+                }
+              ],
+              "status": "ok"
+            }
+          },
+          {
+            "code": "native_timing_verified",
+            "event": "answer_check"
+          }
+        ]
+      }
+    }
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  }
+}

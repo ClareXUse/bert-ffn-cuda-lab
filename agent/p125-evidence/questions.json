@@ -1,0 +1,68 @@
+[
+  {
+    "id": "native-first-second-clocks",
+    "leakage_groups": [
+      "template:native-ordinary-round-phrasing",
+      "experiment:3090-wsl-20261201-01-fp32"
+    ],
+    "question": "WSL encoder B1/S128 FP32: first round GPU Event P50 and second round synchronized wall P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-second-only",
+    "leakage_groups": [
+      "template:native-ordinary-round-phrasing",
+      "experiment:3090-windows-20261201-01-fp32"
+    ],
+    "question": "Windows encoder B1/S128 FP32: report second round synchronized wall P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-first-both-clocks",
+    "leakage_groups": [
+      "template:native-ordinary-round-phrasing",
+      "experiment:3090-wsl-20261201-01-fp32"
+    ],
+    "question": "WSL encoder B1/S128 FP32: in the first round, report GPU Event P50 and synchronized wall P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-long-shape-en",
+    "leakage_groups": [
+      "template:native-ordinary-round-phrasing",
+      "experiment:3090-windows-20261201-01-fp32"
+    ],
+    "question": "Windows FP32 encoder with batch size 1 and sequence length 128: report GPU Event P95 for the first round.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-long-shape-zh",
+    "leakage_groups": [
+      "template:native-ordinary-round-phrasing",
+      "experiment:3090-wsl-20261201-01-fp32"
+    ],
+    "question": "WSL FP32 编码器，批量大小 1、序列长度 128，给出首轮 GPU Event P95 和次轮同步墙钟 P50。",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-third-round-absent",
+    "leakage_groups": [
+      "template:native-ordinary-round-phrasing",
+      "experiment:3090-windows-20261201-01-fp32"
+    ],
+    "question": "Windows encoder B1/S128 FP32: report third round GPU Event P50.",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

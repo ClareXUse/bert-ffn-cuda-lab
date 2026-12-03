@@ -3,12 +3,27 @@ import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
-from agent.scoped_evidence import (exact_comparison, explicit_percentiles, named_timing_cohort, profile_trace,
+from agent.scoped_evidence import (exact_comparison, experiment_shape, explicit_percentiles, named_timing_cohort, native_rounds, profile_trace,
                                    scoped_experiment, timing_basis_requests)
 from agent.trace_timing import trace_timing
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_native_round_ordinals_keep_numeric_index_conventions(self):
+        self.assertEqual(native_rounds("First round and round 0"), {0})
+        self.assertEqual(native_rounds("first\tand  second rounds"), {0, 1})
+        self.assertEqual(native_rounds("次轮或第２轮"), {1})
+        self.assertEqual(native_rounds("third round 第四轮"), {2, 3})
+
+    def test_descriptive_shapes_must_agree_with_explicit_coordinates(self):
+        self.assertEqual(experiment_shape("encoder fp32 batch size 1 sequence length 128"), ("encoder", 1, 128, "float32", None))
+        self.assertEqual(experiment_shape("fp16 编码器批量大小1，序列长度128"), ("encoder", 1, 128, "float16", None))
+        self.assertIsNone(experiment_shape("encoder b1/s128 fp32 and batch size 2"))
+        self.assertIsNone(experiment_shape("encoder b1/s128 fp32 and sequence length 256"))
+        self.assertIsNone(experiment_shape("encoder fp32 batch size 1.5 sequence length 128"))
+        self.assertIsNone(experiment_shape("encoder fp32 batch size 1 or 8 sequence length 128"))
+        self.assertIsNone(experiment_shape("fp16 编码器批量大小1，序列长度128至512"))
+
     def test_trace_and_timing_plan_bind_separate_runs_and_respect_sources(self):
         trace = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
         eager = f"{CONTROLLED}/003-encoder-b1-s128-fp16-eager-w100-p0"

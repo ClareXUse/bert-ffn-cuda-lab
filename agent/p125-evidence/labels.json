@@ -1,0 +1,148 @@
+[
+  {
+    "exact_native_fields": true,
+    "id": "native-first-second-clocks",
+    "native_timings": [
+      {
+        "basis": "gpu_event",
+        "percentile": "p50",
+        "round": 0,
+        "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 3.2337920665740967
+      },
+      {
+        "basis": "synchronized_wall",
+        "percentile": "p95",
+        "round": 1,
+        "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 5.3667
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check the platform, round, clock, unit, and value against the raw CSV."
+    ],
+    "source_ids": [
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+    ]
+  },
+  {
+    "exact_native_fields": true,
+    "id": "native-second-only",
+    "native_timings": [
+      {
+        "basis": "synchronized_wall",
+        "percentile": "p95",
+        "round": 1,
+        "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 5.7912
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check the platform, round, clock, unit, and value against the raw CSV."
+    ],
+    "source_ids": [
+      "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+      "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+      "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+    ]
+  },
+  {
+    "exact_native_fields": true,
+    "id": "native-first-both-clocks",
+    "native_timings": [
+      {
+        "basis": "gpu_event",
+        "percentile": "p50",
+        "round": 0,
+        "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 3.2337920665740967
+      },
+      {
+        "basis": "synchronized_wall",
+        "percentile": "p95",
+        "round": 0,
+        "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 5.545812
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check the platform, round, clock, unit, and value against the raw CSV."
+    ],
+    "source_ids": [
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+    ]
+  },
+  {
+    "exact_native_fields": true,
+    "id": "native-long-shape-en",
+    "native_timings": [
+      {
+        "basis": "gpu_event",
+        "percentile": "p95",
+        "round": 0,
+        "run_id": "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 5.321536064147949
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check the platform, round, clock, unit, and value against the raw CSV."
+    ],
+    "source_ids": [
+      "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+      "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+      "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+    ]
+  },
+  {
+    "exact_native_fields": true,
+    "id": "native-long-shape-zh",
+    "native_timings": [
+      {
+        "basis": "gpu_event",
+        "percentile": "p95",
+        "round": 0,
+        "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 5.095424175262451
+      },
+      {
+        "basis": "synchronized_wall",
+        "percentile": "p50",
+        "round": 1,
+        "run_id": "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "unit": "ms",
+        "value": 3.565261
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check the platform, round, clock, unit, and value against the raw CSV."
+    ],
+    "source_ids": [
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/metadata.json",
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/raw.csv",
+      "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/summary.csv"
+    ]
+  },
+  {
+    "id": "native-third-round-absent",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "The selected native baseline has only two recorded rounds."
+    ]
+  }
+]

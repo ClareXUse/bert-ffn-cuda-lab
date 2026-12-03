@@ -61,7 +61,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
 ```
 
-命令将 137 道公开题从 19 组题目与标签合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[原生计时范围对照](../../agent/P64_NATIVE_TIMING_SCOPE.md) · [分别核对两份 Trace 的字段](../../agent/P124_DISTINCT_TRACE_FIELDS.md)
+命令将 143 道公开题从 20 组题目与标签合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[常用轮次和形状表达](../../agent/P125_NATIVE_ROUND_PHRASING.md) · [分别核对两份 Trace 的字段](../../agent/P124_DISTINCT_TRACE_FIELDS.md)
 
 ## 验证正在运行的服务
 
@@ -85,12 +85,12 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p124-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
+独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p125-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
 
 用同一版本的仓库和 Python 环境可脱离证据库核对包内文件及回执。将下载的 ZIP 放在 `tmp/downloads`。用更新后的发布预检目录重新导出时，运行最后一条命令。
 
 ```powershell
-$publishedSha = '1e8a1f2f951373dbabbc9db16dee2b9817d829f0b750efe0fd2d0f1791c39232'
+$publishedSha = 'c284b0041c38773969e3ebb12dd6fe532171ac80ab266b547b053f20bd23eadf'
 & $py -m agent.holdout_authoring --inspect tmp/downloads/holdout-authoring.zip --sha256 "$publishedSha"
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
 ```

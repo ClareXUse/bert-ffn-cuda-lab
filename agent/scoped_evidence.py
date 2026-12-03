@@ -23,7 +23,17 @@ OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|end
                                 r"(?:cpu|host|request|service|http)[ -]latency)\b|微秒|纳秒|吞吐|端到端|主机延迟|请求延迟",
                                 re.ASCII | re.IGNORECASE)
 TIMING_CLAUSE = re.compile(r"\band\b|以及|和|与|[,，、;；]", re.ASCII | re.IGNORECASE)
-NATIVE_ROUND = re.compile(r"\bround\s*([0-9]+)|第\s*([0-9]+)\s*轮", re.ASCII)
+ROUND_WORDS = {"first": 0, "second": 1, "third": 2, "fourth": 3, "一": 0, "二": 1, "三": 2, "四": 3,
+               "首轮": 0, "次轮": 1}
+ENGLISH_ROUND = r"(?:first|second|third|fourth)"
+NATIVE_ROUND = re.compile(
+    rf"\bround\s*(?P<index>[0-9]+)\b|第\s*(?P<number>[0-9]+)\s*轮"
+    rf"|\b(?P<english>{ENGLISH_ROUND}(?:\s+and\s+{ENGLISH_ROUND})*)[ -]+rounds?\b"
+    rf"|第\s*(?P<chinese>[一二三四])\s*轮|(?P<short>首轮|次轮)", re.ASCII)
+DIMENSION_NUMBER = r"([0-9]{1,7})(?![a-z0-9_]|\.[0-9])"
+DIMENSION_VALUES = rf"\s*[:=：]?\s*{DIMENSION_NUMBER}(?:\s*(?:[-/–~]|\b(?:and|or)\b|或|至)\s*{DIMENSION_NUMBER})?"
+BATCH_SIZE = re.compile(rf"(?:\bbatch[ -]+size|批量(?:大小)?){DIMENSION_VALUES}", re.ASCII)
+SEQUENCE_LENGTH = re.compile(rf"(?:\bsequence[ -]+length|序列长度){DIMENSION_VALUES}", re.ASCII)
 PERCENTILE_NUMBER = r"(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{1,6})?"
 PERCENTILE_MENTION = re.compile(
     rf"\bp(?P<symbol>{PERCENTILE_NUMBER})(?![a-z0-9_]|\.[0-9])|"
@@ -207,7 +217,18 @@ class ScopedExperiment:
 
 def experiment_shape(text):
     scopes = set(re.findall(r"\b(encoder|ffn)\b", text, re.ASCII))
+    if "编码器" in text:
+        scopes.add("encoder")
     shapes = {(int(b), int(s)) for b, s in re.findall(r"\bb(\d{1,7})\s*[/ -]\s*s(\d{1,7})\b", text, re.ASCII)}
+    batches = {int(value) for match in BATCH_SIZE.findall(text) for value in match if value}
+    sequences = {int(value) for match in SEQUENCE_LENGTH.findall(text) for value in match if value}
+    if len(batches) > 1 or len(sequences) > 1:
+        return None
+    if any((batches and batch not in batches) or (sequences and sequence not in sequences)
+           for batch, sequence in shapes):
+        return None
+    if batches and sequences:
+        shapes.add((next(iter(batches)), next(iter(sequences))))
     warmups = {int(next(value for value in parts if value)) for parts in re.findall(
         r"(\d+)\s*次(?:正式)?预热|(?:正式)?预热\s*(\d+)\s*次|warmup[ =-]*(\d+)\b|\bw(\d+)\b", text, re.ASCII)}
     precisions = {PRECISION.get(word) for word in re.findall(
@@ -461,7 +482,15 @@ class NativeTimingScope:
 
 
 def native_rounds(text):
-    return {int(english) if english else int(chinese) - 1 for english, chinese in NATIVE_ROUND.findall(text)}
+    rounds = set()
+    for match in NATIVE_ROUND.finditer(unicodedata.normalize("NFKC", text).casefold()):
+        if match["index"] is not None:
+            rounds.add(int(match["index"]))
+        elif match["number"] is not None:
+            rounds.add(int(match["number"]) - 1)
+        else:
+            rounds.update(ROUND_WORDS[word] for word in re.split(r"\s+and\s+", match[match.lastgroup]))
+    return rounds
 
 
 def native_selections(text, percentiles, rounds):

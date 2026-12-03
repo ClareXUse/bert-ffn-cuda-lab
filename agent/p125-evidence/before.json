@@ -1,0 +1,90 @@
+{
+  "cases": {
+    "native-first-both-clocks": {
+      "answer_status": "answered",
+      "expected": [
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p50",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/synchronized_wall/p95"
+      ],
+      "model_calls": 0,
+      "observed": [
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p50",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/synchronized_wall/p95",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/gpu_event/p50",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/synchronized_wall/p95"
+      ],
+      "passed": false,
+      "status": "answered",
+      "tools": 2
+    },
+    "native-first-second-clocks": {
+      "answer_status": "answered",
+      "expected": [
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p50",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/synchronized_wall/p95"
+      ],
+      "model_calls": 0,
+      "observed": [
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p50",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/synchronized_wall/p95",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/gpu_event/p50",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/synchronized_wall/p95"
+      ],
+      "passed": false,
+      "status": "answered",
+      "tools": 2
+    },
+    "native-long-shape-en": {
+      "answer_status": "insufficient_evidence",
+      "expected": [
+        "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p95"
+      ],
+      "model_calls": 2,
+      "observed": [],
+      "passed": false,
+      "status": "insufficient_evidence",
+      "tools": 1
+    },
+    "native-long-shape-zh": {
+      "answer_status": "insufficient_evidence",
+      "expected": [
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p95",
+        "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/synchronized_wall/p50"
+      ],
+      "model_calls": 2,
+      "observed": [],
+      "passed": false,
+      "status": "insufficient_evidence",
+      "tools": 1
+    },
+    "native-second-only": {
+      "answer_status": "answered",
+      "expected": [
+        "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/synchronized_wall/p95"
+      ],
+      "model_calls": 0,
+      "observed": [
+        "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/synchronized_wall/p95",
+        "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/synchronized_wall/p95"
+      ],
+      "passed": false,
+      "status": "answered",
+      "tools": 2
+    },
+    "native-third-round-absent": {
+      "answer_status": "answered",
+      "expected": [],
+      "model_calls": 0,
+      "observed": [
+        "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/0/gpu_event/p50",
+        "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0/1/gpu_event/p50"
+      ],
+      "passed": false,
+      "status": "answered",
+      "tools": 2
+    }
+  },
+  "http_sse_cases": 0,
+  "new_gpu_samples": 0,
+  "passed": 0
+}
