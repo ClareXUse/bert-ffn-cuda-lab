@@ -35,6 +35,7 @@ from .scoped_evidence import (
 from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import ProfileDocumentation, profile_documentation
 from .trace_requests import PARTIAL_ANSWER, trace_request
+from .trace_timing import UNAVAILABLE as TRACE_TIMING_UNAVAILABLE, VERIFIED as TRACE_TIMING_VERIFIED, TraceTiming, trace_timing
 
 DOC_RECOVERY = "documentation_recovery"
 
@@ -242,7 +243,8 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
         return True
     named = named_timing_cohort(question)
     if (not (cohort and named and cohort != named)
-        and (comparison_gap(question, cohort or named, sources, budget.max_tools, allowed)
+        and (trace_timing(question, cohort or named, sources, budget.max_tools, allowed)
+             or comparison_gap(question, cohort or named, sources, budget.max_tools, allowed)
              or partial_comparison(question, cohort or named, sources, budget.max_tools, allowed))):
         return True
     requested_trace = trace_request(question, cohort, sources, allowed)
@@ -288,18 +290,24 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     structured_timing = bool(timing_requests and timing_requests != ((GPU_EVENT, ("p50",)),))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
+    compound = (trace_timing(question, cohort, required_sources, budget.max_tools, allowed)
+                if verify_claims and ((workflow is None and bind_explicit_runs) or fixed_candidates is not None) else None)
     native_scope = native_timing_scope(question, cohort, required_sources, allowed) if verify_claims else None
     requested_gap = comparison_gap(question, cohort, required_sources, budget.max_tools, allowed) if verify_claims else None
     requested_partial = partial_comparison(question, cohort, required_sources, budget.max_tools,
                                                    allowed) if verify_claims else None
     require_trace_refusal = bool(requested_trace and requested_trace.unavailable)
     trace_projection = requested_trace.projection if requested_trace and not require_trace_refusal else None
+    if compound:
+        trace_projection = compound.trace.projection
     trace_docs = (profile_documentation(question, cohort, docs_version, required_sources, budget.max_tools, allowed)
                   if verify_claims and (bind_trace_docs or fixed_candidates is not None) else None)
     multiple_trace_docs = bool(trace_docs and len(trace_docs.documents) > 1)
     scoped = None
     if verify_claims and workflow is None:
-        if bind_trace_docs:
+        if compound:
+            scoped = compound
+        elif bind_trace_docs:
             scoped = trace_docs
         if scoped is None and bind_explicit_runs:
             scoped = exact_comparison(question, cohort, required_sources, allowed)
@@ -351,6 +359,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             answer["answer"] = f"问题指定的批次 {named_cohort} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
             return stop("insufficient_evidence", trace, answer)
         options = []
+        if compound:
+            answer = compound.answer(trace, claims_verifier(state, trace))
+            trace.append({"event": "answer_check", "code": TRACE_TIMING_VERIFIED if answer["status"] == "answered"
+                          else TRACE_TIMING_UNAVAILABLE})
+            return stop(answer["status"], trace, answer)
         if isinstance(scoped, CrossComparison):
             answer = scoped.refusal(trace)
             trace.append({"event": "answer_check",
@@ -659,6 +672,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                            json_text({"tool": name, **view})}
                 if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
                     queue = scoped.followups(result)
+                elif name == "summarize_trace" and isinstance(scoped, TraceTiming):
+                    queue = [scoped.timing.start()]
                 elif (name == "search_docs" and isinstance(scoped, ProfileDocumentation)
                       and result.status == "error" and result.error.code == "source_version_missing"):
                     queue = []

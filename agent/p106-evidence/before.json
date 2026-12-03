@@ -1,0 +1,161 @@
+{
+  "cases": {
+    "control-timing-only": {
+      "answer_checks": [
+        "scoped_candidate_selection"
+      ],
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "3.9793",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "2.1658",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": "3.9793",
+          "display": "-45.5739",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "terminal_sse": "finished",
+      "tool_calls": 1,
+      "tools": [
+        "compare_runs"
+      ],
+      "trace_metrics": []
+    },
+    "control-trace-only": {
+      "answer_checks": [
+        "scoped_candidate_selection"
+      ],
+      "citations": 3,
+      "measurements": [],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "terminal_sse": "finished",
+      "tool_calls": 1,
+      "tools": [
+        "summarize_trace"
+      ],
+      "trace_metrics": [
+        {
+          "field": "kernel_events",
+          "unit": "count",
+          "value": 639
+        }
+      ]
+    },
+    "explicit-cross-cohort": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    },
+    "missing-timing-metric": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    },
+    "missing-trace-file": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    },
+    "missing-trace-metric": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    },
+    "named-shape-zh": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    },
+    "reciprocal-order": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    },
+    "same-sentence-wall": {
+      "answer_checks": [],
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 2,
+      "passed": false,
+      "reported_gaps": [],
+      "status": "insufficient_evidence",
+      "terminal_sse": "finished",
+      "tool_calls": 0,
+      "tools": [],
+      "trace_metrics": []
+    }
+  },
+  "independent_questions": 0,
+  "model_fixture": true,
+  "new_gpu_samples": 0,
+  "passed": 2
+}

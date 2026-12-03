@@ -85,7 +85,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p105-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p106-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
 
 ```powershell
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip

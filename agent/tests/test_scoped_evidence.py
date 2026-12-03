@@ -5,9 +5,23 @@ from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
 from agent.scoped_evidence import (exact_comparison, explicit_percentiles, named_timing_cohort, profile_trace,
                                    scoped_experiment, timing_basis_requests)
+from agent.trace_timing import trace_timing
 
 
 class ScopedEvidenceTests(unittest.TestCase):
+    def test_trace_and_timing_plan_bind_separate_runs_and_respect_sources(self):
+        trace = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"
+        eager = f"{CONTROLLED}/003-encoder-b1-s128-fp16-eager-w100-p0"
+        graph = f"{CONTROLLED}/002-encoder-b1-s128-fp16-graph-w100-p0"
+        question = f"For trace {trace}, report kernel event count. Compare baseline {eager} and treatment {graph} using GPU Event P95."
+        route = trace_timing(question, None, set(), 2, set(TOOLS))
+        self.assertEqual(route.trace.projection, (trace, ("kernel_events",)))
+        self.assertEqual(route.timing.pair, {"baseline_id": eager, "treatment_id": graph})
+        self.assertIsNone(trace_timing(question, LEGACY, set(), 2, set(TOOLS)))
+        self.assertIsNone(trace_timing(question, None, {"experiment", "code"}, 2, set(TOOLS)))
+        self.assertIsNone(trace_timing(question, None, set(), 1, set(TOOLS)))
+        self.assertIsNone(trace_timing(question + " Can this prove a causal effect?", None, set(), 2, set(TOOLS)))
+
     def test_percentile_aliases_preserve_decimal_requests_and_sentence_punctuation(self):
         self.assertEqual(explicit_percentiles("P50中位数，P99.90，GPU Event 99.95th percentile and 第９５百分位数。"),
                          ("p50", "p95", "p99.9", "p99.95"))

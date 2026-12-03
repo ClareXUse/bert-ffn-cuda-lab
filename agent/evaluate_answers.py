@@ -62,6 +62,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "observability.py", "release_evaluation.py", "release_preflight.py", "numeric_evidence_audit.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "native_baseline.py", "laptop-native-pins.json", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "trace_documents.py",
+        "trace_timing.py",
                             "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
                             "comparison_attribution.py",
         "claim_verification.py", "official-diagnostic-facts.json", "official-document-sections.json",

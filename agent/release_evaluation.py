@@ -20,6 +20,7 @@ from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
 from .trace_requests import trace_request
+from .trace_timing import VERIFIED as TRACE_TIMING_VERIFIED, trace_timing
 
 
 PLANNED_CASES = 40
@@ -33,6 +34,11 @@ def audit_answer(result):
     cohort, version = result["cohort"], result["document_version"]
     request = trace_request(result["question"], cohort, result["required_sources"], set(TOOLS))
     projection = request.projection if request and not request.unavailable else None
+    if any(row.get("code") == TRACE_TIMING_VERIFIED for row in result["trace"]):
+        compound = trace_timing(result["question"], cohort, result["required_sources"], result["budget"]["max_tools"], set(TOOLS))
+        if not compound:
+            raise FreezeError("Saved compound question does not match a Trace and timing plan")
+        projection = compound.trace.projection
     verifier = VerifyClaims(refs, result["trace"], cohort=cohort, docs_version=version, trace_projection=projection)
     proposal = ProposedAnswer(status="answered", claims=[row["claim"] for row in answer["claims"]])
     claims, issues = verifier.review(proposal)

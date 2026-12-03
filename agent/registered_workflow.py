@@ -15,6 +15,7 @@ from .scoped_evidence import (
     timing_request_percentiles,
 )
 from .trace_documents import ProfileDocumentation, documentation_matches, profile_documentation
+from .trace_timing import TraceTiming, trace_timing
 
 
 def fixed_workflow(case, with_experiment):
@@ -76,6 +77,9 @@ def scoped_route(case, max_tools):
     named = named_timing_cohort(question)
     cohort = cohort or named
     sources, allowed = set(case.required_sources), set(TOOLS)
+    compound = trace_timing(question, cohort, sources, max_tools, allowed)
+    if compound:
+        return compound
     partial = partial_comparison(question, cohort, sources, max_tools, allowed)
     return ((partial.route if partial else None)
             or profile_documentation(question, cohort, version, sources, max_tools, allowed)
@@ -122,6 +126,12 @@ def registered_workflow(case, max_tools):
     if route is None:
         gap = comparison_gap(question, cohort or named_timing_cohort(question), sources, max_tools, set(TOOLS))
         route = gap.route if gap else None
+    if isinstance(route, TraceTiming):
+        yield tool_call(route.start())
+        result = yield tool_call(route.timing.start())
+        for step in route.followups(result.model_dump(mode="json")):
+            yield tool_call(step)
+        return
     if isinstance(route, ProfileDocumentation):
         trace = yield tool_call(route.start())
         for step in route.followups(trace):
