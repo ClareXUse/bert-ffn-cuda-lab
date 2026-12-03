@@ -296,6 +296,15 @@ jobs:
           path: tmp/compose-ci/task-drain.json
           if-no-files-found: error
           retention-days: 14
+      - name: Roll out a healthy image and roll back a failed candidate
+        run: python -m deploy.compose_rollout_smoke --workdir tmp/compose-ci
+      - name: Save Compose rollout audit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-rollout
+          path: tmp/compose-ci/compose-rollout.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Show service startup errors
         if: failure()
         run: |

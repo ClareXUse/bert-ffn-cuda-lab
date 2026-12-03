@@ -1,0 +1,107 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from deploy.compose_rollout import ManualRecovery, RolloutError, rollout
+
+
+OLD, NEW = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+
+class Fixture:
+    def __init__(self, *, paused=False, failure=None):
+        self.paused = paused
+        self.failure = failure
+        self.commands = []
+        self.active = OLD
+
+    def current(self):
+        return {"id": self.active, "image": self.active, "config_hash": "config", "state": "tasks",
+                "evidence": "/evidence-local", "running": True, "healthy": True}
+
+    def config_hash(self):
+        return "config"
+
+    def admission(self, container, action, *, wait=0):
+        self.commands.append((container["image"], action))
+        if action == "close":
+            self.paused = True
+        elif action == "open":
+            if self.failure == "reopen":
+                raise RolloutError("ambiguous status")
+            self.paused = False
+        return {"paused": self.paused, "drained": self.paused}
+
+    def preflight(self, overlay, *, check_model):
+        self.commands.append("preflight")
+        if self.failure == "preflight":
+            raise RolloutError("new config invalid")
+
+    def activate(self, overlay, *, wait):
+        image = json.loads(overlay.read_bytes())["services"]["profiler"]["image"]
+        self.commands.append("activate-" + image)
+        if not self.paused:
+            raise AssertionError("Activated a container while admission was open")
+        if image == "new" and self.failure in {"candidate", "rollback"}:
+            raise RolloutError("candidate unhealthy")
+        if image == "old" and self.failure == "rollback":
+            raise RolloutError("previous unavailable")
+        self.active = NEW if image == "new" else OLD
+        return self.current()
+
+
+class ComposeRolloutTests(unittest.TestCase):
+    def exercise(self, fixture, path):
+        with (patch("deploy.compose_rollout.pin", side_effect=[(OLD, "old"), (NEW, "new")]),
+              path.with_suffix(".lock").open("x", encoding="utf-8") as lock):
+            return rollout(fixture, path, "candidate", lock, drain_wait=3, startup_wait=3)
+
+    def test_failed_candidate_restores_the_prior_pin_before_opening(self):
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "active.json"
+            fixture = Fixture(failure="candidate")
+            result = self.exercise(fixture, file)
+            self.assertEqual(result["status"], "rolled_back")
+            self.assertEqual(result["failed_stage"], "candidate_startup")
+            self.assertEqual(fixture.commands, [(OLD, "status"), (OLD, "close"), "preflight", "activate-new",
+                                                "activate-old", (OLD, "status"), (OLD, "open")])
+            self.assertEqual(json.loads(file.read_bytes()), {"services": {"profiler": {"image": "old"}}})
+
+    def test_preflight_failure_does_not_replace_the_running_container(self):
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "active.json"
+            fixture = Fixture(failure="preflight")
+            result = self.exercise(fixture, file)
+            self.assertEqual(result["status"], "previous_unchanged")
+            self.assertEqual(fixture.commands, [(OLD, "status"), (OLD, "close"), "preflight", (OLD, "open")])
+            self.assertFalse(file.exists())
+
+    def test_success_preserves_an_existing_operator_pause(self):
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "active.json"
+            fixture = Fixture(paused=True)
+            result = self.exercise(fixture, file)
+            self.assertEqual(result["status"], "deployed")
+            self.assertFalse(result["admission_open"])
+            self.assertTrue(fixture.paused)
+            self.assertEqual(json.loads(file.read_bytes()), {"services": {"profiler": {"image": "new"}}})
+
+    def test_failed_reopen_keeps_the_healthy_candidate(self):
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "active.json"
+            fixture = Fixture(failure="reopen")
+            with self.assertRaises(ManualRecovery):
+                self.exercise(fixture, file)
+            self.assertEqual(fixture.active, NEW)
+            self.assertNotIn("activate-old", fixture.commands)
+
+    def test_failed_rollback_keeps_admission_closed(self):
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "active.json"
+            fixture = Fixture(failure="rollback")
+            with self.assertRaises(ManualRecovery):
+                self.exercise(fixture, file)
+            self.assertTrue(fixture.paused)
+            self.assertNotIn((OLD, "open"), fixture.commands)
