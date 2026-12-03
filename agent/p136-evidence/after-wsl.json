@@ -1,0 +1,421 @@
+{
+  "cases": {
+    "answered-recovery": {
+      "bundle": {
+        "answer_status": "answered",
+        "category": "answered",
+        "citations": 1,
+        "exit": 0,
+        "reason": "answered",
+        "scope": "runtime",
+        "status": "answered",
+        "tool_calls": 2,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "answered",
+        "category": "answered",
+        "citations": 1,
+        "exit": 0,
+        "reason": "answered",
+        "scope": "runtime",
+        "status": "answered",
+        "tool_calls": 2,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "answered",
+        "category": "answered",
+        "citations": 1,
+        "exit": 0,
+        "reason": "answered",
+        "scope": "runtime",
+        "status": "answered",
+        "tool_calls": 2,
+        "verified_events": false
+      },
+      "task": "answered"
+    },
+    "cancel_before_start": {
+      "bundle": {
+        "answer_status": null,
+        "category": "cancelled",
+        "citations": 0,
+        "exit": 0,
+        "reason": "cancelled",
+        "scope": "unavailable",
+        "status": "cancelled",
+        "tool_calls": null,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": null,
+        "category": "cancelled",
+        "citations": 0,
+        "exit": 0,
+        "reason": "cancelled",
+        "scope": "unavailable",
+        "status": "cancelled",
+        "tool_calls": null,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": null,
+        "category": "cancelled",
+        "citations": 0,
+        "exit": 0,
+        "reason": "cancelled",
+        "scope": "unavailable",
+        "status": "cancelled",
+        "tool_calls": null,
+        "verified_events": false
+      },
+      "task": "cancelled"
+    },
+    "cancel_during_retry": {
+      "bundle": {
+        "answer_status": null,
+        "category": "cancelled",
+        "citations": 0,
+        "exit": 0,
+        "reason": "cancelled",
+        "scope": "checkpoint",
+        "status": "cancelled",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": null,
+        "category": "cancelled",
+        "citations": 0,
+        "exit": 0,
+        "reason": "cancelled",
+        "scope": "checkpoint",
+        "status": "cancelled",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": null,
+        "category": "cancelled",
+        "citations": 0,
+        "exit": 0,
+        "reason": "cancelled",
+        "scope": "checkpoint",
+        "status": "cancelled",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "cancelled"
+    },
+    "context-budget": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "context_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "context_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "context_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "historical-budget": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": "runtime",
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": "runtime",
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": "runtime",
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "insufficient_evidence"
+    },
+    "model_http_failure": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_http_error",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_http_error",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_http_error",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "registered-refusal": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "insufficient_evidence",
+        "citations": 0,
+        "exit": 0,
+        "reason": "insufficient_evidence",
+        "scope": "runtime",
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "insufficient_evidence",
+        "citations": 0,
+        "exit": 0,
+        "reason": "insufficient_evidence",
+        "scope": "runtime",
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "insufficient_evidence",
+        "citations": 0,
+        "exit": 0,
+        "reason": "insufficient_evidence",
+        "scope": "runtime",
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "insufficient_evidence"
+    },
+    "retry_exhausted": {
+      "bundle": {
+        "answer_status": null,
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_retry_exhausted",
+        "scope": "checkpoint",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": null,
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_retry_exhausted",
+        "scope": "checkpoint",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": null,
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_retry_exhausted",
+        "scope": "checkpoint",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "time-budget": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "time_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "time_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "time_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "tool-budget": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "tool-timeout": {
+      "bundle": {
+        "answer_status": "insufficient_evidence",
+        "category": "timeout",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_timeout",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": true
+      },
+      "cli": {
+        "answer_status": "insufficient_evidence",
+        "category": "timeout",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_timeout",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "http": {
+        "answer_status": "insufficient_evidence",
+        "category": "timeout",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_timeout",
+        "scope": "runtime",
+        "status": "failed",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    }
+  },
+  "controls": {
+    "historical_raw_and_current_scoring_preserved": true,
+    "inconsistent_checkpoint_count_rejected": true,
+    "inconsistent_events_rejected_with_recomputed_hash": true,
+    "malformed_identifier_redacted": true,
+    "relabeled_task_rejected": true
+  },
+  "store": {
+    "other_session_exit": 2,
+    "owner": {
+      "answer_status": null,
+      "category": "timeout",
+      "citations": 0,
+      "exit": 0,
+      "reason": "queue_wait_timeout",
+      "scope": "unavailable",
+      "status": "failed",
+      "tool_calls": null,
+      "verified_events": false
+    }
+  }
+}

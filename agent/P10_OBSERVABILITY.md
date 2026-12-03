@@ -28,4 +28,6 @@ $env:PROFILER_SESSION_TOKEN = $session.token
 
 回放读取以前保存的工具回执，检查回执结构、工具次数、引用和 token 汇总。它可以处理普通运行结果或由任务 API 返回的完整 JSON，离线执行无需模型或网络。延迟记录分模型、重试、工具和检索阶段，token 使用本机模型提供的计数。汇总中的模型与工具耗时均为归属时间，任务墙钟另列，其中还可能包含索引校验、调度和持久化。
 
+任务 API 的终态、持久客户端输出和便携回执可直接生成公开诊断。报告记录任务终态以及原始回答状态，区分完整运行轨迹、调度检查点与无可用轨迹的三种范围。便携回执还会核对任务终态与 SSE 事件。只保存原始运行结果时，回放保留答案层口径，用于复算既有开发评分。[终态回放实测](P136_PUBLIC_TASK_REPLAY.md)
+
 要验证混合检索和重排，请在[已有检索模型环境](RETRIEVAL_EVALUATION.md)加装锁定版本的 OpenTelemetry SDK 1.45.3。运行 `agent.retrieval` 并指定 `--telemetry-file tmp/retrieval-spans.jsonl`，查询参数选择 `method: rerank`。上述 JSONL 是 Agent 请求追踪，GPU profiler trace 使用之前的实验目录和文件。

@@ -85,7 +85,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。针对明确接受部分结果的旧协议与 P00 对照，可在完整 JSON 中用 `within_protocol_gaps` 按批次标注缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p135-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
+独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。针对明确接受部分结果的旧协议与 P00 对照，可在完整 JSON 中用 `within_protocol_gaps` 按批次标注缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p136-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
 
 用同一版本的仓库和 Python 环境可脱离证据库核对包内文件及回执。将下载的 ZIP 放在 `tmp/downloads`。用更新后的发布预检目录重新导出时，运行最后一条命令。
 

@@ -16,7 +16,8 @@ from .runtime import BUDGET_RECEIPT_REASONS
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               native_timing_scope, replay_rtx3090_comparison)
-from .task_store import TaskError, TaskStore
+from .task_client import TASK_ID
+from .task_store import QUEUE_WAIT_TIMEOUT, REUSABLE_RESULTS, TERMINAL, TaskError, TaskStore
 from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, repair_document_citations
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial, trace_pair
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
@@ -48,7 +49,7 @@ ATTEMPT_ERRORS = {
 }
 OUTCOMES = {
     "answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
-    "tool_budget_exhausted", "time_budget_exhausted", "context_budget_exhausted",
+    "tool_budget_exhausted", "time_budget_exhausted", "context_budget_exhausted", QUEUE_WAIT_TIMEOUT,
     "claim_verification_failed", "source_coverage_missing", "invalid_final_response",
 }
 
@@ -108,7 +109,7 @@ def category(reason, codes):
         return "budget_exhausted"
     if reason == "source_changed":
         return reason
-    if reason in {"model_timeout", "tool_timeout"}:
+    if reason in {"model_timeout", "tool_timeout", QUEUE_WAIT_TIMEOUT}:
         return "timeout"
     if reason in TOOL_OPERATIONAL_ERRORS:
         return "tool_failure"
@@ -192,9 +193,8 @@ def verify_budget_receipt(result):
     return fields
 
 
-def replay(result, *, require_references=False):
-    """Resolve historical tool receipts and verify counts, citations and terminal metadata."""
-    if not isinstance(result, dict) or not isinstance(result.get("trace"), list):
+def replay_trace(trace):
+    if not isinstance(trace, list):
         raise ReplayError("Missing the saved agent trace")
     by_source = {}
     sources = {}
@@ -202,7 +202,7 @@ def replay(result, *, require_references=False):
     tokens = Counter(input=0, output=0)
     codes = set()
     attempts = Counter()
-    for item in result["trace"]:
+    for item in trace:
         if not isinstance(item, dict):
             raise ReplayError("Malformed agent trace event")
         kind = item.get("event")
@@ -249,7 +249,21 @@ def replay(result, *, require_references=False):
             code = error_code(item.get("code"))
             codes.add(code)
             steps.append({"step": "answer_check", "code": code})
-    if count(result.get("tool_calls")) != attempts["tool"] or result.get("tokens") != dict(tokens):
+    metrics = {"input_tokens": tokens["input"], "output_tokens": tokens["output"], "tool_calls": attempts["tool"],
+               "model_calls": attempts["model"], "model_retries": attempts["retry"],
+               "model_ms": round(sum(step["elapsed_ms"] or 0 for step in steps
+                                     if step["step"] in {"model", "model_error"}), 3),
+               "tool_ms": round(sum(step["elapsed_ms"] or 0 for step in steps if step["step"] == "tool"), 3)}
+    return sources, steps, codes, metrics
+
+
+def replay(result, *, require_references=False):
+    """Resolve historical runtime receipts without changing the answer-level evaluation contract."""
+    if not isinstance(result, dict):
+        raise ReplayError("Missing the saved agent trace")
+    sources, steps, codes, metrics = replay_trace(result.get("trace"))
+    if (count(result.get("tool_calls")) != metrics["tool_calls"]
+            or result.get("tokens") != {"input": metrics["input_tokens"], "output": metrics["output_tokens"]}):
         raise ReplayError("Trace counts do not reconcile with the saved summary")
     answer = result.get("answer")
     if answer is None and result.get("stop_reason") == "cancelled":
@@ -359,21 +373,80 @@ def replay(result, *, require_references=False):
                "failure_category": category(reason, codes), "citations": citations}
     if budget_receipt is not None:
         outcome["budget_receipt"] = budget_receipt
-    return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts",
-            "outcome": outcome,
-            "metrics": {"duration_ms": milliseconds(result.get("elapsed_seconds")), "input_tokens": tokens["input"],
-                        "output_tokens": tokens["output"], "tool_calls": attempts["tool"], "model_calls": attempts["model"],
-                        "model_retries": attempts["retry"],
-                        "model_ms": round(sum(step["elapsed_ms"] or 0 for step in steps
-                                              if step["step"] in {"model", "model_error"}), 3),
-                        "tool_ms": round(sum(step["elapsed_ms"] or 0 for step in steps if step["step"] == "tool"), 3)},
-            "steps": steps}
+    return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts", "outcome": outcome,
+            "metrics": {"duration_ms": milliseconds(result.get("elapsed_seconds")), **metrics}, "steps": steps}
+
+
+def replay_task(task):
+    """Project a terminal task separately from its runtime answer and disclose the trace scope."""
+    if not isinstance(task, dict) or not isinstance(task.get("task_id"), str) or not TASK_ID.fullmatch(task["task_id"]):
+        raise ReplayError("The saved task identifier is invalid")
+    status = task.get("status")
+    result = task.get("result")
+    if not isinstance(status, str) or status not in TERMINAL or not isinstance(result, dict):
+        raise ReplayError("A public task replay requires a terminal task")
+    reason = result.get("stop_reason")
+    if not isinstance(reason, str) or not reason:
+        raise ReplayError("Missing stop reason")
+    answer = result.get("answer")
+    answer_status = answer.get("status") if isinstance(answer, dict) else None
+    if "tokens" in result or "question" in result:
+        scope = "runtime"
+        report = replay(result)
+        witnessed_budget = "budget_receipt" in report["outcome"]
+        failure = (witnessed_budget or reason.startswith("model_") or reason in TOOL_OPERATIONAL_ERRORS
+                   or (status == "failed" and reason == "time_budget_exhausted"))
+        expected = "cancelled" if reason == "cancelled" else "failed" if failure else answer_status
+        if status != expected or (status == "failed" and answer_status not in {None, "insufficient_evidence"}):
+            raise ReplayError("The saved task status differs from its runtime outcome")
+    else:
+        if ("answer" not in result or answer is not None or status in REUSABLE_RESULTS
+                or (status == "cancelled") != (reason == "cancelled")):
+            raise ReplayError("The saved task status differs from its scheduler outcome")
+        codes, steps, metrics = set(), [], None
+        if "trace" not in result:
+            scope = "unavailable"
+            if set(result) != {"stop_reason", "answer"} or reason not in {QUEUE_WAIT_TIMEOUT, "source_changed", "cancelled"}:
+                raise ReplayError("The scheduler result is missing its execution receipt")
+        else:
+            scope = "checkpoint"
+            if (set(result) - {"answer", "stop_reason", "trace", "tool_calls", "retryable", "last_model_error"}
+                    or result.get("retryable") is not False
+                    or (reason not in {"time_budget_exhausted", "cancelled"} and not reason.startswith("model_"))):
+                raise ReplayError("The retry checkpoint has an invalid terminal result")
+            _, steps, codes, counts = replay_trace(result["trace"])
+            if count(result.get("tool_calls")) != counts["tool_calls"]:
+                raise ReplayError("Trace counts do not reconcile with the saved checkpoint")
+            metrics = {"duration_ms": None, **counts}
+        report = {"format": "profiler-agent-replay/1", "origin": "saved_task_receipt", "steps": steps,
+                  "metrics": metrics, "outcome": {"citations": [], "stop_reason": reason if reason in OUTCOMES
+                                                 else error_code(reason), "failure_category": category(reason, codes)}}
+    report["outcome"].update(status=status, answer_status=answer_status)
+    return {**report, "task_id": task["task_id"], "trace_scope": scope}
+
+
+def replay_receipt(raw):
+    receipt = json.loads(raw)
+    if isinstance(receipt, dict):
+        from .task_evidence import FAILURE_FORMAT, FORMAT, verify_bytes
+
+        if receipt.get("format") in (FORMAT, FAILURE_FORMAT):
+            try:
+                payload, _ = verify_bytes(raw)
+            except (ValueError, KeyError, AttributeError, TypeError, OverflowError):
+                raise ReplayError("The saved portable task failed terminal evidence verification") from None
+            return {**replay_task(payload["task"]), "terminal_events_verified": True}
+        if "task" in receipt:
+            return replay_task(receipt["task"])
+        if "task_id" in receipt and "result" in receipt:
+            return replay_task(receipt)
+    return replay(receipt)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--receipt", type=Path, help="Operator-owned JSON file with a saved runtime result")
+    source.add_argument("--receipt", type=Path, help="Saved runtime JSON, terminal task JSON or portable task evidence")
     source.add_argument("--store", type=Path, help="Private task database")
     parser.add_argument("--task-id")
     parser.add_argument("--output", type=Path, required=True)
@@ -383,16 +456,12 @@ def main():
     try:
         if args.store:
             task = TaskStore(args.store).status(os.environ.get("PROFILER_SESSION_TOKEN"), args.task_id)
-            output = replay(task["result"])
-            output["task_id"] = task["task_id"]
+            output = replay_task(task)
         else:
-            receipt = json.loads(args.receipt.read_bytes())
-            if isinstance(receipt, dict) and "task_id" in receipt and "result" in receipt:
-                receipt = receipt["result"]
-            output = replay(receipt)
+            output = replay_receipt(args.receipt.read_bytes())
     except TaskError as exc:
         parser.exit(2, f"{exc.code}\n")
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, OverflowError) as exc:
         message = str(exc) if isinstance(exc, ReplayError) else "Unable to read the saved agent receipt"
         parser.exit(2, message + "\n")
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
