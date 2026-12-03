@@ -73,7 +73,10 @@ class ReleaseEvaluationTests(unittest.TestCase):
 
     @staticmethod
     def label(case):
-        return {"id": case, "outcome": "insufficient_evidence", "reviewer_checks": ["Private assertion for the fixture."]}
+        label = {"id": case, "outcome": "insufficient_evidence", "reviewer_checks": ["Private assertion for the fixture."]}
+        if case != "public":
+            label["retrieval_ids"] = ["private-cohort/001-ffn-b1-s128-eager-w10-p0/metadata.json"]
+        return label
 
     def seal(self):
         run, summary = json_bytes(self.identity), json_bytes(self.summary)
@@ -125,6 +128,10 @@ class ReleaseEvaluationTests(unittest.TestCase):
         report = self.publication(first, second, model)
         self.assertTrue(report["release_ready"])
         self.assertEqual(report["replayed_cells"], 120)
+        self.assertEqual(report["holdout_evidence_coverage"], {"cases_with_registered_evidence": 40,
+                         "cases_without_registered_evidence": 0,
+                         "by_kind": {kind: {"cases": 40, "distinct_keys": 1, "largest_cases_per_key": 40}
+                                     for kind in ("experiment_family", "registered_run")}})
         self.assertEqual(report["arm_metrics"]["rag"]["deterministic_gate"], {"passed": 40, "total": 40})
         pairs = report["review"]["holdout_pairwise_comparison"]
         self.assertEqual([(row["cases"], row["both_pass"], row["right_only"]) for row in pairs],
@@ -133,7 +140,7 @@ class ReleaseEvaluationTests(unittest.TestCase):
             pending = self.publication(first, second, model)
             self.assertEqual(pending["blockers"], ["below_planned_holdout_size"])
             self.assertFalse(pending["release_ready"])
-        for private in ("private-00", "Private assertion", "Private name", "Private review note", "review-a"):
+        for private in ("private-00", "private-cohort", "Private assertion", "Private name", "Private review note", "review-a"):
             self.assertNotIn(private, json.dumps(report))
 
     def test_rejects_rehashed_metrics_changed_scope_and_changed_run(self):

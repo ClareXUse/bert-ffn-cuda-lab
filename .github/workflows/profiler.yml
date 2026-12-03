@@ -65,6 +65,10 @@ jobs:
         run: python -m agent.reviewer_delivery --output release-preview
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
+      - name: Rehearse reviewer detection of concentrated holdout sources
+        run: |
+          python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
+          cmp release-preview/holdout-coverage-rehearsal.json agent/p78-evidence/windows-rehearsal.json
       - name: Save the public review preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -76,6 +80,7 @@ jobs:
             release-preview/preflight/preflight.json
             release-preview/preflight/evaluation-config.json
             release-preview/holdout-inventory-audit.json
+            release-preview/holdout-coverage-rehearsal.json
             release-preview/receipts/*.json
             release-preview/session-dispatch.json
             release-preview/trace-wording.json

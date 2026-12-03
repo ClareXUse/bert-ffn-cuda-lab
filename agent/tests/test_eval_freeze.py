@@ -138,6 +138,37 @@ class FreezeTests(unittest.TestCase):
         self.assertGreaterEqual(report["flags"][0]["lexical_similarity"], report["lexical_threshold"])
         self.assertEqual(commitment(*self.paths)["holdout"]["count"], 1)
 
+    def test_within_holdout_flags_different_shapes_from_the_same_raw_publication(self):
+        cohort = "3090-windows-20261201-01"
+        first = f"{cohort}/001-ffn-b1-s128-fp16-eager-w10-p0"
+        second = f"{cohort}/005-encoder-b8-s512-fp16-eager-w10-p0"
+        label = {"outcome": "answered", "reviewer_checks": ["privately inspect values and timing scope"]}
+        self.paths[2].write_text(json.dumps([
+            self.held, {"id": "second", "question": "另一轮编码器的同步主机时钟是多少？",
+                        "leakage_groups": ["template:encoder-clock", "experiment:encoder-shape"]},
+            {"id": "untyped", "question": "Describe source-level setup.",
+             "leakage_groups": ["template:code-review", "document:setup"]},
+        ]), encoding="utf-8")
+        self.paths[3].write_text(json.dumps([
+            {**label, "id": self.held["id"], "source_ids": [first + "/raw.csv"]},
+            {**label, "id": "second", "source_ids": [second + "/metadata.json"]},
+            {**label, "id": "untyped", "source_ids": ["unregistered-code"]},
+        ]), encoding="utf-8")
+        report = inspect(*self.paths[:4])
+        self.assertEqual(report["blocked_pairs"], 0)
+        private = report["within_holdout"]
+        self.assertEqual(private["flags"], [{"private_case_ids": ["holdout", "second"], "shared_group": False,
+                                           "shared_source_count": 0, "lexical_similarity": 0.0,
+                                           "shared_registered_evidence": ["native_publication_slice"]}])
+        coverage = private["registered_evidence_coverage"]
+        self.assertEqual(coverage["cases_with_registered_evidence"], 2)
+        self.assertEqual(coverage["cases_without_registered_evidence"], 1)
+        self.assertEqual(coverage["by_kind"]["native_publication_slice"],
+                         {"cases": 2, "distinct_keys": 1, "largest_cases_per_key": 2})
+        for value in (first, second, "untyped", self.held["question"]):
+            self.assertNotIn(value, json.dumps(coverage))
+        self.assertEqual(commitment(*self.paths)["holdout"]["count"], 3)
+
     def test_native_slices_from_the_same_precision_csv_share_an_evidence_group(self):
         cohort = "3090-windows-20261201-01"
         self.set_labels({"source_ids":[f"{cohort}/001-ffn-b1-s128-fp32-eager-w10-p0/raw.csv"]},

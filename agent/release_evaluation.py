@@ -13,6 +13,7 @@ from .claim_verification import ProposedAnswer, VerifyClaims, render
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluate_answers import score, summarize
 from .evaluation_results import FILE, verify_results
+from .inspect_eval_overlap import evidence_coverage
 from .release_preflight import MANIFEST, checked_file, verify_implementation
 from .review_evaluation import ORIGINS, report
 from .runtime_tools import TOOLS
@@ -110,6 +111,7 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
         "blockers": blockers,
         "holdout_cases": len(cases),
         "planned_holdout_cases": PLANNED_CASES,
+        "holdout_evidence_coverage": evidence_coverage(held[-1]),
         "expected_outcomes": dict(Counter(label.outcome for label in gold.values())),
         "replayed_cells": cell_count,
         "configuration_sha256": hash_bytes(config),
