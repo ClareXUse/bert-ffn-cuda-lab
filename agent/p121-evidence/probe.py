@@ -163,7 +163,8 @@ def verify_release_cli(root, prepared, workspace, configuration, registered):
     summary = json.loads(good_report.read_bytes())
     assert summary["registered_receipt_verification"] == "performed"
     assert summary["blockers"] == ["below_planned_holdout_size", "independent_consensus_pending"]
-    assert summary["candidate_release_blockers"] == summary["blockers"]
+    answerability = ["answerable_holdout_cases_absent"] if summary["format"] == "profiler-agent-evaluation-release/5" else []
+    assert summary["candidate_release_blockers"] == [*summary["blockers"], *answerability]
     counts = summary["evidence_quality"]["registered_receipts_by_arm"]
     assert counts == {arm: {"matched_tool_receipts": 1, "skipped_non_catalog_failures": 0} for arm in arms}
 
@@ -172,7 +173,7 @@ def verify_release_cli(root, prepared, workspace, configuration, registered):
     assert offline.returncode == 3, offline.stderr
     sealed_only = json.loads(offline_report.read_bytes())
     assert sealed_only["registered_receipt_verification"] == "not_requested"
-    assert sealed_only["candidate_release_blockers"] == [*summary["blockers"], "registered_receipt_replay_pending"]
+    assert sealed_only["candidate_release_blockers"] == [*summary["blockers"], "registered_receipt_replay_pending", *answerability]
 
     edited_path, rejected_report = workspace / "altered", workspace / "should-not-exist.json"
     edited = deepcopy(result)

@@ -85,12 +85,12 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p121-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
+独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p122-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
 
 用同一版本的仓库和 Python 环境可脱离证据库核对包内文件及回执。将下载的 ZIP 放在 `tmp/downloads`。用更新后的发布预检目录重新导出时，运行最后一条命令。
 
 ```powershell
-$publishedSha = '72c643bda78bd4a1174ca14be931ba0a785d4769c5e0d7cd6e2f3930571ecdd8'
+$publishedSha = '990978099063175dbad8d307f5ceca6bfdf484b210736c8f57096fca445297a2'
 & $py -m agent.holdout_authoring --inspect tmp/downloads/holdout-authoring.zip --sha256 "$publishedSha"
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
 ```
@@ -108,7 +108,7 @@ $private = 'D:\review-private'
 & $py -m agent.holdout_input_check --questions "$private/questions.json" --labels "$private/labels.json" --report "$private/input-check.json"
 ```
 
-冻结前也查看私有报告的 `overlap.within_holdout`。它列出留出题内部共用声明分组、来源 ID 或登记证据身份，以及措辞接近的题对。不同输入形状共用同一份平台精度 CSV 时，会在 `native_publication_slice` 体现。请结合问题类型检查证据集中度和跨语言近重复。正式发布汇总中的 `holdout_evidence_coverage` 对每类标识只公布涉及题数、不同标识数和单个标识覆盖的最大题数。[来源集中度演练](../../agent/P78_HOLDOUT_COVERAGE.md)
+冻结前查看私有报告的 `expected_outcomes` 和 `overlap.within_holdout`。前者按完整回答、部分回答和证据不足统计题数。后者列出留出题内部共用声明分组、来源 ID 或登记证据身份，以及措辞接近的题对。不同输入形状共用同一份平台精度 CSV 时，会在 `native_publication_slice` 体现。请结合问题类型检查证据集中度和跨语言近重复。正式发布汇总中的 `holdout_evidence_coverage` 对每类标识只公布涉及题数、不同标识数和单个标识覆盖的最大题数。[来源集中度演练](../../agent/P78_HOLDOUT_COVERAGE.md)
 
 混合计时的预检会从同一登记比较重放可回答字段、缺失字段和归因限制。正式执行读取冻结承诺所用的发布配置，并同时核对当前模型、证据、公开开发包和评分口径。需要更新模型或口径时，用新发布配置和私有输出目录重新预检与冻结。[冻结流程实测](../../agent/P68_HOLDOUT_INTAKE.md)
 
@@ -133,13 +133,13 @@ $private = 'D:\review-private'
 & $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --evidence-root tmp/release-data --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"
 ```
 
-汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。确定性对照按预期完整回答、部分回答或拒答拆分，双方都失败的题也计入分母。完整的人工共识成对对照另行记录。发布评测报告时用 `--require-ready` 检查计划的 40 道题和共识覆盖。检查 Agent 候选时改用 `--require-candidate-ready`，同时要求候选没有已确认的关键证据违规。两种检查未通过时都保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源，留存原始数据。[候选证据门槛及开发数据复算](../../agent/P100_RELEASE_QUALITY_GATE.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
+汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。确定性对照按预期完整回答、部分回答或拒答拆分，双方都失败的题也计入分母。完整的人工共识成对对照另行记录。发布评测报告时用 `--require-ready` 检查计划的 40 道题和共识覆盖。检查 Agent 候选时用 `--require-candidate-ready`。候选须完成登记证据复算，须有可答题通过逐题评分和双人盲评，且没有已确认的关键证据违规。两种检查未通过时都保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源，留存原始数据。[候选验收演练](../../agent/P122_CANDIDATE_ANSWER_GATE.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
 
 `candidate_task_evidence` 单独报告候选通过的可答题数，可答题含预期完整回答和部分回答。评审共识完成后，`review.holdout_pairwise_by_expected_outcome` 展开各类题目的成对结果。查阅 `both_pass` 可得成本对照的分母。耗时、工具及 token 只在双方都通过的相同题目上比较。[配对结果及成本复算](../../agent/P115_PAIRED_HOLDOUT_UTILITY.md)
 
 需要逐项追查数值时，追加 `--private-numeric-details "$private/numeric-findings.json"`。审查端保存这份明细。明细含题目 ID、预期与实际数值、工具事件序号、回执哈希和原始来源哈希。公开汇总只发布各策略的计数。候选对同口径目标报出的数值、单位或分母存在冲突时，候选门槛不通过。漏报计入整题失败和独立的漏报项。[数值回执审计](../../agent/P101_NUMERIC_EVIDENCE_AUDIT.md)
 
-`--evidence-root` 会对照冻结配置绑定的证据快照，重新执行可复算的只读工具，并逐项比对封存回执。汇总用 `registered_receipt_verification` 标记检查状态，用 `evidence_quality.registered_receipts_by_arm` 分策略记录匹配数及未从目录复算的工具事件数。使用 `--require-candidate-ready` 时，缺少登记证据复算会保留汇总并把候选状态标为待验收。[登记证据复算与故障注入](../../agent/P121_REGISTERED_RECEIPT_EVALUATION.md)
+`--evidence-root` 会对照冻结配置绑定的证据快照，重新执行可复算的只读工具，并逐项比对封存回执。汇总用 `registered_receipt_verification` 标记检查状态，用 `evidence_quality.registered_receipts_by_arm` 分策略记录匹配数及未从目录复算的工具事件数。缺少登记证据复算时，汇总中的候选状态始终为待验收。命令的退出码按所选检查判定。[登记证据复算与故障注入](../../agent/P121_REGISTERED_RECEIPT_EVALUATION.md)
 
 ## P13 开发演示与测试
 

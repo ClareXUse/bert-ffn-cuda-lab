@@ -150,7 +150,7 @@ def candidate_task_evidence(ratings, expected_counts, arms):
 
 
 def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *, numeric_failures=None,
-                    evidence_root=None, require_registered_receipts=False):
+                    evidence_root=None):
     manifest = json.loads(MANIFEST.read_bytes())
     config, rubric = (checked_file(manifest[key]) for key in ("evaluation_config", "rubric"))
     configuration = json.loads(config)
@@ -196,12 +196,17 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
         blockers.append("independent_consensus_pending")
         if ratings.get("independent_identity_conflicts"):
             blockers.append("independent_reviewer_identity_conflict")
+    task_evidence = candidate_task_evidence(ratings, expected_counts, identity["arms"])
     candidate_blockers = list(blockers)
-    if require_registered_receipts and registered is None:
+    if registered is None:
         candidate_blockers.append("registered_receipt_replay_pending")
-    if RELEASE_AGENT not in identity["arms"]:
+    if task_evidence["status"] == "candidate_arm_missing":
         candidate_blockers.append("candidate_arm_missing")
     else:
+        if task_evidence["status"] == "answerable_cases_absent":
+            candidate_blockers.append("answerable_holdout_cases_absent")
+        if task_evidence["status"] == "no_verified_answers_observed":
+            candidate_blockers.append("verified_answerable_results_absent")
         if quality["critical_automated_failures"][RELEASE_AGENT]:
             candidate_blockers.append("critical_automated_evidence_failures")
         if any(family["mismatch"] for family in quality["numeric_targets"][RELEASE_AGENT].values()):
@@ -209,13 +214,13 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
         if ratings["independent_coverage"][RELEASE_AGENT]["critical_consensus_failures"]:
             candidate_blockers.append("critical_independent_evidence_failures")
     return {
-        "format": "profiler-agent-evaluation-release/4",
+        "format": "profiler-agent-evaluation-release/5",
         "release_ready": not blockers,
         "blockers": blockers,
         "candidate_release_ready": not candidate_blockers,
         "candidate_release_blockers": candidate_blockers,
         "candidate_arm": RELEASE_AGENT,
-        "candidate_task_evidence": candidate_task_evidence(ratings, expected_counts, identity["arms"]),
+        "candidate_task_evidence": task_evidence,
         "holdout_cases": len(cases),
         "planned_holdout_cases": PLANNED_CASES,
         "holdout_evidence_coverage": evidence_coverage(held[-1]),
@@ -252,8 +257,7 @@ def main():
         assignments = [(Path(exported), Path(raw), origin) for exported, raw, origin in args.blind_review]
         details = [] if args.private_numeric_details else None
         summary = release_summary(args.run, args.prepared, args.questions, args.labels, args.freeze, assignments,
-                                  numeric_failures=details, evidence_root=args.evidence_root,
-                                  require_registered_receipts=args.require_candidate_ready)
+                                  numeric_failures=details, evidence_root=args.evidence_root)
         if details is not None:
             document = {"format": "profiler-agent-private-numeric-audit/1",
                         "freeze_sha256": summary["freeze_sha256"],

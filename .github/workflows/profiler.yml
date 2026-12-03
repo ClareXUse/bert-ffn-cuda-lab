@@ -189,16 +189,20 @@ jobs:
         run: |
           python agent/p121-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/registered-receipt-replay.json
           cmp release-preview/registered-receipt-replay.json agent/p121-evidence/after.json
+      - name: Require source replay and verified answerable results for the candidate
+        run: |
+          python agent/p122-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/candidate-release-gate.json
+          cmp release-preview/candidate-release-gate.json agent/p122-evidence/rehearsal.json
       - name: Export independently authorable evidence
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p121-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p122-evidence/holdout-authoring.zip
           python -m agent.holdout_authoring --inspect agent/p115-evidence/holdout-authoring.zip
-          packet_sha=$(sha256sum agent/p121-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
+          packet_sha=$(sha256sum agent/p122-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
           python -m agent.holdout_authoring --inspect release-preview/holdout-authoring.zip --sha256 "$packet_sha"
           python agent/p116-evidence/browser_probe.py --chrome "$(command -v google-chrome)" --packet release-preview/holdout-authoring.zip --sha256 "$packet_sha" --root release-preview/evidence --prepared release-preview/preflight --output release-preview/authoring-browser-audit.json
-          cmp release-preview/authoring-browser-audit.json agent/p121-evidence/browser-audit.json
+          cmp release-preview/authoring-browser-audit.json agent/p122-evidence/browser-audit.json
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -223,6 +227,7 @@ jobs:
             release-preview/reviewer-identity-audit.json
             release-preview/paired-task-evidence.json
             release-preview/registered-receipt-replay.json
+            release-preview/candidate-release-gate.json
             release-preview/authoring-browser-audit.json
             release-preview/receipts/*.json
             release-preview/session-dispatch.json

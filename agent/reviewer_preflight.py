@@ -1,6 +1,7 @@
 """Validate private evaluation inputs before freezing or generating any answers."""
 
 import argparse
+from collections import Counter
 from contextlib import closing
 from dataclasses import dataclass
 from itertools import product
@@ -257,6 +258,7 @@ def preflight(root, prepared, questions, labels, report, *, freeze=None):
         raise FreezeError("An evaluation input changed during review")
     verify_snapshot(root,json.loads(config))
     output = {"ready":ready,"holdout_cases":len(cases),"blocked_cases":blocked_cases,
+              "expected_outcomes":dict(Counter(label.outcome for label in gold.values())),
               "overlap":overlap,"case_checks":checks}
     payload = build_commitment(public,private,config,rubric) if ready and freeze else None
     write_json(report,output)
@@ -278,6 +280,7 @@ def main():
     except (DatabaseError,EvidenceError,OSError,ValueError):
         parser.exit(2,"Reviewer preflight could not verify the supplied files or rebuilt evidence\n")
     print(json.dumps({"ready":result["ready"],"case_count":result["holdout_cases"],"blocked_cases":result["blocked_cases"],
+                      "expected_outcomes":result["expected_outcomes"],
                       "blocked_pairs":result["overlap"]["blocked_pairs"]}))
     if not result["ready"]:
         parser.exit(2)

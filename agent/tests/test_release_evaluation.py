@@ -15,6 +15,7 @@ from agent.release_evaluation import critical_evidence_failures, main, release_s
 
 
 ARMS = ["rag", "workflow_registered", "agent_trace_documents"]
+REFUSAL_ONLY_BLOCKERS = ["registered_receipt_replay_pending", "answerable_holdout_cases_absent"]
 
 
 class ReleaseEvaluationTests(unittest.TestCase):
@@ -131,7 +132,8 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual(self.publication(first, model)["blockers"], ["independent_consensus_pending"])
         report = self.publication(first, second, model)
         self.assertTrue(report["release_ready"])
-        self.assertTrue(report["candidate_release_ready"])
+        self.assertFalse(report["candidate_release_ready"])
+        self.assertEqual(report["candidate_release_blockers"], REFUSAL_ONLY_BLOCKERS)
         self.assertEqual(report["candidate_task_evidence"],
                          {"status": "answerable_cases_absent", "answerable_cases": 0, "passed": 0})
         self.assertEqual(report["replayed_cells"], 120)
@@ -182,6 +184,9 @@ class ReleaseEvaluationTests(unittest.TestCase):
 
         finished = self.publication(first, self.reviewer("review-b"))
         self.assertTrue(finished["release_ready"])
+        self.assertFalse(finished["candidate_release_ready"])
+        self.assertEqual(finished["candidate_release_blockers"],
+                         ["registered_receipt_replay_pending", "verified_answerable_results_absent"])
         self.assertEqual(finished["candidate_task_evidence"],
                          {"status": "no_verified_answers_observed", "answerable_cases": 1, "passed": 0})
         answered = finished["review"]["holdout_pairwise_by_expected_outcome"]["answered"]
@@ -273,14 +278,14 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual((pair["cases"], pair["both_pass"], pair["right_only"]), (40, 39, 1))
 
     def test_critical_consensus_blocks_candidate_only_when_in_candidate_arm(self):
-        for arm, ready in (("rag", True), (RELEASE_AGENT, False)):
+        for arm in ("rag", RELEASE_AGENT):
             with self.subTest(arm=arm):
                 result = self.publication(self.reviewer(f"{arm}-a", critical_arm=arm),
                                           self.reviewer(f"{arm}-b", critical_arm=arm))
                 self.assertTrue(result["release_ready"])
-                self.assertEqual(result["candidate_release_ready"], ready)
                 self.assertEqual(result["candidate_release_blockers"],
-                                 [] if ready else ["critical_independent_evidence_failures"])
+                                 REFUSAL_ONLY_BLOCKERS + (["critical_independent_evidence_failures"]
+                                                          if arm == RELEASE_AGENT else []))
                 self.assertEqual(result["review"]["independent_coverage"][arm]["critical_consensus_failures"],
                                  {"citations_do_not_support_claims": 1, "unsupported_causal_attribution": 1})
 
@@ -301,20 +306,21 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual(classify.call_count, 120)
         self.assertTrue(result["release_ready"])
         self.assertFalse(result["candidate_release_ready"])
-        self.assertEqual(result["candidate_release_blockers"], ["critical_automated_evidence_failures"])
+        self.assertEqual(result["candidate_release_blockers"],
+                         [*REFUSAL_ONLY_BLOCKERS, "critical_automated_evidence_failures"])
         self.assertEqual(result["evidence_quality"]["critical_automated_failures"][RELEASE_AGENT],
                          {"answer_where_evidence_required_refusal": 1})
 
     def test_numeric_gate_blocks_mismatch_but_keeps_missing_targets_in_the_report(self):
         first, second = self.reviewer("review-a"), self.reviewer("review-b")
-        for missing, mismatch, ready in ((1, 0, True), (0, 1, False)):
+        for missing, mismatch in ((1, 0), (0, 1)):
             with self.subTest(missing=missing, mismatch=mismatch):
                 candidate = {"comparison": {"missing": missing, "mismatch": mismatch}}
                 with patch("agent.release_evaluation.NumericEvidenceAudit.summary", return_value={RELEASE_AGENT: candidate}):
                     result = self.publication(first, second)
                 self.assertTrue(result["release_ready"])
-                self.assertEqual(result["candidate_release_ready"], ready)
-                self.assertEqual(result["candidate_release_blockers"], [] if ready else ["critical_numeric_evidence_failures"])
+                self.assertEqual(result["candidate_release_blockers"],
+                                 REFUSAL_ONLY_BLOCKERS + (["critical_numeric_evidence_failures"] if mismatch else []))
 
     def test_cli_binds_a_separate_private_numeric_file_even_when_publication_pending(self):
         public, private = self.root / "public.json", self.root / "private-numeric.json"
