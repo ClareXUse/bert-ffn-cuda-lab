@@ -55,7 +55,9 @@ def rehearse(source, working):
     assert all(set(row) == {"question", "scope", "response", "item_id"} and
                set(row["response"]).issubset({"status", "answer", "citations", "claims", "references", "refusal_evidence"})
                for row in items.values())
-    assert set(path.name for path in (first / "share").iterdir()) == {"packet.json", "rubric.md", "grades-template.json"}
+    assert {path.name for path in (first / "share").iterdir()} == {
+        "packet.json", "rubric.md", "grades-template.json", "review.html",
+    }
 
     fixture, attached, summary = (working / name for name in ("fixture.json", "attached.json", "summary.json"))
     grades = read(first / "share/grades-template.json")
