@@ -1,0 +1,33 @@
+{
+  "cases": {
+    "cancel_before_start": {
+      "offline_export_rejected": true,
+      "status": "cancelled",
+      "stop_reason": "cancelled"
+    },
+    "cancel_during_retry": {
+      "offline_export_rejected": true,
+      "status": "cancelled",
+      "stop_reason": "cancelled"
+    },
+    "model_http_failure": {
+      "offline_export_rejected": true,
+      "status": "failed",
+      "stop_reason": "model_http_error"
+    },
+    "retry_exhausted": {
+      "offline_export_rejected": true,
+      "status": "failed",
+      "stop_reason": "model_retry_exhausted"
+    },
+    "retry_reproduced": {
+      "offline_export_rejected": true,
+      "status": "failed",
+      "stop_reason": "model_retry_exhausted"
+    }
+  },
+  "fixture_chat_attempts": 1,
+  "model_protocol_fixture": true,
+  "new_gpu_samples": 0,
+  "service_stopped_before_export": true
+}

@@ -1,4 +1,4 @@
-"""Export and verify the receipts of one completed task without a running service."""
+"""Export and verify one task's answer or failure receipts without a running service."""
 
 import argparse
 from contextlib import closing
@@ -14,14 +14,16 @@ from .evaluation_snapshot import encode
 from .evidence import EvidenceCatalog, EvidenceError
 from .observability import replay
 from .release_evaluation import audit_answer
-from .runtime_tools import TOOLS, dispatch
+from .runtime_tools import TOOLS, ToolResult, dispatch
 from .scoped_evidence import named_timing_cohort
 from .task_backup import private_file, readonly
 from .task_client import TASK_ID
-from .task_store import REUSABLE_RESULTS, TaskSpec
+from .task_store import MODEL_RETRY_DELAYS, MODEL_RETRY_ERRORS, MODEL_RETRY_EXHAUSTED, QUEUE_WAIT_TIMEOUT
+from .task_store import REUSABLE_RESULTS, TERMINAL, TaskSpec
 
 
 FORMAT = "profiler-task-evidence/1"
+FAILURE_FORMAT = "profiler-task-failure/1"
 MAX_BYTES = 16 * 1024 * 1024
 REPLAYABLE_TOOL_ERRORS = {"no_runs", "no_match", "unknown_run", "config_conflict", "evidence_unavailable",
                           "unknown_evidence", "source_version_missing"}
@@ -32,7 +34,7 @@ def read_journal(path):
         db.execute("BEGIN")
         task = db.execute("SELECT task_id, spec, final FROM task WHERE singleton=1").fetchone()
         if not task or not task[2]:
-            raise ValueError("The journal has no completed task answer")
+            raise ValueError("The journal has no terminal task result")
         if not db.execute("SELECT 1 FROM sqlite_schema WHERE name='terminal_receipt' AND type='table'").fetchone():
             raise ValueError("The journal has no verified terminal event receipt")
         receipt = db.execute("SELECT count, cursor FROM terminal_receipt WHERE singleton=1").fetchone()
@@ -51,7 +53,7 @@ def read_journal(path):
         return {"task": final, "spec": json.loads(task[1]), "events": events, "event_receipt": {"count": count, "cursor": cursor}}
 
 
-def verify_history(events, event_receipt, task_status, reason, trace):
+def verify_history(events, event_receipt, task_status, reason):
     if not events or events[0]["kind"] != "created":
         raise ValueError("Task history is missing its registration event")
     if (set(event_receipt) != {"count", "cursor"} or any(type(value) is not int for value in event_receipt.values())
@@ -64,39 +66,149 @@ def verify_history(events, event_receipt, task_status, reason, trace):
                 or not math.isfinite(row["at"]) or not isinstance(row["detail"], dict)):
             raise ValueError("Task event sequence is invalid")
         last = row["id"]
-    finished = [index for index, row in enumerate(events) if row["kind"] == "finished"]
-    if (len(finished) != 1 or events[finished[0]]["detail"] != {"status": task_status, "reason": reason}
-            or any(row["kind"] == "tool" for row in events[finished[0] + 1:])):
+    marker = ("finished", {"status": task_status, "reason": reason})
+    if ((task_status, reason) in {("failed", QUEUE_WAIT_TIMEOUT), ("failed", "source_changed"), ("cancelled", "cancelled")}
+            and not any(row["kind"] == "finished" for row in events)):
+        marker = (reason, {})
+    terminal = [index for index, row in enumerate(events) if row["kind"] == marker[0]]
+    if (len(terminal) != 1 or events[terminal[0]]["detail"] != marker[1]
+            or any(row["kind"] != "terminal_result_reused" for row in events[terminal[0] + 1:])):
         raise ValueError("The terminal event differs from the saved result")
+    return events[:terminal[0]]
+
+
+def verify_tools(history, trace):
+    recorded = [row["detail"] for row in history if row["kind"] == "tool"]
+    for index, row in enumerate(recorded, 1):
+        if (set(row) != {"attempt", "name", "status", "error_code"} or type(row["attempt"]) is not int
+                or row["attempt"] != index or row["name"] not in {*TOOLS, "unknown_tool"}
+                or not ((row["status"] == "ok" and row["error_code"] is None)
+                        or (row["status"] == "error" and isinstance(row["error_code"], str) and row["error_code"]))):
+            raise ValueError("Saved SSE tool events have invalid attempts or outcomes")
+    if trace is None:
+        return recorded, []
     tools = [event for event in trace if event["event"] == "tool"]
     attempts = [{"attempt": index, "name": event["name"] if event["name"] in TOOLS else "unknown_tool",
                  "status": event["result"]["status"], "error_code": (event["result"].get("error") or {}).get("code")}
                 for index, event in enumerate(tools, 1)]
-    if [row["detail"] for row in events if row["kind"] == "tool"] != attempts:
+    if recorded != attempts:
         raise ValueError("Saved SSE tool events differ from the raw tool receipts")
-    return tools
+    return recorded, tools
+
+
+def verify_scope(spec, result):
+    saved = (result["question"], result["cohort"], result["required_sources"], result["document_version"],
+             result["budget"], result["claim_verification"])
+    expected = (spec.question, spec.cohort or named_timing_cohort(spec.question), sorted(set(spec.required_sources)),
+                spec.docs_version, vars(spec.budget), spec.verify_claims)
+    if saved != expected:
+        raise ValueError("The saved result differs from its task scope")
+
+
+def verify_retries(history):
+    causes = []
+    resumed = 0
+    for index, row in enumerate(history):
+        if row["kind"] == "resumed" and resumed < len(causes):
+            resumed += 1
+        if row["kind"] != "model_retry_scheduled":
+            continue
+        detail = row["detail"]
+        code = detail["code"]
+        if (set(detail) != {"attempt", "code", "not_before", "deadline"} or type(detail["attempt"]) is not int
+                or detail["attempt"] != len(causes) + 1 or detail["attempt"] > len(MODEL_RETRY_DELAYS)
+                or resumed != len(causes)
+                or code not in MODEL_RETRY_ERRORS or index == 0
+                or history[index - 1]["kind"] != "worker_error" or history[index - 1]["detail"] != {"code": code}
+                or any(type(detail[key]) not in {int, float} or not math.isfinite(detail[key]) for key in ("not_before", "deadline"))
+                or not 0 < detail["not_before"] <= detail["deadline"]):
+            raise ValueError("Model retry history differs from the scheduler receipts")
+        causes.append(code)
+    return causes, resumed
+
+
+def verify_failure(task, spec, result, history, recorded, tools):
+    status, reason, trace = task["status"], result["stop_reason"], result.get("trace")
+    cancelled = status == "cancelled"
+    if (task["cancel_requested"] is not cancelled
+            or cancelled != (reason == "cancelled")
+            or cancelled != any(row["kind"] == "cancel_requested" for row in history)):
+        raise ValueError("The cancellation flag differs from the recorded failure")
+    causes, resumed = verify_retries(history)
+    if trace is None:
+        if (set(result) != {"answer", "stop_reason"} or result["answer"] is not None
+                or reason not in {QUEUE_WAIT_TIMEOUT, "source_changed", "cancelled"}):
+            raise ValueError("The terminal failure is missing its raw trace")
+    else:
+        if type(result.get("tool_calls")) is not int or result["tool_calls"] != len(tools):
+            raise ValueError("The failure tool count differs from its raw receipts")
+        if "question" in result:
+            verify_scope(spec, result)
+            answer = result["answer"]
+            if (answer is not None and (cancelled or answer["status"] != "insufficient_evidence"
+                    or any(answer.get(key) for key in ("claims", "citations", "references")))):
+                raise ValueError("A failed task cannot present verified claims")
+            replay(result, require_references=spec.verify_claims)
+        else:
+            if (set(result) - {"answer", "stop_reason", "trace", "tool_calls", "retryable", "last_model_error"}
+                    or result["answer"] is not None or result.get("retryable") is not False):
+                raise ValueError("The saved retry result has an invalid shape")
+            sources = {}
+            for step in tools:
+                receipt = ToolResult.model_validate_json(encode(step["result"]))
+                ids = [sources.setdefault(ref.source_id, f"E{len(sources) + 1}") for ref in receipt.sources]
+                if step.get("reference_ids", []) != ids:
+                    raise ValueError("Failure receipt evidence IDs differ from the raw receipts")
+    model_errors = [row["code"] for row in (trace or []) if row["event"] == "model_error"]
+    last_worker = next((row["detail"]["code"] for row in reversed(history) if row["kind"] == "worker_error"), None)
+    if result.get("last_model_error") is not None and (result["last_model_error"] != last_worker
+                                                      or last_worker not in MODEL_RETRY_ERRORS):
+        raise ValueError("The last model error differs from the worker receipt")
+    if reason == MODEL_RETRY_EXHAUSTED:
+        if not (len(causes) == resumed == len(MODEL_RETRY_DELAYS)
+                and last_worker in MODEL_RETRY_ERRORS and result.get("last_model_error") == last_worker):
+            raise ValueError("Model retry history does not support exhaustion")
+    elif reason == "time_budget_exhausted":
+        if not causes:
+            raise ValueError("Model retry history does not support budget expiry")
+    elif not cancelled and reason not in {QUEUE_WAIT_TIMEOUT, "source_changed"}:
+        if not reason.startswith("model_") or not model_errors or model_errors[-1] != reason:
+            raise ValueError("The terminal model failure differs from the raw trace")
+    return {"stop_reason": reason, "tool_events": len(recorded), "trace_available": trace is not None,
+            "model_retry_causes": causes, "resumed_retries": resumed, "model_errors": model_errors}
 
 
 def verify_payload(payload, *, root=None):
     if set(payload) != {"task", "spec", "events", "event_receipt"}:
         raise ValueError("The task evidence payload has an unexpected shape")
     task = payload["task"]
-    if not TASK_ID.fullmatch(task["task_id"]) or task["status"] not in REUSABLE_RESULTS:
-        raise ValueError("Task evidence requires a completed answer with a replayable result")
+    status = task["status"]
+    if not TASK_ID.fullmatch(task["task_id"]) or status not in TERMINAL:
+        raise ValueError("Task evidence requires a terminal result")
     spec = TaskSpec.model_validate_json(encode(payload["spec"]))
     result = task["result"]
-    saved_scope = (result["question"], result["cohort"], result["required_sources"], result["document_version"],
-                   result["budget"], result["claim_verification"])
-    expected_scope = (spec.question, spec.cohort or named_timing_cohort(spec.question), sorted(set(spec.required_sources)),
-                      spec.docs_version, vars(spec.budget), True)
-    if not spec.verify_claims or saved_scope != expected_scope or result["answer"]["status"] != task["status"]:
-        raise ValueError("The saved result differs from its task scope or terminal status")
-    replay(result, require_references=True)
-    audit_answer(result)
-    tools = verify_history(payload["events"], payload["event_receipt"], task["status"], result["stop_reason"], result["trace"])
-    summary = {"task_id": task["task_id"], "status": task["status"], "events": len(payload["events"]),
+    reason = result["stop_reason"]
+    if not isinstance(reason, str) or not reason:
+        raise ValueError("The task result has no terminal reason")
+    history = verify_history(payload["events"], payload["event_receipt"], status, reason)
+    if "trace" in result and not isinstance(result["trace"], list):
+        raise ValueError("The task trace has an invalid shape")
+    recorded, tools = verify_tools(history, result.get("trace"))
+    summary = {"task_id": task["task_id"], "status": status, "events": len(payload["events"]),
                "event_cursor": payload["event_receipt"]["cursor"], "tool_receipts": len(tools),
-               "references": len(result["answer"]["references"])}
+               "references": 0}
+    if status in REUSABLE_RESULTS:
+        if (reason.startswith("model_") or reason in {QUEUE_WAIT_TIMEOUT, "source_changed", "cancelled"}
+                or (reason == "time_budget_exhausted" and any(row["kind"] == "model_retry_scheduled" for row in history))):
+            raise ValueError("An operational failure cannot be verified as an answer")
+        verify_scope(spec, result)
+        if not spec.verify_claims or result["answer"]["status"] != status:
+            raise ValueError("The saved answer differs from its claim verification or terminal status")
+        replay(result, require_references=True)
+        audit_answer(result)
+        summary["references"] = len(result["answer"]["references"])
+    else:
+        summary.update(verify_failure(task, spec, result, history, recorded, tools))
     if root is not None:
         summary["registered_replay"] = replay_catalog(root, tools)
     return summary
@@ -123,7 +235,8 @@ def replay_catalog(root, tools):
 def export(journal, output):
     payload = read_journal(journal)
     summary = verify_payload(payload)
-    raw = encode({"format": FORMAT, "payload": payload, "payload_sha256": hash_bytes(encode(payload))}) + b"\n"
+    format_name = FORMAT if summary["status"] in REUSABLE_RESULTS else FAILURE_FORMAT
+    raw = encode({"format": format_name, "payload": payload, "payload_sha256": hash_bytes(encode(payload))}) + b"\n"
     if len(raw) > MAX_BYTES:
         raise ValueError("The task evidence exceeds the portable file size limit")
     with private_file(output) as file:
@@ -140,16 +253,19 @@ def verify(path, *, expected_sha256=None, root=None):
     if expected_sha256 and digest != expected_sha256.lower():
         raise ValueError("The evidence file differs from its externally recorded SHA-256")
     bundle = json.loads(raw)
-    if (set(bundle) != {"format", "payload", "payload_sha256"} or bundle["format"] != FORMAT
+    if (set(bundle) != {"format", "payload", "payload_sha256"} or bundle["format"] not in {FORMAT, FAILURE_FORMAT}
             or encode(bundle) + b"\n" != raw or hash_bytes(encode(bundle["payload"])) != bundle["payload_sha256"]):
         raise ValueError("The task evidence envelope or payload SHA-256 is invalid")
-    return {**verify_payload(bundle["payload"], root=root), "sha256": digest}
+    summary = verify_payload(bundle["payload"], root=root)
+    if (bundle["format"] == FORMAT) != (summary["status"] in REUSABLE_RESULTS):
+        raise ValueError("The evidence format differs from the task outcome")
+    return {**summary, "sha256": digest}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    save = actions.add_parser("export", help="Create a private evidence file from a completed client journal")
+    save = actions.add_parser("export", help="Create a private evidence file from a terminal client journal")
     save.add_argument("--journal", type=Path, required=True)
     save.add_argument("--output", type=Path, required=True)
     check = actions.add_parser("verify", help="Verify and optionally repeat tool calls against a local evidence root")
