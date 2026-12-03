@@ -12,12 +12,12 @@ from pydantic import TypeAdapter
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agent.assemble_development import assemble, write_json
+from agent.archived_trace_audit import audit_archived_cells
 from agent.audit_citation_replay import open_archive
 from agent.comparison_refusals import CODE
 from agent.eval_freeze import Case, Label, parse_bundle
 from agent.evaluate_answers import REFUSAL_TERMINAL_VERSION, score, summarize
 from agent.evaluation_results import FILE
-from agent.release_evaluation import audit_cells
 from agent.release_preflight import MANIFEST, REPO
 
 
@@ -56,7 +56,7 @@ def rescore(work):
         if (run["split"] != "development" or run["bundle"] != parse_bundle(raw_q, raw_l, "development")[0]
             or (version >= REFUSAL_TERMINAL_VERSION) != (source == CURRENT)):
             raise ValueError("Expected the recorded public scoring version and its exact labels")
-        old, count = audit_cells(run_dir, run, run_raw, (run_dir / "summary.json").read_bytes(), cases, labels)
+        old, count = audit_archived_cells(run_dir, run, run_raw, (run_dir / "summary.json").read_bytes(), cases, labels)
         by_arm = {arm: [] for arm in run["arms"]}
         changed = []
         for case, arm in cells:

@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "deterministic_gate": true,
+      "id": "trace-multiple-docs-three",
+      "model_calls": 1,
+      "sse_events": 13,
+      "sse_terminal": "finished",
+      "status": "answered",
+      "tool_calls": 4
+    },
+    {
+      "deterministic_gate": true,
+      "id": "trace-multiple-docs-trace-unavailable",
+      "model_calls": 0,
+      "refusal": "evidence_unavailable",
+      "sse_events": 7,
+      "sse_terminal": "finished",
+      "status": "insufficient_evidence",
+      "tool_calls": 1
+    },
+    {
+      "deterministic_gate": true,
+      "id": "trace-multiple-docs-version-unavailable",
+      "model_calls": 0,
+      "refusal": "source_version_missing",
+      "sse_events": 9,
+      "sse_terminal": "finished",
+      "status": "insufficient_evidence",
+      "tool_calls": 2
+    }
+  ],
+  "model": "qwen3:32b",
+  "platform": "Windows",
+  "sse_disconnect_and_resume": true
+}

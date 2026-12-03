@@ -11,11 +11,11 @@ from pydantic import TypeAdapter
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agent.assemble_development import assemble, write_json
+from agent.archived_trace_audit import audit_archived_cells
 from agent.audit_citation_replay import open_archive
 from agent.blind_review import json_bytes
 from agent.eval_freeze import Case, FreezeError, Label, hash_bytes, parse_bundle
 from agent.evaluation_results import FILE, result_manifest
-from agent.release_evaluation import audit_cells
 from agent.release_preflight import MANIFEST, REPO, checked_file
 
 
@@ -46,7 +46,7 @@ def replay(work, archive):
     if (identity["split"], identity["bundle"], identity["configuration"], identity["arms"]) != (
             "development", bundle, config, config["arms"]):
         raise ValueError("The public comparison does not match the pinned inputs")
-    arms, count = audit_cells(run_dir, identity, run, summary, cases, labels)
+    arms, count = audit_archived_cells(run_dir, identity, run, summary, cases, labels)
 
     selected = ("wall-p95-controlled", "agent_trace_documents")
     path = run_dir / f"{selected[0]}.{selected[1]}.json"
@@ -57,7 +57,7 @@ def replay(work, archive):
     cells[selected] = hash_bytes(raw)
     (run_dir / FILE).write_bytes(json_bytes(result_manifest(run, summary, cells)))
     try:
-        audit_cells(run_dir, identity, run, summary, cases, labels)
+        audit_archived_cells(run_dir, identity, run, summary, cases, labels)
     except FreezeError as exc:
         if str(exc) != "Saved answer does not match the evidence-backed rendering":
             raise

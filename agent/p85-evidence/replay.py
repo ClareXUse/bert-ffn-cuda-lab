@@ -11,9 +11,10 @@ from pydantic import TypeAdapter
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agent.assemble_development import write_json
+from agent.archived_trace_audit import audit_archived_cells
 from agent.audit_citation_replay import open_archive
 from agent.eval_freeze import Case, Label, parse_bundle
-from agent.evaluate_answers import RELEASE_AGENT, score, summarize
+from agent.evaluate_answers import RELEASE_AGENT
 from agent.release_evaluation import audit_cells
 
 
@@ -31,22 +32,11 @@ def trial(group, label, directory, cases, labels, bundle):
     if run["bundle"] != bundle or run["arms"] != arms or run["configuration"]["arms"] != arms:
         raise ValueError("Sealed run differs from its public questions or comparison arms")
     raw_summary = (path / "summary.json").read_bytes()
-    if label == "after":
-        audit_cells(path, run, raw_run, raw_summary, cases, labels)
+    replay_cells = audit_cells if label == "after" else audit_archived_cells
+    replay_cells(path, run, raw_run, raw_summary, cases, labels)
     scored = {arm: {} for arm in arms}
-    for case in cases:
-        for arm in arms:
-            if (case.id, arm) not in cells:
-                raise ValueError("A paired cell is missing")
-            cell = json.loads((path / f"{case.id}.{arm}.json").read_bytes())
-            result = score(labels[case.id], cell["result"], evaluator_version=run["configuration"]["evaluator_version"])
-            if result != cell["score"]:
-                raise ValueError(f"Score differs for {case.id} using {arm}")
-            scored[arm][case.id] = result
-    if len(cells) != len(cases) * len(arms) or json.loads(raw_summary)["arms"] != {
-        arm: summarize(list(rows.values())) for arm, rows in scored.items()
-    }:
-        raise ValueError("Archived cell set or computed summary differs")
+    for case_id, arm in cells:
+        scored[arm][case_id] = json.loads((path / f"{case_id}.{arm}.json").read_bytes())["score"]
     return run["configuration"], scored, len(cells)
 
 

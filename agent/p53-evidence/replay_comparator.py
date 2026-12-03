@@ -12,11 +12,11 @@ from pydantic import TypeAdapter
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agent.assemble_development import assemble, write_json
+from agent.archived_trace_audit import audit_archived_cells
 from agent.audit_citation_replay import open_archive
 from agent.eval_freeze import Case, Label, parse_bundle
 from agent.evaluation_results import FILE
 from agent.frozen_receipts import load_receipts, tool_rows
-from agent.release_evaluation import audit_cells
 from agent.release_preflight import MANIFEST, REPO
 
 
@@ -46,7 +46,7 @@ def audit_run(archive, directory, data):
     index = json.loads(run)
     if index["split"] != "development" or index["bundle"] != bundle:
         raise ValueError("Recorded comparison does not match the selected public cases")
-    summary, count = audit_cells(directory, index, run, (directory / "summary.json").read_bytes(), cases, labels)
+    summary, count = audit_archived_cells(directory, index, run, (directory / "summary.json").read_bytes(), cases, labels)
     rows = {key: read(directory / f"{key[0]}.{key[1]}.json") for key in cells}
     return index, summary, count, rows
 
