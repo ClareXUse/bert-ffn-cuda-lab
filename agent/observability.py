@@ -12,7 +12,8 @@ import re
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .runtime_tools import TOOLS, ToolResult
-from .scoped_evidence import NATIVE_CLOCK_CONFLICT, native_timing_scope
+from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
+                              native_timing_scope, replay_rtx3090_comparison)
 from .task_store import TaskError, TaskStore
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
@@ -35,7 +36,7 @@ ATTEMPT_ERRORS = {
     "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
-    COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL, NATIVE_CLOCK_CONFLICT,
+    COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL, NATIVE_CLOCK_CONFLICT, AMBIGUOUS_RTX3090_BATCH, VERIFIED_RTX3090_BATCH,
     *COMPOUND_MARKERS, *PAIR_MARKERS.values(), "trace_pair_unverified",
 }
 OUTCOMES = {
@@ -210,6 +211,14 @@ def replay(result, *, require_references=False):
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
+    device_comparison = codes.intersection({AMBIGUOUS_RTX3090_BATCH, VERIFIED_RTX3090_BATCH})
+    if device_comparison or proof_code == AMBIGUOUS_RTX3090_BATCH:
+        try:
+            verified_device = len(device_comparison) == 1 and replay_rtx3090_comparison(result, sources, next(iter(device_comparison)))
+        except (KeyError, ValueError, TypeError):
+            verified_device = False
+        if not verified_device:
+            raise ReplayError("RTX 3090 batch decision differs from the registered roster receipts")
     paired = codes.intersection(PAIR_MARKERS.values())
     if paired or proof_code in PAIR_MARKERS.values():
         try:

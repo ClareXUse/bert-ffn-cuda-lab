@@ -1,0 +1,48 @@
+{
+  "cases": {
+    "alias-legacy-zh": {
+      "model_calls": 1,
+      "passed": true,
+      "qualified_cohorts": [
+        "3090-round02-20261201-01"
+      ],
+      "stop_reason": "answered",
+      "tool_calls": 2
+    },
+    "alias-p00": {
+      "model_calls": 1,
+      "passed": true,
+      "qualified_cohorts": [
+        "3090-p00-20261202-02"
+      ],
+      "stop_reason": "answered",
+      "tool_calls": 2
+    },
+    "alias-p00-conflict": {
+      "model_calls": 0,
+      "passed": true,
+      "qualified_cohorts": [],
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 0
+    },
+    "device-single-batch": {
+      "model_calls": 0,
+      "passed": true,
+      "qualified_cohorts": [
+        "3090-round02-20261201-01"
+      ],
+      "stop_reason": "answered",
+      "tool_calls": 3
+    },
+    "device-two-batches": {
+      "model_calls": 0,
+      "passed": true,
+      "qualified_cohorts": [],
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 2
+    }
+  },
+  "http_sse_cases": 5,
+  "new_gpu_samples": 0,
+  "passed": 5
+}

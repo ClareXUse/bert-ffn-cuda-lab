@@ -28,8 +28,10 @@ from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
 from .scoped_evidence import (
-    NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison, ExactComparison, NativeTimingScope, ProfileTrace, ScopedExperiment,
-    cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes, scoped_experiment,
+    AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison,
+    ExactComparison, NativeTimingScope, ProfileTrace, RTX3090Comparison, ScopedExperiment, VERIFIED_RTX3090_BATCH,
+    cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes,
+    rtx3090_comparison, scoped_experiment,
     timing_basis_requests, timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
@@ -241,7 +243,8 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
     sources, allowed = set(required_sources), set(TOOLS)
     if trace_pair(question, cohort, sources, budget.max_tools, allowed):
         return True
-    if cross_comparison(question, cohort, sources, budget.max_tools, allowed):
+    if (cross_comparison(question, cohort, sources, budget.max_tools, allowed)
+        or rtx3090_comparison(question, cohort, sources, budget.max_tools, allowed)):
         return True
     named = named_timing_cohort(question)
     if (not (cohort and named and cohort != named)
@@ -317,6 +320,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             scoped = exact_comparison(question, cohort, required_sources, allowed)
         if scoped is None and grounded_diagnostics:
             scoped = (cross_comparison(question, cohort, required_sources, budget.max_tools, allowed)
+                      or rtx3090_comparison(question, cohort, required_sources, budget.max_tools, allowed)
                       or native_scope or profile_trace(question, cohort, required_sources, allowed))
         if scoped is None and scoped_experiments and requested_gap:
             scoped = requested_gap.route
@@ -379,6 +383,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "answer_check",
                           "code": "cross_protocol_refusal" if answer else "scoped_evidence_unavailable"})
             return stop("insufficient_evidence", trace, answer)
+        if isinstance(scoped, RTX3090Comparison):
+            if answer := scoped.clarification(trace):
+                trace.append({"event": "answer_check", "code": AMBIGUOUS_RTX3090_BATCH})
+                return stop("insufficient_evidence", trace, answer)
+            options = scoped.options(trace, claims_verifier(state, trace))
+            trace.append({"event": "answer_check", "code": VERIFIED_RTX3090_BATCH if options else "scoped_evidence_unavailable"})
+            return stop("answered", trace, render("answered", options)) if options else stop("insufficient_evidence", trace)
         if isinstance(scoped, ExactComparison) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "explicit_comparison_refusal"})
             return stop("insufficient_evidence", trace, answer)

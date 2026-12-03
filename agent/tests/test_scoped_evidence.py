@@ -3,8 +3,8 @@ import unittest
 
 from agent.claim_verification import CONTROLLED, LEGACY
 from agent.runtime_tools import TOOLS, dispatch
-from agent.scoped_evidence import (exact_comparison, experiment_shape, explicit_percentiles, named_timing_cohort, native_rounds, profile_trace,
-                                   scoped_experiment, timing_basis_requests)
+from agent.scoped_evidence import (exact_comparison, experiment_shape, explicit_percentiles, named_timing_cohort,
+                                   native_rounds, profile_trace, rtx3090_comparison, scoped_experiment, timing_basis_requests)
 from agent.trace_timing import trace_timing
 
 
@@ -76,6 +76,22 @@ class ScopedEvidenceTests(unittest.TestCase):
         plan = scoped_experiment(question, CONTROLLED, set(), 8, set(TOOLS), named=True)
         self.assertEqual(plan.start()["function"]["arguments"]["cohort"], CONTROLLED)
         self.assertIsNone(scoped_experiment(question + " Cite official docs.", CONTROLLED, set(), 8, set(TOOLS), named=True))
+
+    def test_project_aliases_bind_one_protocol_for_timing_comparisons(self):
+        request = "compare encoder B1/S128 FP16 eager and Graph P50 at warmup 100."
+        self.assertEqual(named_timing_cohort("In P00, " + request), CONTROLLED)
+        self.assertEqual(named_timing_cohort("在旧协议下，" + request), LEGACY)
+        self.assertIsNone(named_timing_cohort("Without using P00, " + request))
+        self.assertIsNone(named_timing_cohort("For P00 and legacy protocol, " + request))
+        self.assertIsNone(named_timing_cohort("For Windows P00, " + request))
+        self.assertIsNone(named_timing_cohort("For sampling round 2, " + request))
+
+    def test_device_lookup_needs_a_single_named_device_and_condition(self):
+        request = "compare encoder B1/S128 FP16 eager and Graph P50 at warmup 100."
+        route = rtx3090_comparison("For 3090, " + request, None, set(), 8, set(TOOLS))
+        self.assertEqual([plan.cohort for plan in route.plans], [LEGACY, CONTROLLED])
+        for heading in ("For RTX 3090 and RTX 4070, ", "Without RTX 3090, ", "For RTX 3090 under P00, ", "For Windows RTX 3090, "):
+            self.assertIsNone(rtx3090_comparison(heading + request, None, set(), 8, set(TOOLS)))
 
     def test_profile_id_accepts_sentence_punctuation_and_rejects_file_names(self):
         run_id = f"{LEGACY}/046-encoder-b1-s512-profile-w100-p0"

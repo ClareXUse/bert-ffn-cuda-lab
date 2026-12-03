@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, render, trace_artifacts
+from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, VerifyClaims, render, trace_artifacts
 from .evidence import LAPTOP_COHORT, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_WINDOWS, NATIVE_WSL
 from .native_baseline import native_case, native_context
 from .joint_evidence import (
@@ -13,6 +13,8 @@ from .joint_evidence import (
 
 ORIGIN = "scoped_experiment"
 NATIVE_CLOCK_CONFLICT = "native_timing_clock_order_conflict"
+AMBIGUOUS_RTX3090_BATCH = "rtx3090_timing_batch_ambiguous"
+VERIFIED_RTX3090_BATCH = "rtx3090_cohort_verified"
 PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float16": "float16"}
 RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
 COHORT_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9]{1,16}-(?:round\d{2}|p\d{2})-\d{8}-\d{2})"
@@ -43,6 +45,15 @@ PERCENTILE_MENTION = re.compile(
 )
 OTHER_SOURCE_REQUEST = re.compile(
     r"\b(?:docs?|documentation|source code|implementation|api)\b|文档|源码|实现", re.ASCII | re.IGNORECASE)
+TIMING_COMPARISON = re.compile(r"\bcompar(?:e|ing|ison)\b|对比|比较", re.ASCII)
+TIMING_PLATFORM = re.compile(r"\b(?:windows|wsl\d*|linux|ubuntu)\b", re.ASCII)
+TIMING_ALIAS = re.compile(
+    r"(?P<controlled>(?<![a-z0-9_-])p00(?![a-z0-9_-]))"
+    r"|(?P<legacy>\b(?:legacy(?:[- ]timing)?[- ]protocol|round[ -]?02)\b|旧(?:计时)?协议|旧批次)", re.ASCII)
+COHORT_EXCLUSION = re.compile(
+    r"\b(?:exclud\w*|except|avoid|without|not(?: use)?|don't use|instead of|ignore)"
+    r"(?:\s+(?:using|the)){0,2}(?:\s+(?:batch|cohort|protocol))?\s*[:=：]?\s*[`\"']?$"
+    r"|(?:排除|不使用|不要用|而非|并非)(?:\s*批次)?\s*[:=：]?\s*[`\"']?$", re.ASCII)
 
 
 def explicit_percentiles(text):
@@ -87,19 +98,22 @@ def timing_basis_requests(question, percentiles):
 
 
 def named_timing_cohort(question):
-    """Bind a single explicit catalog ID in a timing request, leaving multi-run comparisons to their own path."""
+    """Bind an explicit catalog ID or an unambiguous project protocol name."""
     text = question.casefold()
     if not explicit_percentiles(text) and not re.search(r"\btiming\b|中位数|计时", text, re.ASCII):
         return None
     matches = list(COHORT_ID.finditer(text))
+    if (not matches and not RUN_ID.search(text) and not TIMING_PLATFORM.search(text)
+        and len(requested_timing_modes(text)) == 2 and TIMING_COMPARISON.search(text)):
+        aliases = list(TIMING_ALIAS.finditer(text))
+        kinds = {match.lastgroup for match in aliases}
+        if len(kinds) == 1 and not any(COHORT_EXCLUSION.search(text[:match.start()]) for match in aliases):
+            return CONTROLLED if kinds == {"controlled"} else LEGACY
     cohorts = {match[0] for match in matches}
     if len(cohorts) != 1 or any(run.split("/", 1)[0] not in cohorts for run in RUN_ID.findall(text)):
         return None
     prefixes = [text[:match.start()] for match in matches]
-    if any(re.search(r"\b(?:exclud\w*|except|avoid|without|not use|don't use|instead of|ignore)"
-                     r"(?:\s+the)?(?:\s+(?:batch|cohort))?\s*[:=：]?\s*[`\"']?$|"
-                     r"(?:排除|不使用|不要用)(?:\s*批次)?\s*[:=：]?\s*[`\"']?$", prefix, re.ASCII)
-           for prefix in prefixes):
+    if any(COHORT_EXCLUSION.search(prefix) for prefix in prefixes):
         return None
     if any(re.search(r"\b(?:cohort|batch|in|from|using|use|only|for)\b\s*[:=：]?\s*[`\"']?$|"
                      r"(?:批次|在|使用|仅用|仅限)\s*[:=：]?\s*[`\"']?$", prefix, re.ASCII)
@@ -213,6 +227,96 @@ class ScopedExperiment:
             return []
         claim = protocol_claim(self.cohort, code, refs, list(refs.values()))
         return verified_options([claim], verifier) if claim else []
+
+
+@dataclass(frozen=True)
+class RTX3090Comparison:
+    plans: tuple[ScopedExperiment, ScopedExperiment]
+
+    def start(self):
+        return self.plans[0].start()
+
+    def candidates(self, trace):
+        selected = []
+        for plan in self.plans:
+            filters = plan.start()["function"]["arguments"]
+            matches = [(index, event["result"]) for index, event in enumerate(trace)
+                       if event.get("name") == "list_runs" and arguments(event) == filters]
+            if len(matches) != 1:
+                return []
+            index, result = matches[0]
+            if result["status"] == "error" and result["error"]["code"] == "no_runs":
+                continue
+            if result["status"] != "ok" or len(result["data"]["runs"]) != result["data"]["matches"]:
+                return []
+            rows = result["data"]["runs"]
+            if any(not row["id"].startswith(plan.cohort + "/") or row["case"] != filters["case"]
+                   or row["warmup"] != filters["warmup"] for row in rows):
+                return []
+            if pair := plan.pair(result):
+                selected.append((plan, index, pair))
+            elif {"eager", "graph"} <= {row["mode"] for row in rows}:
+                return []
+        return selected
+
+    def followups(self, result, trace):
+        if arguments(trace[-1]) == self.start()["function"]["arguments"]:
+            return [self.plans[1].start()]
+        candidates = self.candidates(trace)
+        if len(candidates) == 1:
+            plan, index, _ = candidates[0]
+            return plan.followups(trace[index]["result"])
+        return []
+
+    def options(self, trace, verifier):
+        candidates = self.candidates(trace)
+        return candidates[0][0].options(trace, verifier) if len(candidates) == 1 else []
+
+    def clarification(self, trace):
+        candidates = self.candidates(trace)
+        if len(candidates) != 2:
+            return None
+        choices = [{"cohort": plan.cohort, "trace_index": index, "baseline_id": pair["eager"]["id"],
+                    "treatment_id": pair["graph"]["id"]} for plan, index, pair in candidates]
+        return render("insufficient_evidence", []) | {
+            "answer": (f"RTX 3090 登记了两套符合条件的计时批次。请指定旧协议批次 {LEGACY}"
+                       f" 或 P00 批次 {CONTROLLED}，再复算 eager 与 CUDA Graph 的差异。"),
+            "refusal_evidence": {"code": AMBIGUOUS_RTX3090_BATCH, "candidates": choices},
+        }
+
+
+def rtx3090_comparison(question, cohort, sources, budget, allowed):
+    text = question.casefold()
+    devices = list(re.finditer(r"\brtx[ -]+([0-9]{4})\b|(?<![a-z0-9_-])(3090|4070)(?![a-z0-9_-])", text, re.ASCII))
+    if (cohort or sources - {"experiment"} or budget < 2 or not {"list_runs", "compare_runs"} <= allowed
+        or {match[1] or match[2] for match in devices} != {"3090"} or len(requested_timing_modes(text)) != 2
+        or any(COHORT_EXCLUSION.search(text[:match.start()]) for match in devices)
+        or RUN_ID.search(text) or COHORT_ID.search(text) or TIMING_ALIAS.search(text) or TIMING_PLATFORM.search(text)
+        or OTHER_SOURCE_REQUEST.search(text) or not TIMING_COMPARISON.search(text)):
+        return None
+    shape = experiment_shape(text)
+    if not shape or shape[-2] is None or shape[-1] is None:
+        return None
+    plans = [scoped_experiment(question, code, sources, budget, allowed, named=True)
+             for code in (LEGACY, CONTROLLED)]
+    if all(plans):
+        return RTX3090Comparison((plans[0], plans[1]))
+
+
+def replay_rtx3090_comparison(result, sources, marker):
+    route = rtx3090_comparison(result["question"], result["cohort"], set(result["required_sources"]),
+                               result["budget"]["max_tools"], {"list_runs", "compare_runs"})
+    if not route or result.get("claim_verification") is not True:
+        return False
+    trace = result["trace"]
+    if marker == AMBIGUOUS_RTX3090_BATCH:
+        expected = route.clarification(trace)
+    else:
+        evidence = {key: {name: val for name, val in item.items() if name != "id"} for key, item in sources.items()}
+        options = route.options(trace, VerifyClaims(evidence, trace, cohort=result["cohort"], docs_version=result["document_version"]))
+        expected = render("answered", options) if options else None
+    return (expected is not None and result["stop_reason"] == expected["status"]
+            and expected == {key: value for key, value in result["answer"].items() if key != "references"})
 
 
 def experiment_shape(text):
