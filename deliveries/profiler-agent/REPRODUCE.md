@@ -2,7 +2,17 @@
 
 从包含本页的交付分支仓库根开始。准备证据与公开评测包需要 Git、Python 和 curl。需要实际评测时再启动本机 Ollama，按[固定模型配置](../../agent/RUNTIME.md)准备 Qwen3 32B GGUF Q4_K_M。预检可单独核对现有 Ollama 的型号、digest 和参数。
 
-## 一次运行审查预览
+## 一次运行完整审查交付
+
+准备下方列出的 Git 对象和锁定依赖，在工作区的跟踪文件处于干净状态时运行以下命令。它重建证据，检查 HTTP、MCP、SSE、就绪状态和重试，并封存经过复核的页面、公开题及原始回执。
+
+```powershell
+& $py -m agent.reviewer_delivery --output tmp/reviewer-delivery
+```
+
+临时服务使用回环模型替身。已有证据时可加 `--evidence <目录>`，已有固定文档缓存时可加 `--doc-cache <目录>`。交付目录包含 `PREVIEW.html`、`profiler-review-packet.zip` 和 `packet-verification.json`，其中记录构建所用提交及压缩包 SHA-256。CI 使用同一入口。[完整交付验证](P71_REVIEW_DELIVERY.md)
+
+## 运行审查预览
 
 按下方步骤准备 Git 对象与锁定依赖后运行以下命令。它重建登记的只读证据，启动临时回环服务，核对 HTTP/MCP、SSE 和公开评测包，并保存计时比较、缺证拒答和部分 Trace 应答。完成后停止临时服务。浏览器可离线打开输出目录中的 `PREVIEW.html` 查看结论、工具轨迹和原始回执。`PREVIEW.md` 提供简要列表，`preview.json` 包含评测指纹和回执哈希。
 
@@ -22,13 +32,13 @@
 
 ## 离线核验发布工件
 
-从 CI 工件取出 `profiler-review-packet.zip`。使用对应候选的代码和锁定的 Python 环境，运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第二版工件包含十份比较回执，核对可回答的时钟、分位数和明确缺失的指标，并将两批计时回执与预检对照。它无需证据数据库、Git 远端、Ollama 或网络连接。
+从 CI 工件取出 `profiler-review-packet.zip`。使用对应候选的代码和锁定的 Python 环境，运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第三版工件还复核就绪状态、重试事件和恢复后的引用。校验无需证据数据库、Git 远端、Ollama 或网络连接。
 
 ```powershell
 & $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 <CI日志的archive_sha256>
 ```
 
-`--sha256` 可从 CI 的 `Seal and replay the public review packet` 步骤独立取得。核验也可省略它以检查内部清单、回执和评测配置。压缩包中的 `PREVIEW.html` 可直接用浏览器打开。使用新输出文件并加 `--output` 可保存核验摘要。[离线工件说明](P65_OFFLINE_REVIEW_PACKET.md)
+`--sha256` 可从 CI 的 `Build and replay the full reviewer delivery` 步骤独立取得。核验也可省略它以检查内部清单、回执和评测配置。压缩包中的 `PREVIEW.html` 可直接用浏览器打开。使用新输出文件并加 `--output` 可保存核验摘要。[完整工件说明](P71_REVIEW_DELIVERY.md)
 
 ## 准备证据与环境
 

@@ -15,6 +15,7 @@ import time
 import httpx
 
 from .assemble_development import write_json
+from .evaluation_snapshot import encode
 from .model_outage_probe import service
 from .ollama_local import DEFAULT_DIGEST, DEFAULT_MODEL
 from .readiness import CACHE_SECONDS, MODEL_CHECK_SECONDS
@@ -124,7 +125,8 @@ def verify_fixture(client, db, corpus, original, fixture):
     with ThreadPoolExecutor(8) as pool:
         bursts = list(pool.map(lambda _: probe(client, "/ready/model", 200), range(8)))
     assert all(row["body"] == bursts[0]["body"] for row in bursts) and state["calls"] == MODEL_ROUTES
-    results["burst"] = {"responses": len(bursts), "upstream_metadata_requests": state["calls"][:],
+    results["burst"] = {"responses": len(bursts), "response_statuses": [row["http_status"] for row in bursts],
+                        "upstream_metadata_requests": state["calls"][:],
                         "body": bursts[0]["body"]}
     upstream_count = len(state["calls"])
     corpus.unlink()
@@ -174,6 +176,7 @@ def run(root, workdir, *, baseline=False, live_model=False):
             comparison = client.post("/v1/tools/compare_runs", json=COMPARE, headers={"Authorization": "Bearer " + token})
             assert comparison.raise_for_status().json()["status"] == "ok"
             digest = sha256(comparison.content).hexdigest()
+            semantically = sha256(encode(comparison.json())).hexdigest()
             if baseline:
                 results = {path: probe(client, path, 404) for path in ("/ready", "/ready/model")}
                 corpus.unlink()
@@ -191,6 +194,7 @@ def run(root, workdir, *, baseline=False, live_model=False):
                                           "/ready/model": {"dependency_unavailable": 5}}
         return {"baseline": baseline, "actual_model_metadata": live_model, "model_generation": False,
                 "direct_comparison_response_sha256": digest, "readiness": results,
+                "comparison_receipt_sha256": semantically,
                 "readiness_failure_codes_by_route": readiness_failures}
 
 

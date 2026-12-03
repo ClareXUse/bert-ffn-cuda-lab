@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,7 @@ from zipfile import ZipFile
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_snapshot import encode
 from agent.review_packet import FILES, IDENTITY, identity, read_packet, tool_receipt, verify_dispatch
+from agent.review_operations import verify_readiness, verify_recovery
 
 
 class ReviewPacketTests(TestCase):
@@ -48,3 +50,30 @@ class ReviewPacketTests(TestCase):
         report["session-round-robin"]["first_dispatch_positions"]["B"] = 2
         with self.assertRaisesRegex(ValueError, "cannot be replayed"):
             verify_dispatch(report, receipt_digest)
+
+    def test_rechecks_readiness_and_recovery_after_a_manifest_could_be_resealed(self):
+        root = Path(__file__).resolve().parents[1]
+        with ZipFile(root / "p71-evidence/windows-operations.zip") as archive:
+            checks = json.loads(archive.read("readiness.json"))
+            recovery = json.loads(archive.read("model-retry.json"))
+        preview = root / "p59-evidence/examples"
+        comparison = json.loads((preview / "receipts/registered-comparison.json").read_bytes())
+        preflight = json.loads((preview / "preflight/preflight.json").read_bytes())
+        trace = next(row["sha256"] for row in preflight["tool_receipts"]
+                     if row["tool"] == "summarize_trace" and row["status"] == "ok")
+        self.assertEqual(verify_readiness(checks, comparison), 19)
+        self.assertEqual(verify_recovery(recovery, trace), 7)
+        checks["readiness"]["burst"]["response_statuses"][0] = 503
+        with self.assertRaisesRegex(ValueError, "burst"):
+            verify_readiness(checks, comparison)
+        for changed in ("backoff", "duplicate dispatch", "missing evidence receipt"):
+            tampered = deepcopy(recovery)
+            if changed == "backoff":
+                start = next(row for row in tampered["recovered"]["events"] if row["kind"] == "resumed")
+                start["at"] = 0
+            elif changed == "duplicate dispatch":
+                tampered["recovered"]["events"][0]["kind"] = "dispatch_requested"
+            else:
+                tampered["controls"]["evidence"]["result"]["trace"].clear()
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                verify_recovery(tampered, trace)

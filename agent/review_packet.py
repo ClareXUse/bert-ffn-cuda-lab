@@ -22,20 +22,22 @@ from .observability import replay
 from .preview_report import load_preview, local_bytes, render_page
 from .release_evaluation import audit_answer
 from .release_preflight import MANIFEST, checked_file, verify_implementation
+from .review_operations import verify_readiness, verify_recovery
 from .session_fairness_probe import ARRIVALS, ROUND_ROBIN
 from .trace_requests import checked_trace_gap
 from .trace_wording_probe import CASES as TRACE_CASES, RUN
 
 
 MAX_BYTES = 8 * 1024 * 1024
-FORMAT = "profiler-review-packet/2"
+FORMAT = "profiler-review-packet/3"
 IDENTITY = "packet.json"
 PREVIEW_FILES = (
     "PREVIEW.html", "PREVIEW.md", "preview.json", "preflight/preflight.json",
     "preflight/evaluation-config.json", "receipts/registered-comparison.json",
     "receipts/partial-trace.json", "receipts/unregistered-p99.json",
 )
-PROBE_FILES = ("session-dispatch.json", "trace-wording.json", "native-timing.json", "attribution.json")
+PROBE_FILES = ("session-dispatch.json", "trace-wording.json", "native-timing.json", "attribution.json",
+               "readiness.json", "model-retry.json")
 EVALUATION_FILES = ("preflight/rubric.md", "preflight/development/questions.json", "preflight/development/labels.json")
 FILES = frozenset(PREVIEW_FILES + PROBE_FILES + EVALUATION_FILES)
 
@@ -244,6 +246,8 @@ def verify_contents(files):
             "queue_receipts": verify_dispatch(json.loads(files["session-dispatch.json"]), wording["trace_receipt_sha256"]),
             "native_receipts": verify_native(json.loads(files["native-timing.json"]), preflight, labels),
             "comparison_receipts": verify_comparisons(json.loads(files["attribution.json"]), preflight, labels),
+            "readiness_responses": verify_readiness(json.loads(files["readiness.json"]), comparison),
+            "recovery_tasks": verify_recovery(json.loads(files["model-retry.json"]), known[0]),
             "html_sha256": hash_bytes(files["PREVIEW.html"]), "independent_cases": 0, "human_ratings": 0}
 
 

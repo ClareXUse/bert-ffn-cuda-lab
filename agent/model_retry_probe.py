@@ -125,11 +125,14 @@ def verify_limits(client, state):
     assert len({round(event["deadline"], 4) for event in scheduled}) == 1
     retry_next = next(e["id"] for e in exhausted["events"] if e["kind"] == "resumed")
     assert evidence["events"][-1]["id"] < retry_next and exhausted["result"]["tool_calls"] == 1
+    exhausted["events"] = [*waiting["events"], *exhausted["events"]]
 
     cancelled_task = submit(client, "cancelled")
     parked = wait_for(client, cancelled_task, "model_retry_scheduled")
     cancelled = client.post(f"/v1/tasks/{cancelled_task}/cancel").raise_for_status().json()
     assert cancelled["status"] == "cancelled" and cancelled["result"]["trace"] == parked["result"]["trace"]
+    cancelled = wait_for(client, cancelled_task, "finished", cursor=parked["cursor"])
+    cancelled["events"] = [*parked["events"], *cancelled["events"]]
     short = wait_for(client, submit(client, "deadline", budget=2.4), "finished")
     assert short["status"] == "failed" and short["result"]["stop_reason"] == "time_budget_exhausted"
     assert short["result"]["tool_calls"] == 1 and retry_events(short)
@@ -143,7 +146,7 @@ def verify_limits(client, state):
     assert failed["result"]["stop_reason"] == "model_http_error" and not retry_events(failed)
     assert state["calls"].count("/api/chat") == previous + 1
     return {"scheduled_attempts": scheduled, "evidence_completed_before_retry": True, "exhausted": exhausted,
-            "cancelled": {"status": cancelled["status"], "receipt_preserved": True}, "deadline": short,
+            "evidence": evidence, "cancelled": cancelled, "deadline": short,
             "wrong_digest": rejected, "failed_generation": failed}
 
 

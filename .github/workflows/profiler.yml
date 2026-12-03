@@ -61,28 +61,8 @@ jobs:
       - name: Fetch registered evidence and source history
         run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
-      - name: Build evidence and check the running preview
-        run: python -m agent.reviewer_preview --output release-preview
-      - name: Rebuild the same HTML from the saved receipts
-        run: |
-          python -m agent.preview_report --preview release-preview --output regenerated.html
-          cmp release-preview/PREVIEW.html regenerated.html
-      - name: Compare queue policies under a three-session burst
-        run: python -m agent.session_fairness_probe --root release-preview/evidence --output release-preview/session-dispatch.json
-      - name: Check bilingual Trace request wording and evidence
-        run: python -m agent.trace_wording_probe --root release-preview/evidence --output release-preview/trace-wording.json
-      - name: Recompute native round and clock requests without the model
-        run: python -m agent.native_timing_probe --root release-preview/evidence --output release-preview/native-timing.json
-      - name: Replay partial timing and attribution answers without the model
-        run: python -m agent.attribution_probe --root release-preview/evidence --output release-preview/attribution.json
-      - name: Check storage and model readiness independently
-        run: python -m agent.readiness_probe --root release-preview/evidence --output release-preview/readiness.json
-      - name: Resume a deferred model task after restart and enforce retry limits
-        run: python -m agent.model_retry_probe --root release-preview/evidence --output release-preview/model-retry.json
-      - name: Seal and replay the public review packet
-        run: |
-          python -m agent.review_packet seal --preview release-preview --output release-preview/profiler-review-packet.zip --commit "$(git rev-parse HEAD)"
-          python -m agent.review_packet verify --packet release-preview/profiler-review-packet.zip --output release-preview/packet-verification.json
+      - name: Build and replay the full reviewer delivery
+        run: python -m agent.reviewer_delivery --output release-preview
       - name: Save the public review preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
