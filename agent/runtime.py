@@ -365,13 +365,23 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if scoped:
             verifier = claims_verifier(state, trace)
             options = scoped.options(trace, verifier)
+            if isinstance(scoped, NativeTimingScope) and options:
+                answer = render("answered", options)
+                if scoped.covers(answer):
+                    trace.append({"event": "answer_check", "code": "native_timing_verified"})
+                    return stop("answered", trace, answer)
+                options = []
             if not options:
-                trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
+                code = ("native_timing_platform_conflict" if isinstance(scoped, NativeTimingScope) and scoped.platform_conflict
+                        else "scoped_evidence_unavailable")
+                trace.append({"event": "answer_check", "code": code})
                 answer = render("insufficient_evidence", [])
                 if isinstance(scoped, ProfileDocumentation):
                     answer["answer"] = "未取得所请求的 Trace 与官方文档核验所需的完整证据。"
                 elif isinstance(scoped, ProfileTrace):
                     answer["answer"] = "所指定的运行缺少可核验的 Profiler 摘要。"
+                elif code == "native_timing_platform_conflict":
+                    answer["answer"] = "请求的平台与指定运行 ID 所属的平台冲突。请核对运行 ID。"
                 elif isinstance(scoped, NativeTimingScope):
                     answer["answer"] = "原生基线只登记每轮 GPU Event 和同步墙钟 P50/P95。所请求的指标或运行缺少证据。"
                 elif isinstance(scoped, (ExactComparison, ScopedExperiment)) and structured_timing:

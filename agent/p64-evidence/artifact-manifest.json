@@ -1,0 +1,152 @@
+{
+  "baseline_head": "095e5de1d9974d4007b9b563eadb27506a1d2f7e",
+  "files": [
+    {
+      "bytes": 10090,
+      "path": ".github/workflows/profiler.yml",
+      "sha256": "c4e8bab443da381ebe83bd1fd2ed991c7f81e09269b7e540b8697cad312ea5aa"
+    },
+    {
+      "bytes": 2166,
+      "path": "agent/P64_NATIVE_TIMING_SCOPE.md",
+      "sha256": "aa050d9e1d2a169879f43b2a9c9da69970053d291c4b615d3ecaf0079feb34cd"
+    },
+    {
+      "bytes": 11711,
+      "path": "agent/eval/native-baseline-labels.json",
+      "sha256": "831f4984c04b83e5aa6778d96bc9b7cefd208a79225a4f6c425ae2fa787eb3f3"
+    },
+    {
+      "bytes": 3918,
+      "path": "agent/eval/native-baseline-questions.json",
+      "sha256": "3acdf893d97912016b236f2b9e39df92ec4a68cbef798c2df8baf8e389e82ccf"
+    },
+    {
+      "bytes": 13333,
+      "path": "agent/eval_freeze.py",
+      "sha256": "adddd2c182c598c420a93fa75ea2e86bd27fac79ae31d0928403b08aaf9a41f3"
+    },
+    {
+      "bytes": 26010,
+      "path": "agent/evaluate_answers.py",
+      "sha256": "c11439fb607ee5c96f9947a10ac60015634a674daafdc0dfaa589f547133744b"
+    },
+    {
+      "bytes": 7399,
+      "path": "agent/native_timing_probe.py",
+      "sha256": "c68c87a4e138de2b2119c3df250b59ed2b8932b61e9008d2ed0cb6b4c61acd96"
+    },
+    {
+      "bytes": 3745,
+      "path": "agent/p64-evidence/evaluation-config.json",
+      "sha256": "d3397edbd76af14caa09922eef246463c06342e9306c163e4512e79a2d53117d"
+    },
+    {
+      "bytes": 27391,
+      "path": "agent/p64-evidence/windows-receipts.zip",
+      "sha256": "a67872a8294efd28fcc7c4d33fcedbc2c602b3a243ad907872d19909b0f20750"
+    },
+    {
+      "bytes": 46525,
+      "path": "agent/runtime.py",
+      "sha256": "d9907ced9c316cc9ab4e9ea38ff5492bc58ad6fbed9bcda900a8d3c0f60091e7"
+    },
+    {
+      "bytes": 25949,
+      "path": "agent/scoped_evidence.py",
+      "sha256": "a857d0055410970ffb3ff33b97498f1777cdccfaf75551eb183d775b7550bf37"
+    },
+    {
+      "bytes": 7532,
+      "path": "agent/tests/test_native_baseline.py",
+      "sha256": "bbcd2dc052dacd17383eaded237e9a73192be37b5a91fbc9c27fa78c567c5d2e"
+    },
+    {
+      "bytes": 4819,
+      "path": "deliveries/profiler-agent/README.md",
+      "sha256": "1cb6f76590b6bef71d6428ceddb7e9d94c259f71c30f2538e97eaf3358a2ee52"
+    },
+    {
+      "bytes": 9323,
+      "path": "deliveries/profiler-agent/REPRODUCE.md",
+      "sha256": "90b3c0e594264fa8654bc6ccdee31ec41fd053691b5130f02936b4d4120f2ca4"
+    },
+    {
+      "bytes": 2027,
+      "path": "deliveries/profiler-agent/preflight-manifest.json",
+      "sha256": "4a0dc22416d5afd332263c5ac333182441a8c13efbcb7ae6177de58448093606"
+    }
+  ],
+  "human_ratings": 0,
+  "independent_holdout_cases": 0,
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "native_publication_slices": {
+    "outside_development": [
+      [
+        "3090-windows-20261201-01",
+        "fp16"
+      ],
+      [
+        "3090-wsl-20261201-01",
+        "fp16"
+      ]
+    ],
+    "total": 6,
+    "used_in_development": 4
+  },
+  "native_run_tool_hashes": {
+    "3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0": "18f5c3d126c045c02b98147e7e8edae465c23dcba7b28a32f6827171824c66fb",
+    "3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0": "0c15bae1ab4a75f3b17de0d1bdf1b6acbc0c3fcd29b4064547cfd0faaa20ea69"
+  },
+  "paired_http_receipts": 30,
+  "preflight_html_byte_identical": true,
+  "preflight_public_cases": 112,
+  "prior_profile_playbacks": 2,
+  "split_control": {
+    "3090-windows-20261201-01/fp16": true,
+    "3090-windows-20261201-01/fp32": false,
+    "3090-wsl-20261201-01/fp16": true,
+    "3090-wsl-20261201-01/fp32": false
+  },
+  "verified_runs": {
+    "baseline": {
+      "model_calls": 9,
+      "passed": 4,
+      "total": 10
+    },
+    "candidate-offline": {
+      "model_calls": 0,
+      "passed": 10,
+      "total": 10
+    },
+    "candidate-online": {
+      "model_calls": 0,
+      "passed": 10,
+      "total": 10
+    }
+  },
+  "windows_tests": {
+    "agent/service_tests": 23,
+    "agent/tests": 155,
+    "tests": 31
+  }
+}

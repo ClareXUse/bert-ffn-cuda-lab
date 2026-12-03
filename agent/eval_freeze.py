@@ -134,6 +134,7 @@ class Label(BaseModel):
     numbers: list[NumberTarget] = Field(default_factory=list, max_length=12)
     trace_numbers: list[TraceTarget] = Field(default_factory=list, max_length=8)
     native_timings: list[NativeTimingTarget] = Field(default_factory=list,max_length=8)
+    exact_native_fields: bool = False
     exact_trace_fields: bool = False
     trace_refusal: TraceRefusalTarget | None = None
     refusal_receipts: list[RefusalReceipt] = Field(default_factory=list, max_length=4)
@@ -160,6 +161,8 @@ class Label(BaseModel):
         if self.native_timings and (self.outcome != "answered" or len({(row.run_id,row.basis,row.percentile,row.round)
             for row in self.native_timings}) != len(self.native_timings)):
             raise ValueError("Native timing targets require a complete answer with distinct timing observations")
+        if self.exact_native_fields and not self.native_timings:
+            raise ValueError("An exact native timing answer requires at least one timing target")
         return self
 
 
