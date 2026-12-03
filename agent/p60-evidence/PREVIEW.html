@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Profiler Agent · 证据预览</title>
+<style>:root {
+  color-scheme: light;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: #182735;
+  background: #f3f6f8;
+  line-height: 1.6;
+  --line: #d8e2e7;
+  --ink: #132838;
+  --teal: #00756f;
+  --muted: #4c626e;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+a { color: #00665f; text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #158880; outline-offset: 3px; }
+code { font-size: .86em; overflow-wrap: anywhere; }
+p { margin: .7rem 0; }
+h1, h2 { margin: 0; line-height: 1.22; }
+h1 { font-size: clamp(2.05rem, 6vw, 3.35rem); letter-spacing: -.04em; }
+h2 { font-size: 1.34rem; }
+
+.wrap { max-width: 1180px; margin-inline: auto; padding-inline: 24px; }
+.masthead { background: #112b3a; color: #f7fcfd; padding-block: 40px 41px; }
+.masthead p:last-child { color: #c7dfe4; margin-bottom: 0; }
+.eyebrow { margin: 0 0 .65rem; font-size: .83rem; letter-spacing: .08em; font-weight: 700; }
+.masthead .eyebrow { color: #9ad8d0; }
+.comparison .eyebrow { color: var(--teal); }
+.nav { display: flex; gap: 8px 20px; flex-wrap: wrap; padding-block: 17px; }
+.nav a { font-weight: 650; }
+.overview { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; }
+.panel { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 25px; }
+.panel:target { border-color: #4ba49b; }
+.scenario { margin-top: 18px; }
+.subtle { color: var(--muted); }
+.section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.counts { color: var(--muted); font-variant-numeric: tabular-nums; }
+.counts strong { color: var(--ink); }
+
+.bar-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 5.7rem; align-items: center; gap: 10px; margin-top: 13px; }
+.bar-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-track { height: 14px; border-radius: 4px; background: #e8eff1; }
+.bar { height: 100%; background: #1c4d63; border-radius: inherit; }
+.bar-row + .bar-row .bar { background: var(--teal); }
+.summary dl { margin: 13px 0; }
+.summary dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.summary dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.status { border-radius: 6px; padding: 2px 8px; font-size: .84rem; font-weight: 650; }
+.answered { background: #def1e9; color: #145941; }
+.partial_answer { background: #e5eff7; color: #204c71; }
+.insufficient_evidence { background: #fcedd6; color: #6f470a; }
+details { border-top: 1px solid var(--line); padding-block: 9px; }
+summary { cursor: pointer; color: #155765; font-weight: 650; padding: 3px 0; }
+details > p { overflow-wrap: anywhere; }
+.sources { margin: 8px 0; padding-left: 1.3rem; }
+.sources li { margin: 7px 0; }
+.sources code { display: block; color: var(--muted); }
+.source-kind { font-size: .88rem; font-weight: 650; }
+.sequence { font-family: ui-monospace, monospace; color: var(--muted); font-size: .82rem; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { border-block-end: 1px solid var(--line); padding: 6px; overflow-wrap: anywhere; }
+pre { max-height: 28rem; background: #f3f6f8; padding: 12px; border: 1px solid var(--line); border-radius: 6px;
+  color: #263d4b; overflow: auto; font-size: .83rem; }
+footer { padding-block: 21px 32px; color: var(--muted); }
+.skip { position: absolute; inset: 8px auto auto -400px; color: #fff; background: #111; padding: 5px 12px; }
+.skip:focus { left: 8px; z-index: 1; }
+
+@media (max-width: 740px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .wrap { padding-inline: 16px; }
+  .panel { padding: 18px; }
+  .masthead { padding-block: 28px 30px; }
+  .bar-row { grid-template-columns: 6.2rem minmax(0, 1fr) 5.4rem; gap: 7px; font-size: .89rem; }
+}
+
+@media print {
+  :root, .masthead, .panel { background: white; color: #111; }
+  .masthead p:last-child, .masthead .eyebrow { color: #333; }
+  .nav { display: none; }
+  .panel { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到证据</a>
+<header class="masthead"><div class="wrap">
+<p class="eyebrow">BERT BASE / PROFILER AGENT</p>
+<h1>性能诊断证据</h1>
+<p>从结论查看比较记录、工具轨迹和引用来源。</p>
+</div></header>
+<nav class="wrap nav" aria-label="证据导航"><a href="#comparison">计时对照</a><a href='#joint-p00'>模型三源联合核对</a><a href='#partial-trace'>部分 Trace 指标</a><a href='#unregistered-p99'>未登记的 GPU Event P99</a></nav>
+<main id="main" class="wrap">
+<div class="overview"><section id='comparison' class='panel comparison'><p class='eyebrow'>P00 · encoder-b1-s128-fp16</p><h2>Eager 与 CUDA Graph</h2><p class='subtle'>GPU Event，按独立进程 P50 取中位数</p><div class='bar-row'><span>Eager</span><div class='bar-track' aria-hidden='true'><div class='bar' style='width:100.00%'></div></div><strong>2.7197 ms</strong></div><div class='bar-row'><span>CUDA Graph</span><div class='bar-track' aria-hidden='true'><div class='bar' style='width:48.16%'></div></div><strong>1.3097 ms</strong></div><p class='counts'>相对变化 <strong>-51.8449%</strong> · 分母为 Eager</p><details><summary>实验来源（6）</summary><ul class='sources'><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv</code></li></ul></details><details><summary>完整比较回执</summary><pre>{
+  &quot;data&quot;: {
+    &quot;baseline&quot;: {
+      &quot;mode&quot;: &quot;eager&quot;,
+      &quot;process_p50_median&quot;: 2.7197439670562744,
+      &quot;process_p50_ms_range&quot;: [
+        2.4135680198669434,
+        2.7239038944244385
+      ],
+      &quot;processes&quot;: [
+        {
+          &quot;gpu_p50_ms&quot;: 2.4135680198669434,
+          &quot;gpu_p95_ms&quot;: 3.6689279079437256,
+          &quot;id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+          &quot;p95_over_p50&quot;: 1.5201261691170356,
+          &quot;samples&quot;: 200,
+          &quot;wall_p50_ms&quot;: 2.715326,
+          &quot;wall_p95_ms&quot;: 4.037267
+        },
+        {
+          &quot;gpu_p50_ms&quot;: 2.7197439670562744,
+          &quot;gpu_p95_ms&quot;: 3.9792640209198,
+          &quot;id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1&quot;,
+          &quot;p95_over_p50&quot;: 1.4631024350526538,
+          &quot;samples&quot;: 200,
+          &quot;wall_p50_ms&quot;: 3.050063,
+          &quot;wall_p95_ms&quot;: 4.25329
+        },
+        {
+          &quot;gpu_p50_ms&quot;: 2.7239038944244385,
+          &quot;gpu_p95_ms&quot;: 4.419616222381592,
+          &quot;id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2&quot;,
+          &quot;p95_over_p50&quot;: 1.6225301602703783,
+          &quot;samples&quot;: 200,
+          &quot;wall_p50_ms&quot;: 3.148642,
+          &quot;wall_p95_ms&quot;: 4.981487
+        }
+      ]
+    },
+    &quot;condition&quot;: {
+      &quot;batch&quot;: 1,
+      &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+      &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+      &quot;dtype&quot;: &quot;float16&quot;,
+      &quot;model&quot;: &quot;86b5e0934494bd15c9632b12f734a8a67f723594&quot;,
+      &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+      &quot;scope&quot;: &quot;encoder&quot;,
+      &quot;sequence&quot;: 128,
+      &quot;source_commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+      &quot;wall_script_sha256&quot;: &quot;9fe7fc783c05a2aee9b179c515bf7b4916dd4ccac26ecd308b3a3b89b530309b&quot;,
+      &quot;wall_timing&quot;: &quot;CUDA event stream interval and synchronized wall; profiler excluded&quot;,
+      &quot;warmup&quot;: 100
+    },
+    &quot;denominator_ms&quot;: 2.7197439670562744,
+    &quot;protocol_limit&quot;: &quot;Mode setup and execution paths differ. Interpret this as an observed timing contrast.&quot;,
+    &quot;relative_change_percent&quot;: -51.84488043892083,
+    &quot;treatment&quot;: {
+      &quot;mode&quot;: &quot;graph&quot;,
+      &quot;process_p50_median&quot;: 1.3096959590911865,
+      &quot;process_p50_ms_range&quot;: [
+        1.1632640361785889,
+        1.7960959672927856
+      ],
+      &quot;processes&quot;: [
+        {
+          &quot;gpu_p50_ms&quot;: 1.7960959672927856,
+          &quot;gpu_p95_ms&quot;: 2.165760040283203,
+          &quot;id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+          &quot;p95_over_p50&quot;: 1.2058153237477638,
+          &quot;samples&quot;: 200,
+          &quot;wall_p50_ms&quot;: 1.900174,
+          &quot;wall_p95_ms&quot;: 2.38069
+        },
+        {
+          &quot;gpu_p50_ms&quot;: 1.1632640361785889,
+          &quot;gpu_p95_ms&quot;: 1.9763200283050537,
+          &quot;id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1&quot;,
+          &quot;p95_over_p50&quot;: 1.6989436334655508,
+          &quot;samples&quot;: 200,
+          &quot;wall_p50_ms&quot;: 1.258746,
+          &quot;wall_p95_ms&quot;: 2.167502
+        },
+        {
+          &quot;gpu_p50_ms&quot;: 1.3096959590911865,
+          &quot;gpu_p95_ms&quot;: 2.331648111343384,
+          &quot;id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2&quot;,
+          &quot;p95_over_p50&quot;: 1.78029724773782,
+          &quot;samples&quot;: 200,
+          &quot;wall_p50_ms&quot;: 1.371626,
+          &quot;wall_p95_ms&quot;: 2.496669
+        }
+      ]
+    },
+    &quot;unit&quot;: &quot;ms&quot;
+  },
+  &quot;error&quot;: null,
+  &quot;sources&quot;: [
+    {
+      &quot;kind&quot;: &quot;experiment&quot;,
+      &quot;sha256&quot;: &quot;0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143&quot;,
+      &quot;source_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;,
+      &quot;title&quot;: &quot;raw.csv&quot;,
+      &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;experiment&quot;,
+      &quot;sha256&quot;: &quot;63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628&quot;,
+      &quot;source_id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;,
+      &quot;title&quot;: &quot;raw.csv&quot;,
+      &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;experiment&quot;,
+      &quot;sha256&quot;: &quot;da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0&quot;,
+      &quot;source_id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;,
+      &quot;title&quot;: &quot;raw.csv&quot;,
+      &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;experiment&quot;,
+      &quot;sha256&quot;: &quot;0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9&quot;,
+      &quot;source_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;,
+      &quot;title&quot;: &quot;raw.csv&quot;,
+      &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;experiment&quot;,
+      &quot;sha256&quot;: &quot;5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789&quot;,
+      &quot;source_id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;,
+      &quot;title&quot;: &quot;raw.csv&quot;,
+      &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;experiment&quot;,
+      &quot;sha256&quot;: &quot;78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2&quot;,
+      &quot;source_id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;,
+      &quot;title&quot;: &quot;raw.csv&quot;,
+      &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;
+    }
+  ],
+  &quot;status&quot;: &quot;ok&quot;
+}</pre></details></section>
+<aside class="panel summary"><h2>预览范围</h2>
+<dl><div><dt>已校验公开开发题</dt><dd>100</dd></div>
+<div><dt>已复核诊断场景</dt><dd>3</dd></div>
+<div><dt>本次模型调用</dt><dd>1</dd></div>
+<div><dt>独立留出题</dt><dd>0</dd></div></dl>
+<p class="subtle">评测版本 v24<br>独立人工评分待完成。</p>
+</aside></div>
+<article id='joint-p00' class='panel scenario'><div class='section-title'><h2>模型三源联合核对</h2><span class='status answered'>已回答</span></div><p class='answer'>测量事实：完整编码器 B1/S128（float16，100 次预热）。eager 的进程 GPU Event P50 中位数为 2.7197 ms。graph 的进程 GPU Event P50 中位数为 1.3097 ms。GPU Event P50 相对变化 -51.8449%，分母为 eager 同口径的进程中位数 2.7197 ms。两种模式的准备和执行路径不同。该差异是计时观察结果。
+协议事实：这两条 P00 路径各正式预热 100 次。Graph 模式准备额外执行一次捕获，后验输出检查和 CSV 写入均在整段采样之后。
+文档事实：PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。</p><p class='counts'>工具调用 <strong>6</strong> · 模型调用 <strong>1</strong></p><details><summary>原问题</summary><p>For P00 encoder B1/S128 FP16 at warmup 100, compare eager and CUDA Graph process P50s and relative change. What does the implementation do around sampling, and why can replay affect CPU submission according to PyTorch 2.7?</p></details><details><summary>证据来源（10）</summary><ul class='sources'><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv</code></li><li><span class='source-kind'>固定提交源码</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46" target="_blank" rel="noopener noreferrer">scripts/timing_protocol.py:measure</a><code>8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json" target="_blank" rel="noopener noreferrer">metadata.json</a><code>3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json" target="_blank" rel="noopener noreferrer">metadata.json</a><code>3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json</code></li><li><span class='source-kind'>官方文档</span> <a href="https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs" target="_blank" rel="noopener noreferrer">Why CUDA Graphs?</a><code>pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44</code></li></ul></details><details><summary>工具与 SSE 记录</summary><p class='sequence'>created → dispatch_requested → started → tool → checkpoint → tool → checkpoint → checkpoint → tool → checkpoint → tool → checkpoint → tool → checkpoint → tool → checkpoint → checkpoint → finished</p><table><thead><tr><th scope='col'>工具</th><th scope='col'>回执</th></tr></thead><tbody><tr><td><code>list_runs</code></td><td>ok</td></tr><tr><td><code>compare_runs</code></td><td>ok</td></tr><tr><td><code>search_docs</code></td><td>ok</td></tr><tr><td><code>search_code</code></td><td>ok</td></tr><tr><td><code>get_run_config</code></td><td>ok</td></tr><tr><td><code>get_run_config</code></td><td>ok</td></tr></tbody></table></details><details><summary>完整回执</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;at&quot;: 1796256379.4922404,
+      &quot;detail&quot;: {},
+      &quot;id&quot;: 20,
+      &quot;kind&quot;: &quot;created&quot;
+    },
+    {
+      &quot;at&quot;: 1796256379.6491718,
+      &quot;detail&quot;: {},
+      &quot;id&quot;: 21,
+      &quot;kind&quot;: &quot;dispatch_requested&quot;
+    },
+    {
+      &quot;at&quot;: 1796256379.8881779,
+      &quot;detail&quot;: {
+        &quot;cached_tool_attempts&quot;: 0,
+        &quot;next_node&quot;: &quot;model&quot;
+      },
+      &quot;id&quot;: 22,
+      &quot;kind&quot;: &quot;started&quot;
+    },
+    {
+      &quot;at&quot;: 1796256380.2687542,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 1,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;list_runs&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 23,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256380.2687542,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;tools&quot;,
+        &quot;tool_attempts&quot;: 1
+      },
+      &quot;id&quot;: 24,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256380.6909075,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 2,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;compare_runs&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 25,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256380.6909075,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;model&quot;,
+        &quot;tool_attempts&quot;: 2
+      },
+      &quot;id&quot;: 26,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256380.7918816,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;tools&quot;,
+        &quot;tool_attempts&quot;: 2
+      },
+      &quot;id&quot;: 27,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256381.1909373,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 3,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;search_docs&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 28,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256381.1909373,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;tools&quot;,
+        &quot;tool_attempts&quot;: 3
+      },
+      &quot;id&quot;: 29,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256381.7895465,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 4,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;search_code&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 30,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256381.7895465,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;tools&quot;,
+        &quot;tool_attempts&quot;: 4
+      },
+      &quot;id&quot;: 31,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256382.44889,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 5,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;get_run_config&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 32,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256382.44889,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;tools&quot;,
+        &quot;tool_attempts&quot;: 5
+      },
+      &quot;id&quot;: 33,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256382.8412046,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 6,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;get_run_config&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 34,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256382.8412046,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;model&quot;,
+        &quot;tool_attempts&quot;: 6
+      },
+      &quot;id&quot;: 35,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256393.2925904,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;__end__&quot;,
+        &quot;tool_attempts&quot;: 6
+      },
+      &quot;id&quot;: 36,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256393.7720246,
+      &quot;detail&quot;: {
+        &quot;reason&quot;: &quot;answered&quot;,
+        &quot;status&quot;: &quot;answered&quot;
+      },
+      &quot;id&quot;: 37,
+      &quot;kind&quot;: &quot;finished&quot;
+    }
+  ],
+  &quot;result&quot;: {
+    &quot;answer&quot;: {
+      &quot;answer&quot;: &quot;测量事实：完整编码器 B1/S128（float16，100 次预热）。eager 的进程 GPU Event P50 中位数为 2.7197 ms。graph 的进程 GPU Event P50 中位数为 1.3097 ms。GPU Event P50 相对变化 -51.8449%，分母为 eager 同口径的进程中位数 2.7197 ms。两种模式的准备和执行路径不同。该差异是计时观察结果。\n协议事实：这两条 P00 路径各正式预热 100 次。Graph 模式准备额外执行一次捕获，后验输出检查和 CSV 写入均在整段采样之后。\n文档事实：PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。&quot;,
+      &quot;citations&quot;: [
+        &quot;E1&quot;,
+        &quot;E2&quot;,
+        &quot;E3&quot;,
+        &quot;E4&quot;,
+        &quot;E5&quot;,
+        &quot;E6&quot;,
+        &quot;E9&quot;,
+        &quot;E10&quot;,
+        &quot;E11&quot;,
+        &quot;E7&quot;
+      ],
+      &quot;claims&quot;: [
+        {
+          &quot;check_status&quot;: &quot;deterministic_checks_passed&quot;,
+          &quot;citations&quot;: [
+            &quot;E1&quot;,
+            &quot;E2&quot;,
+            &quot;E3&quot;,
+            &quot;E4&quot;,
+            &quot;E5&quot;,
+            &quot;E6&quot;
+          ],
+          &quot;claim&quot;: {
+            &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+            &quot;citations&quot;: [
+              &quot;E1&quot;,
+              &quot;E4&quot;
+            ],
+            &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+            &quot;kind&quot;: &quot;timing_summary&quot;,
+            &quot;receipt&quot;: &quot;T2&quot;,
+            &quot;warmup&quot;: 100
+          },
+          &quot;comparison_condition&quot;: {
+            &quot;batch&quot;: 1,
+            &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+            &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+            &quot;dtype&quot;: &quot;float16&quot;,
+            &quot;model&quot;: &quot;86b5e0934494bd15c9632b12f734a8a67f723594&quot;,
+            &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+            &quot;scope&quot;: &quot;encoder&quot;,
+            &quot;sequence&quot;: 128,
+            &quot;source_commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+            &quot;wall_script_sha256&quot;: &quot;9fe7fc783c05a2aee9b179c515bf7b4916dd4ccac26ecd308b3a3b89b530309b&quot;,
+            &quot;wall_timing&quot;: &quot;CUDA event stream interval and synchronized wall; profiler excluded&quot;,
+            &quot;warmup&quot;: 100
+          },
+          &quot;measurements&quot;: [
+            {
+              &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+              &quot;citations&quot;: [
+                &quot;E1&quot;
+              ],
+              &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+              &quot;denominator_ms&quot;: null,
+              &quot;display&quot;: &quot;2.7197&quot;,
+              &quot;field&quot;: &quot;baseline_p50&quot;,
+              &quot;kind&quot;: &quot;measurement&quot;,
+              &quot;reading&quot;: &quot;observed_only&quot;,
+              &quot;receipt&quot;: &quot;T2&quot;,
+              &quot;unit&quot;: &quot;ms&quot;,
+              &quot;warmup&quot;: 100
+            },
+            {
+              &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+              &quot;citations&quot;: [
+                &quot;E4&quot;
+              ],
+              &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+              &quot;denominator_ms&quot;: null,
+              &quot;display&quot;: &quot;1.3097&quot;,
+              &quot;field&quot;: &quot;treatment_p50&quot;,
+              &quot;kind&quot;: &quot;measurement&quot;,
+              &quot;reading&quot;: &quot;observed_only&quot;,
+              &quot;receipt&quot;: &quot;T2&quot;,
+              &quot;unit&quot;: &quot;ms&quot;,
+              &quot;warmup&quot;: 100
+            },
+            {
+              &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+              &quot;citations&quot;: [
+                &quot;E1&quot;,
+                &quot;E4&quot;
+              ],
+              &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+              &quot;denominator_ms&quot;: &quot;2.7197&quot;,
+              &quot;display&quot;: &quot;-51.8449&quot;,
+              &quot;field&quot;: &quot;relative_change_percent&quot;,
+              &quot;kind&quot;: &quot;measurement&quot;,
+              &quot;reading&quot;: &quot;observed_only&quot;,
+              &quot;receipt&quot;: &quot;T2&quot;,
+              &quot;unit&quot;: &quot;%&quot;,
+              &quot;warmup&quot;: 100
+            }
+          ],
+          &quot;protocol_limit&quot;: &quot;Mode setup and execution paths differ. Interpret this as an observed timing contrast.&quot;,
+          &quot;semantic_review&quot;: &quot;pending_human_review&quot;,
+          &quot;text&quot;: &quot;完整编码器 B1/S128（float16，100 次预热）。eager 的进程 GPU Event P50 中位数为 2.7197 ms。graph 的进程 GPU Event P50 中位数为 1.3097 ms。GPU Event P50 相对变化 -51.8449%，分母为 eager 同口径的进程中位数 2.7197 ms。两种模式的准备和执行路径不同。该差异是计时观察结果。&quot;
+        },
+        {
+          &quot;check_status&quot;: &quot;deterministic_checks_passed&quot;,
+          &quot;citations&quot;: [
+            &quot;E9&quot;,
+            &quot;E10&quot;,
+            &quot;E11&quot;
+          ],
+          &quot;claim&quot;: {
+            &quot;citations&quot;: [
+              &quot;E9&quot;,
+              &quot;E10&quot;,
+              &quot;E11&quot;
+            ],
+            &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+            &quot;fact&quot;: &quot;controlled_sequence&quot;,
+            &quot;kind&quot;: &quot;protocol&quot;
+          },
+          &quot;semantic_review&quot;: &quot;pending_human_review&quot;,
+          &quot;text&quot;: &quot;这两条 P00 路径各正式预热 100 次。Graph 模式准备额外执行一次捕获，后验输出检查和 CSV 写入均在整段采样之后。&quot;
+        },
+        {
+          &quot;check_status&quot;: &quot;deterministic_checks_passed&quot;,
+          &quot;citations&quot;: [
+            &quot;E7&quot;
+          ],
+          &quot;claim&quot;: {
+            &quot;citations&quot;: [
+              &quot;E7&quot;
+            ],
+            &quot;fact&quot;: &quot;cuda_graph_launch&quot;,
+            &quot;kind&quot;: &quot;documentation&quot;,
+            &quot;version&quot;: &quot;2.7&quot;
+          },
+          &quot;semantic_review&quot;: &quot;pending_human_review&quot;,
+          &quot;text&quot;: &quot;PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。&quot;
+        }
+      ],
+      &quot;references&quot;: [
+        {
+          &quot;id&quot;: &quot;E1&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;,
+          &quot;title&quot;: &quot;raw.csv&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E2&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;,
+          &quot;title&quot;: &quot;raw.csv&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E3&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;,
+          &quot;title&quot;: &quot;raw.csv&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E4&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;,
+          &quot;title&quot;: &quot;raw.csv&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E5&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;,
+          &quot;title&quot;: &quot;raw.csv&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E6&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;,
+          &quot;title&quot;: &quot;raw.csv&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E9&quot;,
+          &quot;kind&quot;: &quot;code&quot;,
+          &quot;sha256&quot;: &quot;9337e5ec865b07fbaabd21f74d9af1fae370ed0c05a05a39d40c5721b38b1768&quot;,
+          &quot;source_id&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27&quot;,
+          &quot;title&quot;: &quot;scripts/timing_protocol.py:measure&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E10&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json&quot;,
+          &quot;title&quot;: &quot;metadata.json&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E11&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e&quot;,
+          &quot;source_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json&quot;,
+          &quot;title&quot;: &quot;metadata.json&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E7&quot;,
+          &quot;kind&quot;: &quot;official_docs&quot;,
+          &quot;sha256&quot;: &quot;273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9&quot;,
+          &quot;source_id&quot;: &quot;pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44&quot;,
+          &quot;title&quot;: &quot;Why CUDA Graphs?&quot;,
+          &quot;url&quot;: &quot;https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs&quot;
+        }
+      ],
+      &quot;status&quot;: &quot;answered&quot;
+    },
+    &quot;budget&quot;: {
+      &quot;context_bytes&quot;: 23000,
+      &quot;max_tools&quot;: 8,
+      &quot;model_retries&quot;: 1,
+      &quot;model_timeout&quot;: 40.0,
+      &quot;tool_timeout&quot;: 10.0,
+      &quot;total_seconds&quot;: 120.0
+    },
+    &quot;case_hints&quot;: [],
+    &quot;claim_verification&quot;: true,
+    &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+    &quot;document_version&quot;: &quot;2.7&quot;,
+    &quot;elapsed_seconds&quot;: 13.684124599996721,
+    &quot;langgraph&quot;: &quot;1.2.24&quot;,
+    &quot;question&quot;: &quot;For P00 encoder B1/S128 FP16 at warmup 100, compare eager and CUDA Graph process P50s and relative change. What does the implementation do around sampling, and why can replay affect CPU submission according to PyTorch 2.7?&quot;,
+    &quot;required_sources&quot;: [
+      &quot;code&quot;,
+      &quot;experiment&quot;,
+      &quot;official_docs&quot;
+    ],
+    &quot;started_utc&quot;: &quot;2026-12-03T00:06:19.888178+00:00&quot;,
+    &quot;stop_reason&quot;: &quot;answered&quot;,
+    &quot;tokens&quot;: {
+      &quot;input&quot;: 4491,
+      &quot;output&quot;: 17
+    },
+    &quot;tool_calls&quot;: 6,
+    &quot;trace&quot;: [
+      {
+        &quot;arguments&quot;: {
+          &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+          &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+          &quot;warmup&quot;: 100
+        },
+        &quot;effective_arguments&quot;: {
+          &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+          &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+          &quot;limit&quot;: 12,
+          &quot;warmup&quot;: 100
+        },
+        &quot;elapsed_seconds&quot;: 0.28208090001135133,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;list_runs&quot;,
+        &quot;origin&quot;: &quot;required_source_completion&quot;,
+        &quot;receipt&quot;: &quot;T1&quot;,
+        &quot;reference_ids&quot;: [],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;matches&quot;: 6,
+            &quot;runs&quot;: [
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1&quot;,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1&quot;,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2&quot;,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2&quot;,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              }
+            ]
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;arguments&quot;: {
+          &quot;baseline_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+          &quot;treatment_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;
+        },
+        &quot;effective_arguments&quot;: {
+          &quot;baseline_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+          &quot;treatment_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+          &quot;unit&quot;: &quot;ms&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.29638709998107515,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;compare_runs&quot;,
+        &quot;origin&quot;: &quot;required_source_completion&quot;,
+        &quot;receipt&quot;: &quot;T2&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E1&quot;,
+          &quot;E2&quot;,
+          &quot;E3&quot;,
+          &quot;E4&quot;,
+          &quot;E5&quot;,
+          &quot;E6&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;baseline&quot;: {
+              &quot;mode&quot;: &quot;eager&quot;,
+              &quot;process_p50_median&quot;: 2.7197439670562744,
+              &quot;process_p50_ms_range&quot;: [
+                2.4135680198669434,
+                2.7239038944244385
+              ],
+              &quot;processes&quot;: [
+                {
+                  &quot;gpu_p50_ms&quot;: 2.4135680198669434,
+                  &quot;gpu_p95_ms&quot;: 3.6689279079437256,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+                  &quot;p95_over_p50&quot;: 1.5201261691170356,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 2.715326,
+                  &quot;wall_p95_ms&quot;: 4.037267
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 2.7197439670562744,
+                  &quot;gpu_p95_ms&quot;: 3.9792640209198,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1&quot;,
+                  &quot;p95_over_p50&quot;: 1.4631024350526538,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 3.050063,
+                  &quot;wall_p95_ms&quot;: 4.25329
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 2.7239038944244385,
+                  &quot;gpu_p95_ms&quot;: 4.419616222381592,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2&quot;,
+                  &quot;p95_over_p50&quot;: 1.6225301602703783,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 3.148642,
+                  &quot;wall_p95_ms&quot;: 4.981487
+                }
+              ]
+            },
+            &quot;condition&quot;: {
+              &quot;batch&quot;: 1,
+              &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+              &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+              &quot;dtype&quot;: &quot;float16&quot;,
+              &quot;model&quot;: &quot;86b5e0934494bd15c9632b12f734a8a67f723594&quot;,
+              &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+              &quot;scope&quot;: &quot;encoder&quot;,
+              &quot;sequence&quot;: 128,
+              &quot;source_commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+              &quot;wall_script_sha256&quot;: &quot;9fe7fc783c05a2aee9b179c515bf7b4916dd4ccac26ecd308b3a3b89b530309b&quot;,
+              &quot;wall_timing&quot;: &quot;CUDA event stream interval and synchronized wall; profiler excluded&quot;,
+              &quot;warmup&quot;: 100
+            },
+            &quot;denominator_ms&quot;: 2.7197439670562744,
+            &quot;protocol_limit&quot;: &quot;Mode setup and execution paths differ. Interpret this as an observed timing contrast.&quot;,
+            &quot;relative_change_percent&quot;: -51.84488043892083,
+            &quot;treatment&quot;: {
+              &quot;mode&quot;: &quot;graph&quot;,
+              &quot;process_p50_median&quot;: 1.3096959590911865,
+              &quot;process_p50_ms_range&quot;: [
+                1.1632640361785889,
+                1.7960959672927856
+              ],
+              &quot;processes&quot;: [
+                {
+                  &quot;gpu_p50_ms&quot;: 1.7960959672927856,
+                  &quot;gpu_p95_ms&quot;: 2.165760040283203,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+                  &quot;p95_over_p50&quot;: 1.2058153237477638,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 1.900174,
+                  &quot;wall_p95_ms&quot;: 2.38069
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 1.1632640361785889,
+                  &quot;gpu_p95_ms&quot;: 1.9763200283050537,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1&quot;,
+                  &quot;p95_over_p50&quot;: 1.6989436334655508,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 1.258746,
+                  &quot;wall_p95_ms&quot;: 2.167502
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 1.3096959590911865,
+                  &quot;gpu_p95_ms&quot;: 2.331648111343384,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2&quot;,
+                  &quot;p95_over_p50&quot;: 1.78029724773782,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 1.371626,
+                  &quot;wall_p95_ms&quot;: 2.496669
+                }
+              ]
+            },
+            &quot;unit&quot;: &quot;ms&quot;
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;code&quot;: &quot;source_completion_scheduled&quot;,
+        &quot;event&quot;: &quot;answer_check&quot;,
+        &quot;tools&quot;: [
+          &quot;search_docs&quot;,
+          &quot;search_code&quot;,
+          &quot;get_run_config&quot;,
+          &quot;get_run_config&quot;
+        ]
+      },
+      {
+        &quot;arguments&quot;: {
+          &quot;kind&quot;: &quot;official_docs&quot;,
+          &quot;limit&quot;: 2,
+          &quot;query&quot;: &quot;Why CUDA Graphs cudaGraphLaunch CPU overhead&quot;,
+          &quot;version&quot;: &quot;2.7&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.30341960000805557,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;search_docs&quot;,
+        &quot;origin&quot;: &quot;required_source_completion&quot;,
+        &quot;receipt&quot;: &quot;T3&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E7&quot;,
+          &quot;E8&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: [
+            {
+              &quot;excerpt&quot;: &quot;Why CUDA Graphs?\n\nReplaying a graph sacrifices the dynamic flexibility of typical eager execution in exchange for greatly reduced CPU overhead. A graph’s arguments and kernels are fixed, so a graph replay skips all layers of argument setup and kernel dispatch, including Python, C++, and CUDA driver overheads. Under the hood, a replay submits the entire graph’s work to the GPU with a single call to cudaGraphLaunch. Kernels in a replay also execute slightly faster on the GPU, but eliding CPU overhead is the main benefit.\n\nYou should try CUDA graphs if all or part of your network is graph-safe (usually this means static shapes and static control flow, but see the other constraints) and you suspect its runtime is at least somewhat CPU-limited.&quot;,
+              &quot;version&quot;: &quot;2.7&quot;
+            },
+            {
+              &quot;excerpt&quot;: &quot;to see the results in TensorBoard. For more information, see PyTorch Profiler TensorBoard Plugin\n\nNote\n\nEnabling shape and stack tracing results in additional overhead. When record_shapes=True is specified, profiler will temporarily hold references to the tensors; that may further prevent certain optimizations that depend on the reference count and introduce extra tensor copies.\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile()\nprint(p.key_averages().table(\n    sort_by=\&quot;self_cuda_time_total\&quot;, row_limit=-1))\n\nUsing the profiler’s schedule, on_trace_ready and step functions:&quot;,
+              &quot;version&quot;: &quot;2.7&quot;
+            }
+          ],
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;official_docs&quot;,
+              &quot;sha256&quot;: &quot;273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9&quot;,
+              &quot;source_id&quot;: &quot;pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44&quot;,
+              &quot;title&quot;: &quot;Why CUDA Graphs?&quot;,
+              &quot;url&quot;: &quot;https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;official_docs&quot;,
+              &quot;sha256&quot;: &quot;14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9&quot;,
+              &quot;source_id&quot;: &quot;pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20&quot;,
+              &quot;title&quot;: &quot;Parameters&quot;,
+              &quot;url&quot;: &quot;https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;arguments&quot;: {
+          &quot;file&quot;: &quot;scripts/timing_protocol.py&quot;,
+          &quot;limit&quot;: 3,
+          &quot;query&quot;: &quot;formal_warmup sampling post_measurement_check write_csv&quot;,
+          &quot;run_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+          &quot;symbol&quot;: &quot;measure&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.303787699987879,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;search_code&quot;,
+        &quot;origin&quot;: &quot;required_source_completion&quot;,
+        &quot;receipt&quot;: &quot;T4&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E9&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: [
+            {
+              &quot;commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+              &quot;excerpt&quot;: &quot;def measure(metadata, prepare_mode, synchronize, sample, check_output, write_rows,\n            *, mode, warmup, samples):\n    rows = []\n    try:\n        with stage(metadata, \&quot;mode_setup\&quot;, graph_captures=int(mode == \&quot;graph\&quot;),\n                   validation_invocations=1):\n            invoke = prepare_mode()\n        with stage(metadata, \&quot;formal_warmup\&quot;, invocations=warmup, mode=mode):\n            for _ in range(warmup):\n                invoke()\n            synchronize()\n        with stage(metadata, \&quot;sampling\&quot;, requested=samples):\n            for trial in range(samples):\n                gpu_ms, wall_ms = sample(invoke)\n                rows.append((trial, gpu_ms, wall_ms))\n        with stage(metadata, \&quot;post_measurement_check\&quot;, invocations=1):\n            metadata[\&quot;post_measurement_check\&quot;] = check_output(invoke())\n    finally:\n        with stage(metadata, \&quot;write_csv\&quot;, rows=len(rows)):\n            write_rows(rows)\n&quot;,
+              &quot;line_end&quot;: 46,
+              &quot;line_start&quot;: 27
+            }
+          ],
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;code&quot;,
+              &quot;sha256&quot;: &quot;9337e5ec865b07fbaabd21f74d9af1fae370ed0c05a05a39d40c5721b38b1768&quot;,
+              &quot;source_id&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27&quot;,
+              &quot;title&quot;: &quot;scripts/timing_protocol.py:measure&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py#L27-L46&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;arguments&quot;: {
+          &quot;run_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.279170099995099,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;get_run_config&quot;,
+        &quot;origin&quot;: &quot;required_source_completion&quot;,
+        &quot;receipt&quot;: &quot;T5&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E10&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;args&quot;: {
+              &quot;batch&quot;: 1,
+              &quot;dtype&quot;: &quot;float16&quot;,
+              &quot;mode&quot;: &quot;eager&quot;,
+              &quot;samples&quot;: 200,
+              &quot;scope&quot;: &quot;encoder&quot;,
+              &quot;sequence&quot;: 128,
+              &quot;warmup&quot;: 100
+            },
+            &quot;correctness_note&quot;: &quot;Pre/post measurement untimed invocations checked; timed outputs were not inspected.&quot;,
+            &quot;evidence_ids&quot;: [
+              &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json&quot;,
+              &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;,
+              &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/summary.json&quot;
+            ],
+            &quot;model_commit&quot;: &quot;86b5e0934494bd15c9632b12f734a8a67f723594&quot;,
+            &quot;output_checks&quot;: {
+              &quot;post_measurement_check&quot;: {
+                &quot;finite&quot;: true,
+                &quot;repeat_max_abs&quot;: 0.0
+              },
+              &quot;pre_measurement_check&quot;: {
+                &quot;finite&quot;: true,
+                &quot;repeat_max_abs&quot;: 0.0
+              }
+            },
+            &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+            &quot;protocol_limit&quot;: null,
+            &quot;source_commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+            &quot;stages&quot;: [
+              {
+                &quot;name&quot;: &quot;model_and_input_setup&quot;,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;encoder_input_capture_invocations&quot;: 2,
+                &quot;name&quot;: &quot;common_prepare&quot;,
+                &quot;reference_invocations&quot;: 1,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;graph_captures&quot;: 0,
+                &quot;name&quot;: &quot;mode_setup&quot;,
+                &quot;status&quot;: &quot;completed&quot;,
+                &quot;validation_invocations&quot;: 1
+              },
+              {
+                &quot;invocations&quot;: 100,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;name&quot;: &quot;formal_warmup&quot;,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;name&quot;: &quot;sampling&quot;,
+                &quot;requested&quot;: 200,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;invocations&quot;: 1,
+                &quot;name&quot;: &quot;post_measurement_check&quot;,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;name&quot;: &quot;write_csv&quot;,
+                &quot;rows&quot;: 200,
+                &quot;status&quot;: &quot;completed&quot;
+              }
+            ],
+            &quot;timer&quot;: &quot;CUDA event stream interval and synchronized wall; profiler excluded&quot;
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json&quot;,
+              &quot;title&quot;: &quot;metadata.json&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;arguments&quot;: {
+          &quot;run_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.2809207999962382,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;get_run_config&quot;,
+        &quot;origin&quot;: &quot;required_source_completion&quot;,
+        &quot;receipt&quot;: &quot;T6&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E11&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;args&quot;: {
+              &quot;batch&quot;: 1,
+              &quot;dtype&quot;: &quot;float16&quot;,
+              &quot;mode&quot;: &quot;graph&quot;,
+              &quot;samples&quot;: 200,
+              &quot;scope&quot;: &quot;encoder&quot;,
+              &quot;sequence&quot;: 128,
+              &quot;warmup&quot;: 100
+            },
+            &quot;correctness_note&quot;: &quot;Pre/post measurement untimed invocations checked; timed outputs were not inspected.&quot;,
+            &quot;evidence_ids&quot;: [
+              &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json&quot;,
+              &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;,
+              &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/summary.json&quot;
+            ],
+            &quot;model_commit&quot;: &quot;86b5e0934494bd15c9632b12f734a8a67f723594&quot;,
+            &quot;output_checks&quot;: {
+              &quot;post_measurement_check&quot;: {
+                &quot;finite&quot;: true,
+                &quot;repeat_max_abs&quot;: 0.0
+              },
+              &quot;pre_measurement_check&quot;: {
+                &quot;finite&quot;: true,
+                &quot;repeat_max_abs&quot;: 0.0
+              }
+            },
+            &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+            &quot;protocol_limit&quot;: null,
+            &quot;source_commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+            &quot;stages&quot;: [
+              {
+                &quot;name&quot;: &quot;model_and_input_setup&quot;,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;encoder_input_capture_invocations&quot;: 2,
+                &quot;name&quot;: &quot;common_prepare&quot;,
+                &quot;reference_invocations&quot;: 1,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;graph_captures&quot;: 1,
+                &quot;name&quot;: &quot;mode_setup&quot;,
+                &quot;status&quot;: &quot;completed&quot;,
+                &quot;validation_invocations&quot;: 1
+              },
+              {
+                &quot;invocations&quot;: 100,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;name&quot;: &quot;formal_warmup&quot;,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;name&quot;: &quot;sampling&quot;,
+                &quot;requested&quot;: 200,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;invocations&quot;: 1,
+                &quot;name&quot;: &quot;post_measurement_check&quot;,
+                &quot;status&quot;: &quot;completed&quot;
+              },
+              {
+                &quot;name&quot;: &quot;write_csv&quot;,
+                &quot;rows&quot;: 200,
+                &quot;status&quot;: &quot;completed&quot;
+              }
+            ],
+            &quot;timer&quot;: &quot;CUDA event stream interval and synchronized wall; profiler excluded&quot;
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json&quot;,
+              &quot;title&quot;: &quot;metadata.json&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;attempt&quot;: 1,
+        &quot;context_bytes&quot;: 16556,
+        &quot;done_reason&quot;: &quot;stop&quot;,
+        &quot;eval_count&quot;: 17,
+        &quot;eval_duration&quot;: 550099800,
+        &quot;event&quot;: &quot;model&quot;,
+        &quot;load_duration&quot;: 4890458500,
+        &quot;message&quot;: {
+          &quot;content&quot;: &quot;{\&quot;status\&quot;:\&quot;answered\&quot;,\&quot;selected\&quot;:[\&quot;C1\&quot;,\&quot;C2\&quot;,\&quot;C3\&quot;]}&quot;,
+          &quot;role&quot;: &quot;assistant&quot;
+        },
+        &quot;prompt_eval_count&quot;: 4491,
+        &quot;prompt_eval_duration&quot;: 4619444200,
+        &quot;total_duration&quot;: 10095773000,
+        &quot;wall_seconds&quot;: 10.12345000001369
+      },
+      {
+        &quot;code&quot;: &quot;joint_candidate_selection&quot;,
+        &quot;event&quot;: &quot;answer_check&quot;,
+        &quot;kinds&quot;: [
+          &quot;timing_summary&quot;,
+          &quot;protocol&quot;,
+          &quot;documentation&quot;
+        ]
+      }
+    ]
+  }
+}</pre></details></article><article id='partial-trace' class='panel scenario'><div class='section-title'><h2>部分 Trace 指标</h2><span class='status partial_answer'>部分回答</span></div><p class='answer'>Profiler 记录：Kernel 事件数为 639 个。
+WSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。
+指定运行的登记 Profiler 摘要缺少所请求的字段：Kernel 区间并集。</p><p class='counts'>工具调用 <strong>1</strong> · 模型调用 <strong>0</strong></p><details><summary>原问题</summary><p>Trace 3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0: kernel event count and kernel interval union?</p></details><details><summary>证据来源（3）</summary><ul class='sources'><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/metadata.json" target="_blank" rel="noopener noreferrer">metadata.json</a><code>3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json" target="_blank" rel="noopener noreferrer">trace-manifest.json</a><code>3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/encoder-float32-b1-s128.kernels.json" target="_blank" rel="noopener noreferrer">encoder-float32-b1-s128.kernels.json</a><code>3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json</code></li></ul></details><details><summary>工具与 SSE 记录</summary><p class='sequence'>created → dispatch_requested → started → tool → checkpoint → checkpoint → finished</p><table><thead><tr><th scope='col'>工具</th><th scope='col'>回执</th></tr></thead><tbody><tr><td><code>summarize_trace</code></td><td>ok</td></tr></tbody></table></details><details><summary>完整回执</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;at&quot;: 1796256378.2125015,
+      &quot;detail&quot;: {},
+      &quot;id&quot;: 13,
+      &quot;kind&quot;: &quot;created&quot;
+    },
+    {
+      &quot;at&quot;: 1796256378.3720949,
+      &quot;detail&quot;: {},
+      &quot;id&quot;: 14,
+      &quot;kind&quot;: &quot;dispatch_requested&quot;
+    },
+    {
+      &quot;at&quot;: 1796256378.5915022,
+      &quot;detail&quot;: {
+        &quot;cached_tool_attempts&quot;: 0,
+        &quot;next_node&quot;: &quot;model&quot;
+      },
+      &quot;id&quot;: 15,
+      &quot;kind&quot;: &quot;started&quot;
+    },
+    {
+      &quot;at&quot;: 1796256379.008248,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 1,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;summarize_trace&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 16,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256379.008248,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;model&quot;,
+        &quot;tool_attempts&quot;: 1
+      },
+      &quot;id&quot;: 17,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256379.1380537,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;__end__&quot;,
+        &quot;tool_attempts&quot;: 1
+      },
+      &quot;id&quot;: 18,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256379.341953,
+      &quot;detail&quot;: {
+        &quot;reason&quot;: &quot;partial_answer&quot;,
+        &quot;status&quot;: &quot;partial_answer&quot;
+      },
+      &quot;id&quot;: 19,
+      &quot;kind&quot;: &quot;finished&quot;
+    }
+  ],
+  &quot;result&quot;: {
+    &quot;answer&quot;: {
+      &quot;answer&quot;: &quot;Profiler 记录：Kernel 事件数为 639 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。\n指定运行的登记 Profiler 摘要缺少所请求的字段：Kernel 区间并集。&quot;,
+      &quot;citations&quot;: [
+        &quot;E1&quot;,
+        &quot;E2&quot;,
+        &quot;E3&quot;
+      ],
+      &quot;claims&quot;: [
+        {
+          &quot;check_status&quot;: &quot;deterministic_checks_passed&quot;,
+          &quot;citations&quot;: [
+            &quot;E1&quot;,
+            &quot;E2&quot;,
+            &quot;E3&quot;
+          ],
+          &quot;claim&quot;: {
+            &quot;citations&quot;: [
+              &quot;E1&quot;,
+              &quot;E2&quot;,
+              &quot;E3&quot;
+            ],
+            &quot;kind&quot;: &quot;trace_summary&quot;,
+            &quot;receipt&quot;: &quot;T1&quot;,
+            &quot;run_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0&quot;
+          },
+          &quot;original_trace_sha256&quot;: &quot;014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31&quot;,
+          &quot;semantic_review&quot;: &quot;pending_human_review&quot;,
+          &quot;study_context&quot;: {
+            &quot;device&quot;: &quot;NVIDIA GeForce RTX 3090&quot;,
+            &quot;platform&quot;: &quot;WSL&quot;,
+            &quot;protocol&quot;: &quot;native-wsl-eager-v1&quot;,
+            &quot;protocol_limit&quot;: &quot;Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.&quot;,
+            &quot;pytorch&quot;: &quot;2.7.1+cu126&quot;,
+            &quot;source_dirty&quot;: true
+          },
+          &quot;text&quot;: &quot;Kernel 事件数为 639 个。&quot;,
+          &quot;trace_metrics&quot;: [
+            {
+              &quot;field&quot;: &quot;kernel_events&quot;,
+              &quot;unit&quot;: &quot;count&quot;,
+              &quot;value&quot;: 639
+            }
+          ]
+        }
+      ],
+      &quot;references&quot;: [
+        {
+          &quot;id&quot;: &quot;E1&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;8ebd8f65021cf5760242f5292590e261825e49ae11af5dee1ebeb8ac6eb85fd4&quot;,
+          &quot;source_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json&quot;,
+          &quot;title&quot;: &quot;metadata.json&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/metadata.json&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E2&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d&quot;,
+          &quot;source_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json&quot;,
+          &quot;title&quot;: &quot;trace-manifest.json&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json&quot;
+        },
+        {
+          &quot;id&quot;: &quot;E3&quot;,
+          &quot;kind&quot;: &quot;experiment&quot;,
+          &quot;sha256&quot;: &quot;0fbabc29b12c0951bff28b9b9238ba9cf6950c674c4d2c9e63c3557c234c6237&quot;,
+          &quot;source_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json&quot;,
+          &quot;title&quot;: &quot;encoder-float32-b1-s128.kernels.json&quot;,
+          &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/encoder-float32-b1-s128.kernels.json&quot;
+        }
+      ],
+      &quot;refusal_evidence&quot;: {
+        &quot;available_metrics&quot;: [
+          &quot;kernel_events&quot;,
+          &quot;kernel_duration_sum_us&quot;
+        ],
+        &quot;code&quot;: &quot;requested_trace_measurement_unavailable&quot;,
+        &quot;missing_metrics&quot;: [
+          &quot;kernel_union_us&quot;
+        ],
+        &quot;original_trace_sha256&quot;: &quot;014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31&quot;,
+        &quot;run_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0&quot;,
+        &quot;tool&quot;: &quot;summarize_trace&quot;,
+        &quot;trace_index&quot;: 0
+      },
+      &quot;status&quot;: &quot;partial_answer&quot;
+    },
+    &quot;budget&quot;: {
+      &quot;context_bytes&quot;: 23000,
+      &quot;max_tools&quot;: 8,
+      &quot;model_retries&quot;: 1,
+      &quot;model_timeout&quot;: 40.0,
+      &quot;tool_timeout&quot;: 10.0,
+      &quot;total_seconds&quot;: 120.0
+    },
+    &quot;case_hints&quot;: [],
+    &quot;claim_verification&quot;: true,
+    &quot;cohort&quot;: null,
+    &quot;document_version&quot;: null,
+    &quot;elapsed_seconds&quot;: 0.5213508000015281,
+    &quot;langgraph&quot;: &quot;1.2.24&quot;,
+    &quot;question&quot;: &quot;Trace 3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0: kernel event count and kernel interval union?&quot;,
+    &quot;required_sources&quot;: [
+      &quot;experiment&quot;
+    ],
+    &quot;started_utc&quot;: &quot;2026-12-03T00:06:18.590497+00:00&quot;,
+    &quot;stop_reason&quot;: &quot;partial_answer&quot;,
+    &quot;tokens&quot;: {
+      &quot;input&quot;: 0,
+      &quot;output&quot;: 0
+    },
+    &quot;tool_calls&quot;: 1,
+    &quot;trace&quot;: [
+      {
+        &quot;arguments&quot;: {
+          &quot;run_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.28327729998272844,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;summarize_trace&quot;,
+        &quot;origin&quot;: &quot;scoped_experiment&quot;,
+        &quot;receipt&quot;: &quot;T1&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E1&quot;,
+          &quot;E2&quot;,
+          &quot;E3&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;gaps_within_kernel_span_us&quot;: null,
+            &quot;kernel_duration_sum_us&quot;: 10188.112000000001,
+            &quot;kernel_events&quot;: 639,
+            &quot;kernel_union_us&quot;: null,
+            &quot;notes&quot;: &quot;Kernel interval/union statistics are distinct from end-to-end latency.&quot;,
+            &quot;original_trace_sha256&quot;: &quot;014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31&quot;,
+            &quot;status&quot;: &quot;summary_only&quot;,
+            &quot;study_context&quot;: {
+              &quot;device&quot;: &quot;NVIDIA GeForce RTX 3090&quot;,
+              &quot;platform&quot;: &quot;WSL&quot;,
+              &quot;protocol&quot;: &quot;native-wsl-eager-v1&quot;,
+              &quot;protocol_limit&quot;: &quot;Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.&quot;,
+              &quot;pytorch&quot;: &quot;2.7.1+cu126&quot;,
+              &quot;source_dirty&quot;: true
+            },
+            &quot;unit&quot;: &quot;microseconds&quot;
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;8ebd8f65021cf5760242f5292590e261825e49ae11af5dee1ebeb8ac6eb85fd4&quot;,
+              &quot;source_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json&quot;,
+              &quot;title&quot;: &quot;metadata.json&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/metadata.json&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d&quot;,
+              &quot;source_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json&quot;,
+              &quot;title&quot;: &quot;trace-manifest.json&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;0fbabc29b12c0951bff28b9b9238ba9cf6950c674c4d2c9e63c3557c234c6237&quot;,
+              &quot;source_id&quot;: &quot;3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json&quot;,
+              &quot;title&quot;: &quot;encoder-float32-b1-s128.kernels.json&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/encoder-float32-b1-s128.kernels.json&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;code&quot;: &quot;trace_partial_answer&quot;,
+        &quot;event&quot;: &quot;answer_check&quot;,
+        &quot;missing_metrics&quot;: [
+          &quot;kernel_union_us&quot;
+        ]
+      }
+    ]
+  }
+}</pre></details></article><article id='unregistered-p99' class='panel scenario'><div class='section-title'><h2>未登记的 GPU Event P99</h2><span class='status insufficient_evidence'>证据不足</span></div><p class='answer'>指定 eager/Graph 对照未登记 GPU Event P99。这份回执提供 GPU Event P50/P95、同步墙钟 P50/P95。</p><p class='counts'>工具调用 <strong>2</strong> · 模型调用 <strong>0</strong></p><details><summary>原问题</summary><p>For cohort 3090-p00-20261202-02, compare GPU Event P99 for encoder B1/S128 FP16 eager and Graph at warmup 100.</p></details><details><summary>证据来源（6）</summary><ul class='sources'><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv</code></li><li><span class='source-kind'>实验记录</span> <a href="https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv" target="_blank" rel="noopener noreferrer">raw.csv</a><code>3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv</code></li></ul></details><details><summary>工具与 SSE 记录</summary><p class='sequence'>created → dispatch_requested → started → tool → checkpoint → tool → checkpoint → checkpoint → finished</p><table><thead><tr><th scope='col'>工具</th><th scope='col'>回执</th></tr></thead><tbody><tr><td><code>list_runs</code></td><td>ok</td></tr><tr><td><code>compare_runs</code></td><td>ok</td></tr></tbody></table></details><details><summary>完整回执</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;at&quot;: 1796256376.2405775,
+      &quot;detail&quot;: {},
+      &quot;id&quot;: 4,
+      &quot;kind&quot;: &quot;created&quot;
+    },
+    {
+      &quot;at&quot;: 1796256376.356907,
+      &quot;detail&quot;: {},
+      &quot;id&quot;: 5,
+      &quot;kind&quot;: &quot;dispatch_requested&quot;
+    },
+    {
+      &quot;at&quot;: 1796256376.598298,
+      &quot;detail&quot;: {
+        &quot;cached_tool_attempts&quot;: 0,
+        &quot;next_node&quot;: &quot;model&quot;
+      },
+      &quot;id&quot;: 6,
+      &quot;kind&quot;: &quot;started&quot;
+    },
+    {
+      &quot;at&quot;: 1796256377.0122902,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 1,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;list_runs&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 7,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256377.0122902,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;tools&quot;,
+        &quot;tool_attempts&quot;: 1
+      },
+      &quot;id&quot;: 8,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256377.7250652,
+      &quot;detail&quot;: {
+        &quot;attempt&quot;: 2,
+        &quot;error_code&quot;: null,
+        &quot;name&quot;: &quot;compare_runs&quot;,
+        &quot;status&quot;: &quot;ok&quot;
+      },
+      &quot;id&quot;: 9,
+      &quot;kind&quot;: &quot;tool&quot;
+    },
+    {
+      &quot;at&quot;: 1796256377.7250652,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;model&quot;,
+        &quot;tool_attempts&quot;: 2
+      },
+      &quot;id&quot;: 10,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256377.83608,
+      &quot;detail&quot;: {
+        &quot;next_node&quot;: &quot;__end__&quot;,
+        &quot;tool_attempts&quot;: 2
+      },
+      &quot;id&quot;: 11,
+      &quot;kind&quot;: &quot;checkpoint&quot;
+    },
+    {
+      &quot;at&quot;: 1796256378.0775719,
+      &quot;detail&quot;: {
+        &quot;reason&quot;: &quot;insufficient_evidence&quot;,
+        &quot;status&quot;: &quot;insufficient_evidence&quot;
+      },
+      &quot;id&quot;: 12,
+      &quot;kind&quot;: &quot;finished&quot;
+    }
+  ],
+  &quot;result&quot;: {
+    &quot;answer&quot;: {
+      &quot;answer&quot;: &quot;指定 eager/Graph 对照未登记 GPU Event P99。这份回执提供 GPU Event P50/P95、同步墙钟 P50/P95。&quot;,
+      &quot;citations&quot;: [],
+      &quot;claims&quot;: [],
+      &quot;references&quot;: [],
+      &quot;refusal_evidence&quot;: {
+        &quot;available_metrics&quot;: {
+          &quot;gpu_event&quot;: [
+            &quot;p50&quot;,
+            &quot;p95&quot;
+          ],
+          &quot;synchronized_wall&quot;: [
+            &quot;p50&quot;,
+            &quot;p95&quot;
+          ]
+        },
+        &quot;baseline_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+        &quot;code&quot;: &quot;requested_comparison_metric_unavailable&quot;,
+        &quot;requested_basis&quot;: &quot;gpu_event&quot;,
+        &quot;requested_percentile&quot;: &quot;p99&quot;,
+        &quot;tool&quot;: &quot;compare_runs&quot;,
+        &quot;trace_index&quot;: 1,
+        &quot;treatment_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;
+      },
+      &quot;status&quot;: &quot;insufficient_evidence&quot;
+    },
+    &quot;budget&quot;: {
+      &quot;context_bytes&quot;: 23000,
+      &quot;max_tools&quot;: 8,
+      &quot;model_retries&quot;: 1,
+      &quot;model_timeout&quot;: 40.0,
+      &quot;tool_timeout&quot;: 10.0,
+      &quot;total_seconds&quot;: 120.0
+    },
+    &quot;case_hints&quot;: [],
+    &quot;claim_verification&quot;: true,
+    &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+    &quot;document_version&quot;: null,
+    &quot;elapsed_seconds&quot;: 1.2560564999876078,
+    &quot;langgraph&quot;: &quot;1.2.24&quot;,
+    &quot;question&quot;: &quot;For cohort 3090-p00-20261202-02, compare GPU Event P99 for encoder B1/S128 FP16 eager and Graph at warmup 100.&quot;,
+    &quot;required_sources&quot;: [
+      &quot;experiment&quot;
+    ],
+    &quot;started_utc&quot;: &quot;2026-12-03T00:06:16.598298+00:00&quot;,
+    &quot;stop_reason&quot;: &quot;insufficient_evidence&quot;,
+    &quot;tokens&quot;: {
+      &quot;input&quot;: 0,
+      &quot;output&quot;: 0
+    },
+    &quot;tool_calls&quot;: 2,
+    &quot;trace&quot;: [
+      {
+        &quot;arguments&quot;: {
+          &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+          &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+          &quot;limit&quot;: 18,
+          &quot;shape&quot;: &quot;encoder-b1-s128&quot;,
+          &quot;warmup&quot;: 100
+        },
+        &quot;elapsed_seconds&quot;: 0.28649830000358634,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;list_runs&quot;,
+        &quot;origin&quot;: &quot;scoped_experiment&quot;,
+        &quot;receipt&quot;: &quot;T1&quot;,
+        &quot;reference_ids&quot;: [],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;matches&quot;: 6,
+            &quot;runs&quot;: [
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1&quot;,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1&quot;,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2&quot;,
+                &quot;mode&quot;: &quot;eager&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              },
+              {
+                &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+                &quot;id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2&quot;,
+                &quot;mode&quot;: &quot;graph&quot;,
+                &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+                &quot;warmup&quot;: 100
+              }
+            ]
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;arguments&quot;: {
+          &quot;baseline_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+          &quot;treatment_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;
+        },
+        &quot;effective_arguments&quot;: {
+          &quot;baseline_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+          &quot;treatment_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+          &quot;unit&quot;: &quot;ms&quot;
+        },
+        &quot;elapsed_seconds&quot;: 0.31031659999280237,
+        &quot;event&quot;: &quot;tool&quot;,
+        &quot;name&quot;: &quot;compare_runs&quot;,
+        &quot;origin&quot;: &quot;scoped_experiment&quot;,
+        &quot;receipt&quot;: &quot;T2&quot;,
+        &quot;reference_ids&quot;: [
+          &quot;E1&quot;,
+          &quot;E2&quot;,
+          &quot;E3&quot;,
+          &quot;E4&quot;,
+          &quot;E5&quot;,
+          &quot;E6&quot;
+        ],
+        &quot;result&quot;: {
+          &quot;data&quot;: {
+            &quot;baseline&quot;: {
+              &quot;mode&quot;: &quot;eager&quot;,
+              &quot;process_p50_median&quot;: 2.7197439670562744,
+              &quot;process_p50_ms_range&quot;: [
+                2.4135680198669434,
+                2.7239038944244385
+              ],
+              &quot;processes&quot;: [
+                {
+                  &quot;gpu_p50_ms&quot;: 2.4135680198669434,
+                  &quot;gpu_p95_ms&quot;: 3.6689279079437256,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0&quot;,
+                  &quot;p95_over_p50&quot;: 1.5201261691170356,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 2.715326,
+                  &quot;wall_p95_ms&quot;: 4.037267
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 2.7197439670562744,
+                  &quot;gpu_p95_ms&quot;: 3.9792640209198,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1&quot;,
+                  &quot;p95_over_p50&quot;: 1.4631024350526538,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 3.050063,
+                  &quot;wall_p95_ms&quot;: 4.25329
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 2.7239038944244385,
+                  &quot;gpu_p95_ms&quot;: 4.419616222381592,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2&quot;,
+                  &quot;p95_over_p50&quot;: 1.6225301602703783,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 3.148642,
+                  &quot;wall_p95_ms&quot;: 4.981487
+                }
+              ]
+            },
+            &quot;condition&quot;: {
+              &quot;batch&quot;: 1,
+              &quot;case&quot;: &quot;encoder-b1-s128-fp16&quot;,
+              &quot;cohort&quot;: &quot;3090-p00-20261202-02&quot;,
+              &quot;dtype&quot;: &quot;float16&quot;,
+              &quot;model&quot;: &quot;86b5e0934494bd15c9632b12f734a8a67f723594&quot;,
+              &quot;protocol&quot;: &quot;p00-controlled-v1&quot;,
+              &quot;scope&quot;: &quot;encoder&quot;,
+              &quot;sequence&quot;: 128,
+              &quot;source_commit&quot;: &quot;8aa38030e068600895bc1a8169f1ed8adbe0f7fb&quot;,
+              &quot;wall_script_sha256&quot;: &quot;9fe7fc783c05a2aee9b179c515bf7b4916dd4ccac26ecd308b3a3b89b530309b&quot;,
+              &quot;wall_timing&quot;: &quot;CUDA event stream interval and synchronized wall; profiler excluded&quot;,
+              &quot;warmup&quot;: 100
+            },
+            &quot;denominator_ms&quot;: 2.7197439670562744,
+            &quot;protocol_limit&quot;: &quot;Mode setup and execution paths differ. Interpret this as an observed timing contrast.&quot;,
+            &quot;relative_change_percent&quot;: -51.84488043892083,
+            &quot;treatment&quot;: {
+              &quot;mode&quot;: &quot;graph&quot;,
+              &quot;process_p50_median&quot;: 1.3096959590911865,
+              &quot;process_p50_ms_range&quot;: [
+                1.1632640361785889,
+                1.7960959672927856
+              ],
+              &quot;processes&quot;: [
+                {
+                  &quot;gpu_p50_ms&quot;: 1.7960959672927856,
+                  &quot;gpu_p95_ms&quot;: 2.165760040283203,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0&quot;,
+                  &quot;p95_over_p50&quot;: 1.2058153237477638,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 1.900174,
+                  &quot;wall_p95_ms&quot;: 2.38069
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 1.1632640361785889,
+                  &quot;gpu_p95_ms&quot;: 1.9763200283050537,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1&quot;,
+                  &quot;p95_over_p50&quot;: 1.6989436334655508,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 1.258746,
+                  &quot;wall_p95_ms&quot;: 2.167502
+                },
+                {
+                  &quot;gpu_p50_ms&quot;: 1.3096959590911865,
+                  &quot;gpu_p95_ms&quot;: 2.331648111343384,
+                  &quot;id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2&quot;,
+                  &quot;p95_over_p50&quot;: 1.78029724773782,
+                  &quot;samples&quot;: 200,
+                  &quot;wall_p50_ms&quot;: 1.371626,
+                  &quot;wall_p95_ms&quot;: 2.496669
+                }
+              ]
+            },
+            &quot;unit&quot;: &quot;ms&quot;
+          },
+          &quot;error&quot;: null,
+          &quot;sources&quot;: [
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv&quot;
+            },
+            {
+              &quot;kind&quot;: &quot;experiment&quot;,
+              &quot;sha256&quot;: &quot;78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2&quot;,
+              &quot;source_id&quot;: &quot;3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;,
+              &quot;title&quot;: &quot;raw.csv&quot;,
+              &quot;url&quot;: &quot;https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;ok&quot;
+        }
+      },
+      {
+        &quot;code&quot;: &quot;requested_comparison_metric_unavailable&quot;,
+        &quot;event&quot;: &quot;answer_check&quot;
+      }
+    ]
+  }
+}</pre></details></article>
+</main>
+<footer class="wrap"><p>证据快照 SHA256</p><code>6d88dbe02a8cb500c3b9eb9629e0e8089054c6aa01e4dccd32649f80bcf8a9e7</code></footer>
+</body></html>

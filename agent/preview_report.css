@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: #182735;
+  background: #f3f6f8;
+  line-height: 1.6;
+  --line: #d8e2e7;
+  --ink: #132838;
+  --teal: #00756f;
+  --muted: #4c626e;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+a { color: #00665f; text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #158880; outline-offset: 3px; }
+code { font-size: .86em; overflow-wrap: anywhere; }
+p { margin: .7rem 0; }
+h1, h2 { margin: 0; line-height: 1.22; }
+h1 { font-size: clamp(2.05rem, 6vw, 3.35rem); letter-spacing: -.04em; }
+h2 { font-size: 1.34rem; }
+
+.wrap { max-width: 1180px; margin-inline: auto; padding-inline: 24px; }
+.masthead { background: #112b3a; color: #f7fcfd; padding-block: 40px 41px; }
+.masthead p:last-child { color: #c7dfe4; margin-bottom: 0; }
+.eyebrow { margin: 0 0 .65rem; font-size: .83rem; letter-spacing: .08em; font-weight: 700; }
+.masthead .eyebrow { color: #9ad8d0; }
+.comparison .eyebrow { color: var(--teal); }
+.nav { display: flex; gap: 8px 20px; flex-wrap: wrap; padding-block: 17px; }
+.nav a { font-weight: 650; }
+.overview { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; }
+.panel { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 25px; }
+.panel:target { border-color: #4ba49b; }
+.scenario { margin-top: 18px; }
+.subtle { color: var(--muted); }
+.section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.counts { color: var(--muted); font-variant-numeric: tabular-nums; }
+.counts strong { color: var(--ink); }
+
+.bar-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 5.7rem; align-items: center; gap: 10px; margin-top: 13px; }
+.bar-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-track { height: 14px; border-radius: 4px; background: #e8eff1; }
+.bar { height: 100%; background: #1c4d63; border-radius: inherit; }
+.bar-row + .bar-row .bar { background: var(--teal); }
+.summary dl { margin: 13px 0; }
+.summary dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.summary dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.status { border-radius: 6px; padding: 2px 8px; font-size: .84rem; font-weight: 650; }
+.answered { background: #def1e9; color: #145941; }
+.partial_answer { background: #e5eff7; color: #204c71; }
+.insufficient_evidence { background: #fcedd6; color: #6f470a; }
+details { border-top: 1px solid var(--line); padding-block: 9px; }
+summary { cursor: pointer; color: #155765; font-weight: 650; padding: 3px 0; }
+details > p { overflow-wrap: anywhere; }
+.sources { margin: 8px 0; padding-left: 1.3rem; }
+.sources li { margin: 7px 0; }
+.sources code { display: block; color: var(--muted); }
+.source-kind { font-size: .88rem; font-weight: 650; }
+.sequence { font-family: ui-monospace, monospace; color: var(--muted); font-size: .82rem; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { border-block-end: 1px solid var(--line); padding: 6px; overflow-wrap: anywhere; }
+pre { max-height: 28rem; background: #f3f6f8; padding: 12px; border: 1px solid var(--line); border-radius: 6px;
+  color: #263d4b; overflow: auto; font-size: .83rem; }
+footer { padding-block: 21px 32px; color: var(--muted); }
+.skip { position: absolute; inset: 8px auto auto -400px; color: #fff; background: #111; padding: 5px 12px; }
+.skip:focus { left: 8px; z-index: 1; }
+
+@media (max-width: 740px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .wrap { padding-inline: 16px; }
+  .panel { padding: 18px; }
+  .masthead { padding-block: 28px 30px; }
+  .bar-row { grid-template-columns: 6.2rem minmax(0, 1fr) 5.4rem; gap: 7px; font-size: .89rem; }
+}
+
+@media print {
+  :root, .masthead, .panel { background: white; color: #111; }
+  .masthead p:last-child, .masthead .eyebrow { color: #333; }
+  .nav { display: none; }
+  .panel { break-inside: avoid; }
+}
