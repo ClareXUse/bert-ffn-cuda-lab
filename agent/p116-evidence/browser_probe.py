@@ -5,6 +5,7 @@ from contextlib import suppress
 import errno
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -24,11 +25,11 @@ from agent.holdout_input_check import inspect_inputs
 from agent.reviewer_preflight import preflight
 
 
-def until(check, explanation):
-    deadline = time.monotonic() + 10
+def until(check, explanation, *, seconds=10):
+    deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
-        if check():
-            return
+        if result := check():
+            return result
         time.sleep(0.05)
     raise ValueError(explanation)
 
@@ -196,23 +197,45 @@ def open_browser(socket, scratch, index, download_completed):
     return layout
 
 
+def browser_endpoint(process, profile, log_path):
+    expected = re.compile(r"ws://127\.0\.0\.1:(\d+)/devtools/browser/[a-f0-9-]+")
+    port_file = profile / "DevToolsActivePort"
+
+    def discover():
+        if process.poll() is not None:
+            raise ValueError(f"Chromium exited during startup with status {process.returncode}")
+        with suppress(OSError):
+            parts = port_file.read_text(encoding="ascii").splitlines()
+            if len(parts) == 2 and (match := expected.fullmatch(f"ws://127.0.0.1:{parts[0]}{parts[1]}")):
+                return int(match[1]), match[0]
+        if match := expected.search(log_path.read_text(encoding="utf-8", errors="replace")):
+            return int(match[1]), match[0]
+        return None
+
+    try:
+        return until(discover, "Chromium did not publish its local debugging endpoint", seconds=25)
+    except ValueError as exc:
+        tail = log_path.read_text(encoding="utf-8", errors="replace")[-1500:].strip()
+        raise ValueError(f"{exc}. Browser startup log: {tail or '(empty)'}") from exc
+
+
 def run(args, scratch):
     index, digest = check_detached(args.packet, args.sha256, scratch)
     profile = scratch / "chromium"
-    process = subprocess.Popen([str(args.chrome.resolve(strict=True)), "--headless=new", "--remote-debugging-port=0",
-                                f"--user-data-dir={profile}", "--no-first-run", "--disable-extensions",
-                                "--disable-background-networking", "about:blank"],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    log_path = scratch / "chromium.log"
+    linux_options = ["--disable-dev-shm-usage"] if sys.platform.startswith("linux") else []
+    with log_path.open("wb") as log:
+        process = subprocess.Popen([str(args.chrome.resolve(strict=True)), "--headless=new", "--remote-debugging-port=0",
+                                    f"--user-data-dir={profile}", "--no-first-run", "--disable-extensions",
+                                    "--disable-gpu", "--disable-background-networking", *linux_options, "about:blank"],
+                                   stdout=log, stderr=subprocess.STDOUT,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
-        port_file = profile / "DevToolsActivePort"
-        until(port_file.is_file, "Chromium did not publish its local debugging endpoint")
-        raw_port, browser_path = port_file.read_text().splitlines()
-        port = int(raw_port)
+        port, browser_url = browser_endpoint(process, profile, log_path)
         with build_opener(ProxyHandler({})).open(f"http://127.0.0.1:{port}/json/list", timeout=5) as response:
             targets = json.load(response)
         page = next(row for row in targets if row["type"] == "page")
-        with connect(f"ws://127.0.0.1:{port}{browser_path}", proxy=None, open_timeout=5) as browser, connect(
+        with connect(browser_url, proxy=None, open_timeout=5) as browser, connect(
             page["webSocketDebuggerUrl"], proxy=None, open_timeout=5,
         ) as socket:
             try:
