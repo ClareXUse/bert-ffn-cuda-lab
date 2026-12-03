@@ -62,7 +62,7 @@ def wait_for(check, timeout, failure):
     raise RuntimeError(failure)
 
 
-def exercise(client, workdir, port, scratch, entered, release):
+def exercise(client, workdir, port, scratch, entered, release, *, audit=None):
     journal, spans = scratch / "client.sqlite", scratch / "spans.jsonl"
     database = scratch / "tasks.sqlite"
     token = client.post("/v1/sessions").raise_for_status().json()["token"]
@@ -79,7 +79,8 @@ def exercise(client, workdir, port, scratch, entered, release):
         wait_for(lambda: journal_state(journal)[2] == initial, 4, "Client did not commit the current event cursor")
     finally:
         stop(first)
-    assert first.returncode != 0 and journal_state(journal) == (task_id, True, initial)
+    before = journal_state(journal)
+    assert first.returncode != 0 and before == (task_id, True, initial)
 
     offline = database.with_suffix(".offline")
 
@@ -117,12 +118,22 @@ def exercise(client, workdir, port, scratch, entered, release):
     assert [event["id"] for event in stored] == sorted({event["id"] for event in stored})
     assert [event["kind"] for event in stored].count("dispatch_requested") == 1
     assert [event["kind"] for event in stored[len(initial):]].count("finished") == 1
-    assert result == client.get(f"/v1/tasks/{task_id}").raise_for_status().json()
+    final_task = client.get(f"/v1/tasks/{task_id}").raise_for_status().json()
+    assert result == final_task
     replay(result["result"], require_references=True)
     metric = result["result"]["answer"]["claims"][0]["trace_metrics"]
     assert metric == [{"field": "kernel_events", "value": 639, "unit": "count"}]
     with closing(sqlite3.connect(database)) as db:
-        assert db.execute("SELECT COUNT(*) FROM tasks").fetchone() == (1,)
+        registered = [row[0] for row in db.execute("SELECT id FROM tasks ORDER BY id")]
+    assert registered == [task_id]
+    if audit is not None:
+        routes = {"/v1/tasks/{id}", "/v1/tasks/{id}/events"}
+        rows = [json.loads(line) for line in spans.read_text(encoding="utf-8").splitlines()]
+        audit.update({"journal_task_id_before": before[0], "journal_events_before": before[2],
+                      "journal_events_after": stored, "server_events": server_events,
+                      "client_task": receipt, "server_task": final_task, "registered_ids": registered,
+                      "http_spans": [row for row in rows if row["name"] == "service.request"
+                                     and row["attributes"]["route"] in routes]})
     return {"model_fixture": True, "registered_tasks": 1, "dispatch_requests": 1,
             "client_process_interrupted": True, "store_unavailable_observed": True,
             "initial_cursor": initial[-1]["id"], "final_cursor": receipt["cursor"],
@@ -135,6 +146,7 @@ def main():
     for name in ("root", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--workdir", type=Path, default=Path.cwd())
+    parser.add_argument("--audit-output", type=Path, help="Save the journal, HTTP, SSE and model evidence for offline review")
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     entered, release = Event(), Event()
@@ -155,17 +167,24 @@ def main():
             options=("--model-port", str(model_port), "--telemetry-file", str(scratch / "spans.jsonl")),
         ):
             try:
-                proof, receipt, token, journal = exercise(client, args.workdir, port, scratch, entered, release)
+                audit = {} if args.audit_output is not None else None
+                proof, receipt, token, journal = exercise(client, args.workdir, port, scratch, entered, release,
+                                                          audit=audit)
             finally:
                 release.set()
         offline = launch(args.workdir, journal, port, token)
         try:
-            assert finish(offline) == receipt
+            offline_receipt = finish(offline)
+            assert offline_receipt == receipt
         finally:
             stop(offline)
         assert model["calls"].count("/api/chat") == 1
         proof |= {"offline_replay_matches": True, "model_calls": 1}
+        if audit is not None:
+            audit.update({"offline_task": offline_receipt, "model_routes": model["calls"], "observations": proof})
     write_json(args.output, proof)
+    if args.audit_output is not None:
+        write_json(args.audit_output, audit)
     print(json.dumps(proof, ensure_ascii=False))
 
 

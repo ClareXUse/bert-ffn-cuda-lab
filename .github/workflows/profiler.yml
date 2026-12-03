@@ -81,6 +81,7 @@ jobs:
           python -m agent.reviewer_delivery --output release-preview
           python deliveries/profiler-agent/p89-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/offline-review-verification.json
           python deliveries/profiler-agent/p90-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/raw-timing-verification.json
+          python deliveries/profiler-agent/p94-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/durable-recovery-verification.json
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
@@ -96,13 +97,9 @@ jobs:
         run: python agent/p87-evidence/probe.py --root release-preview/evidence --output release-preview/snapshot-reader.json --pairs 1
       - name: Verify HTTP backoff and SSE resume during task store contention
         run: python agent/p88-evidence/probe.py --root release-preview/evidence --output release-preview/store-read-backoff.json --expect backoff
-      - name: Restore an unavailable task store and resume its queue without a service restart
+      - name: Compare the sealed durable recovery scenarios with their published summaries
         run: |
-          python agent/p92-evidence/probe.py --root release-preview/evidence --output release-preview/store-reappearance.json
           cmp release-preview/store-reappearance.json agent/p92-evidence/after.json
-      - name: Recover a terminated task client across a task store outage
-        run: |
-          python agent/p93-evidence/probe.py --root release-preview/evidence --output release-preview/task-client-recovery.json
           cmp release-preview/task-client-recovery.json agent/p93-evidence/recovery.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
@@ -152,6 +149,7 @@ jobs:
             release-preview/packet-verification.json
             release-preview/offline-review-verification.json
             release-preview/raw-timing-verification.json
+            release-preview/durable-recovery-verification.json
           if-no-files-found: error
           retention-days: 14
 

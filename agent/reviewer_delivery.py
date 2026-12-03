@@ -28,6 +28,10 @@ PROBES = (
     ("model_isolation_probe", "model-isolation.json"),
     ("laptop_native_probe", "laptop-native.json"),
 )
+RECOVERY_PROBES = (
+    ("p92-evidence.probe", "store-reappearance.json", "durable-store-recovery.json"),
+    ("p93-evidence.probe", "task-client-recovery.json", "durable-client-recovery.json"),
+)
 
 
 def checkout_commit():
@@ -45,6 +49,10 @@ def build(output, *, evidence=None, doc_cache=None):
     for module, destination in PROBES:
         subprocess.run([sys.executable, "-m", "agent." + module, "--root", str(root),
                         "--output", str(output / destination)], cwd=REPO, check=True, timeout=180)
+    for module, summary, raw in RECOVERY_PROBES:
+        subprocess.run([sys.executable, "-m", "agent." + module, "--root", str(root),
+                        "--output", str(output / summary), "--audit-output", str(output / raw)],
+                       cwd=REPO, check=True, timeout=60)
     if checkout_commit() != commit:
         raise ValueError("The checkout changed during evidence collection")
     packet = output / "profiler-review-packet.zip"

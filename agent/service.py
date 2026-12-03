@@ -108,6 +108,8 @@ class RequestTelemetry:
                 if message["type"] == "http.response.start":
                     status = message["status"]
                     metrics["http_status"] = status
+                    if (after := scope.get("state", {}).get("event_after")) is not None:
+                        metrics["event_after"] = after
                     if status >= 400:
                         metrics["error"] = "http_response"
                         if code := scope.get("state", {}).get("failure_code"):
@@ -541,7 +543,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                         429: {"description": "Session stream quota or request rate exceeded"},
                         503: {"description": "Global event stream slots are busy"}},
              description="Follow task events. On disconnect send the last received ID in Last-Event-ID.")
-    async def events(task_id: str, token: Session, last_event_id: Annotated[str | None, Header()] = None,
+    async def events(task_id: str, token: Session, request: Request, last_event_id: Annotated[str | None, Header()] = None,
                      wait_seconds: Annotated[float | None, Query(ge=.1, le=30)] = None):
         if last_event_id is not None and (not re.fullmatch(r"[0-9]{1,19}", last_event_id)
                                           or int(last_event_id) >= 2**63):
@@ -552,6 +554,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             signal = task_signals[task_id] = TaskEventSignal()
         first_signal = signal.changed
         first_page = await anyio.to_thread.run_sync(store.event_page, token, task_id, after)
+        request.state.event_after = after
 
         async def stream():
             cursor = after

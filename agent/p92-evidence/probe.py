@@ -45,13 +45,14 @@ def dispatcher_failure(client, task_path):
     raise AssertionError("Readiness stayed healthy after the dispatcher stopped")
 
 
-def run(client, task_path, root, *, baseline):
+def run(client, task_path, root, *, baseline, audit=None):
     store = TaskStore(task_path, lease_seconds=5)
     token = client.post("/v1/sessions").raise_for_status().json()["token"]
     client.headers["Authorization"] = "Bearer " + token
     spec = {"question": QUESTIONS["missing_measurement"], "budget": {"total_seconds": 30}}
-    task = client.post("/v1/tasks", json={"request_id": "recover-existing-task", "spec": spec})
-    task_id = task.raise_for_status().json()["task_id"]
+    registered = client.post("/v1/tasks", json={"request_id": "recover-existing-task", "spec": spec})
+    registered = response(registered.raise_for_status())
+    task_id = registered["body"]["task_id"]
     path = f"/v1/tasks/{task_id}"
     snapshot = source_snapshot(root, root / "evidence.sqlite", root / "corpus.sqlite")
     store.acquire(token, task_id, snapshot)
@@ -117,6 +118,9 @@ def run(client, task_path, root, *, baseline):
                "tokens": (task["result"] or {}).get("tokens")}
     if not baseline:
         receipt["stopped_dispatcher"] = dispatcher_failure(client, task_path)
+    if audit is not None:
+        audit.update({"registered": registered, "initial_events": initial, "recovered_events": recovered,
+                      "final_task": task, "observations": receipt})
     return receipt
 
 
@@ -126,6 +130,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--workdir", type=Path, default=Path.cwd())
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--audit-output", type=Path, help="Save the HTTP and SSE evidence for offline review")
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     with TemporaryDirectory(prefix="profiler-store-outage-") as directory, socket.socket() as model:
@@ -139,8 +144,11 @@ def main():
             args.workdir, scratch, client, port, None, None, root, root / "evidence.sqlite", root / "corpus.sqlite",
             options=("--model-port", str(model.getsockname()[1])),
         ):
-            result = run(client, scratch / "tasks.sqlite", root, baseline=args.baseline)
+            audit = {} if args.audit_output is not None else None
+            result = run(client, scratch / "tasks.sqlite", root, baseline=args.baseline, audit=audit)
     write_json(args.output, result)
+    if args.audit_output is not None:
+        write_json(args.audit_output, audit)
     print(json.dumps({key: result[key] for key in ("replacement_created", "final_status", "resumed_events")}))
 
 
