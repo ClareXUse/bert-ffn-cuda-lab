@@ -8,7 +8,7 @@
 
 12 月 2 日代码复核发现，两条计时路径的正式预热历史不一致，输出检查和 CSV 写入也穿插在采样间。第二轮 Graph/eager 差异保留为探索观察。P00 已统一正式预热并将检查和写入移出计时区间，完成两批共 4,800 条采样。[复核与修正方案](reports/protocol-review-20261202/REVIEW.md) · [修正后报告与数据](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/REPORT.md)
 
-[Profiler Agent 交付报告](deliveries/profiler-agent/README.md)包含已验证的诊断场景、部署与最小复现命令，以及开发评测仍暴露的限制。
+[Profiler Agent 交付报告](deliveries/profiler-agent/README.md)包含已验证的诊断场景、部署和开发评测边界。[审查预览](deliveries/profiler-agent/REPRODUCE.md#一次运行审查预览)用一条命令重建证据、验证临时服务并导出可追溯的诊断回执。
 
 本周提交材料：[两页实验报告（PDF）](output/pdf/week01-report.pdf)、[代码与数据说明](reports/week01-delivery/README.md)。
 

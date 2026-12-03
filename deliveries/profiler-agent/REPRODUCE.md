@@ -2,6 +2,16 @@
 
 从包含本页的交付分支仓库根开始。准备证据与公开评测包需要 Git、Python 和 curl。需要实际评测时再启动本机 Ollama，按[固定模型配置](../../agent/RUNTIME.md)准备 Qwen3 32B GGUF Q4_K_M。预检可单独核对现有 Ollama 的型号、digest 和参数。
 
+## 一次运行审查预览
+
+按下方步骤准备 Git 对象与锁定依赖后运行以下命令。它重建登记的只读证据，启动临时回环服务，核对 HTTP/MCP、SSE 和公开评测包，并保存计时比较、缺证拒答和部分 Trace 应答。完成后停止临时服务。入口是输出目录中的 `PREVIEW.md`。同目录的 `preview.json` 包含评测指纹和回执哈希。
+
+```powershell
+& $py -m agent.reviewer_preview --output tmp/reviewer-preview
+```
+
+机器能读取固定 Git 发布对象时，默认通过 curl 取得 PyTorch 文档。有已验证文档缓存时加 `--doc-cache <缓存目录>`，或用 `--evidence <已准备的证据目录>` 省去重建。默认在隔离的子进程中断开模型端点。加 `--with-model` 会实际使用并验证本机固定模型，同时运行已知三源诊断题。每次使用新的输出目录。[预览实测](P59_REVIEWER_PREVIEW.md)
+
 ## 准备证据与环境
 
 ```powershell
@@ -14,6 +24,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 ```
 
 准备命令从固定 Git 提交读取 RTX 3090 两批测量、Windows 与 WSL 原生基线和 RTX 4070 Laptop 历史诊断发布，构建 SQLite 证据索引和文档库。四份 PyTorch 2.7 页面按正文、标题与锚点核对。如果有一份由已验证在线重建产生的 `doc-cache/`，可将最后一行换为 `python -m agent.prepare_demo --doc-cache <缓存目录> --offline-docs --output tmp/release-data`。Windows 命令中的 `python` 可用已创建的 `$py`。输出目录须为新目录。Linux 可用 Python 3.12，执行 `python3.12 -m venv tmp/release-venv` 后使用 `tmp/release-venv/bin/python` 安装同一份依赖并运行命令。
+
+只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包
 
