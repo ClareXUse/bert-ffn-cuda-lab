@@ -46,10 +46,13 @@ def model_fixture(*, before_chat=None):
                               "done_reason": "stop", "prompt_eval_count": 1, "eval_count": 1},
             }.get(self.path)
             payload = json.dumps(value).encode()
-            self.send_response(502 if mode == "chat_error" and self.path == "/api/chat" else 200 if value else 404)
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
+            try:
+                self.send_response(502 if mode == "chat_error" and self.path == "/api/chat" else 200 if value else 404)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ConnectionError:
+                pass
 
         def do_GET(self):
             self.respond()

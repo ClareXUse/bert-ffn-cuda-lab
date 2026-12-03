@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 import re
+import sqlite3
 import time
 from typing import Annotated
 from weakref import WeakValueDictionary
@@ -29,16 +30,17 @@ from starlette.datastructures import Headers
 from starlette.routing import Mount
 import uvicorn
 
-from .evidence import EvidenceRequest
+from .evidence import EvidenceError, EvidenceRequest
 from .http_metrics import RequestMetrics
 from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure, add_model_port
+from .queue_preflight import assess
 from .readiness import Readiness
 from .span_files import SegmentedSpans
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import QUEUE_WAIT_TIMEOUT, STORE_RETRYABLE, TERMINAL, TaskError, TaskSpec, TaskStore, hash_value
-from .tasks import run_local
+from .tasks import run_local, source_snapshot
 from .telemetry import REQUEST_ROUTES, active, http_failure_code, phase, telemetry_file
 from .tool_workers import ToolWorkers
 
@@ -684,6 +686,8 @@ def main():
     parser.add_argument("--telemetry-file", type=Path, help="Opt-in OpenTelemetry JSONL span output")
     parser.add_argument("--prometheus-metrics", action=argparse.BooleanOptionalAction, default=None,
                         help="Expose per-process HTTP metrics at /metrics on the loopback listener")
+    parser.add_argument("--allow-incompatible-queue", action="store_true",
+                        help="Let dispatch fail tasks bound to a different source snapshot")
     parser.add_argument("--telemetry-segment-bytes", type=int, default=os.environ.get("PROFILER_TELEMETRY_SEGMENT_BYTES", "0"),
                         help="Maximum bytes per JSONL segment (0 writes one append-only file)")
     parser.add_argument("--telemetry-retained-segments", type=int,
@@ -725,6 +729,13 @@ def main():
         args.separate_evidence_worker = setting == "1"
     if not args.root.is_dir() or not args.db.is_file() or not args.corpus.is_file():
         parser.error("The operator must provide an existing evidence root and both indexes")
+    if args.store.exists() and not args.allow_incompatible_queue:
+        try:
+            preflight = assess(args.store, lambda: source_snapshot(args.root, args.db, args.corpus), queued_only=True)
+        except (OSError, ValueError, sqlite3.Error, EvidenceError):
+            parser.exit(2, "Cannot check the existing task queue against the candidate sources.\n")
+        if preflight["blockers"]:
+            parser.exit(3, f"Queue preflight blocked startup: {json.dumps(preflight, sort_keys=True)}\n")
     store = TaskStore(args.store, lease_seconds=TASK_LEASE_SECONDS, heartbeat_seconds=TASK_HEARTBEAT_SECONDS)
     locations = {"root": args.root, "db": args.db, "corpus": args.corpus}
     runner = partial(run_local, store, **locations, model_port=args.model_port)

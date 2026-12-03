@@ -75,7 +75,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch registered evidence and source history
-        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
       - name: Build and replay the full reviewer delivery
         env:
@@ -92,6 +92,10 @@ jobs:
         run: python agent/p83-evidence/rehearse.py --root release-preview/evidence --output release-preview/telemetry-segments-audit.json
       - name: Separate response-start latency from a held-open event stream
         run: python -m agent.http_metrics_probe --root release-preview/evidence --output release-preview/http-metrics.json --exposition release-preview/http-metrics.prom
+      - name: Compare guarded startup with unguarded dispatch of a predecessor checkpoint
+        run: |
+          python -m agent.queue_upgrade_probe --root release-preview/evidence --output release-preview/queue-upgrade.json
+          cmp release-preview/queue-upgrade.json agent/p97-evidence/upgrade.json
       - name: Restore compacted task backup and resume from the preserved checkpoint
         run: python agent/p84-evidence/rehearse.py --root release-preview/evidence --output release-preview/compact-task-backup-audit.json
       - name: Verify FIFO dispatch while the evidence worker is still running
@@ -143,6 +147,7 @@ jobs:
             release-preview/telemetry-segments-audit.json
             release-preview/http-metrics.json
             release-preview/http-metrics.prom
+            release-preview/queue-upgrade.json
             release-preview/compact-task-backup-audit.json
             release-preview/lane-dispatch.json
             release-preview/snapshot-reader.json

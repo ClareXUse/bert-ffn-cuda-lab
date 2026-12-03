@@ -68,9 +68,10 @@ def service(workdir, temp, client, port, flag, blocked_port, root, db, corpus, *
                 time.sleep(.15)
             else:
                 raise RuntimeError("Service health check timed out")
-            yield
+            yield proc
         finally:
-            proc.terminate()
+            if proc.poll() is None:
+                proc.terminate()
             proc.wait(timeout=15)
 
 
