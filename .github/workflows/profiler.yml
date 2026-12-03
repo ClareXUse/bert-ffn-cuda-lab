@@ -73,6 +73,17 @@ jobs:
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
           cmp release-preview/holdout-coverage-rehearsal.json agent/p78-evidence/windows-rehearsal.json
+      - name: Export independently authorable evidence
+        run: |
+          python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
+          python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
+      - name: Save the independent authoring packet
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profiler-holdout-authoring
+          path: release-preview/holdout-authoring.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Save the public review preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -85,6 +85,12 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
+独立命题者可先下载并解压[命题资料包](../../agent/p80-evidence/holdout-authoring.zip)，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[资料包验证](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+
+```powershell
+& $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
+```
+
 命题前查看公开预检的 `preflight.json`。其中 `holdout_evidence_coverage.authoring_groups` 按原始证据分组列出可用于命题的运行和模式。当前清单有七组、73 条运行。具有相同物理分片的输入形状共用一组，原 FP32 与对应的时钟复测归在同组。检索目标中登记的实验也纳入冻结隔离。[登记证据清单与隔离复核](../../agent/P75_HOLDOUT_INVENTORY.md) · [新增早期基线](../../agent/P76_LAPTOP_NATIVE_EVIDENCE.md)
 
 `holdout_evidence_coverage.documentation_facts.authoring_sources` 列出尚未用于公开开发题的六条 PyTorch 2.7 文档事实与证据锚点。引用或检索同一登记小节的其他段落时，也按同一小节做拆分检查。[官方文档来源与复核](../../agent/P77_OFFICIAL_DOCUMENT_HOLDOUT.md)
