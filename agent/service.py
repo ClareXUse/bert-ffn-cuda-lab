@@ -38,6 +38,7 @@ from .ollama_local import ModelFailure, add_model_port
 from .queue_preflight import assess
 from .readiness import Readiness
 from .span_files import SegmentedSpans
+from .task_affinity import TASK_STORE_HEADER, TASK_STORE_ROUTE, task_store_affinity
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import (
@@ -109,7 +110,7 @@ class RequestTelemetry:
             route = "/v1/tasks/{id}" + ("/" + task_path[1] if task_path[1] else "")
         elif path.startswith("/v1/tools/"):
             route = "/v1/tools/{name}"
-        elif path in REQUEST_ROUTES:
+        elif path in REQUEST_ROUTES or path == TASK_STORE_ROUTE:
             route = path
         else:
             route = "unmatched"
@@ -247,6 +248,17 @@ class RequestGate:
             if len(self.known_credentials) > self.shared_limit:
                 self.known_credentials.popitem(last=False)
             scope.setdefault("state", {}).update(bearer=bearer, owner=owner)
+            affinities = headers.getlist(TASK_STORE_HEADER)
+            if path == TASK_STORE_ROUTE or affinities:
+                try:
+                    affinity = task_store_affinity(self.store.path, owner)
+                except OSError:
+                    await respond("store_unavailable", "The local task store identity is unavailable")
+                    return
+                if affinities and affinities != [affinity]:
+                    await respond("task_store_mismatch", "The request belongs to another local task store", status=409)
+                    return
+                scope["state"]["task_store_affinity"] = affinity
 
         if scope["method"] == "POST":
             length = headers.get("content-length")
@@ -495,6 +507,10 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     @app.post(SESSION, status_code=201, description="Create a loopback session. Save the token securely.")
     def new_session():
         return JSONResponse({"token": store.new_session()}, status_code=201, headers={"Cache-Control": "no-store"})
+
+    @app.get(TASK_STORE_ROUTE, description="Check whether an authenticated session uses the same local task store.")
+    def task_store_identity(request: Request, token: Session):
+        return JSONResponse({"affinity": request.state.task_store_affinity}, headers={"Cache-Control": "no-store"})
 
     @app.post("/v1/tasks", status_code=201, description="Register a task without starting the model.")
     def create_task(payload: Submission, token: Session):

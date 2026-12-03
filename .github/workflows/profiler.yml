@@ -127,6 +127,10 @@ jobs:
         run: |
           python agent/p117-evidence/probe.py --root release-preview/evidence --expect linked --output release-preview/queued-dispatch-tracing.json --raw-output release-preview/queued-dispatch-spans.json
           cmp release-preview/queued-dispatch-tracing.json agent/p117-evidence/after.json
+      - name: Switch a durable client away from a failed gateway
+        run: |
+          python agent/p118-evidence/probe.py --root release-preview/evidence --output release-preview/gateway-failover.json --raw-output release-preview/gateway-failover-receipt.json
+          cmp release-preview/gateway-failover.json agent/p118-evidence/failover.json
       - name: Verify shared model capacity and independent evidence dispatch
         run: |
           python agent/p112-evidence/probe.py --root release-preview/evidence --output release-preview/shared-model-capacity.json
@@ -238,6 +242,8 @@ jobs:
             release-preview/shared-store-gateway.json
             release-preview/queued-dispatch-tracing.json
             release-preview/queued-dispatch-spans.json
+            release-preview/gateway-failover.json
+            release-preview/gateway-failover-receipt.json
             release-preview/shared-model-capacity.json
             release-preview/queue-expiration-timing.json
             release-preview/queue-expiration-events.json

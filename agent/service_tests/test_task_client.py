@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 
+from agent.task_affinity import TASK_STORE_HEADER, TASK_STORE_ROUTE
 from agent.task_client import ClientError, Journal, follow, run
 from agent.task_store import TaskSpec, TaskStore
 
@@ -17,6 +18,82 @@ ORIGIN = "http://127.0.0.1:8765"
 
 
 class TaskClientTests(unittest.IsolatedAsyncioTestCase):
+    async def test_failover_retries_lost_registration_on_the_same_store(self):
+        with TemporaryDirectory() as folder, closing(sqlite3.connect(":memory:")) as db:
+            store = TaskStore(Path(folder) / "tasks.sqlite")
+            token = store.new_session()
+            spec = TaskSpec(question="Find a registered result")
+            journal = Journal(db, ORIGIN, token, spec)
+            affinity = "a" * 64
+            submitted = []
+
+            def handler(request):
+                path = request.url.path
+                if path == TASK_STORE_ROUTE:
+                    return httpx.Response(200, json={"affinity": affinity})
+                self.assertEqual(request.headers[TASK_STORE_HEADER], affinity)
+                if path == "/v1/tasks":
+                    payload = json.loads(request.content)
+                    submitted.append(payload["request_id"])
+                    registered = store.create(token, spec, payload["request_id"])
+                    if request.url.port == 8765:
+                        raise httpx.ReadError("Response lost after committing the task", request=request)
+                    return httpx.Response(201, json=registered)
+                task = path.split("/")[3]
+                if path.endswith("/resume"):
+                    store.enqueue(token, task, 16)
+                    return httpx.Response(202, json=store.cancel(token, task))
+                if path.endswith("/events"):
+                    _, events = store.event_page(token, task, int(request.headers["Last-Event-ID"]))
+                    body = "".join(f"id: {row['id']}\nevent: {row['kind']}\ndata: {json.dumps(row)}\n\n" for row in events)
+                    return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
+                return httpx.Response(200, json=store.status(token, task, include_event_receipt=True))
+
+            transport = httpx.MockTransport(handler)
+            async with httpx.AsyncClient(base_url=ORIGIN, transport=transport) as primary, httpx.AsyncClient(
+                base_url="http://127.0.0.1:8877", transport=transport,
+            ) as standby:
+                with patch("agent.task_client.asyncio.sleep", new=AsyncMock()):
+                    final = await asyncio.wait_for(follow(primary, journal, fallback=standby), timeout=2)
+            self.assertEqual(submitted, [journal.task()["request_id"]] * 2)
+            self.assertEqual(journal.affinity(), affinity)
+            self.assertEqual(final["status"], "cancelled")
+            self.assertEqual(final["task_id"], journal.task()["task_id"])
+            with closing(sqlite3.connect(store.path)) as tasks:
+                self.assertEqual(tasks.execute("SELECT COUNT(*) FROM tasks").fetchone()[0], 1)
+
+    async def test_failover_refuses_unpinned_or_different_store(self):
+        for preflight_passed in (False, True):
+            with self.subTest(preflight_passed=preflight_passed), closing(sqlite3.connect(":memory:")) as db:
+                journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Local task only"))
+                requests = []
+
+                def handler(request):
+                    requests.append((request.url.port, request.url.path))
+                    if request.url.port == 8877:
+                        self.assertEqual(request.url.path, TASK_STORE_ROUTE)
+                        return httpx.Response(200, json={"affinity": "b" * 64})
+                    if preflight_passed and request.url.path == TASK_STORE_ROUTE:
+                        return httpx.Response(200, json={"affinity": "a" * 64})
+                    raise httpx.ConnectError("Primary is unavailable", request=request)
+
+                transport = httpx.MockTransport(handler)
+                async with httpx.AsyncClient(base_url=ORIGIN, transport=transport) as primary, httpx.AsyncClient(
+                    base_url="http://127.0.0.1:8877", transport=transport,
+                ) as standby:
+                    if preflight_passed:
+                        with patch("agent.task_client.asyncio.sleep", new=AsyncMock()):
+                            with self.assertRaisesRegex(ClientError, "different local task store"):
+                                await asyncio.wait_for(follow(primary, journal, fallback=standby), timeout=2)
+                        self.assertEqual(requests[-1], (8877, TASK_STORE_ROUTE))
+                        self.assertEqual(journal.affinity(), "a" * 64)
+                    else:
+                        with self.assertRaises(asyncio.TimeoutError):
+                            await asyncio.wait_for(follow(primary, journal, fallback=standby), timeout=.08)
+                        self.assertEqual(requests, [(8765, TASK_STORE_ROUTE)])
+                        self.assertIsNone(journal.affinity())
+                    self.assertIsNone(journal.task()["task_id"])
+
     async def test_completed_status_requires_full_event_receipt_even_across_global_id_gaps(self):
         task_id = "b" * 32
         rows = [{"id": 3, "kind": "created", "detail": {}}, {"id": 8, "kind": "tool", "detail": {}},

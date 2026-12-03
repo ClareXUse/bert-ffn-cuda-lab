@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from contextlib import closing
+from contextlib import AsyncExitStack, closing
 from hashlib import sha256
 import json
 import math
@@ -15,6 +15,7 @@ import uuid
 import httpx
 from httpx_sse import SSEError, aconnect_sse
 
+from .task_affinity import AFFINITY, TASK_STORE_HEADER, TASK_STORE_ROUTE
 from .task_store import REUSABLE_RESULTS, TERMINAL, TaskSpec, dump
 
 
@@ -48,6 +49,9 @@ class Journal:
             CREATE TABLE IF NOT EXISTS terminal_receipt (
                 singleton INTEGER PRIMARY KEY CHECK (singleton = 1), count INTEGER NOT NULL, cursor INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS task_store_affinity (
+                singleton INTEGER PRIMARY KEY CHECK (singleton = 1), value TEXT NOT NULL
+            );
         """)
         owner = sha256(bearer.encode("ascii")).hexdigest()
         serialized = dump(spec.model_dump(mode="json")) if spec is not None else None
@@ -79,6 +83,16 @@ class Journal:
 
     def cursor(self):
         return self.db.execute("SELECT COALESCE(MAX(id), 0) FROM events").fetchone()[0]
+
+    def affinity(self):
+        row = self.db.execute("SELECT value FROM task_store_affinity WHERE singleton = 1").fetchone()
+        return row[0] if row else None
+
+    def pin_affinity(self, value):
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO task_store_affinity VALUES (1,?)", (value,))
+            if self.affinity() != value:
+                raise ClientError("The gateway belongs to a different local task store.")
 
     def record(self, event):
         serialized = dump(event)
@@ -165,12 +179,26 @@ async def capture(client, path, journal, *, after=None):
                 raise RetryRequest(frame.retry / 1000)
 
 
-async def follow(client, journal):
+async def check_store(client, journal):
+    reply = await client.get(TASK_STORE_ROUTE)
+    check_response(reply)
+    data = reply.json()
+    value = data.get("affinity") if isinstance(data, dict) else None
+    if not isinstance(value, str) or not AFFINITY.fullmatch(value):
+        raise ClientError("The gateway returned an invalid task store identity.")
+    journal.pin_affinity(value)
+    client.headers[TASK_STORE_HEADER] = value
+
+
+async def follow(client, journal, *, fallback=None):
+    primary = client
     while True:
         saved = journal.task()
         if final := journal.saved_result(saved):
             return final
         try:
+            if (fallback is not None or journal.affinity() is not None) and TASK_STORE_HEADER not in client.headers:
+                await check_store(client, journal)
             task_id = saved["task_id"]
             if task_id is None:
                 reply = await client.post("/v1/tasks", json={"request_id": saved["request_id"],
@@ -198,13 +226,20 @@ async def follow(client, journal):
         except RetryRequest as exc:
             await asyncio.sleep(max(.1, exc.seconds))
         except httpx.TransportError:
+            if fallback is not None and journal.affinity() is not None:
+                client = fallback if client is primary else primary
+                client.headers.pop(TASK_STORE_HEADER, None)
             await asyncio.sleep(1)
 
 
-async def run(journal, origin, bearer, wait_seconds):
-    async with httpx.AsyncClient(base_url=origin, headers={"Authorization": "Bearer " + bearer},
-                                 timeout=8, trust_env=False, follow_redirects=False) as client:
-        return await asyncio.wait_for(follow(client, journal), timeout=wait_seconds)
+async def run(journal, origin, bearer, wait_seconds, *, fallback_origin=None):
+    async with AsyncExitStack() as stack:
+        options = {"headers": {"Authorization": "Bearer " + bearer}, "timeout": 8,
+                   "trust_env": False, "follow_redirects": False}
+        client = await stack.enter_async_context(httpx.AsyncClient(base_url=origin, **options))
+        fallback = (await stack.enter_async_context(httpx.AsyncClient(base_url=fallback_origin, **options))
+                    if fallback_origin is not None else None)
+        return await asyncio.wait_for(follow(client, journal, fallback=fallback), timeout=wait_seconds)
 
 
 def main():
@@ -214,15 +249,20 @@ def main():
     inputs.add_argument("--question")
     inputs.add_argument("--spec", type=Path, help="JSON object matching the API task specification")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--fallback-port", type=int, help="Another loopback gateway using the same local task store")
     parser.add_argument("--ipv6", action="store_true")
     parser.add_argument("--wait-seconds", type=float, default=60)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535 or not math.isfinite(args.wait_seconds) or args.wait_seconds <= 0:
         parser.error("Use a valid service port and a positive, finite wait time.")
+    if args.fallback_port is not None and (not 1 <= args.fallback_port <= 65535 or args.fallback_port == args.port):
+        parser.error("Use a valid fallback port distinct from the primary port.")
     token = os.environ.get("PROFILER_SESSION_TOKEN", "")
     if not SESSION_TOKEN.fullmatch(token):
         parser.error("Set PROFILER_SESSION_TOKEN to the service session token.")
-    origin = f"http://{'[::1]' if args.ipv6 else '127.0.0.1'}:{args.port}"
+    host = "[::1]" if args.ipv6 else "127.0.0.1"
+    origin = f"http://{host}:{args.port}"
+    fallback_origin = f"http://{host}:{args.fallback_port}" if args.fallback_port is not None else None
     try:
         spec = None
         if args.spec is not None:
@@ -234,7 +274,7 @@ def main():
         with closing(sqlite3.connect(args.journal, timeout=1)) as db:
             journal = Journal(db, origin, token, spec)
             try:
-                result = asyncio.run(run(journal, origin, token, args.wait_seconds))
+                result = asyncio.run(run(journal, origin, token, args.wait_seconds, fallback_origin=fallback_origin))
             except asyncio.TimeoutError:
                 print(dump({"task_id": journal.task()["task_id"], "cursor": journal.cursor(), "pending": True}))
                 return 3
