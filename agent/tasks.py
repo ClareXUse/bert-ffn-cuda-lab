@@ -75,7 +75,7 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json",
-        "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "trace_documents.py", "trace_requests.py",
+        "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "comparison_attribution.py", "trace_documents.py", "trace_requests.py",
         "native_baseline.py", "telemetry.py")]
     if portable:
         implementation.append(code / "evaluation_snapshot.py")

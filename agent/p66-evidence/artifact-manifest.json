@@ -1,0 +1,128 @@
+{
+  "baseline_head": "fd617c0e41b685614abd57ce5d5c4c725006a678",
+  "comparison_sha256": {
+    "3090-p00-20261202-02": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+    "3090-round02-20261201-01": "05515804118053a27646747386aa5393201229a793400626ceed97618d0b6bd8"
+  },
+  "development_cases": 116,
+  "files": [
+    {
+      "bytes": 10805,
+      "path": ".github/workflows/profiler.yml",
+      "sha256": "898290df2c0fd05bf4b65346a81981b931121ff5066d7b2360cffb6d75a5dbaf"
+    },
+    {
+      "bytes": 2263,
+      "path": "agent/P66_COMPARISON_ATTRIBUTION.md",
+      "sha256": "ca76955ea2a509aad8b651b43499a9e0e42074cb03954b69c5ccabd0a3f50d77"
+    },
+    {
+      "bytes": 7024,
+      "path": "agent/attribution_probe.py",
+      "sha256": "17d1857e0f23ad50dbe7719add261c1997020454e2cdfa365866b0cd10a8c8ee"
+    },
+    {
+      "bytes": 5234,
+      "path": "agent/comparison_attribution.py",
+      "sha256": "988b8c5b15d84bd70644219ac4bc7d736864497e4f49199745cde01dfcf7a051"
+    },
+    {
+      "bytes": 9675,
+      "path": "agent/eval/comparison-attribution-labels.json",
+      "sha256": "8302af4cd596699f36140073b245a27efff89674c2c0cc4e603dcfbd0e7acae6"
+    },
+    {
+      "bytes": 1662,
+      "path": "agent/eval/comparison-attribution-questions.json",
+      "sha256": "61eae01639df0d953b2638725776c2a38c82cbc3c28ba01898a65ddfcbbb88f2"
+    },
+    {
+      "bytes": 13855,
+      "path": "agent/eval_freeze.py",
+      "sha256": "dc340cbd470f29da6f503e8ab289279acd1786830742dfeafadd945d96e235bb"
+    },
+    {
+      "bytes": 26603,
+      "path": "agent/evaluate_answers.py",
+      "sha256": "5a18b8ef9e8295e8f4bf78e9bd4b7cdfe2d26dafbcb0f258df051166609fd180"
+    },
+    {
+      "bytes": 14065,
+      "path": "agent/observability.py",
+      "sha256": "477f7e0febc79eafdc0367501c1924ee018f21a2ebd097b2566a16c48946869b"
+    },
+    {
+      "bytes": 3846,
+      "path": "agent/p66-evidence/evaluation-config.json",
+      "sha256": "f985eea457c97163e9f36fdf54aa975083f5070db80bb60692876cb94473a739"
+    },
+    {
+      "bytes": 51702,
+      "path": "agent/p66-evidence/windows-receipts.zip",
+      "sha256": "b0159274044f1a1637af0484f2bc566d859f40452bca5b74e4ac8b5c772ed613"
+    },
+    {
+      "bytes": 8274,
+      "path": "agent/registered_workflow.py",
+      "sha256": "f4a6aa032d6af5b690fe1c92e70b9cb7585332af340b70596a109a44dc1e03da"
+    },
+    {
+      "bytes": 47660,
+      "path": "agent/runtime.py",
+      "sha256": "6921fe0a08a6bf2ffae059e89566b194e9f085bbd3679889349f51272b0afe0c"
+    },
+    {
+      "bytes": 6273,
+      "path": "agent/tasks.py",
+      "sha256": "09975fa2c3fe2244b1aa7f674ba0572fd4000ea48426710c0fd7d9c891be7b14"
+    },
+    {
+      "bytes": 4427,
+      "path": "agent/tests/test_comparison_attribution.py",
+      "sha256": "2bc72bb1f6029549fe77adf7dfba6970a6fab03a72712e2fc0dc3afdb692f118"
+    },
+    {
+      "bytes": 4811,
+      "path": "deliveries/profiler-agent/README.md",
+      "sha256": "bf47ab7f77a204822e553a358f237b382ea0485b6256b3fb9fd37da9e3c6465d"
+    },
+    {
+      "bytes": 10195,
+      "path": "deliveries/profiler-agent/REPRODUCE.md",
+      "sha256": "8e176244325bf97f2dd1b81482753af751687cedf6587bcff4f262f9708ba039"
+    },
+    {
+      "bytes": 2152,
+      "path": "deliveries/profiler-agent/preflight-manifest.json",
+      "sha256": "980ec57974b38e8a23e9e85533f4e80988a914dcf8e515b347ee436b8ce0ef83"
+    }
+  ],
+  "formal_two_arm_cells": 8,
+  "http_sse_receipts": 22,
+  "human_ratings": 0,
+  "independent_holdout_cases": 0,
+  "p53_p55_replayed": true,
+  "verified_runs": {
+    "baseline": {
+      "model_calls": 13,
+      "passed": 4,
+      "total": 8
+    },
+    "live": {
+      "model_calls": 2,
+      "passed": 8,
+      "total": 8
+    },
+    "offline": {
+      "model_calls": 0,
+      "passed": 6,
+      "total": 6
+    }
+  },
+  "windows_online_offline_answers_equal": true,
+  "windows_tests": {
+    "agent/service_tests": 23,
+    "agent/tests": 159,
+    "tests": 31
+  }
+}

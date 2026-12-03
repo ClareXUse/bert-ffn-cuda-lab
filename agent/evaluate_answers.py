@@ -12,6 +12,7 @@ from statistics import fmean, median
 from pydantic import TypeAdapter, ValidationError
 
 from .claim_verification import CONTROLLED, LEGACY, ProposedAnswer, VerifyClaims, render, rounded, timing_basis
+from .comparison_attribution import CODE as ATTRIBUTION_GAP
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluation_results import FILE as RESULT_MANIFEST, result_manifest, verify_results
 from .evaluation_snapshot import PORTABLE_INDEX_SCHEME
@@ -55,7 +56,8 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
         "observability.py", "release_evaluation.py", "release_preflight.py", "reviewed_cases.json", "review_cases.py",
         "runtime.py", "runtime_tools.py", "native_baseline.py", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "trace_documents.py",
-        "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
+                            "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
+                            "comparison_attribution.py",
         "claim_verification.py", "ollama_local.py", "frozen_receipts.py", "trace_requests.py", "blind_review.py")]
     config = {"evaluator_version": EVAL_VERSION, "arms": arms, "model": details, "budget": vars(BUDGET),
               "source_snapshot": source_snapshot(root, db, corpus, portable=True),
@@ -226,6 +228,11 @@ def score(label, result, *, evaluator_version=0):
     if trace_refusal is not None:
         result["trace_refusal_evidence"] = trace_refusal
         result["deterministic_gate"] &= trace_refusal
+    if label.attribution_gap:
+        proof = answer.get("refusal_evidence") or {}
+        gap = proof.get("code") == ATTRIBUTION_GAP and proof.get("topics") == sorted(label.attribution_gap)
+        result["attribution_gap"] = gap
+        result["deterministic_gate"] &= gap
     return result
 
 
@@ -260,6 +267,7 @@ def summarize(rows):
     native_checks = [item["passed"] for row in rows for item in row.get("native_timing_checks", ())]
     refusals = [row["refusal_evidence"] for row in rows if "refusal_evidence" in row]
     trace_refusals = [row["trace_refusal_evidence"] for row in rows if "trace_refusal_evidence" in row]
+    attribution_gaps = [row["attribution_gap"] for row in rows if "attribution_gap" in row]
     trace_fields = [row["trace_field_scope"] for row in rows if "trace_field_scope" in row]
     if trace_checks:
         result["trace_values_and_units"] = fraction(trace_checks)
@@ -269,6 +277,8 @@ def summarize(rows):
         result["refusal_evidence"] = fraction(refusals)
     if trace_refusals:
         result["trace_refusal_evidence"] = fraction(trace_refusals)
+    if attribution_gaps:
+        result["attribution_gaps"] = fraction(attribution_gaps)
     if trace_fields:
         result["trace_field_scope"] = fraction(trace_fields)
     partial = [row["deterministic_gate"] for row in rows if row["expected_status"] == PARTIAL_ANSWER]
