@@ -96,6 +96,15 @@ class Compose:
             raise RolloutError("The candidate queue preflight reported blockers")
         return report
 
+    def model_ready(self, container):
+        source = (
+            "import os, json; from agent.readiness import model_status; "
+            "print(json.dumps(model_status(int(os.environ.get('PROFILER_MODEL_PORT', '11434')))))"
+        )
+        checks = json.loads(docker("exec", container["id"], "python", "-c", source))
+        if checks["model"]["status"] != "ready":
+            raise RolloutError("Candidate model readiness failed: " + checks["model"]["code"])
+
     def activate(self, overlay, *, wait):
         self.command("up", "--no-build", "--pull", "never", "--no-deps", "--force-recreate",
                      "--wait", "--wait-timeout", wait, SERVICE, overlay=overlay, timeout=wait + 25)
@@ -163,6 +172,9 @@ def rollout(compose, image_file, image, lock, *, drain_wait, startup_wait, check
             closed = compose.admission(active, "status")
             if not closed["drained"]:
                 raise RolloutError("Candidate task admission was not closed and drained")
+            if check_model:
+                stage = "candidate_model"
+                compose.model_ready(active)
             stage = "persist_candidate"
             image_override(image_file, candidate_pin)
         except (RolloutError, OSError, ValueError, KeyError) as failure:

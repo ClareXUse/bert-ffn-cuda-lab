@@ -51,12 +51,17 @@ class Fixture:
         self.active = NEW if image == "new" else OLD
         return self.current()
 
+    def model_ready(self, container):
+        self.commands.append((container["image"], "model"))
+        if self.failure == "model":
+            raise RolloutError("model not ready")
+
 
 class ComposeRolloutTests(unittest.TestCase):
-    def exercise(self, fixture, path):
+    def exercise(self, fixture, path, *, check_model=False):
         with (patch("deploy.compose_rollout.pin", side_effect=[(OLD, "old"), (NEW, "new")]),
               path.with_suffix(".lock").open("x", encoding="utf-8") as lock):
-            return rollout(fixture, path, "candidate", lock, drain_wait=3, startup_wait=3)
+            return rollout(fixture, path, "candidate", lock, drain_wait=3, startup_wait=3, check_model=check_model)
 
     def test_failed_candidate_restores_the_prior_pin_before_opening(self):
         with TemporaryDirectory() as directory:
@@ -105,3 +110,13 @@ class ComposeRolloutTests(unittest.TestCase):
                 self.exercise(fixture, file)
             self.assertTrue(fixture.paused)
             self.assertNotIn((OLD, "open"), fixture.commands)
+
+    def test_requested_model_check_happens_while_candidate_admission_is_closed(self):
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "active.json"
+            fixture = Fixture(failure="model")
+            result = self.exercise(fixture, file, check_model=True)
+            self.assertEqual(result["status"], "rolled_back")
+            self.assertEqual(result["failed_stage"], "candidate_model")
+            self.assertNotIn((NEW, "open"), fixture.commands)
+            self.assertEqual(fixture.commands[-4:], [(NEW, "model"), "activate-old", (OLD, "status"), (OLD, "open")])

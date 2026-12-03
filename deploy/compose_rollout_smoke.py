@@ -12,7 +12,7 @@ import time
 
 from .compose_evidence_dispatch_smoke import history, resume, wait_result
 from .compose_recovery_smoke import API, DEPLOY, MODEL, RUN, command, create, http, protocol_fixture, require_down, selection_response
-from .compose_rollout import Compose
+from .compose_rollout import Compose, IMAGE_ID
 
 
 def candidate(container, name, *, broken=False):
@@ -20,15 +20,17 @@ def candidate(container, name, *, broken=False):
     if broken:
         options.extend(("--change", 'ENTRYPOINT ["python","-c","raise SystemExit(42)"]'))
     reference = f'{os.environ["COMPOSE_PROJECT_NAME"]}-rollout:{name}'
-    image = command("docker", "commit", *options, container["id"], reference).stdout.strip()
-    assert image.startswith("sha256:")
+    command("docker", "commit", *options, container["id"], reference)
+    image = command("docker", "image", "inspect", "--format", "{{.Id}}", reference).stdout.strip()
+    assert IMAGE_ID.fullmatch(image), image
     return reference, image
 
 
-def invoke(image_file, reference, *, expected):
+def invoke(image_file, reference, *, expected, check_model=False):
+    flags = ("--check-model",) if check_model else ()
     run = subprocess.run([
         sys.executable, "-m", "deploy.compose_rollout", "--image-file", str(image_file),
-        "--candidate-image", reference, "--drain-seconds", "18", "--startup-seconds", "18",
+        "--candidate-image", reference, "--drain-seconds", "18", "--startup-seconds", "18", *flags,
     ], capture_output=True, encoding="utf-8", timeout=135, check=False)
     assert run.returncode == expected, (run.returncode, run.stdout, run.stderr)
     return json.loads(run.stdout)
@@ -58,7 +60,7 @@ def run(workdir):
         resume(task, token)
         try:
             assert reached.wait(8), "Task did not reach the model before rollout started"
-            pending = pool.submit(invoke, image_file, good, expected=0)
+            pending = pool.submit(invoke, image_file, good, expected=0, check_model=True)
             deadline = time.monotonic() + 10
             while time.monotonic() < deadline and not pending.done():
                 gate = current.admission(original, "status")
@@ -71,6 +73,8 @@ def run(workdir):
                     break
                 time.sleep(.15)
             else:
+                if pending.done():
+                    pending.result()
                 raise AssertionError("Rollout did not close admission with work in progress")
         finally:
             release.set()
