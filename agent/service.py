@@ -31,6 +31,7 @@ import uvicorn
 from .evidence import EvidenceRequest
 from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure
+from .readiness import Readiness
 from .runtime import ToolTransport
 from .runtime_tools import ToolResult, failure, schemas, validate_call
 from .task_store import QUEUE_WAIT_TIMEOUT, TERMINAL, TaskError, TaskSpec, TaskStore
@@ -251,7 +252,7 @@ class TaskEventSignal:
 
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
-               run_evidence_task=None, session_queue_limit=0, queue_policy="fifo"):
+               run_evidence_task=None, session_queue_limit=0, queue_policy="fifo", readiness=None):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -353,6 +354,25 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    if readiness is not None:
+        async def readiness_response(request, *, include_model):
+            checks = await readiness.check(include_model=include_model)
+            ready = all(check["status"] == "ready" for check in checks.values())
+            headers = {"Cache-Control": "no-store"}
+            if not ready:
+                request.state.failure_code = "dependency_unavailable"
+                headers["Retry-After"] = "1"
+            return JSONResponse({"status": "ready" if ready else "unavailable", "checks": checks},
+                                status_code=200 if ready else 503, headers=headers)
+
+        @app.get("/ready")
+        async def evidence_ready(request: Request):
+            return await readiness_response(request, include_model=False)
+
+        @app.get("/ready/model")
+        async def model_ready(request: Request):
+            return await readiness_response(request, include_model=True)
 
     @app.post(SESSION, status_code=201, description="Create a loopback session. Save the token securely.")
     def new_session():
@@ -564,7 +584,8 @@ def main():
     runner = partial(run_local, store, **locations)
     evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
     app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
-                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy)
+                     run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
+                     readiness=Readiness(**locations, store=args.store))
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,
                     limit_concurrency=64, timeout_graceful_shutdown=12)

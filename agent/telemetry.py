@@ -16,9 +16,10 @@ WORKER_STAGES = {"retrieval.resolve_version", "retrieval.bm25", "retrieval.dense
 REQUEST_ROUTES = {
     "/v1/sessions", "/v1/tasks", "/v1/tasks/{id}", "/v1/tasks/{id}/events", "/v1/tasks/{id}/cancel",
     "/v1/tasks/{id}/resume", "/v1/tools/{name}", "/v1/evidence", "/mcp", "/mcp/", "/health", "/openapi.json",
+    "/ready", "/ready/model",
 }
 HTTP_FAILURE_CODES = {
-    "already_running", "body_timeout", "body_too_large", "forbidden_origin", "idempotency_conflict",
+    "already_running", "body_timeout", "body_too_large", "dependency_unavailable", "forbidden_origin", "idempotency_conflict",
     "invalid_arguments", "invalid_cursor", "invalid_request", "not_found", "queue_full", "rate_limited",
     "session_queue_full", "store_busy", "tool_busy", "tool_failed", "tool_timeout", "unauthorized",
     "unknown_evidence", "unknown_tool", "worker_busy",
