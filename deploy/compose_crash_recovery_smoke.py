@@ -91,7 +91,7 @@ def scenario(kill, restart, *, total_seconds, expires=False):
 
         restart_state = restart()
         http(head, other, expected=404, parse=False)
-        head_result = wait_result(head, owner, "insufficient_evidence" if expires else "answered", timeout=22)
+        head_result = wait_result(head, owner, "failed" if expires else "answered", timeout=22)
         recovery_seconds = round(time.monotonic() - killed_at, 3)
         follower_result = wait_result(follower, owner, "answered")
         assert routes.count("/api/chat") == len(calls)

@@ -685,9 +685,8 @@ class TaskStore:
                 status = "cancelled"
             else:
                 reason = result["stop_reason"]
-                expired_retry = reason == "time_budget_exhausted" and db.execute(
-                    "SELECT 1 FROM task_model_retries WHERE task=? AND attempts>0", (lease.task_id,)).fetchone()
-                status = "failed" if reason.startswith("model_") or expired_retry else result["answer"]["status"]
+                status = ("failed" if reason == "time_budget_exhausted" or reason.startswith("model_")
+                          else result["answer"]["status"])
             db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
                        (status, dump(result), lease.task_id))
             db.execute("DELETE FROM task_queue WHERE task=?", (lease.task_id,))

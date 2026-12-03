@@ -104,6 +104,12 @@ def verify_scope(spec, result):
         raise ValueError("The saved result differs from its task scope")
 
 
+def verify_execution_deadline(spec, result):
+    elapsed = result.get("elapsed_seconds")
+    if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < spec.budget.total_seconds:
+        raise ValueError("The saved execution deadline is inconsistent with the elapsed time and task budget")
+
+
 def verify_retries(history):
     causes = []
     resumed = 0
@@ -168,7 +174,9 @@ def verify_failure(task, spec, result, history, recorded, tools):
                 and last_worker in MODEL_RETRY_ERRORS and result.get("last_model_error") == last_worker):
             raise ValueError("Model retry history does not support exhaustion")
     elif reason == "time_budget_exhausted":
-        if not causes:
+        if "question" in result:
+            verify_execution_deadline(spec, result)
+        elif not causes:
             raise ValueError("Model retry history does not support budget expiry")
     elif not cancelled and reason not in {QUEUE_WAIT_TIMEOUT, "source_changed"}:
         if not reason.startswith("model_") or not model_errors or model_errors[-1] != reason:
@@ -198,9 +206,13 @@ def verify_payload(payload, *, root=None):
                "references": 0}
     if status in REUSABLE_RESULTS:
         if (reason.startswith("model_") or reason in {QUEUE_WAIT_TIMEOUT, "source_changed", "cancelled"}
-                or (reason == "time_budget_exhausted" and any(row["kind"] == "model_retry_scheduled" for row in history))):
+                or (reason == "time_budget_exhausted" and (status != "insufficient_evidence" or
+                    any(row["kind"] == "model_retry_scheduled" for row in history)))):
             raise ValueError("An operational failure cannot be verified as an answer")
         verify_scope(spec, result)
+        if reason == "time_budget_exhausted":
+            # Older services stored execution deadlines under insufficient_evidence.
+            verify_execution_deadline(spec, result)
         if not spec.verify_claims or result["answer"]["status"] != status:
             raise ValueError("The saved answer differs from its claim verification or terminal status")
         replay(result, require_references=True)

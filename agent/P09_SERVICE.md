@@ -62,6 +62,8 @@ $env:PROFILER_SESSION_TOKEN = $session.token
 
 每个日志跟踪一个任务。可用 `--spec` 传入完整的任务规格 JSON。客户端按照 HTTP 和 SSE 的退避提示重试，已收到的完整事件会写入日志。达到 `--wait-seconds` 时返回退出码 3 和当前游标。服务返回 `answered`、`partial_answer` 或 `insufficient_evidence` 时，客户端输出终态答复并以退出码 0 结束。服务记录任务失败或取消时返回退出码 4。终态结果可以离线读取，日志按私有诊断资料保存。[客户端故障演练](../deploy/P93_DURABLE_TASK_CLIENT.md)
 
+服务执行总预算耗尽时，任务终态为 `failed`，原因是 `time_budget_exhausted`。日志保留已完成的工具回执，可在服务停止后导出和复算。[执行截止回执](P131_EXECUTION_DEADLINE_RECEIPTS.md)
+
 同一任务库可配置备用网关。命令增加 `--fallback-port 8766`，保留原来的主 `--port` 和任务日志。客户端先确认主网关所用的任务库，遇到连接中断或 SSE 配额用尽时再核对备用网关并沿用已保存的事件游标。两个网关分别按各自的 `Retry-After` 退避。[连接中断实测](../deploy/P118_GATEWAY_FAILOVER.md) · [SSE 配额满载实测](../deploy/P123_STREAM_CAPACITY_FAILOVER.md)
 
 ```powershell

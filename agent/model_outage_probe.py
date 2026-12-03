@@ -46,8 +46,11 @@ main()
 
 
 @contextmanager
-def service(workdir, temp, client, port, flag, blocked_port, root, db, corpus, *, options=()):
-    entry = ["-m", "agent.service"] if flag is None else ["-c", BOOTSTRAP, str(flag), str(blocked_port)]
+def service(workdir, temp, client, port, flag, blocked_port, root, db, corpus, *, options=(), bootstrap=None):
+    if bootstrap is not None:
+        entry = ["-c", bootstrap]
+    else:
+        entry = ["-m", "agent.service"] if flag is None else ["-c", BOOTSTRAP, str(flag), str(blocked_port)]
     env = None if flag is None else {**os.environ, "PROFILER_MODEL_PORT": str(DEFAULT_PORT)}
     argv = [sys.executable, *entry, "--port", str(port),
             "--store", str(temp / "tasks.sqlite"), "--root", str(root), "--db", str(db), "--corpus", str(corpus),
