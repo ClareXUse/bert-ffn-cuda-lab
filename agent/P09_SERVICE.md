@@ -46,6 +46,8 @@ Invoke-RestMethod "$taskUrl" -Headers $headers
 
 会话签发仅供本机调用，每分钟最多 12 次。HTTP 与 MCP 共享每会话每分钟 120 次请求限额，并设已认证和未认证请求共享的入口上限。单个请求体最多 16 KiB，单实例同时运行一个模型任务、四个直接工具调用和十六个 SSE 流。HTTP 通信依赖本机回环。外部部署需要另行确定身份签发、TLS、代理和跨进程限额，并完成多实例验收。当前版本支持本地共享证据与会话内私有任务。
 
+共享实例可配置每会话 SSE 配额。客户端收到 `429 session_stream_full` 或 `503 stream_full` 时，按响应的 `Retry-After` 等待后使用原任务游标重连。[配置与实测](../deploy/P72_SSE_ADMISSION.md)
+
 ```powershell
 & $profilerPy -m unittest discover -s agent/tests
 & $profilerPy -m unittest discover -s agent/service_tests

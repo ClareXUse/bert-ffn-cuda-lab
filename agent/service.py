@@ -42,6 +42,7 @@ from .tool_workers import ToolWorkers
 LOG = logging.getLogger(__name__)
 MAX_BODY = 16 * 1024
 TOOL_SLOTS = 4
+STREAM_SLOTS = 16
 QUEUE_LIMIT = 16
 QUEUE_POLICIES = ("fifo", "session-round-robin")
 TASK_LEASE_SECONDS = 12
@@ -57,6 +58,7 @@ ERROR_STATUS = {
     "idempotency_conflict": 409, "already_running": 409,
     "invalid_arguments": 422, "invalid_request": 422, "invalid_cursor": 422, "session_queue_full": 429,
     "worker_busy": 503, "store_busy": 503, "queue_full": 503, "tool_busy": 503, "tool_failed": 503, "tool_timeout": 504,
+    "stream_full": 503, "session_stream_full": 429,
     "unknown_evidence": 404,
 }
 
@@ -74,7 +76,7 @@ class ErrorResponse(JSONResponse):
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
-    elif code in {"store_busy", "queue_full", "session_queue_full"}:
+    elif code in {"store_busy", "queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
         headers = {"Retry-After": "1"}
     return ErrorResponse(code, message, status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
 
@@ -173,7 +175,7 @@ class RequestGate:
                 await respond("rate_limited", "Retry after the request limit resets", status=429,
                               headers={"Retry-After": str(retry)})
                 return
-            scope.setdefault("state", {})["bearer"] = bearer
+            scope.setdefault("state", {}).update(bearer=bearer, owner=owner)
 
         if scope["method"] == "POST":
             length = headers.get("content-length")
@@ -226,6 +228,32 @@ class Submission(BaseModel):
         return value
 
 
+class EventSlots:
+    """Track stream admission on the service event loop without waiting."""
+
+    def __init__(self, session_limit):
+        self.session_limit = session_limit
+        self.open = 0
+        self.sessions = {}
+
+    def acquire(self, owner):
+        count = self.sessions.get(owner, 0)
+        if self.session_limit and count >= self.session_limit:
+            return "session_stream_full"
+        if self.open >= STREAM_SLOTS:
+            return "stream_full"
+        self.open += 1
+        self.sessions[owner] = count + 1
+        return None
+
+    def release(self, owner):
+        self.open -= 1
+        if self.sessions[owner] == 1:
+            del self.sessions[owner]
+        else:
+            self.sessions[owner] -= 1
+
+
 class EventStream(StreamingResponse):
     def __init__(self, content, slots):
         super().__init__(content, media_type="text/event-stream",
@@ -233,12 +261,17 @@ class EventStream(StreamingResponse):
         self.slots = slots
 
     async def __call__(self, scope, receive, send):
-        if self.slots.locked():
-            response = error_response("worker_busy", "All event stream slots are busy; retry shortly")
+        owner = scope["state"]["owner"]
+        if code := self.slots.acquire(owner):
+            message = ("This session's event stream slots are busy; retry shortly" if code == "session_stream_full"
+                       else "All event stream slots are busy; retry shortly")
+            response = error_response(code, message)
             await response(scope, receive, send)
             return
-        async with self.slots:
+        try:
             await super().__call__(scope, receive, send)
+        finally:
+            self.slots.release(owner)
 
 
 class TaskEventSignal:
@@ -252,7 +285,7 @@ class TaskEventSignal:
 
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
-               run_evidence_task=None, session_queue_limit=0, queue_policy="fifo", readiness=None):
+               run_evidence_task=None, session_queue_limit=0, session_stream_limit=0, queue_policy="fifo", readiness=None):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -260,7 +293,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     stopping = False
     tool_slots = anyio.CapacityLimiter(TOOL_SLOTS)
     tool_pool = ToolWorkers(transport.command, TOOL_SLOTS) if reuse_tool_workers else None
-    stream_slots = asyncio.Semaphore(16)
+    stream_slots = EventSlots(session_stream_limit)
     task_signals = WeakValueDictionary()
     mcp_server = Server("bert-ffn-profiler", version="1.0.0")
     definitions = (item["function"] for item in schemas())
@@ -494,7 +527,9 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             return {"task_id": task_id, "status": current["status"], "scheduled": True}
 
     @app.get("/v1/tasks/{task_id}/events", response_class=StreamingResponse,
-             responses={200: {"content": {"text/event-stream": {}}}},
+             responses={200: {"content": {"text/event-stream": {}}},
+                        429: {"description": "Session stream quota or request rate exceeded"},
+                        503: {"description": "Global event stream slots are busy"}},
              description="Follow task events. On disconnect send the last received ID in Last-Event-ID.")
     async def events(task_id: str, token: Session, last_event_id: Annotated[str | None, Header()] = None,
                      wait_seconds: Annotated[float | None, Query(ge=.1, le=30)] = None):
@@ -564,6 +599,8 @@ def main():
                         help="Allow one bounded evidence worker alongside the FIFO model worker")
     parser.add_argument("--session-queue-limit", type=int, default=os.environ.get("PROFILER_SESSION_QUEUE_LIMIT", "0"),
                         help="Maximum durable queue entries per session (0 disables the per-session limit)")
+    parser.add_argument("--session-stream-limit", type=int, default=os.environ.get("PROFILER_SESSION_STREAM_LIMIT", "0"),
+                        help="Maximum simultaneous SSE streams per session (0 uses only the global limit)")
     parser.add_argument("--queue-policy", choices=QUEUE_POLICIES,
                         help="Order the model queue by arrival or by session turns")
     for arg in ("store", "root", "db", "corpus"):
@@ -571,6 +608,8 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.session_queue_limit <= QUEUE_LIMIT:
         parser.error(f"--session-queue-limit must be between 0 and {QUEUE_LIMIT}")
+    if not 0 <= args.session_stream_limit <= STREAM_SLOTS:
+        parser.error(f"--session-stream-limit must be between 0 and {STREAM_SLOTS}")
     queue_policy = args.queue_policy or os.environ.get("PROFILER_QUEUE_POLICY", "fifo")
     if queue_policy not in QUEUE_POLICIES:
         parser.error("PROFILER_QUEUE_POLICY must be fifo or session-round-robin")
@@ -587,6 +626,7 @@ def main():
     evidence = partial(runner, evidence_only=True) if args.separate_evidence_worker else None
     app = create_app(store, ToolTransport(**locations), runner, reuse_tool_workers=args.reuse_tool_workers,
                      run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
+                     session_stream_limit=args.session_stream_limit,
                      readiness=Readiness(**locations, store=args.store))
     with telemetry_file(args.telemetry_file):
         uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False,

@@ -10,7 +10,7 @@
 & $py -m agent.reviewer_delivery --output tmp/reviewer-delivery
 ```
 
-临时服务使用回环模型替身。已有证据时可加 `--evidence <目录>`，已有固定文档缓存时可加 `--doc-cache <目录>`。交付目录包含 `PREVIEW.html`、`profiler-review-packet.zip` 和 `packet-verification.json`，其中记录构建所用提交及压缩包 SHA-256。CI 使用同一入口。[完整交付验证](P71_REVIEW_DELIVERY.md)
+临时服务使用回环模型替身。已有证据时可加 `--evidence <目录>`，已有固定文档缓存时可加 `--doc-cache <目录>`。交付目录包含 `PREVIEW.html`、`profiler-review-packet.zip` 和 `packet-verification.json`，其中记录构建所用提交及压缩包 SHA-256。独立文件 `sse-admission.json` 记录五会话突发及断线恢复检查。CI 使用同一入口。[完整交付验证](P71_REVIEW_DELIVERY.md) · [事件流实测](../../deploy/P72_SSE_ADMISSION.md)
 
 ## 运行审查预览
 

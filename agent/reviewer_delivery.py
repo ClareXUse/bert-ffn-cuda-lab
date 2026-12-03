@@ -24,6 +24,7 @@ PROBES = (
     ("attribution_probe", "attribution.json"),
     ("readiness_probe", "readiness.json"),
     ("model_retry_probe", "model-retry.json"),
+    ("sse_admission_probe", "sse-admission.json"),
 )
 
 

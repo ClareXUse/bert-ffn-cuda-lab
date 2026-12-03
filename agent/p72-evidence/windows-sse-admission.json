@@ -1,0 +1,114 @@
+{
+  "new_gpu_samples": 0,
+  "observations": {
+    "baseline": {
+      "admission_rejections": {
+        "worker_busy": 20
+      },
+      "comparison_sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+      "counts": {
+        "first_session": 16,
+        "peers": [
+          0,
+          0,
+          0
+        ],
+        "rejected_at_global_limit": 8
+      },
+      "disconnect_recovery_ms": 6.38,
+      "http_while_saturated": {
+        "foreign": 404,
+        "health": 200,
+        "ready": 200
+      },
+      "mode": "baseline",
+      "replay": [
+        "cancel_requested",
+        "cancelled"
+      ],
+      "saturation_code": "worker_busy",
+      "saturation_retry_after": null,
+      "service_sha256": "60ae5423b4648af69b7a4c25833bd23e97685ae4304daa341080ad153a876a25",
+      "session_limit": 0,
+      "stream_failure_spans": {
+        "not_found": 1,
+        "worker_busy": 20
+      }
+    },
+    "global-only": {
+      "admission_rejections": {
+        "stream_full": 20
+      },
+      "comparison_sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+      "counts": {
+        "first_session": 16,
+        "peers": [
+          0,
+          0,
+          0
+        ],
+        "rejected_at_global_limit": 8
+      },
+      "disconnect_recovery_ms": 5.586,
+      "http_while_saturated": {
+        "foreign": 404,
+        "health": 200,
+        "ready": 200
+      },
+      "mode": "global-only",
+      "replay": [
+        "cancel_requested",
+        "cancelled"
+      ],
+      "saturation_code": "stream_full",
+      "saturation_retry_after": "1",
+      "service_sha256": "50fca486583386c8d2ef4304d636f90dbe64506619b5ea7724803e50067be563",
+      "session_limit": 0,
+      "stream_failure_spans": {
+        "not_found": 1,
+        "stream_full": 20
+      }
+    },
+    "session-limit": {
+      "admission_rejections": {
+        "session_stream_full": 12,
+        "stream_full": 8
+      },
+      "comparison_sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+      "counts": {
+        "first_session": 4,
+        "peers": [
+          4,
+          4,
+          4
+        ],
+        "rejected_at_global_limit": 8
+      },
+      "disconnect_recovery_ms": 5.968,
+      "http_while_saturated": {
+        "foreign": 404,
+        "health": 200,
+        "ready": 200
+      },
+      "mode": "session-limit",
+      "replay": [
+        "cancel_requested",
+        "cancelled"
+      ],
+      "saturation_code": "stream_full",
+      "saturation_retry_after": "1",
+      "service_sha256": "50fca486583386c8d2ef4304d636f90dbe64506619b5ea7724803e50067be563",
+      "session_limit": 4,
+      "stream_failure_spans": {
+        "not_found": 1,
+        "session_stream_full": 12,
+        "stream_full": 8
+      }
+    }
+  },
+  "windows_tests": {
+    "agent/service_tests": 24,
+    "agent/tests": 165,
+    "tests": 31
+  }
+}

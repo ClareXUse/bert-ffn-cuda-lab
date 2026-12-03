@@ -21,7 +21,7 @@ REQUEST_ROUTES = {
 HTTP_FAILURE_CODES = {
     "already_running", "body_timeout", "body_too_large", "dependency_unavailable", "forbidden_origin", "idempotency_conflict",
     "invalid_arguments", "invalid_cursor", "invalid_request", "not_found", "queue_full", "rate_limited",
-    "session_queue_full", "store_busy", "tool_busy", "tool_failed", "tool_timeout", "unauthorized",
+    "session_queue_full", "session_stream_full", "store_busy", "stream_full", "tool_busy", "tool_failed", "tool_timeout", "unauthorized",
     "unknown_evidence", "unknown_tool", "worker_busy",
 }
 HASH = re.compile(r"[a-f0-9]{64}")

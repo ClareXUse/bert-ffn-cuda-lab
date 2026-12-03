@@ -161,6 +161,23 @@ class ServiceTests(unittest.TestCase):
             finally:
                 release.set()
 
+    def test_session_stream_limit_parses_environment_flag_and_bounds(self):
+        data = self.path / "fixture.sqlite"
+        data.touch()
+        argv = ["service", "--store", str(self.store.path), "--root", str(self.path),
+                "--db", str(data), "--corpus", str(data)]
+        for setting, flags, expected in (("0", [], 0), ("4", [], 4), ("4", ["--session-stream-limit", "16"], 16)):
+            with self.subTest(setting=setting, flags=flags), patch("sys.argv", argv + flags), \
+                 patch.dict("os.environ", {"PROFILER_SESSION_STREAM_LIMIT": setting}), \
+                 patch("agent.service.create_app") as create, patch("agent.service.uvicorn.run"):
+                main()
+                self.assertEqual(create.call_args.kwargs["session_stream_limit"], expected)
+        for invalid in ("-1", "17", "bad"):
+            with self.subTest(invalid=invalid), patch("sys.argv", argv + ["--session-stream-limit", invalid]), \
+                 redirect_stderr(StringIO()), self.assertRaises(SystemExit) as stopped:
+                main()
+            self.assertEqual(stopped.exception.code, 2)
+
     def test_fifo_is_bounded_idempotent_and_skips_cancelled_tasks(self):
         started = threading.Event()
         unblock = threading.Event()
