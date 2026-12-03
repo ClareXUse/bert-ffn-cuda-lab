@@ -20,7 +20,9 @@ from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VE
 from .task_client import TASK_ID
 from .task_store import QUEUE_WAIT_TIMEOUT, REUSABLE_RESULTS, TERMINAL, TaskError, TaskStore
 from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED, DOCUMENT_RECOVERY_ORIGIN,
-                              profile_documentation, refocused_document_lookup, repair_document_citations)
+                              profile_documentation, refocused_document_lookup, repair_document_citations,
+                              document_version_check, replay_document_version_check, DOCUMENT_VERSION_CHECKED,
+                              VERSION_CHECK_ORIGIN)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial, trace_pair
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
@@ -42,6 +44,7 @@ ATTEMPT_ERRORS = {
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
+    DOCUMENT_VERSION_CHECKED,
     *BUDGET_RECEIPT_REASONS,
     "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
@@ -191,7 +194,14 @@ def verify_budget_receipt(result):
                             and isinstance(result.get("required_sources"), list)
                             and trace_pair(result["question"], result.get("cohort"), result["required_sources"],
                                            2, set(TOOLS)) is not None)
-        if not paired_preflight and (fields["required_calls"], fields["used"]) != (1, fields["limit"]):
+        version_check = None
+        if (len(trace) == 1 and result.get("claim_verification") is True
+                and isinstance(result.get("question"), str) and isinstance(result.get("required_sources"), list)
+                and fields["used"] == 0 < fields["limit"] < fields["required_calls"]):
+            version_check = document_version_check(result["question"], result.get("document_version"),
+                                                   result["required_sources"], set(TOOLS))
+        version_preflight = version_check and len(version_check.versions) == fields["required_calls"]
+        if not (paired_preflight or version_preflight) and (fields["required_calls"], fields["used"]) != (1, fields["limit"]):
             raise ReplayError("The tool budget receipt does not justify the blocked call")
     return fields
 
@@ -357,6 +367,17 @@ def replay(result, *, require_references=False):
                 or answer["status"] != "insufficient_evidence" or citations or answer.get("claims")
                 or result["trace"] != [{"event": "answer_check", "code": TIMING_CLOCK_BINDING_AMBIGUOUS}]):
             raise ReplayError("The timing clock clarification does not match the original question")
+    version_coverage = DOCUMENT_VERSION_CHECKED in codes or "document_coverage" in answer
+    if version_coverage:
+        try:
+            verified_versions = replay_document_version_check(result, sources)
+        except (KeyError, TypeError, ValueError, IndexError):
+            verified_versions = False
+        if not verified_versions:
+            raise ReplayError("Document version coverage differs from the requested releases or saved receipts")
+    elif (any(row.get("origin") == VERSION_CHECK_ORIGIN for row in result["trace"])
+          and reason not in {"cancelled", "time_budget_exhausted", *TOOL_OPERATIONAL_ERRORS}):
+        raise ReplayError("Document version lookups are missing their terminal coverage")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
     if DOCUMENT_QUERY_REFOCUSED in codes:
         verify_document_refocus(result, sources)
@@ -429,7 +450,8 @@ def replay(result, *, require_references=False):
             verified_partial = False
         if not verified_partial:
             raise ReplayError("Partial comparison differs from the requested metrics, attribution, or saved receipt")
-    elif not (compound or paired or within_protocols) and (answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
+    elif not (compound or paired or within_protocols or version_coverage) and (
+            answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
         try:
             verified_partial = replay_trace_partial(result, sources)
         except (KeyError, TypeError, ValueError):

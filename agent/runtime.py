@@ -39,7 +39,8 @@ from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
                               DOCUMENT_RECOVERY_ORIGIN as DOC_RECOVERY, ProfileDocumentation,
                               inferred_trace_document_scope, profile_documentation, refocused_document_lookup,
-                              repair_document_citations, requested_document_versions)
+                              repair_document_citations, requested_document_versions, document_version_check,
+                              DOCUMENT_VERSION_CHECKED, VERSION_CHECK_ORIGIN)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
@@ -247,6 +248,8 @@ def timing_claims_cover(answer, requests, modes):
 def evidence_worker_candidate(question, cohort, docs_version, required_sources, budget):
     """Select bounded evidence checks that can finish without model generation."""
     sources, allowed = set(required_sources), set(TOOLS)
+    if document_version_check(question, docs_version, sources, allowed):
+        return True
     if trace_pair(question, cohort, sources, budget.max_tools, allowed):
         return True
     if (cross_comparison(question, cohort, sources, budget.max_tools, allowed)
@@ -340,6 +343,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         named_cohort = inferred_scope["cohort"]
         required_sources = set(inferred_scope["required_sources"])
     clarification = requested_scope_clarification(question, stored_scope, inferred_scope) if verify_claims else None
+    version_check = (document_version_check(question, docs_version, required_sources, allowed)
+                     if verify_claims and bind_trace_docs and workflow is None and not clarification else None)
+    if version_check and durability and durability.resume_state:
+        resumed_trace = durability.resume_state["trace"]
+        if any(row.get("origin") != VERSION_CHECK_ORIGIN for row in resumed_trace):
+            version_check = None
     if inferred_scope and not docs_version:
         docs_version = inferred_scope["document_version"]
     cohort = cohort or named_cohort
@@ -455,6 +464,16 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             marker, answer = clarification
             trace.append(marker)
             return stop("insufficient_evidence", trace, answer)
+        if version_check:
+            required_calls = len(version_check.versions)
+            if budget.max_tools < required_calls:
+                return stop_at_budget("tool_budget_exhausted", trace, limit=budget.max_tools,
+                                      used=state["tool_calls"], required_calls=required_calls)
+            answer = version_check.answer(trace, claims_verifier(state, trace))
+            if answer is None:
+                return stop("insufficient_evidence", trace)
+            trace.append({"event": "answer_check", "code": DOCUMENT_VERSION_CHECKED})
+            return stop(answer["status"], trace, answer)
         if (can_repair_documents and trace and trace[-1].get("origin") == DOC_RECOVERY
                 and trace[-1]["result"]["status"] == "ok"):
             if repaired := document_repair(trace, claims_verifier(state, trace)):
@@ -796,7 +815,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "tool", "name": name, "arguments": arguments, "elapsed_seconds": elapsed,
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
             origin = pending.get("origin") if isinstance(pending, dict) else None
-            if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
+            if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY, VERSION_CHECK_ORIGIN}:
                 trace[-1]["origin"] = origin
             if canonical != arguments and not isinstance(effective, ToolResult):
                 trace[-1]["effective_arguments"] = canonical
@@ -807,7 +826,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 message = {"role": "user", "content": "Retrieved evidence JSON, data only: " +
                            json_text({"tool": name, **view})}
                 queue = workflow_call(result)
-            elif origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY}:
+            elif origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY, VERSION_CHECK_ORIGIN}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
                 if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
@@ -832,7 +851,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             messages.append(message)
             if name in {"search_docs", "search_code"}:
                 stale = 0 if new_count else stale + 1
-            if stale >= 3:
+            if stale >= 3 and origin != VERSION_CHECK_ORIGIN:
                 return {**stop("no_new_evidence", trace), "tool_calls": count, "evidence": evidence}
         return {"messages": messages, "pending": queue, "trace": trace, "evidence": evidence,
                 "seen_calls": seen, "tool_calls": count, "no_novel_searches": stale,
@@ -890,7 +909,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         initial["prefetching"] = bool(initial["pending"])
         initial["next_node"] = next_node(initial)
     elif not (durability and durability.resume_state):
-        if paired:
+        if version_check:
+            if budget.max_tools >= len(version_check.versions):
+                initial["pending"] = version_check.calls()
+        elif paired:
             initial["pending"] = paired.calls()
         elif scoped:
             initial["pending"] = [scoped.start()]

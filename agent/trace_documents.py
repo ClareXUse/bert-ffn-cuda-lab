@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import ClaimError, ProposedAnswer, render, unfence
+from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, render, unfence
 from .joint_evidence import arguments, verified_options
 from .scoped_evidence import ORIGIN, ProfileTrace, planned, profile_trace
 
@@ -29,6 +29,8 @@ MULTI_DOC_EXCLUSION = re.compile(
 DOCUMENT_CITATIONS_REPAIRED = "documentation_citations_repaired"
 DOCUMENT_QUERY_REFOCUSED = "document_query_refocused"
 DOCUMENT_RECOVERY_ORIGIN = "documentation_recovery"
+DOCUMENT_VERSION_CHECKED = "document_versions_checked"
+VERSION_CHECK_ORIGIN = "document_version_check"
 CITATION_ISSUES = {"irrelevant_citation", "mechanism_evidence_missing"}
 FIXED_DOCUMENT_QUERY = re.compile(r"\bsearch_docs\b|\b(?:exact|specific|only)\s+(?:search\s+)?query\b"
                                  r"|(?:指定|固定|精确)(?:的)?(?:查询|检索)词", re.I)
@@ -53,10 +55,14 @@ DOC_VERSION_EXCLUDED = re.compile(
 DOC_INTENT = re.compile(r"\baccording to (?:the )?pytorch\b|\b(?:official (?:docs|documentation)|pytorch\s+"
                         r"(?:v?\d+(?:\.\d+)+\s+)?(?:docs|documentation|api))\b|官方文档|(?:根据|按照)\s*pytorch", re.I)
 
+VERSIONED_DOC_INTENT = re.compile(r"\bofficial\s+(?:pytorch\s+)?(?:profiler\s+)?(?:docs?|documentation|apis?)\b"
+                                  r"|官方(?:文档|资料|API)", re.I)
+
 
 def requested_document_versions(question, sources):
     """Find exact PyTorch releases linked to a documentation request."""
-    if "official_docs" not in sources and not DOC_INTENT.search(question):
+    if ("official_docs" not in sources and not DOC_INTENT.search(question)
+            and not VERSIONED_DOC_INTENT.search(question)):
         return ()
     selected = set()
     for label in SCOPE_DOC_VERSION.finditer(question):
@@ -72,6 +78,94 @@ def requested_document_versions(question, sources):
 
 def documentation_matches(question):
     return [(fact, query) for pattern, fact, query in REQUESTS if re.search(pattern, question.casefold())]
+
+
+VERSION_ROWS = re.compile(r"\b(?:in each version|for each version|per version|version by version|where available)\b"
+                          r"|分别|逐版本|各版本", re.I)
+MIXED_VERSION_SOURCES = re.compile(r"\b(?:source code|registered (?:trace|run|experiment)|raw (?:csv|trace)|"
+                                   r"eager|warmup|kernel events?)\b|源码|实验数据|登记(?:运行|实验)|预热", re.I)
+REQUIRE_ALL_VERSIONS = re.compile(r"\b(?:only (?:answer|respond|compare)|all[- ]or[- ]nothing|no partial|"
+                                  r"(?:if|when|unless) (?:both|all|either|any))\b"
+                                  r"|(?:仅|只有|必须|若|如果|任一|任意|任何)[^。！？；]{0,24}(?:证据|核验|版本)|不要部分", re.I)
+
+
+@dataclass(frozen=True)
+class DocumentVersionCheck:
+    versions: tuple[str, ...]
+    fact: str
+    query: str
+    allow_partial: bool
+
+    def calls(self):
+        return [{"function": {"name": "search_docs", "arguments": {"query": self.query, "version": version,
+                                                                   "kind": "official_docs", "limit": 3}},
+                 "origin": VERSION_CHECK_ORIGIN} for version in self.versions]
+
+    def answer(self, trace, verifier):
+        if len(trace) != len(self.versions):
+            return None
+        coverage, claims = [], []
+        for index, (version, call, row) in enumerate(zip(self.versions, self.calls(), trace, strict=True)):
+            requested = call["function"]["arguments"]
+            if (row["event"] != "tool" or row.get("origin") != VERSION_CHECK_ORIGIN
+                    or row["name"] != "search_docs" or row["arguments"] != requested or arguments(row) != requested):
+                return None
+            result = row["result"]
+            checked = []
+            if result["status"] == "ok":
+                for citation in row["reference_ids"]:
+                    checked = verified_options([{"kind": "documentation", "fact": self.fact, "version": version,
+                                                  "citations": [citation]}], verifier)
+                    if checked:
+                        break
+                status = "verified" if checked else "fact_unverified"
+            else:
+                code = result["error"]["code"]
+                if code not in {"source_version_missing", "no_match"}:
+                    return None
+                status = code
+            coverage.append({"version": version, "status": status, "trace_index": index})
+            claims.extend(checked)
+        gaps = [row for row in coverage if row["status"] != "verified"]
+        status = "answered" if not gaps else ("partial_answer" if claims and self.allow_partial else "insufficient_evidence")
+        answer = render(status, claims if status != "insufficient_evidence" else [])
+        answer["document_coverage"] = {"fact": self.fact, "versions": coverage}
+        if gaps:
+            labels = {"source_version_missing": "资料库未登记该版本", "no_match": "未检索到匹配段落",
+                      "fact_unverified": "已找到段落，所问事实仍缺少可核验引用"}
+            problems = "。".join(f"PyTorch {row['version']} {labels[row['status']]}" for row in gaps)
+            answer["answer"] += f"\n{problems}。现有证据不足以完成版本对照。"
+        return answer
+
+
+def document_version_check(question, version, sources, allowed):
+    """Plan exact lookups for a registered fact explicitly scoped to multiple releases."""
+    if (version or set(sources) - {"official_docs"} or "search_docs" not in allowed
+            or (not sources and MIXED_VERSION_SOURCES.search(question))
+            or SOURCE_RESTRICTION.search(question) or FIXED_DOCUMENT_QUERY.search(question)
+            or MULTI_DOC_EXCLUSION.search(question.casefold())):
+        return None
+    versions = requested_document_versions(question, sources)
+    facts = documentation_matches(question)
+    if not 2 <= len(versions) <= 4 or any(len(item) > 24 for item in versions) or len(facts) != 1:
+        return None
+    fact, query = facts[0]
+    return DocumentVersionCheck(versions, fact, query,
+                                bool(VERSION_ROWS.search(question) and not REQUIRE_ALL_VERSIONS.search(question)))
+
+
+def replay_document_version_check(result, sources):
+    trace = result["trace"]
+    plan = document_version_check(result["question"], result["document_version"], result["required_sources"], {"search_docs"})
+    if (plan is None or result.get("claim_verification") is not True
+            or trace[-1] != {"event": "answer_check", "code": DOCUMENT_VERSION_CHECKED}):
+        return False
+    evidence = {key: {field: value for field, value in row.items() if field != "id"} for key, row in sources.items()}
+    expected = plan.answer(trace[:-1], VerifyClaims(evidence, trace[:-1], cohort=result["cohort"]))
+    actual = {key: value for key, value in result["answer"].items() if key != "references"}
+    return (expected == actual and expected["status"] == result["stop_reason"]
+            and len(plan.versions) <= result["budget"]["max_tools"]
+            and all(type(cell["trace_index"]) is int for cell in actual["document_coverage"]["versions"]))
 
 
 def documentation_scope(question, version, sources):

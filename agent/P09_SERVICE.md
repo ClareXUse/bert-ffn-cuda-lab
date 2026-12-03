@@ -32,6 +32,8 @@ Linux 可用 Python 3.12 建环境，并把解释器路径改为 tmp/profiler-se
 
 如果题面和请求参数的批次或文档版本冲突，或时钟与分位数的对应关系无法确定，服务在调用工具和模型前结束任务。终态保持 `insufficient_evidence`，`result.answer.clarification` 给出需要确认的字段。`cohort` 和 `document_version` 提示同时保留题面要求与请求参数值，`timing_clock` 提示保留待配对的时钟和分位数。按收敛后的范围提交新任务。公开诊断仅保留已核验的澄清类型。[端到端澄清回执](P141_SCOPE_CLARIFICATION.md)
 
+比较多个明确版本的同一个登记文档事实时，清除单版本 `docs_version` 限制并提交新任务。`result.answer.document_coverage.versions` 逐项给出版本、核验状态及对应工具轨迹序号。题面允许逐版本给出结果时，`partial_answer` 只包含有引用的已核验版本。题面要求完整覆盖且存在缺证时，终态为 `insufficient_evidence`，回执仍可用于定位缺失版本。
+
 ```powershell
 $profilerUrl = "http://127.0.0.1:8765"
 $session = Invoke-RestMethod -Method Post "$profilerUrl/v1/sessions"
