@@ -5,7 +5,7 @@
 | 模块 | 可说明的实现与设计取舍 | 复核位置 |
 | --- | --- | --- |
 | 实验与数据校验 | 固定模型、输入和阶段顺序，原始采样与指标可复算。旧批保留探索结论；P00 统一正式预热，输出检查与 CSV 保存移到采样结束。 | [P00 测量实现](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/timing_protocol.py) · [原始数据及配置](https://github.com/ClareXUse/bert-ffn-cuda-lab/tree/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202) |
-| 多源检索与核验 | 数值通过 CSV 工具生成带范围的回执。代码以运行记录的提交为准，文档校验版本和段落。联合提问在限定范围内先获取三类证据，模型选择可核验的陈述。 | [工具契约](../../agent/runtime_tools.py) · [联合取证](../../agent/joint_evidence.py) · [核验规则](../../agent/claim_verification.py) |
+| 多源检索与核验 | 数值通过 CSV 工具生成带范围的回执。代码以运行记录的提交为准，文档校验版本和段落。联合提问在限定范围内先获取三类证据，模型选择可核验的陈述。Trace 问法复测核对字段范围、排除条件和缺证。 | [工具契约](../../agent/runtime_tools.py) · [联合取证](../../agent/joint_evidence.py) · [核验规则](../../agent/claim_verification.py) · [Trace 问法对照](../../agent/P63_TRACE_OUTPUT_VERBS.md) |
 | 任务、权限与服务 | FastAPI、SSE、MCP 共用只读工具规则。SQLite 任务检查点保存未执行队列与历史回执，客户端隔离和取消经过回归。 | [任务实现](../../agent/task_store.py) · [服务验证](../../agent/P09_SERVICE.md) |
 | 故障与观测 | 模型和工具分别计时；失败可关联请求 ID、保留终态，重放时只读历史记录。区分真实服务故障、夹具和可控注入。 | [回放说明](../../agent/P10_OBSERVABILITY.md) · [演示记录](README.md) |
 | 评测与交付 | 对照文档 RAG、固定工作流和 Agent，独立切换代码、案例与重排，保留退化和原始结果。审查者可一次运行得到索引重建、服务复核和带证据的诊断回执。实际 Compose 验证服务启动，原生 pgvector 与 SQLite 真数据对照。 | [开发集报告](../../agent/P11_EVALUATION.md) · [审查预览](P59_REVIEWER_PREVIEW.md) · [部署证据](../../deploy/README.md) |

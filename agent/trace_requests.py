@@ -66,6 +66,15 @@ SHORTHAND_SCOPE = re.compile(
     rf"(?:trace|run|跟踪)\s*`?{RUN_ID.pattern}`?(?:\s*的)?",
     re.IGNORECASE | re.ASCII,
 )
+OUTPUT_REQUEST = re.compile(
+    rf"(?:^|(?<=[,，:：]))\s*(?:{SHORTHAND_SCOPE.pattern}[\s,，:：]+)?"
+    r"(?:(?:(?:please|kindly|only|then|(?:can|could|would) you)\s+)*"
+    r"(?:record(?!\s+(?:of|contains?|includes?|shows?|states?|reports?|says?|is|was|has|indicates?)\b)"
+    r"|show|return|display|retrieve)\b(?=\s)"
+    r"|(?:(?:请你|请|帮我|只|仅|直接)\s*)*"
+    r"(?:记录(?!中|里|显示|表明|包含|有)|返回|显示)(?!了))",
+    re.IGNORECASE,
+)
 _METRIC = "(?:" + "|".join(_PATTERNS.values()) + ")"
 _METRIC_SEPARATOR = r"\s*(?:[,，、/]|\band\b|\bor\b|和|与|及)(?:\s*\b(?:and|or)\b)?\s*"
 SHORTHAND = re.compile(rf"{_METRIC}(?:{_METRIC_SEPARATOR}{_METRIC})*", re.IGNORECASE | re.ASCII)
@@ -132,7 +141,7 @@ def requested_trace_metrics(question):
             for match in pattern.finditer(clause):
                 prefix = clause[:match.start()]
                 suffix = clause[match.end():]
-                cues = list(REQUEST.finditer(prefix))
+                cues = [*REQUEST.finditer(prefix), *OUTPUT_REQUEST.finditer(prefix)]
                 if field in TRACE_METRICS:
                     cues.extend(REGISTERED_REQUEST.finditer(prefix))
                 if DEFINITION_TAIL.search(suffix) or (not cues and not TAIL.search(suffix)):
