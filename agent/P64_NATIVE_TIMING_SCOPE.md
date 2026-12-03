@@ -17,3 +17,5 @@ python -m agent.native_timing_probe --root <prepared-evidence> --output tmp/nati
 ```
 
 可加 `--with-model` 使用已经运行的固定 Ollama 端点。可用 `--workdir <baseline-checkout> --with-model --observe` 保存旧版结果。Linux CI 从登记发布重新构建证据，在断开的模型端点下执行相同的 HTTP/SSE 探测。测试复算的是历史采样。
+
+开发包扩容后，P53 回放按封存清单选择原来的 40 道题。加上两组后续回放，P53 至 P55 三份复算报告均与已发布版本一致。

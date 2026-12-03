@@ -79,9 +79,9 @@ def replay(work, archive):
     latest = {row["id"] for row in read(public / "questions.json")}
     p52 = REPO / "agent/p52-evidence/public-comparison"
     focused = {row["case_id"] for row in read(p52 / FILE)["cells"]}
-    extension = latest - original
-    if len(extension) != 40 or len(focused) != 3 or not focused <= latest:
-        raise ValueError("Expected forty new public cases and the three P52 comparison cases")
+    extension = {row["case_id"] for row in read(archive / "public-extension" / FILE)["cells"]}
+    if len(extension) != 40 or extension & original or len(focused) != 3 or not (focused | extension) <= latest:
+        raise ValueError("Expected the forty archived extension cases and the three P52 comparison cases")
     targeted = materialize(work, public, focused, "targeted")
     extended = materialize(work, public, extension, "extended")
     prior, prior_scores, _, p52_rows = audit_run(p52, work / "prior", targeted)
