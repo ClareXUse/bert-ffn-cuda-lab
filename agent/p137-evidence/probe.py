@@ -81,7 +81,9 @@ def exercise(root):
                         else:
                             raise AssertionError(f"Changed inferred {key} passed replay")
                 else:
-                    assert result["trace"] == [{"event": "answer_check", "code": f"requested_{'cohort' if name == 'cohort-conflict' else 'document_version'}_conflict"}]
+                    field = "cohort" if name == "cohort-conflict" else "document_version"
+                    assert result["trace"] == [{"event": "answer_check", "code": f"requested_{field}_conflict",
+                                                "scope_receipt_version": 1}]
                 reports[name] = {"terminal": task["status"], "inferred_scope": scope,
                                  "tools": result["tool_calls"], "models": projected["metrics"]["model_calls"],
                                  "registered": audit["registered_replay"]["matched_tool_receipts"],

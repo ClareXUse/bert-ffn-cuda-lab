@@ -1,0 +1,66 @@
+{
+  "batch-disagreement": {
+    "clarification": null,
+    "expected": "clarification",
+    "matched_tool_receipts": 0,
+    "models": 0,
+    "reason": "insufficient_evidence",
+    "status": "insufficient_evidence",
+    "tools": 0,
+    "versions_in_answers": []
+  },
+  "different-doc-version": {
+    "clarification": null,
+    "expected": "clarification",
+    "matched_tool_receipts": 2,
+    "models": 5,
+    "reason": "claim_verification_failed",
+    "status": "insufficient_evidence",
+    "tools": 3,
+    "versions_in_answers": []
+  },
+  "matching-doc-version": {
+    "clarification": null,
+    "expected": "answered",
+    "matched_tool_receipts": 2,
+    "models": 2,
+    "reason": "answered",
+    "status": "answered",
+    "tools": 2,
+    "versions_in_answers": [
+      "2.7"
+    ]
+  },
+  "reverse-doc-version": {
+    "clarification": null,
+    "expected": "clarification",
+    "matched_tool_receipts": 1,
+    "models": 3,
+    "reason": "insufficient_evidence",
+    "status": "insufficient_evidence",
+    "tools": 2,
+    "versions_in_answers": []
+  },
+  "two-explicit-versions": {
+    "clarification": null,
+    "expected": "clarification",
+    "matched_tool_receipts": 2,
+    "models": 4,
+    "reason": "answered",
+    "status": "answered",
+    "tools": 3,
+    "versions_in_answers": [
+      "2.7"
+    ]
+  },
+  "unresolved-clock": {
+    "clarification": null,
+    "expected": "clarification",
+    "matched_tool_receipts": 0,
+    "models": 0,
+    "reason": "insufficient_evidence",
+    "status": "insufficient_evidence",
+    "tools": 0,
+    "versions_in_answers": []
+  }
+}

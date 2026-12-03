@@ -71,7 +71,8 @@ def check_ambiguity(root):
             spec = TaskSpec.model_validate({**settings, "budget": DEMO_BUDGET}).model_dump(mode="json")
             audit = verify_payload({"task": task, "spec": spec, "events": events,
                                     "event_receipt": {"count": len(events), "cursor": events[-1]["id"]}}, root=root)
-    assert result["trace"] == [{"event": "answer_check", "code": TIMING_CLOCK_BINDING_AMBIGUOUS}]
+    assert result["trace"] == [{"event": "answer_check", "code": TIMING_CLOCK_BINDING_AMBIGUOUS,
+                                "scope_receipt_version": 1}]
     assert audit["status"] == "insufficient_evidence" and audit["tool_receipts"] == 0
     try:
         replay(result | {"question": RESOLVED}, require_references=True)

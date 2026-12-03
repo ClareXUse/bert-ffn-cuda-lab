@@ -84,7 +84,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch registered evidence and source history
-        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed 440b3a9761a31737b75e5d45fad70b39b31dae66 987e131befbf7fae74df1980b1ab975be8060006 201ba68e98220077e6450be951657cc39ff7cb54
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed 440b3a9761a31737b75e5d45fad70b39b31dae66 987e131befbf7fae74df1980b1ab975be8060006 201ba68e98220077e6450be951657cc39ff7cb54 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
       - name: Build and replay the full reviewer delivery
         env:
@@ -209,7 +209,7 @@ jobs:
           python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root release-preview/evidence --prepared release-preview/preflight --output "$RUNNER_TEMP/p139-candidate.json"
           python agent/p139-evidence/audit_live.py compare --before "$RUNNER_TEMP/p139-before.json" --candidate "$RUNNER_TEMP/p139-candidate.json" --output release-preview/full-development-replay.json
           cmp release-preview/full-development-replay.json agent/p139-evidence/live-audit.json
-          python agent/p139-evidence/probe.py --root release-preview/evidence --service --output release-preview/document-refocus-replay.json
+          (cd "$candidate" && python agent/p139-evidence/probe.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --service --output "$GITHUB_WORKSPACE/release-preview/document-refocus-replay.json")
           cmp release-preview/document-refocus-replay.json agent/p139-evidence/probe-wsl.json
       - name: Recheck clock phrasing, clarification and the full public archive
         run: |
@@ -217,10 +217,22 @@ jobs:
           python agent/p140-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
           cmp release-preview/clock-wording-before.json agent/p140-evidence/before-summary.json
           git worktree remove "$parent"
-          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
+          candidate="$RUNNER_TEMP/p141-parent"
+          git worktree add --detach --quiet "$candidate" 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01
+          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --checkout "$candidate" --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
           cmp release-preview/clock-wording-candidate.json agent/p140-evidence/candidate-summary.json
           python agent/p140-evidence/audit.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/clock-wording-controls.json
           cmp release-preview/clock-wording-controls.json agent/p140-evidence/controls-wsl.json
+      - name: Validate portable scope clarification and real-model scope regressions
+        run: |
+          parent="$RUNNER_TEMP/p141-parent"
+          python agent/p141-evidence/live.py --root release-preview/evidence --checkout "$parent" --configuration "$parent/agent/p140-evidence/evaluation-config.json" --replay agent/p141-evidence/before.zip --output release-preview/scope-clarification-before.json
+          cmp release-preview/scope-clarification-before.json agent/p141-evidence/before-summary.json
+          git worktree remove "$parent"
+          python agent/p141-evidence/live.py --root release-preview/evidence --replay agent/p141-evidence/candidate.zip --output release-preview/scope-clarification-candidate.json
+          cmp release-preview/scope-clarification-candidate.json agent/p141-evidence/candidate-summary.json
+          python agent/p141-evidence/probe.py --root release-preview/evidence --output release-preview/scope-clarification-http.json
+          cmp release-preview/scope-clarification-http.json agent/p141-evidence/http-wsl.json
       - name: Replay tool and context budget failure receipts
         run: python agent/p135-evidence/probe.py --root release-preview/evidence --legacy agent/p135-evidence/before-windows.json --output release-preview/task-budget-receipts.json
       - name: Verify scoped Trace, timing and official documentation together
@@ -278,12 +290,12 @@ jobs:
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p140-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p141-evidence/holdout-authoring.zip
           python -m agent.holdout_authoring --inspect agent/p115-evidence/holdout-authoring.zip
-          packet_sha=$(sha256sum agent/p140-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
+          packet_sha=$(sha256sum agent/p141-evidence/holdout-authoring.zip | cut -d ' ' -f 1)
           python -m agent.holdout_authoring --inspect release-preview/holdout-authoring.zip --sha256 "$packet_sha"
           python agent/p116-evidence/browser_probe.py --chrome "$(command -v google-chrome)" --packet release-preview/holdout-authoring.zip --sha256 "$packet_sha" --root release-preview/evidence --prepared release-preview/preflight --output release-preview/authoring-browser-audit.json
-          cmp release-preview/authoring-browser-audit.json agent/p140-evidence/browser-audit.json
+          cmp release-preview/authoring-browser-audit.json agent/p141-evidence/browser-audit.json
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -383,6 +395,9 @@ jobs:
             release-preview/clock-wording-before.json
             release-preview/clock-wording-candidate.json
             release-preview/clock-wording-controls.json
+            release-preview/scope-clarification-before.json
+            release-preview/scope-clarification-candidate.json
+            release-preview/scope-clarification-http.json
           if-no-files-found: error
           retention-days: 14
 

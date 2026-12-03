@@ -1,0 +1,8 @@
+[
+  {"id":"different-doc-version","question":"According to the PyTorch 2.5 profiler API, which activity values request CPU activity and CUDA kernel activity?","docs_version":"2.7","required_sources":["official_docs"],"expected":"clarification"},
+  {"id":"reverse-doc-version","question":"According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?","docs_version":"2.5","required_sources":["official_docs"],"expected":"clarification"},
+  {"id":"two-explicit-versions","question":"Compare the PyTorch 2.5 and 2.7 official profiler APIs. Which activity values request CPU activity and CUDA kernel activity in each version?","docs_version":"2.7","required_sources":["official_docs"],"expected":"clarification"},
+  {"id":"batch-disagreement","question":"Compare P00 encoder B1/S128 FP16 eager and Graph at W100 on GPU Event P50.","cohort":"3090-round02-20261201-01","required_sources":["experiment"],"expected":"clarification"},
+  {"id":"unresolved-clock","question":"Compare P00 encoder B1/S128 FP16 eager and Graph at W100. Using GPU Event and synchronized wall, report P50 or P95 for both modes.","required_sources":["experiment"],"expected":"clarification"},
+  {"id":"matching-doc-version","question":"According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?","docs_version":"2.7","required_sources":["official_docs"],"expected":"answered"}
+]

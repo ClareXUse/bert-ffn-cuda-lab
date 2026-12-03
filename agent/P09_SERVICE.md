@@ -30,6 +30,8 @@ Linux 可用 Python 3.12 建环境，并把解释器路径改为 tmp/profiler-se
 
 轮询任务时，`partial_answer` 是终态，SSE 最后发送 `finished`。在同一登记 Trace 请求中只得到部分指标时，`result.answer.claims` 与 `references` 给出核验过的部分，`refusal_evidence.missing_metrics` 指出缺少的指标。要求全部指标的客户端应检查终态和缺证字段。恢复请求可复用相同证据版本下的结果。[混合 Trace 请求](P47_PARTIAL_TRACE_ANSWER.md)
 
+如果题面和请求参数的批次或文档版本冲突，或时钟与分位数的对应关系无法确定，服务在调用工具和模型前结束任务。终态保持 `insufficient_evidence`，`result.answer.clarification` 给出需要确认的字段。`cohort` 和 `document_version` 提示同时保留题面要求与请求参数值，`timing_clock` 提示保留待配对的时钟和分位数。按收敛后的范围提交新任务。公开诊断仅保留已核验的澄清类型。[端到端澄清回执](P141_SCOPE_CLARIFICATION.md)
+
 ```powershell
 $profilerUrl = "http://127.0.0.1:8765"
 $session = Invoke-RestMethod -Method Post "$profilerUrl/v1/sessions"

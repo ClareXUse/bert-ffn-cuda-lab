@@ -87,7 +87,7 @@ def scenarios(frozen):
         "two-facts": (question + " Also explain the overhead of record_shapes.", multi, explicit,
                       [CPU_FACT, SHAPES_FACT], 3, 4),
         "specified-citation": (question + " Cite only E1.", tape, explicit, [], 3, 5),
-        "version-conflict": (question + " Also compare this with PyTorch 2.6.", tape, explicit, [], 3, 5),
+        "version-conflict": (question + " Also compare this with PyTorch 2.6.", tape, explicit, [], 0, 0),
         "missing-proof": (question, unsupported, explicit, [], 3, 5),
     }
 
@@ -97,12 +97,16 @@ def check_receipts(case, result, catalog):
     checked = replay(result, require_references=True)
     audit_answer(result)
     answer = result["answer"]
-    assert result["stop_reason"] == ("answered" if facts else "claim_verification_failed"), result["stop_reason"]
+    expected = ("insufficient_evidence" if tool_count == 0 else "answered" if facts else "claim_verification_failed")
+    assert result["stop_reason"] == expected, result["stop_reason"]
+    if tool_count == 0:
+        assert answer["clarification"]["kind"] == "document_version"
     assert [row["claim"]["fact"] for row in answer["claims"]] == facts
     assert bool(answer.get("citation_repair")) == bool(facts)
     assert result["tool_calls"] == tool_count and checked["metrics"]["model_calls"] == model_calls
     receipts = catalog.audit(row for row in result["trace"] if row["event"] == "tool")
-    assert receipts == {"matched_tool_receipts": tool_count - 1, "skipped_non_catalog_failures": 1}
+    skipped = int(tool_count > 0)
+    assert receipts == {"matched_tool_receipts": tool_count - skipped, "skipped_non_catalog_failures": skipped}
     return {"status": result["stop_reason"], "facts": facts, "citations": answer["citations"],
             "tool_calls": tool_count, "model_calls": model_calls, **receipts}
 

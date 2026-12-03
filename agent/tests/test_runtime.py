@@ -68,7 +68,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(tools.calls, [])
         conflict = run(question, ScriptedModel(), tools, verify_claims=True, cohort=LEGACY)
         self.assertEqual(conflict["stop_reason"], "insufficient_evidence")
-        self.assertEqual(conflict["trace"], [{"event": "answer_check", "code": "requested_cohort_conflict"}])
+        self.assertEqual(conflict["trace"], [{"event": "answer_check", "code": "requested_cohort_conflict", "scope_receipt_version": 1}])
 
     def test_trace_document_answer_checks_both_receipts_and_the_document_excerpt(self):
         root = Path(__file__).resolve().parents[1] / "p21-evidence/candidate"

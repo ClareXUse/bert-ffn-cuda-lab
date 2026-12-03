@@ -39,12 +39,13 @@ from .telemetry import accept_worker_stages, active, phase, source_key
 from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
                               DOCUMENT_RECOVERY_ORIGIN as DOC_RECOVERY, ProfileDocumentation,
                               inferred_trace_document_scope, profile_documentation, refocused_document_lookup,
-                              repair_document_citations)
+                              repair_document_citations, requested_document_versions)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
 from .trace_timing import MARKERS as TRACE_TIMING_MARKERS, TraceTiming, trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, WithinProtocolComparison, within_protocol_comparison
 
 BUDGET_RECEIPT_REASONS = {"tool_budget_exhausted", "context_budget_exhausted"}
+SCOPE_RECEIPT_VERSION = 1
 
 LANGGRAPH_VERSION = version("langgraph")
 
@@ -270,6 +271,38 @@ def inferred_source_scope(question, sources):
         return inferred_joint_scope(question, sources) or inferred_trace_document_scope(question)
 
 
+def requested_scope_clarification(question, recorded, inferred=None):
+    """Explain explicit request conflicts before choosing a source or a timing basis."""
+    cohort = recorded.get("cohort")
+    named = inferred["cohort"] if inferred else named_timing_cohort(question)
+    if cohort and named and cohort != named:
+        code = "requested_cohort_conflict"
+        details = {"kind": "cohort", "field": "cohort", "requested": [named], "supplied": cohort}
+        description = f"问题指定的批次 {named} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
+    else:
+        version = recorded.get("document_version")
+        versions = ((inferred["document_version"],) if inferred else
+                    requested_document_versions(question, recorded.get("required_sources", ())))
+        if version and versions and versions != (version,):
+            code = "requested_document_version_conflict"
+            details = {"kind": "document_version", "field": "docs_version",
+                       "requested": list(versions), "supplied": version}
+            choices = "、".join(versions)
+            description = (f"问题指定的 PyTorch 文档版本 {choices} 与请求参数 {version} 冲突。"
+                           "请确认应使用哪个版本，或明确要求比较哪些版本。")
+        else:
+            fields = timing_request_percentiles(question)
+            if not fields or timing_basis_requests(question, fields):
+                return None
+            code = TIMING_CLOCK_BINDING_AMBIGUOUS
+            details = {"kind": "timing_clock", "field": "question", "percentiles": list(fields),
+                       "clocks": [name for name, pattern in (("gpu_event", GPU_BASIS),
+                                                           ("synchronized_wall", WALL_BASIS)) if pattern.search(question)]}
+            description = "无法确定分位数与计时口径的对应关系。请明确 GPU Event 或同步墙钟各自需要哪些分位数。"
+    marker = {"event": "answer_check", "code": code, "scope_receipt_version": SCOPE_RECEIPT_VERSION}
+    return marker, render("insufficient_evidence", []) | {"answer": description, "clarification": details}
+
+
 def run(question, adapter, transport, *, budget=None, required_sources=(), cohort=None,
         verify_claims=False, docs_version=None, case_hints=(), durability=None, tool_names=None, workflow=None,
         guided=False, complete_sources=False, scoped_experiments=False, grounded_diagnostics=False,
@@ -306,14 +339,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     if inferred_scope:
         named_cohort = inferred_scope["cohort"]
         required_sources = set(inferred_scope["required_sources"])
-    scope_conflict = bool(cohort and named_cohort and cohort != named_cohort)
-    version_conflict = bool(inferred_scope and docs_version and docs_version != inferred_scope["document_version"])
+    clarification = requested_scope_clarification(question, stored_scope, inferred_scope) if verify_claims else None
     if inferred_scope and not docs_version:
         docs_version = inferred_scope["document_version"]
     cohort = cohort or named_cohort
     requested_percentiles = timing_request_percentiles(question) if verify_claims else ()
     timing_requests = timing_basis_requests(question, requested_percentiles) if requested_percentiles else ()
-    clock_conflict = bool(requested_percentiles and not timing_requests)
     structured_timing = bool(timing_requests and (timing_requests != ((GPU_EVENT, ("p50",)),)
                              or (GPU_BASIS.search(question) and WALL_BASIS.search(question))))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
@@ -420,21 +451,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         trace = list(state["trace"])
         if remaining() <= 0:
             return stop("time_budget_exhausted", trace)
-        if scope_conflict:
-            trace.append({"event": "answer_check", "code": "requested_cohort_conflict"})
-            answer = render("insufficient_evidence", [])
-            answer["answer"] = f"问题指定的批次 {named_cohort} 与请求参数 {cohort} 冲突。请确认应使用哪个批次。"
-            return stop("insufficient_evidence", trace, answer)
-        if version_conflict:
-            trace.append({"event": "answer_check", "code": "requested_document_version_conflict"})
-            answer = render("insufficient_evidence", [])
-            answer["answer"] = (f"问题指定的 PyTorch 文档版本 {inferred_scope['document_version']} 与请求参数 "
-                                f"{docs_version} 冲突。请确认应使用哪个版本。")
-            return stop("insufficient_evidence", trace, answer)
-        if clock_conflict:
-            trace.append({"event": "answer_check", "code": TIMING_CLOCK_BINDING_AMBIGUOUS})
-            answer = render("insufficient_evidence", [])
-            answer["answer"] = "无法确定分位数与计时口径的对应关系。请明确 GPU Event 或同步墙钟各自需要哪些分位数。"
+        if clarification:
+            marker, answer = clarification
+            trace.append(marker)
             return stop("insufficient_evidence", trace, answer)
         if (can_repair_documents and trace and trace[-1].get("origin") == DOC_RECOVERY
                 and trace[-1]["result"]["status"] == "ok"):
@@ -864,7 +883,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                "format_repairs": 0, "coverage_repairs": 0, "pending": []}
     if durability and durability.resume_state:
         initial = durability.resume_state
-    if scope_conflict or version_conflict or clock_conflict or (paired and budget.max_tools < 2):
+    if clarification or (paired and budget.max_tools < 2):
         initial["pending"], initial["next_node"] = [], "model"
     elif workflow is not None:
         initial["pending"] = workflow_call()

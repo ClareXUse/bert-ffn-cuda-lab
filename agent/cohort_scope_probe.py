@@ -115,7 +115,7 @@ def verify(root, baseline):
     old_request = f"在批次 {LEGACY}，比较 encoder B1/S128 FP16 eager 和 CUDA Graph 的 P50 中位数，100 次预热。"
     old_stats = comparison_answer(catalog, execute(old_request, ProbeModel(pairs[CONTROLLED])), LEGACY)
     conflict = execute(question(CONTROLLED), None, cohort=LEGACY)
-    assert conflict["trace"] == [{"event": "answer_check", "code": "requested_cohort_conflict"}]
+    assert conflict["trace"] == [{"event": "answer_check", "code": "requested_cohort_conflict", "scope_receipt_version": 1}]
     unknown = execute(question(UNKNOWN), None)
     assert unknown["stop_reason"] == "insufficient_evidence" and unknown["tool_calls"] == 1
     assert unknown["trace"][0]["result"]["error"]["code"] == "no_runs"

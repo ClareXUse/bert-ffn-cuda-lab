@@ -39,8 +39,35 @@ SOURCE_RESTRICTION = re.compile(
 )
 DOC_VERSION = re.compile(r"\bpytorch\s+v?(\d+\.\d+(?:\.\d+)?)\b", re.I)
 VERSION_ALTERNATIVE = re.compile(r"(?:\b(?:and|or|versus|vs\.?|through|to)\s+|[和与或至/])\s*v?(\d+\.\d+(?:\.\d+)?)\b", re.I)
+SCOPE_DOC_VERSION = re.compile(r"\bpytorch\s+(?:versions?\s+)?v?(\d+\.\d+(?:\.\d+)?)\b", re.I)
+DOC_VERSION_NEXT = re.compile(
+    r"\s*(?:,|，|/|、|和|与|或|至|\b(?:and|or|versus|vs\.?|through|to)\b)"
+    r"\s*(?:pytorch\s+)?v?(\d+\.\d+(?:\.\d+)?)\b(?!\.[0-9]|[0-9]|\s*(?:ms|us|ns|milliseconds?|seconds?)\b)",
+    re.I,
+)
+DOC_VERSION_EXCLUDED = re.compile(
+    r"\b(?:not|except|ignore|excluding|exclude|rather than|instead of)(?:\s+(?:the|using|use|version))?\s*$"
+    r"|(?:不要使用|不用|排除|忽略|而非|而不是)\s*$",
+    re.I,
+)
 DOC_INTENT = re.compile(r"\baccording to (?:the )?pytorch\b|\b(?:official (?:docs|documentation)|pytorch\s+"
                         r"(?:v?\d+(?:\.\d+)+\s+)?(?:docs|documentation|api))\b|官方文档|(?:根据|按照)\s*pytorch", re.I)
+
+
+def requested_document_versions(question, sources):
+    """Find exact PyTorch releases linked to a documentation request."""
+    if "official_docs" not in sources and not DOC_INTENT.search(question):
+        return ()
+    selected = set()
+    for label in SCOPE_DOC_VERSION.finditer(question):
+        if DOC_VERSION_EXCLUDED.search(question[:label.start()]):
+            continue
+        selected.add(label[1])
+        rest = question[label.end():]
+        while additional := DOC_VERSION_NEXT.match(rest):
+            selected.add(additional[1])
+            rest = rest[additional.end():]
+    return tuple(sorted(selected))
 
 
 def documentation_matches(question):

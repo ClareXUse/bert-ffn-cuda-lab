@@ -12,7 +12,7 @@ import re
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfence
-from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope
+from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope, requested_scope_clarification
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
                               TIMING_CLOCK_BINDING_AMBIGUOUS, native_timing_scope, replay_rtx3090_comparison,
@@ -310,6 +310,8 @@ def replay(result, *, require_references=False):
     reason = result.get("stop_reason")
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
+    inferred = None
+    has_clarification = ("clarification" in answer or any("scope_receipt_version" in step for step in result["trace"]))
     if "inferred_source_scope" in result:
         inferred = inferred_source_scope(result["question"], result["required_sources"])
         if inferred is None or result["inferred_source_scope"] != inferred or result.get("claim_verification") is not True:
@@ -318,7 +320,7 @@ def replay(result, *, require_references=False):
         conflict = ("requested_cohort_conflict" if result.get("cohort") not in {None, inferred["cohort"]} else
                     "requested_document_version_conflict"
                     if result.get("document_version") not in {None, inferred["document_version"]} else None)
-        if conflict and (reason != "insufficient_evidence" or answer["status"] != "insufficient_evidence"
+        if conflict and not has_clarification and (reason != "insufficient_evidence" or answer["status"] != "insufficient_evidence"
                          or result["trace"] != [{"event": "answer_check", "code": conflict}] or citations):
             raise ReplayError("An explicitly supplied scope conflict must stop before evidence collection")
         if answer["status"] == "answered" and {sources[citation]["kind"] for citation in citations} != expected:
@@ -339,7 +341,16 @@ def replay(result, *, require_references=False):
                 or type(answer["tool_failure"].get("trace_index")) is not int
                 or answer["status"] != "insufficient_evidence" or citations or answer.get("refusal_evidence")):
             raise ReplayError("Tool failure does not match the unresolved tool receipt")
-    if TIMING_CLOCK_BINDING_AMBIGUOUS in codes:
+    clarification_kind = None
+    if has_clarification:
+        clarification = requested_scope_clarification(result["question"], result, inferred)
+        if (clarification is None or reason != "insufficient_evidence" or result.get("claim_verification") is not True
+                or result["trace"] != [clarification[0]]
+                or type(result["trace"][0].get("scope_receipt_version")) is not int
+                or clarification[1] != {key: value for key, value in answer.items() if key != "references"}):
+            raise ReplayError("The scope clarification differs from the original request")
+        clarification_kind = clarification[1]["clarification"]["kind"]
+    elif TIMING_CLOCK_BINDING_AMBIGUOUS in codes:
         requested_fields = timing_request_percentiles(result["question"])
         if (not requested_fields or timing_basis_requests(result["question"], requested_fields)
                 or result.get("claim_verification") is not True or reason != "insufficient_evidence"
@@ -436,6 +447,8 @@ def replay(result, *, require_references=False):
                "failure_category": category(reason, codes), "citations": citations}
     if budget_receipt is not None:
         outcome["budget_receipt"] = budget_receipt
+    if clarification_kind is not None:
+        outcome["clarification_kind"] = clarification_kind
     return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts", "outcome": outcome,
             "metrics": {"duration_ms": milliseconds(result.get("elapsed_seconds")), **metrics}, "steps": steps}
 

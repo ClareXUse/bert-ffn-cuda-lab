@@ -227,8 +227,11 @@ def verify_payload(payload, *, root=None):
             verify_execution_deadline(spec, result)
         if not spec.verify_claims or result["answer"]["status"] != status:
             raise ValueError("The saved answer differs from its claim verification or terminal status")
-        if replay(result, require_references=True)["outcome"].get("budget_receipt") is not None:
+        outcome = replay(result, require_references=True)["outcome"]
+        if outcome.get("budget_receipt") is not None:
             raise ValueError("A budget failure cannot be verified as an answer")
+        if "clarification_kind" in outcome:
+            summary["clarification_kind"] = outcome["clarification_kind"]
         audit_answer(result)
         summary["references"] = len(result["answer"]["references"])
     else:
