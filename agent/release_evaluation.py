@@ -8,7 +8,7 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from .assemble_development import write_json
-from .blind_review import attach
+from .blind_review import ReviewReturnError, attach_assignments
 from .claim_verification import ProposedAnswer, VerifyClaims, render
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluate_answers import score, summarize
@@ -93,8 +93,7 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
     if json.loads(run) != identity:
         raise FreezeError("Run identity differs from the committed holdout and published configuration")
     recomputed, cell_count = audit_cells(run_dir, identity, run, summary, cases, gold)
-    sheets = [attach(run_dir, exported, raw.read_bytes(), origin, expected_rubric=rubric)
-              for exported, raw, origin in assignments]
+    sheets = attach_assignments(run_dir, assignments, expected_rubric=rubric)
     ratings = report(run_dir, [], assigned_sheets=sheets, summary_only=True)
     if ratings["run_sha256"] != hash_bytes(run) or any(path.read_bytes() != raw
             for path, raw in zip(paths, (run, summary, result_manifest))):
@@ -135,7 +134,7 @@ def main():
         assignments = [(Path(exported), Path(raw), origin) for exported, raw, origin in args.blind_review]
         summary = release_summary(args.run, args.prepared, args.questions, args.labels, args.freeze, assignments)
         write_json(args.output, summary)
-    except FreezeError as exc:
+    except (FreezeError, ReviewReturnError) as exc:
         parser.exit(2, f"{exc}\n")
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(2, "Release audit failed. Check the frozen inputs, sealed results and review packages.\n")

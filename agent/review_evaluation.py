@@ -162,16 +162,18 @@ def main():
     parser.add_argument("--summary-only", action="store_true", help="Omit reviewer identities, private case IDs and notes")
     parser.add_argument("--require-complete", action="store_true", help="After writing the summary, exit 3 if quorum is pending")
     args = parser.parse_args()
-    from .blind_review import attach
+    from .blind_review import ReviewReturnError, attach_assignments
 
     if any(origin not in ORIGINS for _, _, origin in args.blind_review):
         parser.error("Unknown blind review origin")
     try:
         sheets = [ReviewSheet.model_validate_json(path.read_bytes()) for path in args.reviews]
-        assigned = [attach(args.run, Path(exported), Path(grades).read_bytes(), origin)
-                    for exported, grades, origin in args.blind_review]
+        assigned = attach_assignments(args.run, [(Path(exported), Path(grades), origin)
+                                                 for exported, grades, origin in args.blind_review])
         summary = report(args.run, sheets, assigned_sheets=assigned, summary_only=args.summary_only)
         dump(args.output, summary)
+    except ReviewReturnError as exc:
+        parser.exit(2, f"{exc}\n")
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(2, "Review summary failed. Check the sealed run, reviewer identities and returned ratings.\n")
     if args.require_complete and not summary["independent_coverage_complete"]:

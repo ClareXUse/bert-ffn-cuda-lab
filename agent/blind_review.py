@@ -1,6 +1,7 @@
 """Export blinded evaluations and attach returned ratings to sealed results."""
 
 import argparse
+from collections import defaultdict
 import hmac
 import json
 from pathlib import Path
@@ -47,6 +48,10 @@ class ReturnedGrades(BaseModel):
     packet_sha256: Digest
     reviewer: str = Field(min_length=1, max_length=80, pattern=r"\S")
     grades: list[BlindRating] = Field(min_length=1)
+
+
+class ReviewReturnError(ValueError):
+    """An actionable conflict between files from a single review assignment."""
 
 
 def json_bytes(value):
@@ -138,11 +143,14 @@ def export(run_dir, rubric, freeze, output, *, reviewer_id=None, reviewer_origin
 
 
 def attach(run_dir, exported, grades, origin, *, expected_rubric=None):
+    return attach_returns(run_dir, exported, (grades,), origin, expected_rubric=expected_rubric)
+
+
+def attach_returns(run_dir, exported, grades, origin, *, expected_rubric=None):
     key = CustodyKey.model_validate_json((exported / "private/key.json").read_bytes())
     share = exported / "share"
     delivered = (share / "packet.json").read_bytes()
-    returned = ReturnedGrades.model_validate_json(grades)
-    if hash_bytes(delivered) != key.packet_sha256 or returned.packet_sha256 != key.packet_sha256:
+    if hash_bytes(delivered) != key.packet_sha256:
         raise ValueError("Ratings or packet belong to a different review export")
     if key.review_page_sha256 is not None and hash_bytes((share / "review.html").read_bytes()) != key.review_page_sha256:
         raise ValueError("The archived review page changed after export")
@@ -155,12 +163,36 @@ def attach(run_dir, exported, grades, origin, *, expected_rubric=None):
                                               key.reviewer_id, key.reviewer_origin)
     if key.model_copy(update={"review_page_sha256": None}) != expected or delivered != packet:
         raise ValueError("Review export no longer matches the sealed run or rubric")
-    ids = [row.item_id for row in returned.grades]
-    if len(set(ids)) != len(ids) or not set(ids).issubset(mapping):
-        raise ValueError("Blind ratings contain duplicate or unknown item IDs")
-    rows = [mapping[row.item_id] | row.model_dump(exclude={"item_id"}) for row in returned.grades]
-    return ReviewSheet(run_sha256=key.run_sha256, origin=origin, reviewer=returned.reviewer,
+    reviewer = None
+    merged = {}
+    for raw in grades:
+        returned = ReturnedGrades.model_validate_json(raw)
+        if returned.packet_sha256 != key.packet_sha256:
+            raise ValueError("Ratings or packet belong to a different review export")
+        if reviewer is not None and reviewer != returned.reviewer:
+            raise ReviewReturnError("Returned grades for one assignment name different reviewers.")
+        reviewer = returned.reviewer
+        ids = {row.item_id for row in returned.grades}
+        if len(ids) != len(returned.grades) or not ids.issubset(mapping):
+            raise ValueError("Blind ratings contain duplicate or unknown item IDs")
+        for row in returned.grades:
+            if merged.setdefault(row.item_id, row) != row:
+                raise ReviewReturnError(
+                    "Conflicting ratings for one assignment. Submit one corrected export for that assignment.")
+    if reviewer is None:
+        raise ValueError("At least one returned grades file is required")
+    rows = [mapping[item] | row.model_dump(exclude={"item_id"}) for item, row in merged.items()]
+    return ReviewSheet(run_sha256=key.run_sha256, origin=origin, reviewer=reviewer,
                        reviewer_id=key.reviewer_id, grades=rows)
+
+
+def attach_assignments(run_dir, assignments, *, expected_rubric=None):
+    by_assignment = defaultdict(list)
+    for exported, grades, origin in assignments:
+        by_assignment[exported.resolve(), origin].append(grades)
+    return [attach_returns(run_dir, exported, (path.read_bytes() for path in files), origin,
+                           expected_rubric=expected_rubric)
+            for (exported, origin), files in by_assignment.items()]
 
 
 def main():
@@ -176,7 +208,8 @@ def main():
     issue.add_argument("--reviewer-id", help="Private, stable reviewer code assigned by the custodian")
     issue.add_argument("--origin", choices=ORIGINS, help="Verified provenance of the assigned reviewer")
     bind.add_argument("--exported", required=True, type=Path, help="Custodian's original export directory")
-    bind.add_argument("--grades", required=True, type=Path)
+    bind.add_argument("--grades", required=True, action="append", type=Path,
+                      help="Returned grades file. Repeat for multiple files from the same assignment.")
     bind.add_argument("--origin", required=True, choices=ORIGINS, help="Rating provenance verified by the custodian")
     args = parser.parse_args()
     try:
@@ -184,9 +217,11 @@ def main():
             export(args.run, args.rubric.read_bytes(), args.freeze.read_bytes() if args.freeze else None, args.output,
                    reviewer_id=args.reviewer_id, reviewer_origin=args.origin)
         else:
-            sheet = attach(args.run, args.exported, args.grades.read_bytes(), args.origin)
+            sheet = attach_returns(args.run, args.exported, (path.read_bytes() for path in args.grades), args.origin)
             with args.output.open("xb") as output:
                 output.write(json_bytes(sheet.model_dump(exclude_none=True)))
+    except ReviewReturnError as exc:
+        parser.exit(2, f"{exc}\n")
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(2, "Blind review failed. Check the sealed result, rubric, returned grades and output paths.\n")
 

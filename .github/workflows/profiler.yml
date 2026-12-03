@@ -36,7 +36,9 @@ jobs:
       - name: Check both parts of a mixed Trace question
         run: python -m agent.audit_partial_trace --output partial-trace-audit.json
       - name: Rehearse independent review quorum on sealed development results
-        run: python -m agent.audit_review_quorum --output review-quorum-audit.json
+        run: |
+          python -m agent.audit_review_quorum --output review-quorum-audit.json
+          python -c "from pathlib import Path; assert Path('review-quorum-audit.json').read_bytes() == Path('agent/p91-evidence/quorum-rehearsal.json').read_bytes().replace(b'\r\n', b'\n')"
       - name: Replay the frozen publication checks on a real public comparison
         run: python agent/p52-evidence/replay_public.py --output release-evaluation-audit.json
       - name: Replay the release-agent ablation on sealed public results

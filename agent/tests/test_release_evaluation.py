@@ -162,6 +162,33 @@ class ReleaseEvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different rubric"):
             self.publication(self.reviewer("wrong-rubric", foreign_rubric=True))
 
+    def test_resumed_reviews_merge_overlapping_exports_without_creating_quorum(self):
+        directory, complete, origin = self.reviewer("review-a")
+        returned = json.loads(complete.read_bytes())
+        first, second = directory / "first.json", directory / "second.json"
+        write_json(first, {**returned, "grades": returned["grades"][:72]})
+        write_json(second, {**returned, "grades": returned["grades"][48:]})
+        resumed = [(directory, first, origin), (directory, second, origin)]
+
+        self.assertEqual(self.publication(*resumed), self.publication((directory, complete, origin)))
+        self.assertEqual(self.publication(*resumed)["blockers"], ["independent_consensus_pending"])
+        other = self.reviewer("review-b")
+        expected = self.publication((directory, complete, origin), other)
+        self.assertTrue(expected["release_ready"])
+        self.assertEqual(self.publication(*resumed, other), expected)
+        self.assertEqual(self.publication(*reversed(resumed), other), expected)
+
+        with self.assertRaisesRegex(ValueError, "different review export"):
+            self.publication(resumed[0], (directory, other[1], origin))
+        second.write_bytes(json_bytes({**returned, "reviewer": "Changed name", "grades": returned["grades"][48:]}))
+        with self.assertRaisesRegex(ValueError, "different reviewers"):
+            self.publication(*resumed, other)
+        amended = returned["grades"][48:]
+        amended[0]["completeness"] = False
+        second.write_bytes(json_bytes({**returned, "grades": amended}))
+        with self.assertRaisesRegex(ValueError, "Conflicting ratings"):
+            self.publication(*resumed, other)
+
     def test_operational_failure_stays_in_the_paired_denominator(self):
         cell = self.cells["private-00", "rag"]
         cell["result"]["stop_reason"] = "invalid_final_response"

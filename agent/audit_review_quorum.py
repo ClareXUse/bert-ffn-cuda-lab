@@ -62,6 +62,14 @@ def rehearse(work):
 
     chosen_case, chosen_arm = min(cells)
 
+    returned = json.loads(first[1].read_bytes())
+    grades = returned["grades"]
+    resumed = []
+    for name, partial in (("draft", grades[:3 * len(grades) // 4]), ("continued", grades[len(grades) // 2:])):
+        path = work / f"first-{name}.json"
+        write_json(path, {**returned, "grades": partial})
+        resumed.append((first[0], path, HUMAN))
+
     def mark_incomplete(assignment, name):
         directory, path, origin = assignment
         key = CustodyKey.model_validate_json((directory / "private/key.json").read_bytes())
@@ -80,6 +88,11 @@ def rehearse(work):
     direct = work / "detached.json"
     command("blind_review", "attach", "--run", run, "--exported", first[0], "--grades", first[1],
             "--origin", HUMAN, "--output", direct)
+    combined = work / "detached-resumed.json"
+    command("blind_review", "attach", "--run", run, "--exported", first[0],
+            "--grades", resumed[0][1], "--grades", resumed[1][1], "--origin", HUMAN, "--output", combined)
+    if combined.read_bytes() != direct.read_bytes():
+        raise ValueError("Repeated grade files did not reproduce the complete detached sheet")
 
     def summarize(name, *assignments, direct_file=None, exit_code=3):
         target = work / f"{name}.json"
@@ -112,6 +125,9 @@ def rehearse(work):
         "disagreement_blocks_publication": summarize("conflict", first, second_changed),
         "two_agreeing_reviewers": summarize("complete", first, second, exit_code=0),
         "agreed_failure_stays_in_denominator": summarize("agreed-failure", first_changed, second_changed, exit_code=0),
+        "resumed_one_assignment": summarize("resumed-one", *resumed),
+        "resumed_two_assignments": summarize("resumed-two", *resumed, second, exit_code=0),
+        "conflicting_partial_returns_rejected": summarize("resumed-conflict", first, first_changed, second, exit_code=2),
     }
     size = len(cells)
     for key in ("one_assigned_reviewer", "model_does_not_fill_quorum"):
@@ -124,6 +140,9 @@ def rehearse(work):
     if dispute["disputed_cells"] != 1 or dispute["ready_cells"] != size - 1 or dispute["pairwise"] is not None:
         raise ValueError("Disagreement did not affect precisely one cell")
     pairs = complete["pairwise"]
+    if (scenarios["resumed_one_assignment"] != scenarios["one_assigned_reviewer"]
+            or scenarios["resumed_two_assignments"] != complete):
+        raise ValueError("Overlapping returns changed the independent reviewer counts or paired metrics")
     expected_cases = identity["bundle"]["count"]
     if complete["ready_cells"] != size or len(pairs) != 1 or pairs[0]["both_pass"] != expected_cases:
         raise ValueError("Complete consensus lacks the paired denominators")
