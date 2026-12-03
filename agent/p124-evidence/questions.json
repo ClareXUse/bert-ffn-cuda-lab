@@ -1,0 +1,46 @@
+[
+  {
+    "id": "scoped-trace-two-en",
+    "leakage_groups": [
+      "template:distinct-trace-field-requests",
+      "experiment:3090-round02-encoder-traces"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report only the kernel event count; for trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report the kernel interval union.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "scoped-trace-two-zh",
+    "leakage_groups": [
+      "template:distinct-trace-field-requests",
+      "experiment:3090-round02-encoder-traces"
+    ],
+    "question": "Trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0，请给出 kernel 持续时间总和与区间并集。Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，请给出空档时长。",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "scoped-trace-two-field-gaps",
+    "leakage_groups": [
+      "template:distinct-trace-field-requests",
+      "experiment:3090-round02-encoder-traces"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report kernel event count and SM occupancy; for trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0, report peak GPU memory.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "scoped-trace-two-missing-summary",
+    "leakage_groups": [
+      "template:distinct-trace-field-requests",
+      "experiment:3090-round02-encoder-traces"
+    ],
+    "question": "For trace 3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0, report kernel interval union. For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report kernel event count.",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

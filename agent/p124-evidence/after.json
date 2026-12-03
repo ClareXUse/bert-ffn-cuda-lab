@@ -1,0 +1,75 @@
+{
+  "cases": {
+    "scoped-trace-two-en": {
+      "answer_status": "answered",
+      "exact_gaps": true,
+      "exact_measurements_and_citations": true,
+      "exact_outcome": true,
+      "generations": 0,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "kernel_events"
+        ],
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": [
+          "kernel_union_us"
+        ]
+      },
+      "passed": true,
+      "stop_reason": "answered",
+      "tools": 2
+    },
+    "scoped-trace-two-field-gaps": {
+      "answer_status": "partial_answer",
+      "exact_gaps": true,
+      "exact_measurements_and_citations": true,
+      "exact_outcome": true,
+      "generations": 0,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "kernel_events"
+        ]
+      },
+      "passed": true,
+      "stop_reason": "partial_answer",
+      "tools": 2
+    },
+    "scoped-trace-two-missing-summary": {
+      "answer_status": "partial_answer",
+      "exact_gaps": true,
+      "exact_measurements_and_citations": true,
+      "exact_outcome": true,
+      "generations": 0,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "kernel_events"
+        ]
+      },
+      "passed": true,
+      "stop_reason": "partial_answer",
+      "tools": 2
+    },
+    "scoped-trace-two-zh": {
+      "answer_status": "answered",
+      "exact_gaps": true,
+      "exact_measurements_and_citations": true,
+      "exact_outcome": true,
+      "generations": 0,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "gaps_within_kernel_span_us"
+        ],
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": [
+          "kernel_duration_sum_us",
+          "kernel_union_us"
+        ]
+      },
+      "passed": true,
+      "stop_reason": "answered",
+      "tools": 2
+    }
+  },
+  "http_sse_cases": 4,
+  "new_gpu_samples": 0,
+  "passed": 4,
+  "source_backed_audit_cases": 4
+}

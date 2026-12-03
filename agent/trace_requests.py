@@ -34,7 +34,7 @@ REGISTERED_METRICS = {
     "kernel_events": r"\b(?:cuda )?kernel (?:event count|count|events?)\b|Kernel\s*事件数",
     "kernel_duration_sum_us": (
         r"\bsum of (?:cuda )?kernel durations?\b|\b(?:cumulative|total|summed) (?:cuda )?kernel duration\b"
-        r"|\b(?:cuda )?kernel duration sum\b|持续时间(?:之和|总和)"),
+        r"|\b(?:cuda )?kernel duration sum\b|(?:kernel\s*)?持续时间(?:之和|总和)"),
     "kernel_union_us": (r"\b(?:cuda )?kernel (?:interval )?union\b"
                         r"|\bunion of (?:cuda )?kernel (?:execution )?intervals?\b|(?:Kernel\s*)?区间并集"),
     "gaps_within_kernel_span_us": (
@@ -101,6 +101,16 @@ PAIR_REQUESTS = (
                rf"(?:请\s*)?分别\s*(?:只\s*)?(?:给出|报告|显示|返回|列出)\s*(?P<metrics>{_METRIC_LIST})[。.!?]?",
                re.IGNORECASE | re.ASCII),
 )
+_SCOPED_RUN = rf"[`\"]?(?P<run>{RUN_ID.pattern})[`\"]?"
+DISTINCT_TRACE_CLAUSES = (
+    re.compile(rf"(?:for|from|in)\s+(?:the\s+)?(?:(?:registered|saved|profiler)\s+)?trace\s+{_SCOPED_RUN}"
+               rf"\s*[,：:]?\s*(?:please\s+)?(?:report|give|show|list|return|provide)\s+(?:only\s+)?(?:the\s+)?"
+               rf"(?P<metrics>{_METRIC_LIST})[.!?]?", re.IGNORECASE | re.ASCII),
+    re.compile(rf"(?:核对\s*|读取\s*)?(?:trace|跟踪)\s*{_SCOPED_RUN}\s*[,，：:]?\s*(?:请\s*)?"
+               rf"(?:只\s*)?(?:给出|报告|显示|返回|列出)\s*(?P<metrics>{_METRIC_LIST})[。.!?]?",
+               re.IGNORECASE | re.ASCII),
+)
+DISTINCT_TRACE_SEPARATOR = re.compile(r"[;；。\n]+|\.(?=\s)")
 
 
 def trace_missing_scope(receipt, run_id, missing_metrics):
@@ -230,15 +240,14 @@ def trace_request(question, cohort, required_sources, allowed):
 
 @dataclass(frozen=True)
 class TracePair:
-    runs: tuple[str, str]
-    fields: tuple[str, ...]
+    scopes: tuple[tuple[str, tuple[str, ...]], tuple[str, tuple[str, ...]]]
 
     def calls(self):
-        return [ProfileTrace(run).start() for run in self.runs]
+        return [ProfileTrace(run).start() for run, _ in self.scopes]
 
     def answer(self, trace, verifier_for):
         claims, gaps, display = [], [], []
-        for run in self.runs:
+        for run, fields in self.scopes:
             found = [(index, event) for index, event in enumerate(trace) if event.get("name") == "summarize_trace"
                      and arguments(event) == {"run_id": run}]
             if len(found) != 1:
@@ -248,12 +257,12 @@ class TracePair:
             receipt = event["result"]
             missing = {}
             if receipt["status"] == "ok":
-                verified = scope.checked_receipt(event, verifier_for((run, self.fields)))
+                verified = scope.checked_receipt(event, verifier_for((run, fields)))
                 if not verified:
                     return None
                 claim, = verified
                 obtained = {row["field"] for row in claim["trace_metrics"]}
-                absent = set(self.fields) - obtained
+                absent = set(fields) - obtained
                 if absent:
                     if not (scope_gap := trace_missing_scope(receipt, run, absent)):
                         return None
@@ -265,7 +274,7 @@ class TracePair:
                 code = (receipt.get("error") or {}).get("code")
                 if code not in PAIR_GAPS:
                     return None
-                missing = {"run_id": run, "code": code, "missing_metrics": list(self.fields)}
+                missing = {"run_id": run, "code": code, "missing_metrics": list(fields)}
             if missing:
                 gaps.append({"trace_index": index, "tool": "summarize_trace", **missing})
                 message = PAIR_GAPS.get(missing["code"])
@@ -291,11 +300,26 @@ def trace_pair(question, cohort, required_sources, max_tools, allowed):
     text = unicodedata.normalize("NFKC", question).casefold().strip()
     for pattern in PAIR_REQUESTS:
         if match := pattern.fullmatch(text):
-            runs = match["first"], match["second"]
-            if runs[0] == runs[1] or not all(profile_trace(f"trace {run}", cohort, {"experiment"}, allowed) for run in runs):
+            clauses = [(match["first"], match["metrics"]), (match["second"], match["metrics"])]
+            break
+    else:
+        clauses = []
+        for clause in DISTINCT_TRACE_SEPARATOR.split(text):
+            clause = clause.strip()
+            if not clause:
+                continue
+            match = next((row for pattern in DISTINCT_TRACE_CLAUSES if (row := pattern.fullmatch(clause))), None)
+            if not match:
                 return None
-            fields = tuple(sorted(field for field, form in PATTERNS.items() if form.search(match["metrics"])))
-            return TracePair(runs, fields) if fields else None
+            clauses.append((match["run"], match["metrics"]))
+    if len(clauses) != 2 or clauses[0][0] == clauses[1][0]:
+        return None
+    if not all(profile_trace(f"trace {run}", cohort, {"experiment"}, allowed) for run, _ in clauses):
+        return None
+    scopes = [(run, tuple(sorted(field for field, form in PATTERNS.items() if form.search(metrics))))
+              for run, metrics in clauses]
+    if all(fields for _, fields in scopes):
+        return TracePair((scopes[0], scopes[1]))
 
 
 def replay_trace_pair(result, sources, marker):

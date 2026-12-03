@@ -1,0 +1,78 @@
+{
+  "arms": [
+    "rag",
+    "workflow_registered_candidates",
+    "agent_trace_documents"
+  ],
+  "budget": {
+    "context_bytes": 23000,
+    "max_tools": 8,
+    "model_retries": 1,
+    "model_timeout": 40,
+    "tool_timeout": 12,
+    "total_seconds": 85
+  },
+  "evaluator_version": 27,
+  "implementation": {
+    "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+    "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+    "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+    "claim_verification.py": "4a446db338d15553297905c161395875881d63f386b33b86a6ee3640b1a693e5",
+    "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+    "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+    "eval_freeze.py": "fa1084941c18ce6f19fd390dbc52fe16c0c8e542f4715c363b22e64aa2e18266",
+    "eval_overlap.py": "8ad5f9fe7288c399f6039be9242fc3f729c32a728bf8b74765540f4831deb86e",
+    "evaluate_answers.py": "2a5c0523e3143c85ff5974b11b9258773e49ae76fd6d0097b1d9d6bec635815f",
+    "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+    "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+    "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+    "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+    "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+    "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+    "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+    "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+    "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+    "observability.py": "c5d12d085d3f29320b948543c2c6f8575be49af814073b9a3cc984b8ec2dcd64",
+    "official-diagnostic-facts.json": "275df0fcda036a10262e5f26cdbc0b1db1848875cc3190405519247e887ec6f6",
+    "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+    "ollama_local.py": "b9e3f475e0ec5ab853a2da19ee8c26e465574b45aa44c2bf98f96fb3b1025fd8",
+    "registered_receipts.py": "731831a919b559f66f1a362f91e41dc2bb27e1f62771001d509372d43e437da3",
+    "registered_workflow.py": "14fe9f529bd86dc7354612543cc221c76d02b4ee82baff20ca68abc7fba03df0",
+    "release_evaluation.py": "e97d31aa5a29e40cf055a5ed07bad7ec957cbdc77055e0206ad53b3ea28ff21c",
+    "release_preflight.py": "081df5fd3d41d318c7fa8dd0a0e345536a2ced89864f2dfb6cd57c87c3bba31b",
+    "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+    "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+    "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+    "reviewer_preflight.py": "0bee51deb05d60555e269a473025e2d26a66028f5506928c01a842def4fcf649",
+    "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+    "runtime.py": "0ad709088fdd0716fb8b6b6649da30f2b56038e04715cf9087646c4c0a52eb71",
+    "runtime_tools.py": "5475a37f8adcfa202b4dbd5a1d8667fa05133a22079e5d7a077b3ededccb88d0",
+    "scoped_evidence.py": "5bc46b3de1fa544db47e8d681023f8ed63d4cc88e3a7c895f572ce7776e808fe",
+    "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+    "trace_documents.py": "e9b7d285b0f62e4be25bcdcdbb3643b57fdbddd86193d42efb9d2549686f6f8a",
+    "trace_requests.py": "1f0a00bf1040f7e6216671ea9e78e570bdc086265a47e1a3321299c682394821",
+    "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1"
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "source_snapshot": "d063ddeead95687f087d4c98074f9e34cd1e60ec670e22830ab97ce12f7b6e76",
+  "source_snapshot_scheme": "portable-index/2"
+}
