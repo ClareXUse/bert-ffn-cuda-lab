@@ -299,8 +299,13 @@ def fraction(values):
     return {"passed": sum(values), "total": len(values)}
 
 
-def summarize(rows):
+def summarize_resources(rows):
     latencies = sorted(row["duration_ms"] for row in rows)
+    return {"latency_ms": {"p50": median(latencies), "p95_nearest_rank": latencies[math.ceil(len(latencies) * .95) - 1]},
+            "totals": {key: sum(row[key] for row in rows) for key in ("tool_calls", "model_calls", "input_tokens", "output_tokens")}}
+
+
+def summarize(rows):
     docs = [row["doc_retrieval"] for row in rows if row["doc_retrieval"] is not None]
     numbers = [item for row in rows for item in row["numeric_checks"]]
     refusal = [row["answer_or_refusal"] for row in rows if row["expected_status"] == "insufficient_evidence"]
@@ -314,8 +319,7 @@ def summarize(rows):
                           "mean_recall_at_5": fmean(r["recall_at_5"] for r in docs) if docs else None,
                           "mrr": fmean(r["reciprocal_rank"] for r in docs) if docs else None},
             "failure_categories": dict(Counter(row["failure_category"] for row in rows)),
-            "latency_ms": {"p50": median(latencies), "p95_nearest_rank": latencies[math.ceil(len(latencies) * .95) - 1]},
-            "totals": {key: sum(row[key] for row in rows) for key in ("tool_calls", "model_calls", "input_tokens", "output_tokens")},
+            **summarize_resources(rows),
             "independent_review_count": 0}
     terminals = [row for row in rows if "refusal_status_match" in row]
     if terminals:

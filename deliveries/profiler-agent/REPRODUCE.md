@@ -85,7 +85,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p114-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p115-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
 
 ```powershell
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
@@ -130,6 +130,8 @@ $private = 'D:\review-private'
 ```
 
 汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。确定性对照按预期完整回答、部分回答或拒答拆分，双方都失败的题也计入分母。完整的人工共识成对对照另行记录。发布评测报告时用 `--require-ready` 检查计划的 40 道题和共识覆盖。检查 Agent 候选时改用 `--require-candidate-ready`，同时要求候选没有已确认的关键证据违规。两种检查未通过时都保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源，留存原始数据。[候选证据门槛及开发数据复算](../../agent/P100_RELEASE_QUALITY_GATE.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
+
+`candidate_task_evidence` 单独报告候选通过的可答题数，可答题含预期完整回答和部分回答。评审共识完成后，`review.holdout_pairwise_by_expected_outcome` 展开各类题目的成对结果。查阅 `both_pass` 可得成本对照的分母。耗时、工具及 token 只在双方都通过的相同题目上比较。[配对结果及成本复算](../../agent/P115_PAIRED_HOLDOUT_UTILITY.md)
 
 需要逐项追查数值时，追加 `--private-numeric-details "$private/numeric-findings.json"`。审查端保存这份明细。明细含题目 ID、预期与实际数值、工具事件序号、回执哈希和原始来源哈希。公开汇总只发布各策略的计数。候选对同口径目标报出的数值、单位或分母存在冲突时，候选门槛不通过。漏报计入整题失败和独立的漏报项。[数值回执审计](../../agent/P101_NUMERIC_EVIDENCE_AUDIT.md)
 

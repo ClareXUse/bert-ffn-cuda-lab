@@ -5,10 +5,31 @@ import unittest
 
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_results import FILE, result_manifest
-from agent.review_evaluation import ReviewSheet, report
+from agent.review_evaluation import ReviewSheet, pair_by_expected_outcome, report
 
 
 class AttachedReviewTests(unittest.TestCase):
+    def test_partial_slice_uses_only_the_jointly_passing_cases_for_cost(self):
+        outcomes = {"full": "answered", "part": "partial_answer", "other-part": "partial_answer",
+                    "decline": "insufficient_evidence"}
+        ready = {
+            "fixed": {"full": True, "part": True, "other-part": True, "decline": False},
+            "agent": {"full": False, "part": True, "other-part": False, "decline": True},
+        }
+        scores = {arm: {case: {"duration_ms": cost, "tool_calls": cost, "model_calls": 1,
+                              "input_tokens": 10 * cost, "output_tokens": 1}
+                        for case, cost in zip(outcomes, costs, strict=True)}
+                  for arm, costs in (("fixed", (1, 2, 30, 40)), ("agent", (5, 6, 70, 80)))}
+        grouped = pair_by_expected_outcome(ready, outcomes, scores)
+        partial = grouped["partial_answer"]
+        self.assertEqual((partial["cases"], partial["passes"]), (2, {"fixed": 2, "agent": 1}))
+        pair = partial["pairs"][0]
+        self.assertEqual((pair["both_pass"], pair["left_only"]), (1, 1))
+        self.assertEqual(pair["resources_on_joint_passes"]["fixed"]["totals"]["input_tokens"], 20)
+        self.assertEqual(pair["resources_on_joint_passes"]["agent"]["latency_ms"]["p50"], 6)
+        self.assertIsNone(grouped["answered"]["pairs"][0]["resources_on_joint_passes"])
+        self.assertIsNone(grouped["insufficient_evidence"]["pairs"][0]["resources_on_joint_passes"])
+
     def test_review_summary_counts_unreviewed_cells_and_disagreement_without_private_fields(self):
         with TemporaryDirectory() as directory:
             path = Path(directory)

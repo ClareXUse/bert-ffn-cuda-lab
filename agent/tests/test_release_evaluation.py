@@ -132,6 +132,8 @@ class ReleaseEvaluationTests(unittest.TestCase):
         report = self.publication(first, second, model)
         self.assertTrue(report["release_ready"])
         self.assertTrue(report["candidate_release_ready"])
+        self.assertEqual(report["candidate_task_evidence"],
+                         {"status": "answerable_cases_absent", "answerable_cases": 0, "passed": 0})
         self.assertEqual(report["replayed_cells"], 120)
         self.assertEqual(report["holdout_evidence_coverage"], {"cases_with_registered_evidence": 40,
                          "cases_without_registered_evidence": 0,
@@ -144,12 +146,49 @@ class ReleaseEvaluationTests(unittest.TestCase):
         slices = report["evidence_quality"]["deterministic_pairs_by_expected_outcome"]
         self.assertEqual(list(slices), ["insufficient_evidence"])
         self.assertEqual([(row["cases"], row["both_pass"]) for row in slices["insufficient_evidence"]], [(40, 40)] * 3)
+        independent = report["review"]["holdout_pairwise_by_expected_outcome"]["insufficient_evidence"]
+        self.assertEqual(independent["passes"], {"rag": 39, "workflow_registered": 40, RELEASE_AGENT: 40})
+        first_pair = independent["pairs"][0]
+        self.assertEqual(first_pair["both_pass"], 39)
+        self.assertEqual(first_pair["resources_on_joint_passes"]["rag"]["latency_ms"], {"p50": 21, "p95_nearest_rank": 39})
         with patch("agent.release_evaluation.PLANNED_CASES", 41):
             pending = self.publication(first, second, model)
             self.assertEqual(pending["blockers"], ["below_planned_holdout_size"])
             self.assertFalse(pending["release_ready"])
         for private in ("private-00", "private-cohort", "Private assertion", "Private name", "Private review note", "review-a"):
             self.assertNotIn(private, json.dumps(report))
+
+    def test_all_answerable_failures_are_visible_after_consensus(self):
+        case_id = "private-00"
+        labels = json.loads(self.labels.read_bytes())
+        labels[0].update(outcome="answered", source_ids=["registered-answer-evidence"])
+        self.labels = self.root / "mixed-labels.json"
+        write_json(self.labels, labels)
+        self.freeze = self.root / "mixed-freeze.json"
+        dev = self.prepared / "development"
+        frozen = commitment(dev / "questions.json", dev / "labels.json", self.questions, self.labels, self.config, self.rubric)
+        write_commitment(self.freeze, frozen)
+        self.identity.update(bundle=frozen["holdout"], freeze_sha256=hash_bytes(self.freeze.read_bytes()))
+        for arm in ARMS:
+            cell = self.cells[case_id, arm]
+            cell["score"] = score(Label(**labels[0]), cell["result"], evaluator_version=EVAL_VERSION)
+            self.summary["arms"][arm] = summarize([row["score"] for (_, row_arm), row in self.cells.items() if row_arm == arm])
+        self.seal()
+        first = self.reviewer("review-a")
+        waiting = self.publication(first)
+        self.assertEqual(waiting["candidate_task_evidence"],
+                         {"status": "independent_consensus_pending", "answerable_cases": 1, "passed": None})
+        self.assertIsNone(waiting["review"]["holdout_pairwise_by_expected_outcome"])
+
+        finished = self.publication(first, self.reviewer("review-b"))
+        self.assertTrue(finished["release_ready"])
+        self.assertEqual(finished["candidate_task_evidence"],
+                         {"status": "no_verified_answers_observed", "answerable_cases": 1, "passed": 0})
+        answered = finished["review"]["holdout_pairwise_by_expected_outcome"]["answered"]
+        self.assertEqual(answered["passes"], dict.fromkeys(ARMS, 0))
+        for pair in answered["pairs"]:
+            self.assertEqual(pair["neither_pass"], 1)
+            self.assertIsNone(pair["resources_on_joint_passes"])
 
     def test_rejects_rehashed_metrics_changed_scope_and_changed_run(self):
         cell = self.cells["private-00", "rag"]

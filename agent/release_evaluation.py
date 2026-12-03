@@ -19,7 +19,7 @@ from .release_preflight import MANIFEST, checked_file, verify_implementation
 from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
-from .trace_requests import trace_request
+from .trace_requests import PARTIAL_ANSWER, trace_request
 from .trace_timing import VERIFIED as TRACE_TIMING_VERIFIED, trace_timing
 
 
@@ -113,6 +113,21 @@ def audit_cells(run_dir, identity, run, summary, cases, labels):
     return recomputed, count
 
 
+def candidate_task_evidence(ratings, expected_counts, arms):
+    answerable = ("answered", PARTIAL_ANSWER)
+    total = sum(expected_counts[outcome] for outcome in answerable)
+    slices = ratings["holdout_pairwise_by_expected_outcome"]
+    if RELEASE_AGENT not in arms:
+        return {"status": "candidate_arm_missing", "answerable_cases": total, "passed": None}
+    if not total:
+        return {"status": "answerable_cases_absent", "answerable_cases": 0, "passed": 0}
+    if slices is None:
+        return {"status": "independent_consensus_pending", "answerable_cases": total, "passed": None}
+    passed = sum(slices[outcome]["passes"][RELEASE_AGENT] for outcome in answerable if outcome in slices)
+    status = "verified_answers_observed" if passed else "no_verified_answers_observed"
+    return {"status": status, "answerable_cases": total, "passed": passed}
+
+
 def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *, numeric_failures=None):
     manifest = json.loads(MANIFEST.read_bytes())
     config, rubric = (checked_file(manifest[key]) for key in ("evaluation_config", "rubric"))
@@ -137,7 +152,9 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
     recomputed, cell_count, quality = audit_scored_cells(run_dir, identity, run, summary, cases, gold, numeric=numeric)
     quality["numeric_targets"] = numeric.summary()
     sheets = attach_assignments(run_dir, assignments, expected_rubric=rubric)
-    ratings = report(run_dir, [], assigned_sheets=sheets, summary_only=True)
+    expected_outcomes = {case: label.outcome for case, label in gold.items()}
+    expected_counts = Counter(expected_outcomes.values())
+    ratings = report(run_dir, [], assigned_sheets=sheets, summary_only=True, expected_outcomes=expected_outcomes)
     if ratings["run_sha256"] != hash_bytes(run) or any(path.read_bytes() != raw
             for path, raw in zip(paths, (run, summary, result_manifest))):
         raise FreezeError("Sealed results changed during the release audit")
@@ -160,16 +177,17 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
         if ratings["independent_coverage"][RELEASE_AGENT]["critical_consensus_failures"]:
             candidate_blockers.append("critical_independent_evidence_failures")
     return {
-        "format": "profiler-agent-evaluation-release/3",
+        "format": "profiler-agent-evaluation-release/4",
         "release_ready": not blockers,
         "blockers": blockers,
         "candidate_release_ready": not candidate_blockers,
         "candidate_release_blockers": candidate_blockers,
         "candidate_arm": RELEASE_AGENT,
+        "candidate_task_evidence": candidate_task_evidence(ratings, expected_counts, identity["arms"]),
         "holdout_cases": len(cases),
         "planned_holdout_cases": PLANNED_CASES,
         "holdout_evidence_coverage": evidence_coverage(held[-1]),
-        "expected_outcomes": dict(Counter(label.outcome for label in gold.values())),
+        "expected_outcomes": dict(expected_counts),
         "replayed_cells": cell_count,
         "configuration_sha256": hash_bytes(config),
         "freeze_sha256": hash_bytes(freeze_raw),
@@ -214,7 +232,8 @@ def main():
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(2, "Release audit failed. Check the frozen inputs, sealed results and review packages.\n")
     print(json.dumps({key: summary[key] for key in ("release_ready", "blockers", "candidate_release_ready",
-                                                   "candidate_release_blockers", "holdout_cases", "replayed_cells")}))
+                                                   "candidate_release_blockers", "candidate_task_evidence",
+                                                   "holdout_cases", "replayed_cells")}))
     if ((args.require_ready and not summary["release_ready"])
             or (args.require_candidate_ready and not summary["candidate_release_ready"])):
         parser.exit(3)

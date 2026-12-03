@@ -11,7 +11,7 @@ import unicodedata
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from .eval_freeze import CaseId, hash_bytes
-from .evaluate_answers import dump, fraction
+from .evaluate_answers import dump, fraction, summarize_resources
 from .evaluation_results import FILE as RESULT_MANIFEST, verify_results
 
 
@@ -88,7 +88,28 @@ def compare_ready_arms(ready):
     return pairs
 
 
-def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
+def pair_by_expected_outcome(ready, expected_outcomes, scores):
+    grouped = defaultdict(list)
+    for case, outcome in expected_outcomes.items():
+        grouped[outcome].append(case)
+    if any(set(rows) != set(expected_outcomes) for rows in ready.values()):
+        raise ValueError("Reviewed cases do not match the frozen outcomes")
+    summaries = {}
+    for outcome, cases in sorted(grouped.items()):
+        selected = {arm: {case: pass_by_case[case] for case in cases} for arm, pass_by_case in ready.items()}
+        pairs = compare_ready_arms(selected)
+        for pair in pairs:
+            left, right = pair["left_arm"], pair["right_arm"]
+            shared = [case for case in cases if selected[left][case] and selected[right][case]]
+            pair["resources_on_joint_passes"] = {
+                arm: summarize_resources([scores[arm][case] for case in shared]) for arm in (left, right)
+            } if shared else None
+        summaries[outcome] = {"cases": len(cases), "passes": {arm: sum(values.values()) for arm, values in selected.items()},
+                              "pairs": pairs}
+    return summaries
+
+
+def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False, expected_outcomes=None):
     """Use only sheets reattached from their custody packages for the completion gate."""
     run = (run_dir / "run.json").read_bytes()
     identity = json.loads(run)
@@ -99,6 +120,7 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
     manifested = verify_results(run_dir, run) if has_manifest else None
     rows = defaultdict(list)
     grades = []
+    scores = defaultdict(dict)
     seen = set()
     assigned_sheets = tuple(assigned_sheets)
     conflicts = conflicting_independent_ids(assigned_sheets)
@@ -122,6 +144,11 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
             cell = json.loads(raw)
             if (cell["arm"], cell["case_id"]) != (grade.arm, grade.case_id):
                 raise ValueError("Reviewed cell identity does not match")
+            if expected_outcomes is not None:
+                score = cell["score"]
+                if score["expected_status"] != expected_outcomes.get(grade.case_id):
+                    raise ValueError("Reviewed case outcome differs from the frozen label")
+                scores[grade.arm][grade.case_id] = score
             corroborated = (grade.citations_support and grade.completeness and grade.attribution != "fail")
             row = grade.model_dump() | {"origin": sheet.origin, "reviewer": sheet.reviewer,
                                        "reviewer_id": sheet.reviewer_id, "assignment_verified": assigned,
@@ -180,6 +207,10 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
               "independent_coverage": independent, "independent_coverage_complete": complete,
               "holdout_pairwise_comparison": compare_ready_arms(ready) if complete and identity["split"] == "holdout" else None,
               "result_manifest_verified": manifested is not None}
+    if expected_outcomes is not None:
+        output["holdout_pairwise_by_expected_outcome"] = (
+            pair_by_expected_outcome(ready, expected_outcomes, scores) if complete and identity["split"] == "holdout" else None
+        )
     if conflicts:
         excluded = [row for row in grades if row.get("independent_identity_conflict")]
         output["independent_identity_conflicts"] = {
