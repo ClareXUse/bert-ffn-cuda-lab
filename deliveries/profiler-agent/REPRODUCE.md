@@ -139,7 +139,7 @@ $private = 'D:\review-private'
 
 需要逐项追查数值时，追加 `--private-numeric-details "$private/numeric-findings.json"`。审查端保存这份明细。明细含题目 ID、预期与实际数值、工具事件序号、回执哈希和原始来源哈希。公开汇总只发布各策略的计数。候选对同口径目标报出的数值、单位或分母存在冲突时，候选门槛不通过。漏报计入整题失败和独立的漏报项。[数值回执审计](../../agent/P101_NUMERIC_EVIDENCE_AUDIT.md)
 
-`--evidence-root` 会对照冻结配置绑定的证据快照，重新执行可复算的只读工具，并逐项比对封存回执。汇总用 `registered_receipt_verification` 标记检查状态，用 `evidence_quality.registered_receipts_by_arm` 分策略记录匹配数和运行故障数。使用 `--require-candidate-ready` 时，缺少登记证据复算会保留汇总并把候选状态标为待验收。[登记证据复算与故障注入](../../agent/P121_REGISTERED_RECEIPT_EVALUATION.md)
+`--evidence-root` 会对照冻结配置绑定的证据快照，重新执行可复算的只读工具，并逐项比对封存回执。汇总用 `registered_receipt_verification` 标记检查状态，用 `evidence_quality.registered_receipts_by_arm` 分策略记录匹配数及未从目录复算的工具事件数。使用 `--require-candidate-ready` 时，缺少登记证据复算会保留汇总并把候选状态标为待验收。[登记证据复算与故障注入](../../agent/P121_REGISTERED_RECEIPT_EVALUATION.md)
 
 ## P13 开发演示与测试
 
