@@ -94,7 +94,7 @@ def reject_failure_as_answer(bundle, scratch):
                 outcome_format=FORMAT)
 
 
-def compare(root, scratch, captured, token, baseline):
+def compare(root, scratch, captured, token, baseline, bundle_dir=None):
     receipts = {}
     for name, (path, final) in captured.items():
         before = path.read_bytes()
@@ -114,6 +114,9 @@ def compare(root, scratch, captured, token, baseline):
         assert report.pop("sha256") == hash_bytes(raw) and report.pop("task_id") == final["task_id"]
         report.pop("event_cursor")
         assert report["status"] == final["status"] and report["stop_reason"] == final["result"]["stop_reason"]
+        if bundle_dir is not None:
+            with (bundle_dir / dest.name).open("xb") as public:
+                public.write(raw)
         if name == "retry_exhausted":
             report["controls"] = controls(bundle, scratch)
         if name == "model_http_failure":
@@ -139,6 +142,7 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--bundle-dir", type=Path, help="Existing directory for the checked public task exports")
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     with TemporaryDirectory(prefix="profiler-failure-evidence-") as folder, model_fixture() as (upstream, model):
@@ -163,7 +167,7 @@ def main():
                 model["mode"] = mode
                 captured[name] = capture(client, scratch, port, token, name, cancel=cancel)
                 assert captured[name][1]["result"]["stop_reason"] == reason
-        receipts = compare(root, scratch, captured, token, args.baseline)
+        receipts = compare(root, scratch, captured, token, args.baseline, args.bundle_dir)
         assert model["calls"].count("/api/chat") == 1
     write_json(args.output, {"cases": receipts, "service_stopped_before_export": True, "new_gpu_samples": 0,
                              "model_protocol_fixture": True, "fixture_chat_attempts": 1})

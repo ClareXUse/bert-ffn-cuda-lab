@@ -9,7 +9,7 @@ from agent.eval_freeze import hash_bytes
 from agent.evaluation_snapshot import encode
 from agent.review_packet import (
     FILES, IDENTITY, LEGACY_FILES, LEGACY_FORMAT, TRANSPORT_FILES, TRANSPORT_FORMAT,
-    TIMING_FORMAT, TIMING_PACKET_FILES,
+    RECOVERY_FORMAT, RECOVERY_PACKET_FILES, TIMING_FORMAT, TIMING_PACKET_FILES,
     identity, read_packet, tool_receipt, verify_dispatch,
 )
 from agent.review_operations import verify_readiness, verify_recovery
@@ -44,7 +44,7 @@ class ReviewPacketTests(TestCase):
                 read_packet(packet)
             self.assertFalse((Path(folder) / "private.json").exists())
             for names, format in ((LEGACY_FILES, LEGACY_FORMAT), (TRANSPORT_FILES, TRANSPORT_FORMAT),
-                                  (TIMING_PACKET_FILES, TIMING_FORMAT)):
+                                  (TIMING_PACKET_FILES, TIMING_FORMAT), (RECOVERY_PACKET_FILES, RECOVERY_FORMAT)):
                 old_files = {name: files[name] for name in names}
                 legacy = identity(old_files, commit, format=format)
                 pack(old_files, legacy)

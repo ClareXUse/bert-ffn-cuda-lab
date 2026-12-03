@@ -247,6 +247,10 @@ def export(journal, output):
 def verify(path, *, expected_sha256=None, root=None):
     with path.open("rb") as file:
         raw = file.read(MAX_BYTES + 1)
+    return verify_bytes(raw, expected_sha256=expected_sha256, root=root)[1]
+
+
+def verify_bytes(raw, *, expected_sha256=None, root=None):
     if len(raw) > MAX_BYTES:
         raise ValueError("The task evidence exceeds the portable file size limit")
     digest = hash_bytes(raw)
@@ -259,7 +263,7 @@ def verify(path, *, expected_sha256=None, root=None):
     summary = verify_payload(bundle["payload"], root=root)
     if (bundle["format"] == FORMAT) != (summary["status"] in REUSABLE_RESULTS):
         raise ValueError("The evidence format differs from the task outcome")
-    return {**summary, "sha256": digest}
+    return bundle["payload"], {**summary, "sha256": digest}
 
 
 def main():

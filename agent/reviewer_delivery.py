@@ -14,6 +14,7 @@ from .assemble_development import write_json
 from .evidence import EvidenceError
 from .release_preflight import REPO
 from .review_packet import seal, verify
+from .review_task_exports import DIRECTORY as PORTABLE_TASK_DIRECTORY
 from .reviewer_preview import preview
 
 
@@ -31,6 +32,10 @@ PROBES = (
 RECOVERY_PROBES = (
     ("p92-evidence.probe", "store-reappearance.json", "durable-store-recovery.json"),
     ("p93-evidence.probe", "task-client-recovery.json", "durable-client-recovery.json"),
+)
+PORTABLE_TASK_PROBES = (
+    ("p108-evidence.probe", "task-evidence-export.json"),
+    ("p109-evidence.probe", "task-failure-export.json"),
 )
 
 
@@ -53,6 +58,12 @@ def build(output, *, evidence=None, doc_cache=None):
         subprocess.run([sys.executable, "-m", "agent." + module, "--root", str(root),
                         "--output", str(output / summary), "--audit-output", str(output / raw)],
                        cwd=REPO, check=True, timeout=60)
+    bundles = output / PORTABLE_TASK_DIRECTORY
+    bundles.mkdir()
+    for module, summary in PORTABLE_TASK_PROBES:
+        subprocess.run([sys.executable, "-m", "agent." + module, "--root", str(root),
+                        "--output", str(output / summary), "--bundle-dir", str(bundles)],
+                       cwd=REPO, check=True, timeout=150)
     if checkout_commit() != commit:
         raise ValueError("The checkout changed during evidence collection")
     packet = output / "profiler-review-packet.zip"

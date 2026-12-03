@@ -10,7 +10,7 @@
 & $py -m agent.reviewer_delivery --output tmp/reviewer-delivery
 ```
 
-临时服务使用回环模型替身。已有证据时可加 `--evidence <目录>`，已有固定文档缓存时可加 `--doc-cache <目录>`。交付目录包含 `PREVIEW.html`、`profiler-review-packet.zip` 和 `packet-verification.json`，其中记录构建所用提交及压缩包 SHA-256。`sse-admission.json` 记录五会话突发及断线恢复，`model-isolation.json` 记录独立实例的并行完成与故障隔离。包内还包含任务库恢复、客户端终止和重连的原始回执。CI 使用同一入口。[完整交付验证](P71_REVIEW_DELIVERY.md) · [事件流实测](../../deploy/P72_SSE_ADMISSION.md) · [双实例实测](../../deploy/P73_MODEL_ISOLATION.md) · [离线恢复审计](P94_DURABLE_RECOVERY_PACKET.md)
+临时服务使用回环模型替身。已有证据时可加 `--evidence <目录>`，已有固定文档缓存时可加 `--doc-cache <目录>`。交付目录包含 `PREVIEW.html`、`profiler-review-packet.zip` 和 `packet-verification.json`，其中记录构建所用提交及压缩包 SHA-256。`sse-admission.json` 记录五会话突发及断线恢复，`model-isolation.json` 记录独立实例的并行完成与故障隔离。包内还包含任务库恢复、客户端终止和重连的原始回执，以及从客户端日志导出的答复和故障证据。CI 使用同一入口。[完整交付验证](P71_REVIEW_DELIVERY.md) · [事件流实测](../../deploy/P72_SSE_ADMISSION.md) · [双实例实测](../../deploy/P73_MODEL_ISOLATION.md) · [离线恢复审计](P94_DURABLE_RECOVERY_PACKET.md) · [单任务原始回执](P110_PORTABLE_TASK_REVIEW.md)
 
 ## 运行审查预览
 
@@ -32,7 +32,7 @@
 
 ## 离线核验发布工件
 
-从候选提交对应的 CI 工件取出 `profiler-review-packet.zip`，在对应候选的代码和锁定的 Python 环境中运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。第五版还从 ZIP 内的历史 CSV 重算两批 BERT 计时。校验无需外部证据数据库、Git 远端、Ollama 或网络连接。[跟随候选提交核验](P89_CANDIDATE_REVIEW_PACKET.md) · [原始采样复算](P90_OFFLINE_RAW_TIMING.md)
+从候选提交对应的 CI 工件取出 `profiler-review-packet.zip`，在对应候选的代码和锁定的 Python 环境中运行以下命令。校验会核对公开题和标签的指纹、重放回执并逐字节重建 HTML。它还从 ZIP 内的历史 CSV 重算两批 BERT 计时，并把单任务导出的工具回执绑定到已核对的 Trace 和计时证据。校验无需外部证据数据库、Git 远端、Ollama 或网络连接。[跟随候选提交核验](P89_CANDIDATE_REVIEW_PACKET.md) · [原始采样复算](P90_OFFLINE_RAW_TIMING.md) · [任务回执校验](P110_PORTABLE_TASK_REVIEW.md)
 
 ```powershell
 & $py -m agent.review_packet verify --packet tmp/profiler-review-packet.zip --sha256 $expectedArchiveSha --commit $expectedCandidateCommit

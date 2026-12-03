@@ -19,21 +19,12 @@ REPO = Path.cwd().resolve()
 sys.path.insert(0, str(REPO))
 
 from agent.assemble_development import write_json
-from agent.audit_evidence_rebuild import EAGER, GRAPH
 from agent.eval_freeze import hash_bytes
 from agent.evaluation_snapshot import encode
-from agent.model_outage_probe import RUN, service
+from agent.model_outage_probe import service
 from agent.model_retry_probe import model_fixture
+from agent.review_task_exports import ANSWER_SCENARIOS
 from agent.task_evidence import FORMAT
-
-
-TRACE = f"For trace {RUN}, report the recorded kernel event count"
-TIMING = f"Compare baseline {EAGER} and treatment {GRAPH} using"
-SCENARIOS = {
-    "answered": f"{TRACE}. {TIMING} GPU Event P95.",
-    "partial_answer": f"{TRACE}. {TIMING} E2E P99.9.",
-    "insufficient_evidence": f"For trace {RUN}, report measured SM occupancy. {TIMING} E2E P99.9.",
-}
 
 
 def command(module, *args, token=None, expected=0):
@@ -48,7 +39,7 @@ def command(module, *args, token=None, expected=0):
 def run_tasks(client, scratch, port):
     token = client.post("/v1/sessions").raise_for_status().json()["token"]
     completed = {}
-    for status, question in SCENARIOS.items():
+    for status, question in ANSWER_SCENARIOS.items():
         journal = scratch / f"{status}.sqlite"
         result = command("agent.task_client", "--journal", journal, "--port", port, "--question", question, token=token)
         task = result["task"]
@@ -93,7 +84,7 @@ def reject_tampering(root, scratch, bundle, digest):
             "rewritten_source_rejected_by_registered_replay": True, "rewritten_file_rejected_by_expected_sha256": True}
 
 
-def verify_offline(root, scratch, completed, token):
+def verify_offline(root, scratch, completed, token, bundle_dir=None):
     cases = {}
     for status, (journal, captured) in completed.items():
         before = journal.read_bytes()
@@ -107,6 +98,9 @@ def verify_offline(root, scratch, completed, token):
         report = command("agent.task_evidence", "verify", "--input", file, "--expected-sha256", exported["sha256"], "--root", root)
         assert report["registered_replay"] == {"matched_tool_receipts": 2, "skipped_non_catalog_failures": 0}
         assert report["sha256"] == hash_bytes(raw) and report["status"] == status
+        if bundle_dir is not None:
+            with (bundle_dir / file.name).open("xb") as public:
+                public.write(raw)
         cases[status] = {"events": report["events"], "tool_receipts": report["tool_receipts"],
                          "references": report["references"], "registered_replay": report["registered_replay"],
                          "credential_not_exported": True, "journal_unchanged": True}
@@ -127,6 +121,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--bundle-dir", type=Path, help="Existing directory for the checked public task exports")
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     with TemporaryDirectory(prefix="profiler-task-evidence-") as directory, model_fixture() as (model_port, model):
@@ -140,7 +135,7 @@ def main():
             options=("--model-port", str(model_port)),
         ):
             completed, token = run_tasks(client, scratch, port)
-        cases = verify_offline(root, scratch, completed, token)
+        cases = verify_offline(root, scratch, completed, token, args.bundle_dir)
         assert not model["calls"]
     write_json(args.output, {"cases": cases, "service_stopped_before_export": True, "model_calls": 0, "new_gpu_samples": 0})
 
