@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,7 +11,7 @@ from agent.blind_review import export, json_bytes, sealed_packet
 from agent.eval_freeze import FreezeError, Label, commitment, hash_bytes, write_commitment
 from agent.evaluate_answers import BUDGET, EVAL_VERSION, RELEASE_AGENT, score, summarize
 from agent.evaluation_results import FILE, result_manifest
-from agent.release_evaluation import critical_evidence_failures, release_summary
+from agent.release_evaluation import critical_evidence_failures, main, release_summary
 
 
 ARMS = ["rag", "workflow_registered", "agent_trace_documents"]
@@ -239,6 +241,31 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual(result["candidate_release_blockers"], ["critical_automated_evidence_failures"])
         self.assertEqual(result["evidence_quality"]["critical_automated_failures"][RELEASE_AGENT],
                          {"answer_where_evidence_required_refusal": 1})
+
+    def test_numeric_gate_blocks_mismatch_but_keeps_missing_targets_in_the_report(self):
+        first, second = self.reviewer("review-a"), self.reviewer("review-b")
+        for missing, mismatch, ready in ((1, 0, True), (0, 1, False)):
+            with self.subTest(missing=missing, mismatch=mismatch):
+                candidate = {"comparison": {"missing": missing, "mismatch": mismatch}}
+                with patch("agent.release_evaluation.NumericEvidenceAudit.summary", return_value={RELEASE_AGENT: candidate}):
+                    result = self.publication(first, second)
+                self.assertTrue(result["release_ready"])
+                self.assertEqual(result["candidate_release_ready"], ready)
+                self.assertEqual(result["candidate_release_blockers"], [] if ready else ["critical_numeric_evidence_failures"])
+
+    def test_cli_binds_a_separate_private_numeric_file_even_when_publication_pending(self):
+        public, private = self.root / "public.json", self.root / "private-numeric.json"
+        args = ["release_evaluation", "--run", str(self.run), "--prepared", str(self.prepared),
+                "--questions", str(self.questions), "--labels", str(self.labels), "--freeze", str(self.freeze),
+                "--output", str(public), "--private-numeric-details", str(private), "--require-candidate-ready"]
+        with patch("sys.argv", args), redirect_stdout(StringIO()), self.assertRaises(SystemExit) as status:
+            main()
+        self.assertEqual(status.exception.code, 3)
+        public_report, private_report = (json.loads(path.read_bytes()) for path in (public, private))
+        self.assertEqual(private_report["freeze_sha256"], public_report["freeze_sha256"])
+        self.assertEqual(private_report["result_manifest_sha256"], public_report["result_manifest_sha256"])
+        self.assertEqual(private_report["failures"], [])
+        self.assertNotIn("failures", public_report)
 
 
 if __name__ == "__main__":

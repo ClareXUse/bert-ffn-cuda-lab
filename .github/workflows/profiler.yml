@@ -123,6 +123,8 @@ jobs:
         run: |
           python agent/p100-evidence/replay.py --output release-preview/public-evidence-quality.json
           cmp release-preview/public-evidence-quality.json agent/p100-evidence/public-quality.json
+          python agent/p101-evidence/replay.py --output release-preview/public-numeric-audit.json
+          cmp release-preview/public-numeric-audit.json agent/p101-evidence/public-numeric.json
       - name: Export independently authorable evidence
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
@@ -147,6 +149,7 @@ jobs:
             release-preview/holdout-inventory-audit.json
             release-preview/holdout-coverage-rehearsal.json
             release-preview/public-evidence-quality.json
+            release-preview/public-numeric-audit.json
             release-preview/receipts/*.json
             release-preview/session-dispatch.json
             release-preview/trace-wording.json

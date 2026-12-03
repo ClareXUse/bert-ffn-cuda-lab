@@ -14,6 +14,7 @@ from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes,
 from .evaluate_answers import RELEASE_AGENT, score, summarize
 from .evaluation_results import FILE, verify_results
 from .inspect_eval_overlap import evidence_coverage
+from .numeric_evidence_audit import NumericEvidenceAudit
 from .release_preflight import MANIFEST, checked_file, verify_implementation
 from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
@@ -62,7 +63,7 @@ def quality_summary(scored, critical, labels):
     }
 
 
-def audit_scored_cells(run_dir, identity, run, summary, cases, labels):
+def audit_scored_cells(run_dir, identity, run, summary, cases, labels, *, numeric=None):
     cells = verify_results(run_dir, run)
     arms = identity["arms"]
     if set(cells) != {(case.id, arm) for case in cases for arm in arms}:
@@ -90,6 +91,8 @@ def audit_scored_cells(run_dir, identity, run, summary, cases, labels):
                 raise FreezeError("Saved cell score differs from replay")
             scores[arm][case.id] = verified
             critical[arm].update(critical_evidence_failures(labels[case.id], result["answer"]))
+            if numeric is not None:
+                numeric.record(case.id, arm, labels[case.id], result)
     recomputed = {arm: summarize(list(rows.values())) for arm, rows in scores.items()}
     saved = json.loads(summary)
     if saved["split"] != identity["split"] or saved["arms"] != recomputed:
@@ -103,7 +106,7 @@ def audit_cells(run_dir, identity, run, summary, cases, labels):
     return recomputed, count
 
 
-def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
+def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *, numeric_failures=None):
     manifest = json.loads(MANIFEST.read_bytes())
     config, rubric = (checked_file(manifest[key]) for key in ("evaluation_config", "rubric"))
     configuration = json.loads(config)
@@ -123,7 +126,9 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
                 "result_manifest_required": True, "freeze_sha256": hash_bytes(freeze_raw)}
     if json.loads(run) != identity:
         raise FreezeError("Run identity differs from the committed holdout and published configuration")
-    recomputed, cell_count, quality = audit_scored_cells(run_dir, identity, run, summary, cases, gold)
+    numeric = NumericEvidenceAudit(failures=numeric_failures)
+    recomputed, cell_count, quality = audit_scored_cells(run_dir, identity, run, summary, cases, gold, numeric=numeric)
+    quality["numeric_targets"] = numeric.summary()
     sheets = attach_assignments(run_dir, assignments, expected_rubric=rubric)
     ratings = report(run_dir, [], assigned_sheets=sheets, summary_only=True)
     if ratings["run_sha256"] != hash_bytes(run) or any(path.read_bytes() != raw
@@ -141,10 +146,12 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments):
     else:
         if quality["critical_automated_failures"][RELEASE_AGENT]:
             candidate_blockers.append("critical_automated_evidence_failures")
+        if any(family["mismatch"] for family in quality["numeric_targets"][RELEASE_AGENT].values()):
+            candidate_blockers.append("critical_numeric_evidence_failures")
         if ratings["independent_coverage"][RELEASE_AGENT]["critical_consensus_failures"]:
             candidate_blockers.append("critical_independent_evidence_failures")
     return {
-        "format": "profiler-agent-evaluation-release/2",
+        "format": "profiler-agent-evaluation-release/3",
         "release_ready": not blockers,
         "blockers": blockers,
         "candidate_release_ready": not candidate_blockers,
@@ -172,12 +179,26 @@ def main():
     parser.add_argument("--require-ready", action="store_true", help="Write the audit and exit 3 if the release is pending")
     parser.add_argument("--require-candidate-ready", action="store_true",
                         help="Write the audit and exit 3 if evaluation or candidate evidence gates are pending")
+    parser.add_argument("--private-numeric-details", type=Path,
+                        help="Write failure details to a separate private file with original case and receipt identifiers")
     args = parser.parse_args()
     if any(origin not in ORIGINS for _, _, origin in args.blind_review):
         parser.error("Unknown review origin")
+    if args.private_numeric_details and (args.private_numeric_details.exists()
+                                         or args.private_numeric_details.resolve() == args.output.resolve()):
+        parser.error("Choose a new, separate destination for private numeric details")
     try:
         assignments = [(Path(exported), Path(raw), origin) for exported, raw, origin in args.blind_review]
-        summary = release_summary(args.run, args.prepared, args.questions, args.labels, args.freeze, assignments)
+        details = [] if args.private_numeric_details else None
+        summary = release_summary(args.run, args.prepared, args.questions, args.labels, args.freeze, assignments,
+                                  numeric_failures=details)
+        if details is not None:
+            document = {"format": "profiler-agent-private-numeric-audit/1",
+                        "freeze_sha256": summary["freeze_sha256"],
+                        "result_manifest_sha256": summary["result_manifest_sha256"], "failures": details}
+            with args.private_numeric_details.open("x", encoding="utf-8", newline="\n") as output:
+                json.dump(document, output, ensure_ascii=False, indent=2, allow_nan=False)
+                output.write("\n")
         write_json(args.output, summary)
     except (FreezeError, ReviewReturnError) as exc:
         parser.exit(2, f"{exc}\n")
