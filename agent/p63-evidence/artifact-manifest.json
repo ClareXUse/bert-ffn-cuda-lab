@@ -1,0 +1,105 @@
+{
+  "baseline_head": "3276ae6de900fa6ab8ee1182ea2e4cb8aec3c695",
+  "files": [
+    {
+      "bytes": 9844,
+      "path": ".github/workflows/profiler.yml",
+      "sha256": "8f612ec3c72283b64914201d4c0e96f10a6a853cdde7e264ae948f13e1e5447b"
+    },
+    {
+      "bytes": 2006,
+      "path": "agent/P63_TRACE_OUTPUT_VERBS.md",
+      "sha256": "d228f7071b93a6260224593133f4c40a01ab83ee3b0cbf0d997db3198c16f6c9"
+    },
+    {
+      "bytes": 3745,
+      "path": "agent/p63-evidence/evaluation-config.json",
+      "sha256": "4b0ded8d46570da088424f985847aaf852226c67054541312243ba0dd30bc0b6"
+    },
+    {
+      "bytes": 26156,
+      "path": "agent/p63-evidence/windows-receipts.zip",
+      "sha256": "e88c3e7a5625ffb122b45d74576024e0846b417bc1fa52818c62b59932a76386"
+    },
+    {
+      "bytes": 17688,
+      "path": "agent/tests/test_trace_requests.py",
+      "sha256": "854882bbe745fa59a71f080fa4c0a6ff9c1550ef29a373ecb02c8234d1c8c436"
+    },
+    {
+      "bytes": 12049,
+      "path": "agent/trace_requests.py",
+      "sha256": "3d0cac47a8483366bb4f69753a22c8da98f716b50e0dafea3e9bca9ad5fb4327"
+    },
+    {
+      "bytes": 6803,
+      "path": "agent/trace_wording_probe.py",
+      "sha256": "af1e20212f5495d5f6b3de5b1c4146658c0151f463558fd7bd988abee2057178"
+    },
+    {
+      "bytes": 3525,
+      "path": "deliveries/profiler-agent/PROJECT_EVIDENCE.md",
+      "sha256": "70a1cf11d514cecddcc78a0bb170e8fd5f2894d8d136493a9de7d0fad95206f5"
+    },
+    {
+      "bytes": 1916,
+      "path": "deliveries/profiler-agent/preflight-manifest.json",
+      "sha256": "acfff2df2c7f7c4c553fc6e5ec968fb280e7399dc7ddaefae9cf04ffbf926088"
+    }
+  ],
+  "human_ratings": 0,
+  "independent_holdout_cases": 0,
+  "individual_receipts": 60,
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_and_fixture_candidate_answers_equal": true,
+  "p44_p46_historical_scores_equal": true,
+  "public_preflight_count": 100,
+  "trace_receipt_sha256": "99b46ce234cc41ad81e24b07f0425e5416f36c97fc8ccc5414ea51ebcba55643",
+  "verified_runs": {
+    "fixture-baseline": {
+      "generations": 15,
+      "passed": 2,
+      "total": 15
+    },
+    "fixture-candidate": {
+      "generations": 12,
+      "passed": 15,
+      "total": 15
+    },
+    "live-baseline": {
+      "generations": 15,
+      "passed": 2,
+      "total": 15
+    },
+    "live-candidate": {
+      "generations": 12,
+      "passed": 15,
+      "total": 15
+    }
+  },
+  "windows_preview_html_byte_identical": true,
+  "windows_tests": {
+    "agent/service_tests": 23,
+    "agent/tests": 154,
+    "tests": 31
+  }
+}

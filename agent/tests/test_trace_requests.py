@@ -63,7 +63,9 @@ class TraceRequestTests(unittest.TestCase):
     def test_registered_trace_answers_project_requested_metrics(self):
         for question, expected in (
             (f"For trace {RUN}, report kernel events, not gap time.", ["kernel_events"]),
+            (f"For profiler trace {RUN}, record the kernel event count, excluding gap time.", ["kernel_events"]),
             (f"Trace {RUN}，Kernel 事件数与区间并集？", ["kernel_events", "kernel_union_us"]),
+            (f"Trace {RUN}，请返回 Kernel 事件数与区间并集。", ["kernel_events", "kernel_union_us"]),
             (f"Report cumulative kernel duration for trace {RUN}. Can that sum establish end-to-end latency?",
              ["kernel_duration_sum_us"]),
             (f"Summarize the kernel interval metrics for trace {RUN}.", list(TRACE_METRICS)),
@@ -168,6 +170,37 @@ class TraceRequestTests(unittest.TestCase):
         for name, (question, expected) in PHRASING_CONTROLS.items():
             with self.subTest(phrasing=name):
                 self.assertEqual(requested_measurements(question), expected)
+
+    def test_trace_output_verbs_are_only_cues_in_request_positions(self):
+        cases = {
+            f"For profiler trace {RUN}, record the kernel event count.": ("kernel_events",),
+            f"For trace {RUN} record the total kernel duration.": ("kernel_duration_sum_us",),
+            f"Could you show the kernel event count for trace {RUN}?": ("kernel_events",),
+            f"Trace {RUN}: return the kernel interval union.": ("kernel_union_us",),
+            f"Display the gap time for trace {RUN}.": ("gaps_within_kernel_span_us",),
+            f"Retrieve the kernel event count from trace {RUN}.": ("kernel_events",),
+            f"Trace {RUN}，请只记录 Kernel 事件数，不要区间并集。": ("kernel_events",),
+            f"Trace {RUN}: record the kernel event count, excluding gap time.": ("kernel_events",),
+            f"Trace {RUN}，请显示 Kernel 事件数和 SM 占用率。": ("kernel_events", "sm_occupancy"),
+            f"The record of trace {RUN} contains the kernel event count.": (),
+            f"Record of the kernel event count for trace {RUN}.": (),
+            f"Trace {RUN}, record shows kernel events.": (),
+            f"Trace {RUN}，记录显示 Kernel 事件数和区间并集。": (),
+            f"Trace {RUN}，返回了 Kernel 事件数。": (),
+            f"Could this trace {RUN} show SM occupancy?": (),
+            f"Explain how to record the kernel event count for trace {RUN}.": (),
+            f"Display the definition of SM occupancy for trace {RUN}.": (),
+            f"For trace {RUN}, do not record the kernel event count.": (),
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                self.assertEqual(requested_trace_metrics(question), expected)
+
+    def test_explicit_output_verb_preserves_a_typed_missing_field(self):
+        result = run(f"Display the measured SM occupancy for trace {RUN}.", UnexpectedModel(), TraceTransport(),
+                     required_sources={"experiment"}, verify_claims=True, grounded_diagnostics=True)
+        self.assertTrue(checked_trace_refusal(result, RUN, ("sm_occupancy",)))
+        self.assertEqual(result["tokens"], {"input": 0, "output": 0})
 
     def test_shorthand_requires_a_tool_receipt_for_each_requested_field(self):
         question, fields = PHRASING_CONTROLS["short-mixed"]

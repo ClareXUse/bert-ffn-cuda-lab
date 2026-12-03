@@ -69,6 +69,8 @@ jobs:
           cmp release-preview/PREVIEW.html regenerated.html
       - name: Compare queue policies under a three-session burst
         run: python -m agent.session_fairness_probe --root release-preview/evidence --output release-preview/session-dispatch.json
+      - name: Check bilingual Trace request wording and evidence
+        run: python -m agent.trace_wording_probe --root release-preview/evidence --output release-preview/trace-wording.json
       - name: Save the public review preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -81,6 +83,7 @@ jobs:
             release-preview/preflight/evaluation-config.json
             release-preview/receipts/*.json
             release-preview/session-dispatch.json
+            release-preview/trace-wording.json
           if-no-files-found: error
           retention-days: 14
 
