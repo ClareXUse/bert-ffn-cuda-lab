@@ -133,6 +133,10 @@ jobs:
           git worktree remove "$RUNNER_TEMP/profiler-p106"
           python agent/p107-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing-partial.json
           cmp release-preview/trace-timing-partial.json agent/p107-evidence/after.json
+      - name: Verify offline exports from ordinary HTTP task journals
+        run: |
+          python agent/p108-evidence/probe.py --root release-preview/evidence --output release-preview/task-evidence-export.json
+          cmp release-preview/task-evidence-export.json agent/p108-evidence/offline-verification.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -199,6 +203,7 @@ jobs:
             release-preview/percentile-requests.json
             release-preview/trace-timing.json
             release-preview/trace-timing-partial.json
+            release-preview/task-evidence-export.json
           if-no-files-found: error
           retention-days: 14
 
