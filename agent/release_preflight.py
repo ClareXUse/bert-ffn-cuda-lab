@@ -15,11 +15,12 @@ from .audit_evidence_rebuild import PROBES
 from .audit_laptop_evidence import audit as audit_laptop
 from .audit_native_evidence import audit as audit_native
 from .claim_verification import official_facts
-from .eval_freeze import FreezeError, Label, hash_bytes, read_bundle
+from .eval_freeze import Case, FreezeError, Label, hash_bytes, read_bundle
 from .eval_overlap import registered_coverage
 from .evaluate_answers import model_and_config
 from .evaluation_snapshot import encode
 from .evidence import EvidenceCatalog, has_synchronized_wall
+from .reviewer_preflight import comparison_label_issues
 from .runtime_tools import dispatch
 from .service_smoke import DOCS, run as smoke_service
 from .tasks import source_snapshot
@@ -100,6 +101,11 @@ def verify_release(root, output, *, check_model=False, service_url=None):
     if bundle != manifest["development_bundle"]:
         raise FreezeError("Assembled development cases differ from the release manifest")
     labels = TypeAdapter(list[Label]).validate_json((output / "development/labels.json").read_bytes())
+    gold = {label.id: label for label in labels}
+    cases = TypeAdapter(list[Case]).validate_json((output / "development/questions.json").read_bytes())
+    invalid_comparisons = sum(bool(comparison_label_issues(catalog, case, gold[case.id])) for case in cases)
+    if invalid_comparisons:
+        raise FreezeError(f"{invalid_comparisons} public comparison labels differ from the scoped tool evidence")
     differences, _ = audit_numbers(catalog, labels)
     trace_targets = audit_traces(catalog, labels)
     native_targets = audit_native_timings(catalog, labels)

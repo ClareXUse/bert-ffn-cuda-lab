@@ -35,7 +35,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               "agent_grounded", "agent_docs_recovery", "agent_bound_comparisons", "agent_trace_documents", *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 25
+EVAL_VERSION = 26
 REFUSAL_TERMINAL_VERSION = 22
 
 
@@ -303,6 +303,7 @@ def summarize(rows):
 def evaluate(args, model, config, retrieval):
     from .audit_eval_numbers import audit, audit_native_timings, audit_trace_refusals, audit_traces
     from .evidence import EvidenceCatalog
+    from .reviewer_preflight import audit_private, comparison_label_issues
 
     workspace_args = (args.root, args.db, args.corpus)
     byte_snapshot = source_snapshot(*workspace_args)
@@ -313,11 +314,23 @@ def evaluate(args, model, config, retrieval):
     split = held_bundle[0]
     config_bytes = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if args.split == "holdout":
+        from .release_preflight import MANIFEST, checked_file
+
         required = (args.manifest, args.rubric, args.dev_questions, args.dev_labels)
         if any(path is None for path in required):
             raise ValueError("A frozen manifest, rubric and both public development files are required for a holdout run")
         inputs.update({path: path.read_bytes() for path in required})
+        freeze = json.loads(inputs[args.manifest])
+        release = json.loads(MANIFEST.read_bytes())
+        published = release["evaluation_config"]
         development = parse_bundle(inputs[args.dev_questions], inputs[args.dev_labels], "development")
+        if isinstance(freeze, dict) and freeze.get("configuration_sha256") == published["sha256"]:
+            # The commitment binds the published bytes, whose key order can differ from live serialization.
+            config_bytes = checked_file(published)
+            if json.loads(config_bytes) != config:
+                raise FreezeError("The live model, evidence or evaluation settings differ from the frozen release configuration")
+            if development[0] != release["development_bundle"] or inputs[args.rubric] != checked_file(release["rubric"]):
+                raise FreezeError("The frozen release requires the published development bundle and rubric")
         expected = build_commitment(development, held_bundle, config_bytes, inputs[args.rubric])
         verify_commitment(inputs[args.manifest], expected)
     elif args.manifest:
@@ -326,8 +339,6 @@ def evaluate(args, model, config, retrieval):
     labels = {item.id: item for item in TypeAdapter(list[Label]).validate_json(inputs[args.labels])}
     catalog = EvidenceCatalog(args.root, args.db)
     if args.split == "holdout":
-        from .reviewer_preflight import audit_private
-
         if any(row["issues"] for row in audit_private(catalog,args.corpus,cases,labels)):
             raise FreezeError("Holdout labels failed evidence checks. Run the private reviewer preflight for case details.")
     else:
@@ -337,6 +348,8 @@ def evaluate(args, model, config, retrieval):
         audit_traces(catalog, labels.values())
         audit_native_timings(catalog, labels.values())
         audit_trace_refusals(catalog, labels.values())
+        if any(comparison_label_issues(catalog, case, labels[case.id]) for case in cases):
+            raise FreezeError("Development comparison labels failed scoped evidence checks.")
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):
         raise ValueError("Each arm may be selected once")

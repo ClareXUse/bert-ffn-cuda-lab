@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing
+from dataclasses import dataclass
 from itertools import product
 import json
 from pathlib import Path
@@ -12,12 +13,69 @@ from pydantic import TypeAdapter
 from .assemble_development import write_json
 from .audit_eval_numbers import audit, audit_native_timings, audit_trace_refusals, audit_traces
 from .claim_verification import official_facts, timing_basis, trace_artifacts
+from .comparison_attribution import partial_comparison
 from .corpus import passages
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, write_commitment
-from .evaluate_answers import matches_refusal
+from .evaluate_answers import BUDGET, matches_refusal, score
 from .evidence import EvidenceCatalog, EvidenceError
 from .inspect_eval_overlap import inspect_bytes
+from .runtime import run
 from .runtime_tools import dispatch
+from .scoped_evidence import named_timing_cohort
+from .trace_requests import PARTIAL_ANSWER
+
+
+COMPARISON_TOOLS = {"list_runs", "compare_runs"}
+
+
+@dataclass(frozen=True)
+class ComparisonTransport:
+    catalog: EvidenceCatalog
+
+    def invoke(self, name, arguments, timeout):
+        return dispatch(self.catalog, None, name, arguments)
+
+
+def comparison_label_issues(catalog, case, label):
+    """Reproduce a declared or detected partial comparison before holding out its label."""
+    named = named_timing_cohort(case.question)
+    cohort = case.cohort or named
+    declared = bool(label.comparison_metric_gaps or label.attribution_gap)
+    if not partial_comparison(case.question, cohort, set(case.required_sources), BUDGET.max_tools, COMPARISON_TOOLS):
+        return {"comparison_request_unrecognized"} if declared else set()
+
+    result = run(case.question, None, ComparisonTransport(catalog), budget=BUDGET,
+                 required_sources=case.required_sources, cohort=case.cohort, docs_version=case.docs_version,
+                 verify_claims=True, tool_names=COMPARISON_TOOLS, scoped_experiments=True, bind_explicit_runs=True)
+    if result["stop_reason"] != PARTIAL_ANSWER:
+        if declared or label.outcome == "answered":
+            return {"comparison_partial_unreproduced"}
+        return set()
+    if label.outcome != PARTIAL_ANSWER or not declared:
+        return {"comparison_outcome_mismatch"}
+
+    checked = score(label, result)
+    answer = result["answer"]
+    proof = answer["refusal_evidence"]
+    issues = set()
+    if not checked["citation_identity"]:
+        issues.add("comparison_citation_scope_mismatch")
+    if not checked["fact_ids"]:
+        issues.add("comparison_fact_scope_mismatch")
+    if not all(row["value"] and row["unit"] and row["denominator"] for row in checked["numeric_checks"]):
+        issues.add("comparison_value_mismatch")
+    labeled = {(row.cohort, row.case, row.warmup, timing_basis(row.basis), row.field) for row in label.numbers}
+    observed = {(row["cohort"], row["case"], row["warmup"], timing_basis(row.get("basis")), row["field"])
+                for claim in answer["claims"] for row in claim["measurements"]}
+    if labeled != observed or len(labeled) != len(label.numbers):
+        issues.add("comparison_numeric_scope_mismatch")
+    wanted_gaps = {(row.basis, row.percentile) for row in label.comparison_metric_gaps}
+    saved_gaps = {(row["basis"], row["percentile"]) for row in proof.get("missing_metrics", ())}
+    if wanted_gaps != saved_gaps:
+        issues.add("comparison_metric_gap_mismatch")
+    if sorted(label.attribution_gap) != proof.get("topics", []):
+        issues.add("comparison_attribution_mismatch")
+    return issues
 
 
 def source_registry(catalog, corpus, wanted):
@@ -112,6 +170,7 @@ def audit_private(catalog, corpus, cases, labels):
                 issues.add(reason)
         if label.refusal_receipts and not any(refusal_witness(catalog,corpus,case,target) for target in label.refusal_receipts):
             issues.add("refusal_receipt_unreproduced")
+        issues.update(comparison_label_issues(catalog, case, label))
         results.append({"case_id":case.id,"issues":sorted(issues)})
     return results
 

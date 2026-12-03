@@ -1,9 +1,13 @@
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from agent.claim_verification import CONTROLLED, LEGACY
-from agent.eval_freeze import Case, NumberTarget
-from agent.evaluate_answers import fixed_workflow, matched_number
+from agent.eval_freeze import Case, FreezeError, NumberTarget, commitment, hash_bytes, read_bundle, write_commitment
+from agent.evaluate_answers import evaluate, fixed_workflow, matched_number
 from agent.registered_workflow import registered_workflow
 from agent.runtime import run
 from agent.runtime_tools import ToolResult, failure
@@ -126,3 +130,45 @@ class EvaluationTests(unittest.TestCase):
         item = {**expected.model_dump(), "display": "-52.126", "denominator_ms": "1.31"}
         self.assertEqual(matched_number(expected, [item]),
                          {"field": "relative_change_percent", "value": True, "unit": True, "denominator": False})
+
+    def test_holdout_uses_exact_published_config_bytes_and_still_checks_live_settings(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            dev_q, dev_l, held_q, held_l, rubric, freeze, config_file = (
+                root / name for name in ("dq.json", "dl.json", "hq.json", "hl.json", "rubric.md", "freeze.json", "config.json")
+            )
+            for ident, q, l in (("dev", dev_q, dev_l), ("held", held_q, held_l)):
+                q.write_text(json.dumps([{"id": ident, "question": ident, "leakage_groups": [
+                    f"template:{ident}", f"experiment:{ident}"]}]), encoding="utf-8")
+                l.write_text(json.dumps([{"id": ident, "outcome": "insufficient_evidence",
+                                          "reviewer_checks": ["Check the result."]}]), encoding="utf-8")
+            config = {"source_snapshot": "source", "model": {"digest": "model"}, "arms": []}
+            config_file.write_bytes((json.dumps(config, sort_keys=True, indent=2) + "\n").encode())
+            rubric.write_text("Rubric", encoding="utf-8")
+            manifest = root / "preflight-manifest.json"
+            manifest.write_text(json.dumps({
+                "evaluation_config": {"path": config_file.name, "sha256": hash_bytes(config_file.read_bytes())},
+                "rubric": {"path": rubric.name, "sha256": hash_bytes(rubric.read_bytes())},
+                "development_bundle": read_bundle(dev_q, dev_l, "development")[0],
+            }), encoding="utf-8")
+            write_commitment(freeze, commitment(dev_q, dev_l, held_q, held_l, config_file, rubric))
+            args = SimpleNamespace(root=root, db=root / "evidence.sqlite", corpus=root / "corpus.sqlite",
+                                   split="holdout", questions=held_q, labels=held_l, rubric=rubric,
+                                   output=root / "run", manifest=freeze, dev_questions=dev_q, dev_labels=dev_l)
+            with (patch("agent.evaluate_answers.source_snapshot", return_value="source"),
+                  patch("agent.release_preflight.MANIFEST", manifest), patch("agent.release_preflight.REPO", root),
+                  patch("agent.reviewer_preflight.audit_private", return_value=[{"issues": ["fixture"]}]) as audit):
+                with self.assertRaisesRegex(FreezeError, "Holdout labels failed evidence checks"):
+                    evaluate(args, None, config, None)
+                audit.assert_called_once()
+                with self.assertRaisesRegex(FreezeError, "live model, evidence or evaluation settings differ"):
+                    evaluate(args, None, {**config, "model": {"digest": "changed"}}, None)
+                changed_rubric = root / "changed.md"
+                changed_rubric.write_text("Altered rubric", encoding="utf-8")
+                args.rubric = changed_rubric
+                args.manifest = root / "substituted.freeze.json"
+                write_commitment(args.manifest, commitment(dev_q, dev_l, held_q, held_l, config_file, changed_rubric))
+                with self.assertRaisesRegex(FreezeError, "requires the published development bundle and rubric"):
+                    evaluate(args, None, config, None)
+                audit.assert_called_once()
+            self.assertFalse(args.output.exists())
