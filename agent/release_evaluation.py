@@ -35,7 +35,8 @@ def audit_answer(result):
     request = trace_request(result["question"], cohort, result["required_sources"], set(TOOLS))
     projection = request.projection if request and not request.unavailable else None
     if any(row.get("code") == TRACE_TIMING_VERIFIED for row in result["trace"]):
-        compound = trace_timing(result["question"], cohort, result["required_sources"], result["budget"]["max_tools"], set(TOOLS))
+        compound = trace_timing(result["question"], cohort, result["required_sources"], result["budget"]["max_tools"],
+                                set(TOOLS), docs_version=version)
         if not compound:
             raise FreezeError("Saved compound question does not match a Trace and timing plan")
         projection = compound.trace.projection

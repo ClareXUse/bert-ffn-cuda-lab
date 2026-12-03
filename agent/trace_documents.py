@@ -37,8 +37,9 @@ class ProfileDocumentation(ProfileTrace):
     documents: tuple[tuple[str, str], ...]
 
     def followups(self, result):
-        if result.status != "ok":
-            return []
+        return self.lookups() if result.status == "ok" else []
+
+    def lookups(self):
         return [planned("search_docs", {"query": query, "version": self.version,
                                          "kind": "official_docs", "limit": 3})
                 for _, query in self.documents]

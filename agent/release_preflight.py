@@ -103,7 +103,7 @@ def verify_release(root, output, *, check_model=False, service_url=None):
     labels = TypeAdapter(list[Label]).validate_json((output / "development/labels.json").read_bytes())
     gold = {label.id: label for label in labels}
     cases = TypeAdapter(list[Case]).validate_json((output / "development/questions.json").read_bytes())
-    invalid_comparisons = sum(bool(comparison_label_issues(catalog, case, gold[case.id])) for case in cases)
+    invalid_comparisons = sum(bool(comparison_label_issues(catalog, case, gold[case.id], corpus=workspace[2])) for case in cases)
     if invalid_comparisons:
         raise FreezeError(f"{invalid_comparisons} public comparison labels differ from the scoped tool evidence")
     differences, _ = audit_numbers(catalog, labels)

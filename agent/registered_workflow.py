@@ -77,7 +77,7 @@ def scoped_route(case, max_tools):
     named = named_timing_cohort(question)
     cohort = cohort or named
     sources, allowed = set(case.required_sources), set(TOOLS)
-    compound = trace_timing(question, cohort, sources, max_tools, allowed)
+    compound = trace_timing(question, cohort, sources, max_tools, allowed, docs_version=version)
     if compound:
         return compound
     partial = partial_comparison(question, cohort, sources, max_tools, allowed)
@@ -131,6 +131,9 @@ def registered_workflow(case, max_tools):
         result = yield tool_call(route.timing.start())
         for step in route.followups(result.model_dump(mode="json")):
             yield tool_call(step)
+        if route.documentation:
+            for step in route.documentation.lookups():
+                yield tool_call(step)
         return
     if isinstance(route, ProfileDocumentation):
         trace = yield tool_call(route.start())

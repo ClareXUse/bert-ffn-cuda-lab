@@ -139,6 +139,10 @@ jobs:
         run: |
           cmp release-preview/task-evidence-export.json agent/p108-evidence/offline-verification.json
           cmp release-preview/task-failure-export.json agent/p109-evidence/after.json
+      - name: Verify scoped Trace, timing and official documentation together
+        run: |
+          python agent/p111-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing-docs.json
+          cmp release-preview/trace-timing-docs.json agent/p111-evidence/after.json
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -153,6 +157,7 @@ jobs:
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p111-evidence/holdout-authoring.zip
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -206,6 +211,7 @@ jobs:
             release-preview/percentile-requests.json
             release-preview/trace-timing.json
             release-preview/trace-timing-partial.json
+            release-preview/trace-timing-docs.json
             release-preview/task-evidence-export.json
             release-preview/task-failure-export.json
           if-no-files-found: error

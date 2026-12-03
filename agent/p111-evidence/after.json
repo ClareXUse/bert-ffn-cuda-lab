@@ -1,0 +1,303 @@
+{
+  "cases": {
+    "triple-all-missing": {
+      "claims": [],
+      "facts": [],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_unverified",
+        "documentation_gaps": [
+          {
+            "code": "source_version_missing",
+            "fact": "profiler_export_trace",
+            "tool": "search_docs",
+            "trace_index": 2,
+            "version": "2.5"
+          },
+          {
+            "code": "source_version_missing",
+            "fact": "profiler_record_shapes_overhead",
+            "tool": "search_docs",
+            "trace_index": 3,
+            "version": "2.5"
+          }
+        ],
+        "timing_gap": {
+          "available_metrics": {
+            "gpu_event": [
+              "p50",
+              "p95"
+            ],
+            "synchronized_wall": [
+              "p50",
+              "p95"
+            ]
+          },
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "code": "requested_comparison_metric_unavailable",
+          "requested_basis": "request_latency",
+          "requested_percentile": "p99.9",
+          "tool": "compare_runs",
+          "trace_index": 1,
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "trace_gap": {
+          "available_metrics": [
+            "kernel_events",
+            "kernel_duration_sum_us",
+            "kernel_union_us",
+            "gaps_within_kernel_span_us"
+          ],
+          "code": "requested_trace_measurement_unavailable",
+          "missing_metrics": [
+            "sm_occupancy"
+          ],
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      },
+      "status": "insufficient_evidence",
+      "stop_reason": "insufficient_evidence",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs",
+        "search_docs"
+      ]
+    },
+    "triple-complete": {
+      "claims": [
+        "trace_summary",
+        "timing_summary",
+        "documentation"
+      ],
+      "facts": [
+        "profiler_export_trace"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": null,
+      "status": "answered",
+      "stop_reason": "answered",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs"
+      ]
+    },
+    "triple-document-version-missing": {
+      "claims": [
+        "trace_summary",
+        "timing_summary"
+      ],
+      "controls": {
+        "rebound_document_receipt_rejected": true,
+        "unrecognized_scope_and_short_budget_not_routed": true,
+        "wrong_document_version_label_rejected": true
+      },
+      "facts": [],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "documentation_gaps": [
+          {
+            "code": "source_version_missing",
+            "fact": "profiler_export_trace",
+            "tool": "search_docs",
+            "trace_index": 2,
+            "version": "2.5"
+          },
+          {
+            "code": "source_version_missing",
+            "fact": "profiler_record_shapes_overhead",
+            "tool": "search_docs",
+            "trace_index": 3,
+            "version": "2.5"
+          }
+        ]
+      },
+      "status": "partial_answer",
+      "stop_reason": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs",
+        "search_docs"
+      ]
+    },
+    "triple-named-bilingual": {
+      "claims": [
+        "trace_summary",
+        "timing_summary",
+        "documentation",
+        "documentation"
+      ],
+      "facts": [
+        "profiler_export_trace",
+        "profiler_record_shapes_overhead"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": null,
+      "status": "answered",
+      "stop_reason": "answered",
+      "tools": [
+        "summarize_trace",
+        "list_runs",
+        "compare_runs",
+        "search_docs",
+        "search_docs"
+      ]
+    },
+    "triple-only-documents": {
+      "claims": [
+        "documentation",
+        "documentation"
+      ],
+      "facts": [
+        "profiler_export_trace",
+        "profiler_record_shapes_overhead"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "timing_gap": {
+          "available_metrics": {
+            "gpu_event": [
+              "p50",
+              "p95"
+            ],
+            "synchronized_wall": [
+              "p50",
+              "p95"
+            ]
+          },
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "code": "requested_comparison_metric_unavailable",
+          "requested_basis": "request_latency",
+          "requested_percentile": "p99.9",
+          "tool": "compare_runs",
+          "trace_index": 1,
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "trace_gap": {
+          "available_metrics": [
+            "kernel_events",
+            "kernel_duration_sum_us",
+            "kernel_union_us",
+            "gaps_within_kernel_span_us"
+          ],
+          "code": "requested_trace_measurement_unavailable",
+          "missing_metrics": [
+            "sm_occupancy"
+          ],
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      },
+      "status": "partial_answer",
+      "stop_reason": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs",
+        "search_docs"
+      ]
+    },
+    "triple-percentile-missing": {
+      "claims": [
+        "trace_summary",
+        "documentation"
+      ],
+      "facts": [
+        "profiler_export_trace"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "timing_gap": {
+          "available_metrics": {
+            "gpu_event": [
+              "p50",
+              "p95"
+            ],
+            "synchronized_wall": [
+              "p50",
+              "p95"
+            ]
+          },
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "code": "requested_comparison_metric_unavailable",
+          "requested_basis": "request_latency",
+          "requested_percentile": "p99.9",
+          "tool": "compare_runs",
+          "trace_index": 1,
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        }
+      },
+      "status": "partial_answer",
+      "stop_reason": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs"
+      ]
+    },
+    "triple-trace-missing": {
+      "claims": [
+        "timing_summary",
+        "documentation"
+      ],
+      "facts": [
+        "profiler_export_trace"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "trace_gap": {
+          "available_metrics": [
+            "kernel_events",
+            "kernel_duration_sum_us",
+            "kernel_union_us",
+            "gaps_within_kernel_span_us"
+          ],
+          "code": "requested_trace_measurement_unavailable",
+          "missing_metrics": [
+            "sm_occupancy"
+          ],
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      },
+      "status": "partial_answer",
+      "stop_reason": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs"
+      ]
+    }
+  },
+  "independent_questions": 0,
+  "model_fixture": true,
+  "new_gpu_samples": 0,
+  "passed": 7
+}

@@ -243,7 +243,7 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
         return True
     named = named_timing_cohort(question)
     if (not (cohort and named and cohort != named)
-        and (trace_timing(question, cohort or named, sources, budget.max_tools, allowed)
+        and (trace_timing(question, cohort or named, sources, budget.max_tools, allowed, docs_version=docs_version)
              or comparison_gap(question, cohort or named, sources, budget.max_tools, allowed)
              or partial_comparison(question, cohort or named, sources, budget.max_tools, allowed))):
         return True
@@ -290,7 +290,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     structured_timing = bool(timing_requests and timing_requests != ((GPU_EVENT, ("p50",)),))
     other_timing_basis = bool(requested_percentiles and OTHER_TIMING_BASIS.search(question))
     requested_trace = trace_request(question, cohort, required_sources, allowed) if verify_claims else None
-    compound = (trace_timing(question, cohort, required_sources, budget.max_tools, allowed)
+    compound = (trace_timing(question, cohort, required_sources, budget.max_tools, allowed, docs_version=docs_version)
                 if verify_claims and ((workflow is None and bind_explicit_runs) or fixed_candidates is not None) else None)
     native_scope = native_timing_scope(question, cohort, required_sources, allowed) if verify_claims else None
     requested_gap = comparison_gap(question, cohort, required_sources, budget.max_tools, allowed) if verify_claims else None
@@ -673,12 +673,15 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     queue = scoped.followups(result)
                 elif name == "summarize_trace" and isinstance(scoped, TraceTiming):
                     queue = [scoped.timing.start()]
+                    if scoped.documentation:
+                        queue.extend(scoped.documentation.lookups())
                 elif (name == "search_docs" and isinstance(scoped, ProfileDocumentation)
                       and result.status == "error" and result.error.code == "source_version_missing"):
                     queue = []
                 elif name == "list_runs":
                     if origin == SCOPED_ORIGIN and scoped:
-                        queue = scoped.followups(result.model_dump(mode="json"), trace)
+                        followups = scoped.followups(result.model_dump(mode="json"), trace)
+                        queue = [*followups, *queue] if isinstance(scoped, TraceTiming) and scoped.documentation else followups
                     elif "compare_runs" in allowed:
                         queue = comparison_call(result)
             elif not prefetching:

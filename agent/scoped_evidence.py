@@ -209,7 +209,7 @@ def experiment_shape(text):
     scopes = set(re.findall(r"\b(encoder|ffn)\b", text, re.ASCII))
     shapes = {(int(b), int(s)) for b, s in re.findall(r"\bb(\d{1,7})\s*[/ -]\s*s(\d{1,7})\b", text, re.ASCII)}
     warmups = {int(next(value for value in parts if value)) for parts in re.findall(
-        r"(\d+)\s*次(?:正式)?预热|warmup[ =-]*(\d+)\b|\bw(\d+)\b", text, re.ASCII)}
+        r"(\d+)\s*次(?:正式)?预热|(?:正式)?预热\s*(\d+)\s*次|warmup[ =-]*(\d+)\b|\bw(\d+)\b", text, re.ASCII)}
     precisions = {PRECISION.get(word) for word in re.findall(
         r"\b(?:bfloat\d+|bf\d+|float\d+|fp\d+|tf32|half|double|u?int\d+)\b", text, re.ASCII)}
     if len(scopes) != 1 or len(shapes) != 1 or len(warmups) > 1 or len(precisions) > 1 or None in precisions:

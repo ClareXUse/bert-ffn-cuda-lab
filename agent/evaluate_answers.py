@@ -26,6 +26,7 @@ from .runtime_tools import TOOLS
 from .tasks import source_snapshot
 from .trace_requests import PARTIAL_ANSWER, checked_trace_gap, checked_trace_refusal
 from .trace_timing import PARTIAL as TRACE_TIMING_PARTIAL
+from .trace_timing import UNAVAILABLE as TRACE_TIMING_UNAVAILABLE
 
 BASE_ARMS = ("rag", "workflow", "agent")
 RELEASE_AGENT = "agent_trace_documents"
@@ -42,7 +43,7 @@ LOCAL_ARMS = (*BASE_ARMS, *REGISTERED_ARMS, "agent_no_code", "agent_case_memory"
               RELEASE_NO_CODE, RELEASE_CASE_MEMORY, *HYBRID_METHOD)
 BUDGET = Budget(max_tools=8, total_seconds=85, tool_timeout=12, model_timeout=40, model_retries=1)
 SOURCE_ROOT = Path(__file__).parent
-EVAL_VERSION = 26
+EVAL_VERSION = 27
 REFUSAL_TERMINAL_VERSION = 22
 
 
@@ -172,10 +173,15 @@ def checked_trace_answer(result, targets):
 
 def checked_trace_timing_gap(answer, target):
     proof = answer.get("refusal_evidence") or {}
-    if proof.get("code") != TRACE_TIMING_PARTIAL:
+    expected = TRACE_TIMING_PARTIAL if answer["status"] == PARTIAL_ANSWER else TRACE_TIMING_UNAVAILABLE
+    if proof.get("code") != expected:
         return False
     trace, timing = proof.get("trace_gap"), proof.get("timing_gap")
     if bool(trace) != bool(target.trace) or bool(timing) != bool(target.timing):
+        return False
+    docs = proof.get("documentation_gaps", ())
+    if (len(docs) != len(target.documentation) or any(row["code"] != "source_version_missing" for row in docs)
+            or {(row["fact"], row["version"]) for row in docs} != {(row.fact, row.version) for row in target.documentation}):
         return False
     if trace:
         wanted = target.trace.model_dump()
@@ -394,7 +400,7 @@ def evaluate(args, model, config, retrieval):
         audit_traces(catalog, labels.values())
         audit_native_timings(catalog, labels.values())
         audit_trace_refusals(catalog, labels.values())
-        if any(comparison_label_issues(catalog, case, labels[case.id]) for case in cases):
+        if any(comparison_label_issues(catalog, case, labels[case.id], corpus=args.corpus) for case in cases):
             raise FreezeError("Development comparison labels failed scoped evidence checks.")
     arms = tuple(args.arms)
     if len(set(arms)) != len(arms):

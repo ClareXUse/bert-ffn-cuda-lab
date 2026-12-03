@@ -27,23 +27,28 @@ from .trace_timing import trace_timing
 
 
 COMPARISON_TOOLS = {"list_runs", "compare_runs"}
-COMPOUND_TOOLS = COMPARISON_TOOLS | {"summarize_trace"}
+COMPOUND_TOOLS = COMPARISON_TOOLS | {"summarize_trace", "search_docs"}
 
 
 @dataclass(frozen=True)
 class ComparisonTransport:
     catalog: EvidenceCatalog
+    corpus: Path | None = None
 
     def invoke(self, name, arguments, timeout):
-        return dispatch(self.catalog, None, name, arguments)
+        return dispatch(self.catalog, self.corpus, name, arguments)
 
 
-def comparison_label_issues(catalog, case, label):
+def comparison_label_issues(catalog, case, label, *, corpus=None):
     """Reproduce a declared or detected partial comparison before holding out its label."""
     named = named_timing_cohort(case.question)
     cohort = case.cohort or named
-    if trace_timing(case.question, cohort, case.required_sources, BUDGET.max_tools, COMPOUND_TOOLS):
-        return trace_timing_label_issues(catalog, case, label)
+    route = trace_timing(case.question, cohort, case.required_sources, BUDGET.max_tools, COMPOUND_TOOLS,
+                         docs_version=case.docs_version)
+    if route:
+        if route.documentation and corpus is None:
+            return {"trace_timing_document_corpus_missing"}
+        return trace_timing_label_issues(catalog, case, label, corpus=corpus, exact=bool(route.documentation))
     if label.trace_timing_gap:
         return {"trace_timing_request_unrecognized"}
     declared = bool(label.comparison_metric_gaps or label.attribution_gap)
@@ -84,13 +89,13 @@ def comparison_label_issues(catalog, case, label):
     return issues
 
 
-def trace_timing_label_issues(catalog, case, label):
-    result = run(case.question, None, ComparisonTransport(catalog), budget=BUDGET,
+def trace_timing_label_issues(catalog, case, label, *, corpus=None, exact=False):
+    result = run(case.question, None, ComparisonTransport(catalog, corpus), budget=BUDGET,
                  required_sources=case.required_sources, cohort=case.cohort, docs_version=case.docs_version,
                  verify_claims=True, tool_names=COMPOUND_TOOLS, bind_explicit_runs=True)
-    if result["stop_reason"] != PARTIAL_ANSWER and not label.trace_timing_gap:
+    if not exact and result["stop_reason"] != PARTIAL_ANSWER and not label.trace_timing_gap:
         return set()
-    if result["stop_reason"] != label.outcome or not label.trace_timing_gap:
+    if result["stop_reason"] != label.outcome or (label.outcome == PARTIAL_ANSWER and not label.trace_timing_gap):
         return {"trace_timing_outcome_mismatch"}
     issues = set()
     if not score(label, result)["deterministic_gate"]:
@@ -103,6 +108,9 @@ def trace_timing_label_issues(catalog, case, label):
         issues.add("trace_timing_numeric_scope_mismatch")
     if trace != {(row.run_id, row.field) for row in label.trace_numbers}:
         issues.add("trace_timing_trace_scope_mismatch")
+    facts = {claim["claim"]["fact"] for claim in claims if claim["claim"]["kind"] == "documentation"}
+    if facts != set(label.facts):
+        issues.add("trace_timing_document_scope_mismatch")
     return issues
 
 
@@ -158,7 +166,13 @@ def audit_private(catalog, corpus, cases, labels):
         known = {source:sources[source] for source in label.source_ids if source in sources}
         if len(known) != len(set(label.source_ids)) or any(source not in sources for source in label.retrieval_ids):
             issues.add("unavailable_reference")
-        if label.outcome != "insufficient_evidence" and set(case.required_sources) - {kind for kind,_ in known.values()}:
+        known_kinds = {kind for kind, _ in known.values()}
+        if gap := label.trace_timing_gap:
+            if gap.documentation:
+                known_kinds.add("official_docs")
+            if gap.trace and gap.timing:
+                known_kinds.add("experiment")
+        if label.outcome != "insufficient_evidence" and set(case.required_sources) - known_kinds:
             issues.add("required_source_not_labeled")
         if any((kind == "official_docs" and case.docs_version and version != case.docs_version)
                or (kind == "experiment" and case.cohort and version != case.cohort) for kind,version in known.values()):
@@ -198,7 +212,7 @@ def audit_private(catalog, corpus, cases, labels):
                 issues.add(reason)
         if label.refusal_receipts and not any(refusal_witness(catalog,corpus,case,target) for target in label.refusal_receipts):
             issues.add("refusal_receipt_unreproduced")
-        issues.update(comparison_label_issues(catalog, case, label))
+        issues.update(comparison_label_issues(catalog, case, label, corpus=corpus))
         results.append({"case_id":case.id,"issues":sorted(issues)})
     return results
 

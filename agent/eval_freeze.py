@@ -152,15 +152,24 @@ class TimingReceiptGap(BaseModel):
         return self
 
 
+class DocumentationReceiptGap(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    fact: str = Field(pattern=r"^[a-z][a-z0-9_]{1,80}$")
+    version: str = Field(pattern=r"^\d+\.\d+(?:\.\d+)?$", max_length=24)
+
+
 class TraceTimingGapTarget(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     trace: TraceRefusalTarget | TraceReceiptError | None = None
     timing: TimingReceiptGap | None = None
+    documentation: list[DocumentationReceiptGap] = Field(default_factory=list, max_length=2)
 
     @model_validator(mode="after")
     def has_gap(self):
-        if not (self.trace or self.timing):
+        if not (self.trace or self.timing or self.documentation):
             raise ValueError("A compound partial answer requires at least one registered evidence gap")
+        if len({row.fact for row in self.documentation}) != len(self.documentation):
+            raise ValueError("A compound answer requires distinct missing documentation facts")
         return self
 
 
@@ -199,10 +208,14 @@ class Label(BaseModel):
             or len({target.field for target in self.trace_numbers}) != len(self.trace_numbers)):
             raise ValueError("An exact Trace answer requires distinct metrics from one registered run")
         partial_comparison = self.attribution_gap or self.comparison_metric_gaps
-        if self.trace_timing_gap and (self.outcome != PARTIAL_ANSWER or not (self.numbers or self.trace_numbers)
-                or (self.trace_numbers and not self.exact_trace_fields) or self.trace_refusal
-                or partial_comparison or self.refusal_receipts or self.facts or self.native_timings):
-            raise ValueError("A compound partial label binds its measurements and gaps in one scope")
+        if gap := self.trace_timing_gap:
+            outputs = bool(self.numbers or self.trace_numbers or self.facts)
+            expected = PARTIAL_ANSWER if outputs else "insufficient_evidence"
+            if (self.outcome != expected or (not outputs and not (gap.trace and gap.timing and gap.documentation))
+                    or (self.trace_numbers and not self.exact_trace_fields) or self.trace_refusal
+                    or partial_comparison or self.refusal_receipts or self.native_timings
+                    or {row.fact for row in gap.documentation} & set(self.facts)):
+                raise ValueError("A compound label binds its available claims and missing evidence to the requested scopes")
         if partial_comparison and (self.outcome != PARTIAL_ANSWER or not self.numbers or self.trace_refusal
             or self.trace_numbers or self.refusal_receipts or len(set(self.attribution_gap)) != len(self.attribution_gap)
             or len({(gap.basis, gap.percentile) for gap in self.comparison_metric_gaps}) != len(self.comparison_metric_gaps)):
