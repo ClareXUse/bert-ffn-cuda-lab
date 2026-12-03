@@ -1,0 +1,246 @@
+{
+  "events": [
+    {
+      "at": 1796256378.2125015,
+      "detail": {},
+      "id": 13,
+      "kind": "created"
+    },
+    {
+      "at": 1796256378.3720949,
+      "detail": {},
+      "id": 14,
+      "kind": "dispatch_requested"
+    },
+    {
+      "at": 1796256378.5915022,
+      "detail": {
+        "cached_tool_attempts": 0,
+        "next_node": "model"
+      },
+      "id": 15,
+      "kind": "started"
+    },
+    {
+      "at": 1796256379.008248,
+      "detail": {
+        "attempt": 1,
+        "error_code": null,
+        "name": "summarize_trace",
+        "status": "ok"
+      },
+      "id": 16,
+      "kind": "tool"
+    },
+    {
+      "at": 1796256379.008248,
+      "detail": {
+        "next_node": "model",
+        "tool_attempts": 1
+      },
+      "id": 17,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796256379.1380537,
+      "detail": {
+        "next_node": "__end__",
+        "tool_attempts": 1
+      },
+      "id": 18,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796256379.341953,
+      "detail": {
+        "reason": "partial_answer",
+        "status": "partial_answer"
+      },
+      "id": 19,
+      "kind": "finished"
+    }
+  ],
+  "result": {
+    "answer": {
+      "answer": "Profiler 记录：Kernel 事件数为 639 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。\n指定运行的登记 Profiler 摘要缺少所请求的字段：Kernel 区间并集。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "trace_summary",
+            "receipt": "T1",
+            "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0"
+          },
+          "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+          "semantic_review": "pending_human_review",
+          "study_context": {
+            "device": "NVIDIA GeForce RTX 3090",
+            "platform": "WSL",
+            "protocol": "native-wsl-eager-v1",
+            "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+            "pytorch": "2.7.1+cu126",
+            "source_dirty": true
+          },
+          "text": "Kernel 事件数为 639 个。",
+          "trace_metrics": [
+            {
+              "field": "kernel_events",
+              "unit": "count",
+              "value": 639
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "8ebd8f65021cf5760242f5292590e261825e49ae11af5dee1ebeb8ac6eb85fd4",
+          "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/metadata.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d",
+          "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+          "title": "trace-manifest.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "0fbabc29b12c0951bff28b9b9238ba9cf6950c674c4d2c9e63c3557c234c6237",
+          "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json",
+          "title": "encoder-float32-b1-s128.kernels.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/encoder-float32-b1-s128.kernels.json"
+        }
+      ],
+      "refusal_evidence": {
+        "available_metrics": [
+          "kernel_events",
+          "kernel_duration_sum_us"
+        ],
+        "code": "requested_trace_measurement_unavailable",
+        "missing_metrics": [
+          "kernel_union_us"
+        ],
+        "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+        "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0",
+        "tool": "summarize_trace",
+        "trace_index": 0
+      },
+      "status": "partial_answer"
+    },
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 8,
+      "model_retries": 1,
+      "model_timeout": 40.0,
+      "tool_timeout": 10.0,
+      "total_seconds": 120.0
+    },
+    "case_hints": [],
+    "claim_verification": true,
+    "cohort": null,
+    "document_version": null,
+    "elapsed_seconds": 0.5213508000015281,
+    "langgraph": "1.2.24",
+    "question": "Trace 3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0: kernel event count and kernel interval union?",
+    "required_sources": [
+      "experiment"
+    ],
+    "started_utc": "2026-12-03T00:06:18.590497+00:00",
+    "stop_reason": "partial_answer",
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "tool_calls": 1,
+    "trace": [
+      {
+        "arguments": {
+          "run_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0"
+        },
+        "elapsed_seconds": 0.28327729998272844,
+        "event": "tool",
+        "name": "summarize_trace",
+        "origin": "scoped_experiment",
+        "receipt": "T1",
+        "reference_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "result": {
+          "data": {
+            "gaps_within_kernel_span_us": null,
+            "kernel_duration_sum_us": 10188.112000000001,
+            "kernel_events": 639,
+            "kernel_union_us": null,
+            "notes": "Kernel interval/union statistics are distinct from end-to-end latency.",
+            "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+            "status": "summary_only",
+            "study_context": {
+              "device": "NVIDIA GeForce RTX 3090",
+              "platform": "WSL",
+              "protocol": "native-wsl-eager-v1",
+              "protocol_limit": "Two rounds in the same eager process per precision; CUDA Event and synchronized wall are distinct. No matched treatment.",
+              "pytorch": "2.7.1+cu126",
+              "source_dirty": true
+            },
+            "unit": "microseconds"
+          },
+          "error": null,
+          "sources": [
+            {
+              "kind": "experiment",
+              "sha256": "8ebd8f65021cf5760242f5292590e261825e49ae11af5dee1ebeb8ac6eb85fd4",
+              "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json",
+              "title": "metadata.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/metadata.json"
+            },
+            {
+              "kind": "experiment",
+              "sha256": "ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d",
+              "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+              "title": "trace-manifest.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json"
+            },
+            {
+              "kind": "experiment",
+              "sha256": "0fbabc29b12c0951bff28b9b9238ba9cf6950c674c4d2c9e63c3557c234c6237",
+              "source_id": "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json",
+              "title": "encoder-float32-b1-s128.kernels.json",
+              "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/encoder-float32-b1-s128.kernels.json"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      {
+        "code": "trace_partial_answer",
+        "event": "answer_check",
+        "missing_metrics": [
+          "kernel_union_us"
+        ]
+      }
+    ]
+  }
+}
