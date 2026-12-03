@@ -17,7 +17,7 @@ DATABASE = "tasks.sqlite"
 MANIFEST = "manifest.json"
 FORMAT = "profiler-task-store-backup/1"
 COUNTS = ("sessions", "tasks", "task_events", "task_queue", "task_models",
-          "task_evidence_queue", "task_queue_deadlines", "task_model_retries", "task_admission")
+          "task_evidence_queue", "task_queue_deadlines", "task_model_retries")
 COLUMNS = {
     "sessions": {"id", "token_hash"},
     "tasks": {"id", "owner", "idempotency_key", "request", "status", "started", "elapsed", "cancelled",

@@ -5,10 +5,24 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from agent.task_admission import set_paused, status
+from agent.task_backup import backup, restore
 from agent.task_store import ADMISSION_PAUSED, TaskError, TaskSpec, TaskStore
 
 
 class TaskAdmissionTests(unittest.TestCase):
+    def test_a_restored_snapshot_keeps_the_pause_and_existing_manifest_fields(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "tasks.sqlite"
+            package = root / "backup"
+            restored = root / "restored.sqlite"
+            TaskStore(source)
+            set_paused(source, True)
+            manifest = backup(source, package)
+            self.assertNotIn("task_admission", manifest["counts"])
+            restore(package, restored)
+            self.assertTrue(status(restored)["drained"])
+
     def test_a_store_from_before_admission_control_is_not_marked_closed(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "old.sqlite"

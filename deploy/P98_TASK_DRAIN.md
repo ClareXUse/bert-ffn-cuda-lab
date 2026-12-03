@@ -7,7 +7,7 @@ python -m agent.task_admission --store tmp/release-tasks.sqlite close --wait-sec
 python -m agent.task_admission --store tmp/release-tasks.sqlite status
 ```
 
-等待到期时退出码为 3，接纳仍保持关闭。状态中的 `drained` 表示接纳已关闭、持久队列为空且没有有效执行租约。已登记但需要手动处理的任务另列在 `manual_tasks`。停止旧实例并完成候选版预检后，在接纳关闭的状态下启动并检查新实例，确认后执行 `open`。首次引入该功能时，旧实例须先通过现有接入方式停止接收任务。
+等待到期时退出码为 3，接纳仍保持关闭。状态中的 `drained` 表示接纳已关闭、持久队列为空且没有有效执行租约。已登记但需要手动处理的任务另列在 `manual_tasks`。关闭状态随 SQLite 备份和恢复保留。停止旧实例并完成候选版预检后，在接纳关闭的状态下启动并检查新实例，确认后执行 `open`。首次引入该功能时，旧实例须先通过现有接入方式停止接收任务。
 
 ```powershell
 python -m agent.task_admission --store tmp/release-tasks.sqlite open
