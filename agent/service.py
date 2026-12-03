@@ -470,9 +470,10 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
     @app.post("/v1/tasks/{task_id}/resume", status_code=202,
               description="Request durable dispatch with an optional queue wait limit, or try immediate dispatch.")
     async def resume(task_id: str, token: Session, queued: bool = True,
-                     queue_wait_seconds: Annotated[float | None, Query(ge=.1, le=300)] = None):
-        if not queued and queue_wait_seconds is not None:
-            raise TaskError("invalid_request", "Queue wait limits require queued dispatch")
+                     queue_wait_seconds: Annotated[float | None, Query(ge=.1, le=300)] = None,
+                     retry_model: bool = False):
+        if not queued and (queue_wait_seconds is not None or retry_model):
+            raise TaskError("invalid_request", "Queue wait limits and automatic model retries require queued dispatch")
         async with dispatch_lock:
             current = await anyio.to_thread.run_sync(store.status, token, task_id)
             if task_id in workers:
@@ -480,13 +481,14 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             if queued and current["status"] not in TERMINAL:
                 enqueue = partial(store.enqueue, token, task_id, QUEUE_LIMIT,
                                   evidence_worker=run_evidence_task is not None, queue_wait_seconds=queue_wait_seconds,
-                                  session_limit=session_queue_limit)
+                                  session_limit=session_queue_limit, retry_model=retry_model)
                 status, scheduled = await anyio.to_thread.run_sync(enqueue)
                 queue_changed.set()
                 return {"task_id": task_id, "status": status, "scheduled": scheduled}
             if current["status"] in {"failed", "cancelled"}:
                 return {"task_id": task_id, "status": current["status"], "scheduled": False}
-            if workers or await anyio.to_thread.run_sync(store.pending_dispatch) is not None:
+            pending = partial(store.pending_dispatch, include_waiting=True)
+            if workers or await anyio.to_thread.run_sync(pending) is not None:
                 raise TaskError("worker_busy", "The model worker is busy; retry shortly")
             start_worker(token, task_id, "model", run_task)
             return {"task_id": task_id, "status": current["status"], "scheduled": True}

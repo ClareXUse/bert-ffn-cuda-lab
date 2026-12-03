@@ -77,6 +77,8 @@ jobs:
         run: python -m agent.attribution_probe --root release-preview/evidence --output release-preview/attribution.json
       - name: Check storage and model readiness independently
         run: python -m agent.readiness_probe --root release-preview/evidence --output release-preview/readiness.json
+      - name: Resume a deferred model task after restart and enforce retry limits
+        run: python -m agent.model_retry_probe --root release-preview/evidence --output release-preview/model-retry.json
       - name: Seal and replay the public review packet
         run: |
           python -m agent.review_packet seal --preview release-preview --output release-preview/profiler-review-packet.zip --commit "$(git rev-parse HEAD)"
@@ -97,6 +99,7 @@ jobs:
             release-preview/native-timing.json
             release-preview/attribution.json
             release-preview/readiness.json
+            release-preview/model-retry.json
             release-preview/profiler-review-packet.zip
             release-preview/packet-verification.json
           if-no-files-found: error

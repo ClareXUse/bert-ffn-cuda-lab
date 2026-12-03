@@ -28,6 +28,11 @@ TERMINAL = REUSABLE_RESULTS | {"cancelled", "failed"}
 QUEUE_WAIT_TIMEOUT = "queue_wait_timeout"
 QUEUE_DEADLINE = ("FROM task_queue_deadlines d JOIN tasks t ON t.id=d.task "
                   "WHERE d.deadline<=?")
+MODEL_RETRY_DELAYS = (1, 2, 4)
+MODEL_RETRY_ERRORS = {"model_unavailable", "model_busy", "model_timeout", "model_not_installed"}
+MODEL_RETRY_EXHAUSTED = "model_retry_exhausted"
+MODEL_RETRY_DEADLINE = ("FROM task_model_retries r JOIN tasks t ON t.id=r.task "
+                        "WHERE r.deadline<=? AND (t.lease_until IS NULL OR t.lease_until<=?)")
 KINDS = Literal["experiment", "official_docs", "code", "review_case", "experiment_report"]
 
 
@@ -177,6 +182,10 @@ class TaskStore:
                     task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE,
                     deadline REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS task_model_retries(
+                    task TEXT PRIMARY KEY REFERENCES task_queue(task) ON DELETE CASCADE,
+                    attempts INTEGER NOT NULL DEFAULT 0, not_before REAL, deadline REAL
+                );
                 CREATE TABLE IF NOT EXISTS session_model_turns(
                     owner TEXT PRIMARY KEY REFERENCES sessions(id), last_started_seq INTEGER NOT NULL
                 );
@@ -293,7 +302,8 @@ class TaskStore:
                                           "ORDER BY seq LIMIT 128", (task_id, after))]
             return row["status"], events
 
-    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False, queue_wait_seconds=None, session_limit=0):
+    def enqueue(self, bearer, task_id, limit, *, evidence_worker=False, queue_wait_seconds=None, session_limit=0,
+                retry_model=False):
         with self._write() as db:
             owner = self._owner(db, bearer)
             row = self._task(db, owner, task_id)
@@ -311,6 +321,8 @@ class TaskStore:
                     if owned >= session_limit:
                         raise TaskError("session_queue_full", "This session's task queue is full; retry shortly")
                 db.execute("INSERT INTO task_queue(task) VALUES (?)", (task_id,))
+                if retry_model:
+                    db.execute("INSERT INTO task_model_retries(task) VALUES (?)", (task_id,))
                 if queue_wait_seconds is not None and (row["lease_until"] is None or row["lease_until"] <= now):
                     db.execute("INSERT INTO task_queue_deadlines VALUES (?,?)", (task_id, now + queue_wait_seconds))
                 if evidence_worker:
@@ -326,26 +338,35 @@ class TaskStore:
         expired = db.execute(f"SELECT t.id,t.owner {QUEUE_DEADLINE} ORDER BY d.deadline,t.id", (now,)).fetchall()
         for row in expired:
             self._stop(db, row, QUEUE_WAIT_TIMEOUT, "failed")
-        return len(expired)
+        retries = db.execute(f"SELECT t.* {MODEL_RETRY_DEADLINE} ORDER BY r.deadline,t.id", (now, now)).fetchall()
+        for row in retries:
+            self._end_model_retry(db, row, "time_budget_exhausted")
+        return len(expired) + len(retries)
 
     def expire_queued(self):
-        if self._pending(f"SELECT t.id,t.owner,t.lease_until {QUEUE_DEADLINE} LIMIT 1", (self.clock(),)) is None:
+        now = self.clock()
+        fields = "SELECT t.id,t.owner,t.lease_until"
+        if self._pending(f"{fields} {QUEUE_DEADLINE} UNION ALL {fields} {MODEL_RETRY_DEADLINE} LIMIT 1",
+                         (now, now, now)) is None:
             return 0
         with self._write() as db:
             return self._expire_queued(db, self.clock())
 
-    def pending_dispatch(self):
+    def pending_dispatch(self, *, include_waiting=False):
         return self._pending("SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
-                             "ORDER BY q.seq LIMIT 1")
+                             "LEFT JOIN task_model_retries r ON r.task=q.task "
+                             "WHERE ? OR r.not_before IS NULL OR r.not_before<=? "
+                             "ORDER BY q.seq LIMIT 1", (include_waiting, self.clock()))
 
     def pending_session_dispatch(self, evidence_task):
         # Use the same event sequence for first admission and subsequent model turns.
         return self._pending(
             "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN tasks t ON t.id=q.task "
-            "LEFT JOIN session_model_turns m ON m.owner=t.owner WHERE q.task IS NOT ? "
+            "LEFT JOIN session_model_turns m ON m.owner=t.owner LEFT JOIN task_model_retries r ON r.task=q.task "
+            "WHERE q.task IS NOT ? AND (r.not_before IS NULL OR r.not_before<=?) "
             "ORDER BY COALESCE(m.last_started_seq, "
             "(SELECT MAX(e.seq) FROM task_events e WHERE e.task=q.task AND e.kind='dispatch_requested')), "
-            "q.seq LIMIT 1", (evidence_task,))
+            "q.seq LIMIT 1", (evidence_task, self.clock()))
 
     def pending_evidence(self, model_task):
         return self._pending(
@@ -366,7 +387,7 @@ class TaskStore:
         return StoredOwner(row["owner"]), row["id"], row["lease_until"]
 
     def worker_error(self, bearer, task_id, code):
-        if code in {"already_running", "lease_lost"}:
+        if code in {"already_running", "lease_lost", "model_retry_wait"}:
             return
         with self._write() as db:
             row = self._task(db, self._owner(db, bearer), task_id)
@@ -392,6 +413,8 @@ class TaskStore:
                 db.execute("UPDATE tasks SET cancelled=1 WHERE id=?", (task_id,))
                 self._event(db, task_id, "cancel_requested")
             if not row["lease"] or row["lease_until"] <= self.clock():
+                if json.loads(row["result"] or "{}").get("automatic_retry"):
+                    return self._end_model_retry(db, row, "cancelled", status="cancelled")
                 return self._stop(db, row, "cancelled", "cancelled")
             return self._view(self._task(db, row["owner"], task_id))
 
@@ -409,6 +432,12 @@ class TaskStore:
                 raise TaskError("already_running", "A worker already holds the task lease")
             if row["cancelled"]:
                 return self._stop(db, row, "cancelled", "cancelled")
+            retry = db.execute("SELECT not_before,deadline FROM task_model_retries WHERE task=?", (task_id,)).fetchone()
+            if retry is not None and retry["not_before"] is not None:
+                if retry["deadline"] <= now:
+                    return self._end_model_retry(db, row, "time_budget_exhausted")
+                if retry["not_before"] > now:
+                    raise TaskError("model_retry_wait", "The scheduled model retry is waiting for its backoff")
             waiting = db.execute("SELECT deadline FROM task_queue_deadlines WHERE task=?", (task_id,)).fetchone()
             if waiting is not None:
                 if waiting["deadline"] <= now:
@@ -520,11 +549,44 @@ class TaskStore:
             result = {"stop_reason": code, "answer": None, "retryable": True,
                       "tool_calls": checkpoint["tool_calls"] if checkpoint else 0,
                       "trace": checkpoint["trace"] if checkpoint else []}
+            retry = db.execute("SELECT attempts FROM task_model_retries WHERE task=?", (row["id"],)).fetchone()
+            if retry is not None and code in MODEL_RETRY_ERRORS:
+                now = self.clock()
+                elapsed = max(row["elapsed"], now - row["started"])
+                remaining = lease.spec.budget.total_seconds - elapsed
+                attempts = retry["attempts"]
+                self._event(db, row["id"], "worker_error", {"code": code})
+                if remaining <= 0 or attempts >= len(MODEL_RETRY_DELAYS):
+                    reason = "time_budget_exhausted" if remaining <= 0 else MODEL_RETRY_EXHAUSTED
+                    return self._end_model_retry(db, row, reason, result)
+                deadline = now + remaining
+                not_before = min(now + MODEL_RETRY_DELAYS[attempts], deadline)
+                scheduled = {"attempt": attempts + 1, "not_before": not_before, "deadline": deadline}
+                db.execute("UPDATE task_model_retries SET attempts=?,not_before=?,deadline=? WHERE task=?",
+                           (scheduled["attempt"], not_before, deadline, row["id"]))
+                db.execute("DELETE FROM task_evidence_queue WHERE task=?", (row["id"],))
+                self._event(db, row["id"], "model_retry_scheduled", {"code": code, **scheduled})
+                result["automatic_retry"] = scheduled
+            else:
+                db.execute("DELETE FROM task_queue WHERE task=?", (row["id"],))
+                self._event(db, row["id"], "worker_error", {"code": code})
             db.execute("UPDATE tasks SET status='queued',result=?,lease=NULL,lease_until=NULL WHERE id=?",
                        (dump(result), row["id"]))
-            db.execute("DELETE FROM task_queue WHERE task=?", (row["id"],))
-            self._event(db, row["id"], "worker_error", {"code": code})
             return self._view(self._task(db, row["owner"], row["id"]))
+
+    def _end_model_retry(self, db, row, reason, result=None, *, status="failed"):
+        previous = result if result is not None else json.loads(row["result"] or "{}")
+        checkpoint = decode_state(row["checkpoint"])
+        terminal = {"stop_reason": reason, "answer": None, "retryable": False,
+                    "tool_calls": checkpoint["tool_calls"] if checkpoint else 0,
+                    "trace": checkpoint["trace"] if checkpoint else []}
+        if previous.get("stop_reason") in MODEL_RETRY_ERRORS:
+            terminal["last_model_error"] = previous["stop_reason"]
+        db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
+                   (status, dump(terminal), row["id"]))
+        db.execute("DELETE FROM task_queue WHERE task=?", (row["id"],))
+        self._event(db, row["id"], "finished", {"reason": reason, "status": status})
+        return self._view(self._task(db, row["owner"], row["id"]))
 
     def wait_for_model(self, lease):
         with self._write() as db:
@@ -545,7 +607,10 @@ class TaskStore:
                 result = {**result, "stop_reason": "cancelled", "answer": None}
                 status = "cancelled"
             else:
-                status = "failed" if result["stop_reason"].startswith("model_") else result["answer"]["status"]
+                reason = result["stop_reason"]
+                expired_retry = reason == "time_budget_exhausted" and db.execute(
+                    "SELECT 1 FROM task_model_retries WHERE task=? AND attempts>0", (lease.task_id,)).fetchone()
+                status = "failed" if reason.startswith("model_") or expired_retry else result["answer"]["status"]
             db.execute("UPDATE tasks SET status=?,result=?,lease=NULL,lease_until=NULL WHERE id=?",
                        (status, dump(result), lease.task_id))
             db.execute("DELETE FROM task_queue WHERE task=?", (lease.task_id,))

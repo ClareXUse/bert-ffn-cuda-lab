@@ -18,7 +18,7 @@ from .task_store import QUEUE_WAIT_TIMEOUT, TERMINAL
 
 
 TERMINAL_EVENTS = {"finished", "cancelled", "source_changed", QUEUE_WAIT_TIMEOUT}
-EVENTS = ("dispatch_requested", "started", "resumed", "worker_error", *sorted(TERMINAL_EVENTS))
+EVENTS = ("dispatch_requested", "started", "resumed", "worker_error", "model_retry_scheduled", *sorted(TERMINAL_EVENTS))
 TIMINGS = ("dispatch_to_first_start", "dispatch_to_queue_timeout", "first_start_to_terminal", "created_to_terminal")
 
 
@@ -37,6 +37,7 @@ def observe(db_path, *, since=None, clock=time.time):
     measurements = {name: [] for name in TIMINGS}
     invalid_intervals = 0
     resumed_tasks = resume_attempts = terminal_without_event = 0
+    scheduled_retries = waiting_retries = 0
 
     def interval(name, begin, end):
         nonlocal invalid_intervals
@@ -78,6 +79,7 @@ def observe(db_path, *, since=None, clock=time.time):
             terminal_reason = None
             resumes = 0
             had_attempt = False
+            waiting_for_model_retry = False
             for event in history:
                 kind, timestamp = event["kind"], event["at"]
                 if kind == "dispatch_requested":
@@ -90,6 +92,10 @@ def observe(db_path, *, since=None, clock=time.time):
                 elif kind == "resumed":
                     resumes += 1
                     had_attempt = True
+                    waiting_for_model_retry = False
+                elif kind == "model_retry_scheduled":
+                    scheduled_retries += 1
+                    waiting_for_model_retry = True
                 elif kind == "worker_error":
                     worker_errors[error_code(json.loads(event["detail"]).get("code"))] += 1
                     had_attempt = True
@@ -97,6 +103,8 @@ def observe(db_path, *, since=None, clock=time.time):
                     terminal_time = timestamp
                     terminal_reason = safe_reason(json.loads(event["detail"]).get("reason")) if kind == "finished" else kind
             status = task["status"]
+            if status == "queued" and task["enqueued"] and waiting_for_model_retry:
+                waiting_retries += 1
             if status in TERMINAL:
                 reasons[terminal_reason or "unknown"] += 1
                 terminal_without_event += terminal_time is None
@@ -112,6 +120,7 @@ def observe(db_path, *, since=None, clock=time.time):
     return {"since_utc": utc(start), "snapshot_utc": utc(snapshot), "registered_tasks": sum(states.values()),
             "queue_depth_all_tasks": queue_depth, "states": dict(states), "terminal_reasons": dict(reasons),
             "worker_errors": dict(worker_errors), "resumed_tasks": resumed_tasks, "resume_attempts": resume_attempts,
+            "automatic_model_retries_scheduled": scheduled_retries, "automatic_model_retries_waiting": waiting_retries,
             "terminal_without_event": terminal_without_event, "invalid_clock_intervals": invalid_intervals,
             "timings": {name: precise_stats(values) for name, values in measurements.items()}}
 

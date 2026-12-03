@@ -42,6 +42,8 @@ Invoke-RestMethod "$taskUrl" -Headers $headers
 
 状态查询含该会话任务结果。取消调用 POST /v1/tasks/{task_id}/cancel。任务所有者可通过 GET /v1/tasks/{task_id}/events 读取 SSE。连接最多维持约 30 秒，断线后以 Authorization 和 Last-Event-ID 请求下一批，或省略 Last-Event-ID 从头读取。SSE 的 tool 事件含工具名、尝试序号、状态和错误码。worker_error 表示执行准备或后台故障，查询状态后可对 queued 任务再次调用 resume。进程中断的任务仍按此前租约约定恢复。证据可用 POST /v1/tools/{name} 调用工具，或以 evidence_id 查询 GET /v1/evidence。
 
+首次入队可加 `retry_model=true` 启用有限的模型准入重试。若安排了下一次尝试，`result.automatic_retry` 与 SSE 的 `model_retry_scheduled` 都会给出序号与时间。用原任务 ID 和最近的 SSE 游标即可观察续跑。[任务恢复实测](../deploy/P70_MODEL_RETRY.md)
+
 会话签发仅供本机调用，每分钟最多 12 次。HTTP 与 MCP 共享每会话每分钟 120 次请求限额，并设已认证和未认证请求共享的入口上限。单个请求体最多 16 KiB，单实例同时运行一个模型任务、四个直接工具调用和十六个 SSE 流。HTTP 通信依赖本机回环。外部部署需要另行确定身份签发、TLS、代理和跨进程限额，并完成多实例验收。当前版本支持本地共享证据与会话内私有任务。
 
 ```powershell
