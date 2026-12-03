@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapte
 
 from .claim_verification import TimingBasis, TimingField, TimingPercentile, official_facts
 from .comparison_attribution import AttributionTopic, TimingBasis as RequestedTimingBasis
-from .evidence import NATIVE_PROTOCOLS, NATIVE_WSL
+from .evidence import NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS
 from .eval_overlap import evidence_keys
 from .trace_requests import MEASUREMENTS, PARTIAL_ANSWER
 
@@ -118,7 +118,7 @@ class TraceRefusalTarget(BaseModel):
     def known_fields(self):
         fields = set(self.missing_metrics)
         known = set(MEASUREMENTS)
-        if self.run_id.startswith(NATIVE_WSL + "/"):
+        if self.run_id.split("/", 1)[0] in NATIVE_TRACE_COHORTS:
             known.update({"kernel_union_us", "gaps_within_kernel_span_us"})
         if len(fields) != len(self.missing_metrics) or not fields <= known:
             raise ValueError("Use distinct registered missing trace measurement fields")

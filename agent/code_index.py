@@ -13,14 +13,14 @@ from urllib.parse import quote
 from pydantic import BaseModel, ConfigDict, Field
 
 from .evidence import EvidenceCatalog, EvidenceError, GITHUB, LAPTOP_PROTOCOL, NATIVE_PROTOCOLS, RunRequest
-from .native_baseline import BASELINES
+from .native_baseline import BASELINES, LAPTOP_SCRIPTS
 from .ranking import bm25
 
 FILES = ("scripts/round2_probe.py", "scripts/timing_protocol.py", "scripts/run_round2.py",
          "scripts/round2_analysis.py", "scripts/summarize.py", "scripts/profile_utils.py",
          "scripts/analyze_ffn_trace.py")
 NATIVE_FILE = "scripts/benchmark.py"
-NATIVE_COMMITS = {value[1] for value in BASELINES.values()}
+NATIVE_COMMITS = {value[1] for value in BASELINES.values()} | LAPTOP_SCRIPTS.keys()
 
 
 class CodeRequest(BaseModel):
@@ -69,6 +69,10 @@ def build_code_index(db_path: Path, git_root: Path, catalog: EvidenceCatalog):
                 text=True, timeout=15).splitlines())
             for file in sorted(available.intersection(registered_files)):
                 raw = subprocess.check_output(["git", "show", f"{commit}:{file}"], cwd=git_root, timeout=15)
+                if commit in LAPTOP_SCRIPTS and LAPTOP_SCRIPTS[commit] not in {
+                    hashlib.sha256(raw).hexdigest(), hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest(),
+                }:
+                    raise EvidenceError("integrity_error", "Laptop benchmark source differs from its recorded script")
                 for symbol, lo, hi, body in python_chunks(raw.decode("utf-8")):
                     key = f"{commit}:{file}:{symbol}:{lo}"
                     block = {"id": key, "commit": commit, "file": file, "symbol": symbol,

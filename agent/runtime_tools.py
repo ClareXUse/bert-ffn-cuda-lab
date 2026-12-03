@@ -198,7 +198,8 @@ def dispatch(catalog, corpus, name, argument):
                 data["source_dirty"] = config["source_dirty"]
             if "study_context" in result:
                 data.update(run_id=request.run_id, study_context=result["study_context"])
-                data.update({field:result[field] for field in ("native_timing","profile_capture") if field in result})
+                data.update({field: result[field] for field in ("native_timing", "excluded_timing_rounds", "profile_capture")
+                             if field in result})
             data["args"] = {k: config["args"][k] for k in ("mode", "scope", "batch", "sequence", "dtype", "warmup", "samples")}
             data["stages"] = [{k: v for k, v in stage.items() if k not in
                                {"started_unix", "finished_unix", "elapsed_seconds"}}

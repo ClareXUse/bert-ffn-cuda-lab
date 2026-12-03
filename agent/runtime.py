@@ -28,7 +28,7 @@ from .ollama_local import ModelFailure, Ollama
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, validate_call
 from .scoped_evidence import (
-    ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison, ExactComparison, NativeTimingScope, ProfileTrace, ScopedExperiment,
+    NATIVE_CLOCK_CONFLICT, ORIGIN as SCOPED_ORIGIN, OTHER_TIMING_BASIS, CrossComparison, ExactComparison, NativeTimingScope, ProfileTrace, ScopedExperiment,
     cross_comparison, exact_comparison, named_timing_cohort, native_timing_scope, profile_trace, requested_timing_modes, scoped_experiment,
     timing_basis_requests, timing_request_percentiles,
 )
@@ -386,7 +386,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     return stop("answered", trace, answer)
                 options = []
             if not options:
+                clock_gap = scoped.clock_refusal(trace) if isinstance(scoped, NativeTimingScope) else None
                 code = ("native_timing_platform_conflict" if isinstance(scoped, NativeTimingScope) and scoped.platform_conflict
+                        else NATIVE_CLOCK_CONFLICT if clock_gap
                         else "scoped_evidence_unavailable")
                 trace.append({"event": "answer_check", "code": code})
                 answer = render("insufficient_evidence", [])
@@ -395,7 +397,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 elif isinstance(scoped, ProfileTrace):
                     answer["answer"] = "所指定的运行缺少可核验的 Profiler 摘要。"
                 elif code == "native_timing_platform_conflict":
-                    answer["answer"] = "请求的平台与指定运行 ID 所属的平台冲突。请核对运行 ID。"
+                    answer["answer"] = "请求的设备或平台与指定运行 ID 冲突。请核对运行 ID。"
+                elif clock_gap:
+                    answer = clock_gap
                 elif isinstance(scoped, NativeTimingScope):
                     answer["answer"] = "原生基线只登记每轮 GPU Event 和同步墙钟 P50/P95。所请求的指标或运行缺少证据。"
                 elif isinstance(scoped, (ExactComparison, ScopedExperiment)) and structured_timing:

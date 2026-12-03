@@ -31,7 +31,10 @@ LAPTOP_LIMIT = ("RTX 4070 Laptop diagnostic with background GPU activity and pro
                 "Treat timing as an observation; it cannot establish optimization gains or attribute the variation.")
 NATIVE_WINDOWS = "3090-windows-20261201-01"
 NATIVE_WSL = "3090-wsl-20261201-01"
-NATIVE_PROTOCOLS = {NATIVE_WINDOWS: "native-windows-eager-v1", NATIVE_WSL: "native-wsl-eager-v1"}
+NATIVE_LAPTOP = "4070-native-wsl-20261201-01"
+NATIVE_PROTOCOLS = {NATIVE_WINDOWS: "native-windows-eager-v1", NATIVE_WSL: "native-wsl-eager-v1",
+                    NATIVE_LAPTOP: "native-laptop-wsl-eager-v1"}
+NATIVE_TRACE_COHORTS = {NATIVE_WSL, NATIVE_LAPTOP}
 
 
 class EvidenceError(Exception):

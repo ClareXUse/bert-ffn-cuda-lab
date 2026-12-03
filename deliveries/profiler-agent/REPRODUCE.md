@@ -81,7 +81,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-命题前查看公开预检的 `preflight.json`。其中 `holdout_evidence_coverage.authoring_groups` 按原始证据分组列出可用于命题的运行和模式。当前清单有四组、46 条运行。具有相同物理分片的输入形状共用一组。检索目标中登记的实验也纳入冻结隔离。[登记证据清单与隔离复核](../../agent/P75_HOLDOUT_INVENTORY.md)
+命题前查看公开预检的 `preflight.json`。其中 `holdout_evidence_coverage.authoring_groups` 按原始证据分组列出可用于命题的运行和模式。当前清单有七组、73 条运行。具有相同物理分片的输入形状共用一组，原 FP32 与对应的时钟复测归在同组。检索目标中登记的实验也纳入冻结隔离。[登记证据清单与隔离复核](../../agent/P75_HOLDOUT_INVENTORY.md) · [新增早期基线](../../agent/P76_LAPTOP_NATIVE_EVIDENCE.md)
 
 以下例子使用 PowerShell。`$private` 是审查端持有的目录，保存独立题目 `questions.json` 和标签 `labels.json`。公开开发包来自上一节。第一条预检命令生成私有报告，复核 `case_checks`、措辞相似和未类型化来源重叠后，再用第二条命令冻结。任何硬性检查失败都会阻止生成冻结文件。若命令退出码非零，先处理报告中列出的项目再继续。[分组与评审约定](../../agent/EVAL_SPLIT.md) · [隔离检查范围](../../agent/P48_HOLDOUT_EVIDENCE_ISOLATION.md)
 

@@ -54,7 +54,7 @@ def model_and_config(root, db, corpus, arms, retrieval=None):
     files = [SOURCE_ROOT / name for name in (
         "evaluate_answers.py", "eval_freeze.py", "eval_overlap.py", "inspect_eval_overlap.py", "reviewer_preflight.py",
         "observability.py", "release_evaluation.py", "release_preflight.py", "reviewed_cases.json", "review_cases.py",
-        "runtime.py", "runtime_tools.py", "native_baseline.py", "runtime-requirements.lock", "service-requirements.lock",
+        "runtime.py", "runtime_tools.py", "native_baseline.py", "laptop-native-pins.json", "runtime-requirements.lock", "service-requirements.lock",
         "hybrid_documents.py", "audit_eval_numbers.py", "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "trace_documents.py",
                             "evaluation_snapshot.py", "evaluation_results.py", "review_evaluation.py", "registered_workflow.py",
                             "comparison_attribution.py",

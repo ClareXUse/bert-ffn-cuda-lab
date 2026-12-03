@@ -4,13 +4,14 @@ from dataclasses import dataclass
 import re
 
 from .claim_verification import CONTROLLED, GPU_EVENT, LEGACY, SYNCHRONIZED_WALL, TIMING_PERCENTILES, render, trace_artifacts
-from .evidence import LAPTOP_COHORT, NATIVE_PROTOCOLS, NATIVE_WINDOWS, NATIVE_WSL
-from .native_baseline import native_case
+from .evidence import LAPTOP_COHORT, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_WINDOWS, NATIVE_WSL
+from .native_baseline import native_case, native_context
 from .joint_evidence import (
     arguments, pair_proofs, protocol_claim, protocol_queries, timing_claims, verified_options,
 )
 
 ORIGIN = "scoped_experiment"
+NATIVE_CLOCK_CONFLICT = "native_timing_clock_order_conflict"
 PRECISION = {"fp32": "float32", "float32": "float32", "fp16": "float16", "float16": "float16"}
 RUN_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9-]+/[0-9]{3}-[a-z0-9-]+)(?![a-z0-9_/-]|\.[a-z0-9])")
 COHORT_ID = re.compile(r"(?<![a-z0-9_./-])([a-z0-9]{1,16}-(?:round\d{2}|p\d{2})-\d{8}-\d{2})"
@@ -395,11 +396,32 @@ class NativeTimingScope:
         return run_id.split("/",1)[1][4:] == f"{self.case}-eager-w10-p0"
 
     def followups(self, result, trace=()):
-        if result["status"]=="ok" and result["data"]["matches"]==1:
-            run_id = result["data"]["runs"][0]["id"]
-            if self.accepts(run_id):
-                return [planned("get_run_config", {"run_id":run_id})]
-        return []
+        if result["status"] != "ok":
+            return []
+        candidates = [row["id"] for row in result["data"]["runs"] if self.accepts(row["id"])]
+        return [planned("get_run_config", {"run_id": candidates[0]})] if len(candidates) == 1 else []
+
+    def clock_refusal(self, trace):
+        if self.cohort != NATIVE_LAPTOP or self.platform_conflict:
+            return None
+        requested = {round_ for selection, _, _ in self.selections
+                     for round_ in ((0, 1) if selection is None else (selection,))}
+        for event in trace:
+            if (event.get("name") == "get_run_config" and event.get("receipt")
+                    and self.accepts(arguments(event).get("run_id"))):
+                excluded = [row for row in event["result"]["data"].get("excluded_timing_rounds", ())
+                            if row["round"] in requested and type(row["clock_order_violations"]) is int
+                            and row["samples"] == 50 and 0 < row["clock_order_violations"] <= row["samples"]]
+                if excluded:
+                    rounds = "、".join(str(row["round"] + 1) for row in excluded)
+                    return render("insufficient_evidence", []) | {
+                        "answer": f"第 {rounds} 轮原始样本存在 GPU Event 与同步墙钟的时钟顺序异常，无法核验这组计时请求。",
+                        "citations": event["reference_ids"],
+                        "refusal_evidence": {"code": NATIVE_CLOCK_CONFLICT, "run_id": arguments(event)["run_id"],
+                                             "excluded_rounds": excluded},
+                    }
+                break
+        return None
 
     def covers(self, answer):
         expected = {(round_, basis, percentile) for selection, basis, percentiles in self.selections
@@ -465,20 +487,20 @@ def native_timing_scope(question, cohort, sources, allowed):
     percentiles = explicit_percentiles(text)
     if not percentiles:
         return None
-    platforms = {batch for token,batch in (("windows",NATIVE_WINDOWS),("wsl",NATIVE_WSL))
-                 if re.search(rf"\b{token}\b",text,re.ASCII)}
+    platforms = {platform for platform in ("windows", "wsl") if re.search(rf"\b{platform}\b", text, re.ASCII)}
+    devices = set(re.findall(r"\b(?:3090|4070)\b", text, re.ASCII))
     native_shape = None
     run_id = next(iter(matches), None)
-    platform_conflict = False
     if run_id:
         batch = run_id.split("/",1)[0]
         if batch not in NATIVE_PROTOCOLS or "-eager-" not in run_id or (cohort and cohort != batch):
             return None
-        platform_conflict = bool(platforms and batch not in platforms)
     else:
-        if len(platforms)>1 or (cohort and platforms and cohort not in platforms):
+        if len(platforms) > 1 or len(devices) > 1:
             return None
-        batch = cohort or next(iter(platforms), None)
+        hint = (NATIVE_LAPTOP if devices == {"4070"} and "graph" not in requested_timing_modes(text)
+                else NATIVE_WINDOWS if platforms == {"windows"} else NATIVE_WSL if platforms == {"wsl"} else None)
+        batch = cohort or hint
         dimensions = experiment_shape(text)
         if batch not in NATIVE_PROTOCOLS or not dimensions:
             return None
@@ -486,6 +508,9 @@ def native_timing_scope(question, cohort, sources, allowed):
         if not dtype or warmup not in (None,10):
             return None
         native_shape = native_case(scope,dtype,batch_size,sequence)
+    context = native_context(batch)
+    platform_conflict = bool((platforms and context["platform"].casefold() not in platforms)
+                             or (devices and not any(device in context["device"] for device in devices)))
     rounds = native_rounds(text)
     if (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(text)
         or any(value not in {0,1} for value in rounds) or re.search(r"speedup|优化收益|加速比",text) or platform_conflict):

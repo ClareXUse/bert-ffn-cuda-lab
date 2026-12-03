@@ -12,6 +12,7 @@ import re
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .runtime_tools import TOOLS, ToolResult
+from .scoped_evidence import NATIVE_CLOCK_CONFLICT, native_timing_scope
 from .task_store import TaskError, TaskStore
 from .trace_requests import PARTIAL_ANSWER, replay_trace_partial
 
@@ -31,7 +32,7 @@ ATTEMPT_ERRORS = {
     "source_completion_scheduled", "document_window_expanded", "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
     "timing_basis_unavailable", "timing_percentile_unavailable", "timing_percentiles_unverified", "trace_partial_answer",
-    COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL,
+    COMPARISON_GAP, ATTRIBUTION_GAP, METRIC_PARTIAL, NATIVE_CLOCK_CONFLICT,
 }
 OUTCOMES = {
     "answered", PARTIAL_ANSWER, "insufficient_evidence", "cancelled", "source_changed", "no_new_evidence",
@@ -205,6 +206,16 @@ def replay(result, *, require_references=False):
     if not isinstance(reason, str):
         raise ReplayError("Missing stop reason")
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
+    if NATIVE_CLOCK_CONFLICT in codes or proof_code == NATIVE_CLOCK_CONFLICT:
+        try:
+            scope = native_timing_scope(result["question"], result["cohort"], set(result["required_sources"]), set(TOOLS))
+            expected = scope.clock_refusal(result["trace"]) if scope else None
+            verified_clock_gap = (expected == {key: value for key, value in answer.items() if key != "references"}
+                                  and NATIVE_CLOCK_CONFLICT in codes and reason == "insufficient_evidence")
+        except (KeyError, TypeError, ValueError):
+            verified_clock_gap = False
+        if not verified_clock_gap:
+            raise ReplayError("Native timing refusal differs from the requested round or the saved evidence")
     comparison_codes = (ATTRIBUTION_GAP, METRIC_PARTIAL)
     if codes.intersection(comparison_codes) or proof_code in comparison_codes:
         try:

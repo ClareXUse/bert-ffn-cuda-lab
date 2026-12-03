@@ -67,7 +67,7 @@ def reviewer_answer(result):
         response["refusal_evidence"] = only(refusal, (
             "code", "run_id", "original_trace_sha256", "missing_metrics", "available_metrics",
             "baseline_id", "treatment_id", "unit", "version", "kind",
-            "requested_basis", "requested_percentile",
+            "requested_basis", "requested_percentile", "excluded_rounds",
         ))
     return response
 

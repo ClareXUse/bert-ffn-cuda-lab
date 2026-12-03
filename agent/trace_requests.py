@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import re
 
 from .claim_verification import ClaimError, TRACE_METRICS, VerifyClaims, render, trace_artifacts, trace_measurements
-from .evidence import NATIVE_WSL
+from .evidence import NATIVE_TRACE_COHORTS
 from .native_baseline import NATIVE_TRACE_METRICS
 from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
 
@@ -201,7 +201,7 @@ def trace_request(question, cohort, required_sources, allowed):
         return None
     scope = profile_trace(question, cohort, {"experiment"}, allowed)
     if scope and (fields := requested_trace_metrics(question)):
-        available = NATIVE_TRACE_METRICS if scope.run_id.startswith(NATIVE_WSL + "/") else TRACE_METRICS
+        available = NATIVE_TRACE_METRICS if scope.run_id.split("/", 1)[0] in NATIVE_TRACE_COHORTS else TRACE_METRICS
         return TraceRequest(scope, tuple(field for field in fields if field in available),
                             tuple(field for field in fields if field not in available))
     return None

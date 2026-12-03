@@ -11,8 +11,11 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidence import LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_PROTOCOLS, NATIVE_WSL, has_synchronized_wall
-from .native_baseline import BASELINES, DEVICE as NATIVE_DEVICE, LIMIT as NATIVE_LIMIT, NATIVE_TRACE_ARTIFACTS, NATIVE_TRACE_METRICS
+from .evidence import (
+    LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS, NATIVE_WSL,
+    has_synchronized_wall,
+)
+from .native_baseline import NATIVE_TRACE_ARTIFACTS, NATIVE_TRACE_METRICS, native_context
 
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
@@ -201,7 +204,7 @@ def trace_measurements(data):
             and re.fullmatch(r"[a-f0-9]{64}", trace_hash), "trace_identity_missing",
             "A registered trace SHA-256 and microsecond unit are required")
     metrics = []
-    native = data.get("study_context", {}).get("protocol") == NATIVE_PROTOCOLS[NATIVE_WSL]
+    native = data.get("study_context", {}).get("protocol") in {NATIVE_PROTOCOLS[cohort] for cohort in NATIVE_TRACE_COHORTS}
     for field, (_, unit) in TRACE_METRICS.items():
         value = data.get(field)
         if native and field not in NATIVE_TRACE_METRICS:
@@ -214,13 +217,7 @@ def trace_measurements(data):
 
 
 def trace_artifacts(run_id):
-    return NATIVE_TRACE_ARTIFACTS if run_id.startswith(NATIVE_WSL + "/") else TRACE_ARTIFACTS
-
-
-def native_context(cohort):
-    platform, _, torch, dirty = BASELINES[cohort]
-    return {"device":NATIVE_DEVICE,"platform":platform,"pytorch":torch,"source_dirty":dirty,
-            "protocol":NATIVE_PROTOCOLS[cohort],"protocol_limit":NATIVE_LIMIT}
+    return NATIVE_TRACE_ARTIFACTS if run_id.split("/", 1)[0] in NATIVE_TRACE_COHORTS else TRACE_ARTIFACTS
 
 
 def trace_summary_text(metrics):
@@ -491,8 +488,9 @@ class VerifyClaims:
             require(data.get("study_context") == study, "trace_identity_missing",
                     "The diagnostic trace needs the pinned device and study limits")
             verified["study_context"] = study
-        if claim.run_id.startswith(NATIVE_WSL + "/"):
-            study = native_context(NATIVE_WSL)
+        cohort = claim.run_id.split("/", 1)[0]
+        if cohort in NATIVE_TRACE_COHORTS:
+            study = native_context(cohort)
             require(data.get("study_context") == study, "trace_identity_missing", "Missing pinned WSL profiler context")
             verified["study_context"] = study
         return verified
@@ -509,7 +507,15 @@ class VerifyClaims:
         require({ref["source_id"] for ref in refs.values()} == expected and all(ref["kind"] == "experiment" for ref in refs.values())
                 and set(refs) <= set(receipt["reference_ids"]), "irrelevant_citation", "Cite all three sources from the native timing receipt")
         rows = data.get("native_timing", [])
-        require([row.get("round") for row in rows] == [0,1] and len(set(claim.percentiles)) == len(claim.percentiles),
+        excluded = data.get("excluded_timing_rounds", [])
+        if excluded:
+            require(cohort == NATIVE_LAPTOP and len(excluded) == 1 and len(rows) == 1 and excluded[0].get("round") in {0, 1}
+                    and claim.round == 1 - excluded[0]["round"] and rows[0].get("round") == claim.round,
+                    "timing_round_excluded", "The requested set contains an excluded clock-order observation")
+        else:
+            require([row.get("round") for row in rows] == [0, 1],
+                    "timing_percentile_unavailable", "Both baseline rounds must be identified")
+        require(len(set(claim.percentiles)) == len(claim.percentiles),
                 "timing_percentile_unavailable", "Both baseline rounds must be identified")
         prefix = "wall" if claim.basis == SYNCHRONIZED_WALL else "gpu"
         label = "同步墙钟" if prefix == "wall" else "GPU Event"
@@ -527,6 +533,8 @@ class VerifyClaims:
                 values.append({"round":row["round"],"basis":claim.basis,"percentile":percentile,"unit":"ms","value":value})
                 text.append(f"第 {row['round']+1} 轮（50 条）{label} {percentile.upper()} 为 {value:.4f} ms。")
         text.append("两轮来自同一 eager 进程。计时覆盖一次基准调用，未测端到端服务延迟。")
+        if excluded:
+            text.append(f"第 {excluded[0]['round']+1} 轮因时钟顺序异常未纳入计时结论。")
         if study["source_dirty"]:
             text.append("采样元数据记录了工作树改动。")
         return {"text":"".join(text),"citations":list(refs),"native_metrics":values,"study_context":study}
@@ -658,6 +666,9 @@ def render(status, claims):
     if any(row["claim"]["kind"] == "trace_summary" and row.get("study_context", {}).get("protocol") == NATIVE_PROTOCOLS[NATIVE_WSL]
            for row in claims):
         text += "\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。"
+    if any(row["claim"]["kind"] == "trace_summary" and row.get("study_context", {}).get("protocol") == NATIVE_PROTOCOLS[NATIVE_LAPTOP]
+           for row in claims):
+        text += "\nRTX 4070 Laptop WSL 发布保留了 Trace 摘要和原始 Trace 哈希。Kernel 时间为事件累计时间。"
     if not text:
         text = "本次证据不足，无法给出可核对的结论。"
     return {"status": status, "answer": text, "claims": claims,

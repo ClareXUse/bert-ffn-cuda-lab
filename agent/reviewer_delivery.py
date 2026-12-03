@@ -26,6 +26,7 @@ PROBES = (
     ("model_retry_probe", "model-retry.json"),
     ("sse_admission_probe", "sse-admission.json"),
     ("model_isolation_probe", "model-isolation.json"),
+    ("laptop_native_probe", "laptop-native.json"),
 )
 
 

@@ -7,10 +7,11 @@ import unittest
 from agent.audit_eval_numbers import audit_native_timings
 from agent.eval_freeze import Label
 from agent.evaluate_answers import score
-from agent.evidence import EvidenceCatalog, NATIVE_WINDOWS, NATIVE_WSL, index
-from agent.native_baseline import PUBLICATIONS, index as index_native
+from agent.evidence import EvidenceCatalog, NATIVE_LAPTOP, NATIVE_WINDOWS, NATIVE_WSL, index
+from agent.native_baseline import PUBLICATIONS, index as index_native, native_context
+from agent.observability import ReplayError, replay
 from agent.runtime import run
-from agent.runtime_tools import dispatch
+from agent.runtime_tools import ToolResult, dispatch
 from agent.scoped_evidence import native_timing_scope
 
 
@@ -34,8 +35,8 @@ class NativeBaselineTests(unittest.TestCase):
         return result.data["runs"][0]["id"]
 
     def test_grid_recomputed_and_platforms_cannot_be_pooled(self):
-        self.assertEqual(self.counts, {"native_timing_cases":48,"native_timing_samples":4800,
-                                       "native_profiles":2,"native_failed_profiles":1})
+        self.assertEqual(self.counts, {"native_timing_cases":73,"native_timing_samples":7300,
+                                       "native_profiles":4,"native_failed_profiles":1})
         first, second = (self.run_id(cohort,"eager","encoder-b1-s128-fp32") for cohort in (NATIVE_WINDOWS,NATIVE_WSL))
         timed = dispatch(self.catalog,None,"get_run_config",{"run_id":first})
         self.assertEqual([row["samples"] for row in timed.data["native_timing"]],[50,50])
@@ -53,6 +54,67 @@ class NativeBaselineTests(unittest.TestCase):
         self.assertEqual(result.data["kernel_events"],15)
         self.assertIsNone(result.data["kernel_union_us"])
         self.assertIsNone(result.data["gaps_within_kernel_span_us"])
+
+    def test_laptop_archive_recomputes_the_recheck_and_refuses_the_flagged_round(self):
+        original = f"{NATIVE_LAPTOP}/017-encoder-b8-s512-fp32-eager-w10-p0"
+        recheck = f"{NATIVE_LAPTOP}/024-encoder-b8-s512-fp32-eager-w10-p1"
+        first, next_try = (dispatch(self.catalog, None, "get_run_config", {"run_id": run_id})
+                           for run_id in (original, recheck))
+        self.assertEqual(first.data["excluded_timing_rounds"], [{"round": 1, "samples": 50, "clock_order_violations": 50}])
+        self.assertEqual([row["round"] for row in first.data["native_timing"]], [0])
+        self.assertEqual([row["round"] for row in next_try.data["native_timing"]], [0, 1])
+        self.assertNotEqual(first.data["source_commit"], next_try.data["source_commit"])
+        self.assertNotEqual(first.sources[1].sha256, next_try.sources[1].sha256)
+
+        fixture = f"{NATIVE_LAPTOP}/900-encoder-b2-s128-fp32-eager-w10-p0"
+        second = f"{NATIVE_LAPTOP}/901-encoder-b2-s128-fp32-eager-w10-p1"
+
+        class Transport:
+            def invoke(self, name, arguments, timeout):
+                if name == "list_runs":
+                    return ToolResult(status="ok", data={"matches": 2, "runs": [{"id": fixture}, {"id": second}]})
+                run_id = arguments["run_id"]
+                rounds = [0] if run_id == fixture else [0, 1]
+                data = {"run_id": run_id, "study_context": native_context(NATIVE_LAPTOP),
+                        "args": {"scope": "encoder", "batch": 2, "sequence": 128, "dtype": "float32"},
+                        "native_timing": [{"round": index, "samples": 50, "gpu_p95_ms": 3.1 + index,
+                                           "wall_p95_ms": 4.7 + index} for index in rounds]}
+                if run_id == fixture:
+                    data["excluded_timing_rounds"] = [{"round": 1, "samples": 50, "clock_order_violations": 50}]
+                refs = [{"source_id": f"{run_id}/{file}", "url": f"https://example.org/{run_id}/{file}",
+                         "title": file, "sha256": "a" * 64, "kind": "experiment"}
+                        for file in ("metadata.json", "raw.csv", "summary.csv")]
+                return ToolResult(status="ok", data=data, sources=refs)
+
+        def diagnose(question):
+            return run(question, None, Transport(), verify_claims=True, grounded_diagnostics=True)
+
+        refused = diagnose(f"For {fixture}, give GPU Event P95 in round 1.")
+        self.assertEqual(refused["stop_reason"], "insufficient_evidence")
+        self.assertEqual(refused["trace"][-1]["code"], "native_timing_clock_order_conflict")
+        self.assertEqual(len(refused["answer"]["references"]), 3)
+        replay(refused, require_references=True)
+        forged = deepcopy(refused)
+        forged["answer"]["refusal_evidence"]["excluded_rounds"] = [{"round": 0, "samples": 50, "clock_order_violations": 50}]
+        with self.assertRaisesRegex(ReplayError, "differs from the requested round"):
+            replay(forged, require_references=True)
+        scoped = diagnose("RTX 4070 Laptop WSL encoder B2/S128 FP32 第 1 轮同步墙钟 P95？")
+        self.assertEqual(scoped["stop_reason"], "answered")
+        self.assertEqual(scoped["answer"]["claims"][0]["claim"]["run_id"], fixture)
+        recovered = diagnose(f"RTX 4070 Laptop WSL: for {second}, give GPU Event P95 in round 1.")
+        self.assertEqual(recovered["stop_reason"], "answered")
+        metric = recovered["answer"]["claims"][0]["native_metrics"][0]
+        self.assertEqual(metric["value"], 4.1)
+
+    def test_early_laptop_trace_has_its_own_hash_and_unsupported_interval(self):
+        case = "encoder-b1-s128-fp32"
+        laptop, wsl = (self.run_id(cohort, "profile", case) for cohort in (NATIVE_LAPTOP, NATIVE_WSL))
+        left, right = (dispatch(self.catalog, None, "summarize_trace", {"run_id": run_id}).data
+                       for run_id in (laptop, wsl))
+        self.assertEqual(left["kernel_events"], right["kernel_events"])
+        self.assertNotEqual(left["original_trace_sha256"], right["original_trace_sha256"])
+        self.assertNotEqual(left["kernel_duration_sum_us"], right["kernel_duration_sum_us"])
+        self.assertIsNone(left["kernel_union_us"])
 
     def test_platform_precision_and_shape_resolve_the_explicit_clock_and_round(self):
         scope = native_timing_scope("Windows encoder B1/S128 FP32 第 1 轮同步墙钟 P95？",None,set(),{"list_runs","get_run_config"})
