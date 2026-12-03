@@ -1,0 +1,97 @@
+[
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-multiple-docs-export-shapes",
+    "leakage_groups": [
+      "template:trace-coverage-export",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the recorded kernel count. According to PyTorch 2.7, what file does export_chrome_trace produce and why does record_shapes add overhead?",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-multiple-docs-export-activity",
+    "leakage_groups": [
+      "template:trace-coverage-activity",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32",
+      "document:profiler-activity-selection",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Give the kernel interval union from trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0. In PyTorch 2.7, explain what export_chrome_trace writes and which ProfilerActivity values request CPU and CUDA activities.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-multiple-docs-activity-shapes",
+    "leakage_groups": [
+      "template:trace-coverage-shapes",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:profiler-record-shapes-overhead",
+      "document:profiler-activity-selection"
+    ],
+    "question": "请给我跟踪 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0 中的 Kernel 事件数。请根据 PyTorch 2.7 官方文档回答 ProfilerActivity 如何分别采集 CPU 和 CUDA 活动，以及 record_shapes 为什么有开销。",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "trace-multiple-docs-three",
+    "leakage_groups": [
+      "template:trace-coverage-export",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export",
+      "document:profiler-activity-selection",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "Give the recorded kernel count for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0. From PyTorch 2.7 official documentation, explain export_chrome_trace output, the CPU and CUDA ProfilerActivity values, and the overhead of record_shapes.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.5",
+    "id": "trace-multiple-docs-version-unavailable",
+    "leakage_groups": [
+      "template:trace-doc-version-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, give the kernel event count and use only PyTorch 2.5 official documentation to explain export_chrome_trace output and record_shapes overhead. Give a complete answer only if all requested evidence is available.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "trace-multiple-docs-trace-unavailable",
+    "leakage_groups": [
+      "template:missing-trace-with-doc",
+      "experiment:3090-p00-20261202-02-ffn-b8-s512",
+      "document:profiler-activity-selection",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0, give the kernel event count. In PyTorch 2.7 official documentation, which ProfilerActivity values request CPU and CUDA events, and what is the overhead of record_shapes? Give a complete answer only if all requested evidence is available.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  }
+]

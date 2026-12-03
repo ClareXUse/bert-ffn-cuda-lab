@@ -79,7 +79,7 @@ class Answer(BaseModel):
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     status: Literal["answered", "insufficient_evidence"]
-    selected: list[Literal["C1", "C2", "C3"]] = Field(max_length=3)
+    selected: list[str] = Field(max_length=6)
 
 
 def select_checked(text, options):
@@ -294,10 +294,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                                                    allowed) if verify_claims else None
     require_trace_refusal = bool(requested_trace and requested_trace.unavailable)
     trace_projection = requested_trace.projection if requested_trace and not require_trace_refusal else None
+    trace_docs = (profile_documentation(question, cohort, docs_version, required_sources, budget.max_tools, allowed)
+                  if verify_claims and (bind_trace_docs or fixed_candidates is not None) else None)
+    multiple_trace_docs = bool(trace_docs and len(trace_docs.documents) > 1)
     scoped = None
     if verify_claims and workflow is None:
         if bind_trace_docs:
-            scoped = profile_documentation(question, cohort, docs_version, required_sources, budget.max_tools, allowed)
+            scoped = trace_docs
         if scoped is None and bind_explicit_runs:
             scoped = exact_comparison(question, cohort, required_sources, allowed)
         if scoped is None and grounded_diagnostics:
@@ -359,6 +362,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         if isinstance(scoped, ProfileDocumentation) and (answer := scoped.refusal(trace)):
             trace.append({"event": "answer_check", "code": "trace_document_refusal"})
             return stop("insufficient_evidence", trace, answer)
+        if fixed_candidates is not None and multiple_trace_docs:
+            receipts = [{**row, "origin": SCOPED_ORIGIN} if row["event"] == "tool" else row for row in trace]
+            if answer := trace_docs.refusal(receipts):
+                trace.append({"event": "answer_check", "code": "trace_document_refusal"})
+                return stop("insufficient_evidence", trace, answer)
         if requested_gap and (answer := requested_gap.resolve(trace)):
             trace.append({"event": "answer_check", "code": COMPARISON_GAP})
             return stop("insufficient_evidence", trace, answer)
@@ -412,6 +420,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         elif fixed_candidates is not None:
             verifier = claims_verifier(state, trace)
             options = fixed_candidates(trace, verifier)
+            if multiple_trace_docs and not options and not require_trace_refusal:
+                trace.append({"event": "answer_check", "code": "scoped_evidence_unavailable"})
+                return stop("insufficient_evidence", trace)
         elif complete_sources and verify_claims and not fixed:
             comparison = comparison_in(trace, cohort, docs_version, required_sources, question)
             if comparison:
@@ -433,8 +444,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             menu = {f"C{i}": {"text": item["text"], "citations": item["citations"]}
                     for i, item in enumerate(options, 1)}
             selection = json_text({"status": "answered", "selected": list(menu)})
+            directive = ("Select every candidate for this request. " if multiple_trace_docs else
+                         "Check which answer the question, then ")
             request_messages = [*request_messages, {"role": "user", "content":
-                'Verified candidate claims. Check which answer the question, then return only '
+                'Verified candidate claims. ' + directive + 'return only '
                 + selection + ' with the selected distinct IDs, '
                 'or {"status":"insufficient_evidence","selected":[]}. Candidate data: ' + json_text(menu)}]
         request_options = {"response_schema": response_schema} if response_schema is not None and not options else {}
@@ -481,6 +494,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         try:
             if options:
                 answer = select_checked(message.get("content", ""), options)
+                if (multiple_trace_docs and answer["status"] == "answered"
+                    and len(answer["claims"]) != len(options)):
+                    trace.append({"event": "answer_check", "code": "trace_document_selection_incomplete"})
+                    raise ValueError("Select all requested trace and documentation claims")
                 trace.append({"event": "answer_check",
                               "code": ("fixed_candidate_selection" if fixed_candidates is not None else
                                        "scoped_candidate_selection" if scoped else "joint_candidate_selection"),
@@ -525,6 +542,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     if verify_claims else
                     "Return only valid JSON. Keep the answer under 180 Chinese characters or 100 English words. "
                     "Use current evidence IDs or report insufficient evidence.")
+            if options and multiple_trace_docs:
+                hint += " Include every candidate ID exactly once if answering."
             if verify_claims and isinstance(exc, ValidationError):
                 fields = [".".join(map(str, e["loc"])) for e in exc.errors()[:5]]
                 if any(fields):
@@ -640,6 +659,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                            json_text({"tool": name, **view})}
                 if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
                     queue = scoped.followups(result)
+                elif (name == "search_docs" and isinstance(scoped, ProfileDocumentation)
+                      and result.status == "error" and result.error.code == "source_version_missing"):
+                    queue = []
                 elif name == "list_runs":
                     if origin == SCOPED_ORIGIN and scoped:
                         queue = scoped.followups(result.model_dump(mode="json"), trace)

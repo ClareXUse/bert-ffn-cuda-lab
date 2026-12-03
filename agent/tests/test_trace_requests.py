@@ -178,6 +178,11 @@ class TraceRequestTests(unittest.TestCase):
             f"Could you show the kernel event count for trace {RUN}?": ("kernel_events",),
             f"Trace {RUN}: return the kernel interval union.": ("kernel_union_us",),
             f"Display the gap time for trace {RUN}.": ("gaps_within_kernel_span_us",),
+            f"For trace {RUN}, give the sum of kernel durations and union of kernel execution intervals.":
+                ("kernel_duration_sum_us", "kernel_union_us"),
+            f"For trace {RUN}, give the uncovered time inside the kernel span and kernel event count.":
+                ("gaps_within_kernel_span_us", "kernel_events"),
+            f"Explain the meaning of union of kernel execution intervals for trace {RUN}.": (),
             f"Retrieve the kernel event count from trace {RUN}.": ("kernel_events",),
             f"Trace {RUN}，请只记录 Kernel 事件数，不要区间并集。": ("kernel_events",),
             f"Trace {RUN}: record the kernel event count, excluding gap time.": ("kernel_events",),

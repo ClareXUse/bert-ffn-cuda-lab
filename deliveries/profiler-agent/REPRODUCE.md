@@ -61,7 +61,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
 ```
 
-命令将 120 道公开题从 16 组题目与标签合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[原生计时范围对照](../../agent/P64_NATIVE_TIMING_SCOPE.md) · [混合计时请求对照](../../agent/P67_MIXED_COMPARISON_METRICS.md)
+命令将 126 道公开题从 17 组题目与标签合并到 `development/`，核对数值标签、Trace 完整和部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[原生计时范围对照](../../agent/P64_NATIVE_TIMING_SCOPE.md) · [混合计时请求对照](../../agent/P67_MIXED_COMPARISON_METRICS.md)
 
 ## 验证正在运行的服务
 
@@ -85,7 +85,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可先下载并解压[命题资料包](../../agent/p80-evidence/holdout-authoring.zip)，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[资料包验证](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+独立命题者可先下载并解压[命题资料包](../../agent/p85-evidence/holdout-authoring.zip)，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
 
 ```powershell
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip

@@ -30,12 +30,15 @@ def audit(source, temporary):
     raw_identity = (path / "run.json").read_bytes()
     identity = json.loads(raw_identity)
     config = identity["configuration"]
-    release = json.loads(checked_file(manifest["evaluation_config"]))
+    archive_index = json.loads(Path(__file__).with_name("artifact-manifest.json").read_bytes())
+    release_entry = next(row for row in archive_index["files"]
+                         if row["path"] == "agent/p79-evidence/evaluation-config.json")
+    release = json.loads(checked_file(release_entry))
     arms = [RELEASE_AGENT, *RELEASE_VARIANTS]
     if (identity["split"] != "development" or identity["arms"] != arms or config["arms"] != arms
         or {key: value for key, value in config.items() if key not in {"arms", "hybrid"}}
         != {key: value for key, value in release.items() if key != "arms"}):
-        raise ValueError("The trial does not use the candidate's model, evidence, budget and implementation")
+        raise ValueError("The trial does not use the archived model, evidence, budget and implementation")
     questions, labels_raw = ((source / f"{kind}.json").read_bytes() for kind in ("questions", "labels"))
     if parse_bundle(questions, labels_raw, "development")[0] != identity["bundle"]:
         raise ValueError("Input subset differs from the sealed run")

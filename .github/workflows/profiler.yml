@@ -43,6 +43,10 @@ jobs:
         run: |
           python agent/p79-evidence/replay.py --output release-ablation-audit.json
           python -c "from pathlib import Path; assert Path('release-ablation-audit.json').read_bytes() == Path('agent/p79-evidence/windows-replay.json').read_bytes()"
+      - name: Replay the Trace and official documentation comparison
+        run: |
+          python agent/p85-evidence/replay.py --output trace-document-comparison.json
+          python -c "from pathlib import Path; assert Path('trace-document-comparison.json').read_bytes() == Path('agent/p85-evidence/replay-summary.json').read_bytes()"
       - name: Recheck fixed-workflow synthesis against identical saved tool data
         run: python agent/p53-evidence/replay_comparator.py --output fixed-workflow-comparison.json
       - name: Replay grounded refusals for unavailable benchmark metrics

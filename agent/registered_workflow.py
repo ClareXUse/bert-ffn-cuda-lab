@@ -125,7 +125,9 @@ def registered_workflow(case, max_tools):
     if isinstance(route, ProfileDocumentation):
         trace = yield tool_call(route.start())
         for step in route.followups(trace):
-            yield tool_call(step)
+            result = yield tool_call(step)
+            if result.status == "error" and result.error.code == "source_version_missing":
+                return
         return
     if isinstance(route, NativeTimingScope):
         result = yield tool_call(route.start())

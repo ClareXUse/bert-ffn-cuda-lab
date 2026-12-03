@@ -1,4 +1,4 @@
-"""Bind one registered trace and an exact-version documentation fact."""
+"""Bind one registered trace and the requested exact-version documentation facts."""
 
 from dataclasses import dataclass
 import re
@@ -21,6 +21,10 @@ REQUESTS = (
     (r"\ballow_(?:fp16|bf16)_reduced_precision_reduction\b", "gemm_reduced_precision_reduction",
      "allow_fp16_reduced_precision_reduction"),
 )
+MULTI_DOC_EXCLUSION = re.compile(
+    r"\b(?:do not|don't|exclude|omit|ignore|skip|except|without|rather than)\b[^.!?;。！？；]{0,80}"
+    r"|(?:不要|无需|排除|跳过|忽略)[^。！？；]{0,40}"
+)
 
 
 def documentation_matches(question):
@@ -30,33 +34,38 @@ def documentation_matches(question):
 @dataclass(frozen=True)
 class ProfileDocumentation(ProfileTrace):
     version: str
-    fact: str
-    query: str
+    documents: tuple[tuple[str, str], ...]
 
     def followups(self, result):
         if result.status != "ok":
             return []
-        return [planned("search_docs", {"query": self.query, "version": self.version,
-                                         "kind": "official_docs", "limit": 3})]
+        return [planned("search_docs", {"query": query, "version": self.version,
+                                         "kind": "official_docs", "limit": 3})
+                for _, query in self.documents]
 
     def options(self, trace, verifier):
         metrics = super().options(trace, verifier)
         if not metrics:
             return []
+        docs = [self.document_option(trace, verifier, fact, query) for fact, query in self.documents]
+        return [*metrics, *docs] if all(docs) else []
+
+    def document_option(self, trace, verifier, fact, query):
         for row in trace:
-            if row.get("origin") != ORIGIN or row["name"] != "search_docs" or row["result"]["status"] != "ok":
-                continue
-            request = arguments(row)
-            if (request.get("query"), request.get("version"), request.get("kind")) != (
-                self.query, self.version, "official_docs"
-            ):
-                continue
-            for citation in row["reference_ids"]:
-                checked = verified_options([{"kind": "documentation", "fact": self.fact,
-                                              "version": self.version, "citations": [citation]}], verifier)
-                if checked:
-                    return [*metrics, *checked]
-        return []
+            if (row.get("origin") == ORIGIN and row["name"] == "search_docs"
+                and row["result"]["status"] == "ok" and self.document_lookup(row, query)):
+                for citation in row["reference_ids"]:
+                    checked = verified_options([{"kind": "documentation", "fact": fact,
+                                                  "version": self.version, "citations": [citation]}], verifier)
+                    if checked:
+                        return checked[0]
+        return None
+
+    def document_lookup(self, row, query):
+        request = arguments(row)
+        return (request.get("query"), request.get("version"), request.get("kind")) == (
+            query, self.version, "official_docs"
+        )
 
     def refusal(self, trace):
         missing = {
@@ -74,7 +83,7 @@ class ProfileDocumentation(ProfileTrace):
                     continue
                 scope = {"run_id": self.run_id}
             elif (row["name"] == "search_docs" and code == "source_version_missing"
-                  and request.get("version") == self.version and request.get("kind") == "official_docs"):
+                  and any(self.document_lookup(row, query) for _, query in self.documents)):
                 scope = {"version": self.version, "kind": "official_docs"}
             else:
                 continue
@@ -95,7 +104,8 @@ def profile_documentation(question, cohort, version, sources, budget, allowed):
     selected = version or next(iter(version_mentions), None)
     trace = profile_trace(question, cohort, {"experiment"}, allowed)
     facts = documentation_matches(question)
-    if trace and selected and len(facts) == 1:
-        fact, query = facts[0]
-        return ProfileDocumentation(trace.run_id, selected, fact, query)
+    if trace and selected and 1 <= len(facts) <= min(5, budget - 1):
+        if len(facts) > 1 and any(documentation_matches(clause) for clause in MULTI_DOC_EXCLUSION.findall(text)):
+            return None
+        return ProfileDocumentation(trace.run_id, selected, tuple(facts))
     return None

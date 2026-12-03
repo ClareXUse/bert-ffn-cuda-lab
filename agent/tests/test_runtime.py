@@ -110,6 +110,62 @@ class RuntimeTests(unittest.TestCase):
                           "run_id": run_id})
         self.assertEqual(result["answer"]["references"], [])
 
+    def test_joint_trace_requires_a_verified_receipt_and_selection_for_each_fact(self):
+        from agent.eval_freeze import Case
+        from agent.evaluate_answers import run_case
+
+        saved = Path(__file__).resolve().parents[1] / "p21-evidence/candidate/receipts.zip"
+        with ZipFile(saved) as archive:
+            events = [next(event for event in json.loads(archive.read(f"{key}.agent_bound_comparisons.json"))
+                           ["result"]["trace"] if event["event"] == "tool") for key in (
+                "trace-large-encoder-cumulative", "docs-profiler-export", "docs-profiler-shapes-cost"
+            )]
+        run_id = events[0]["arguments"]["run_id"]
+        case = Case(id="multiple-docs", docs_version="2.7",
+                    leakage_groups=["template:test-multiple-docs", "document:profiler-record-shapes-overhead"],
+                    required_sources=["experiment", "official_docs"],
+                    question=f"For trace {run_id}, give the kernel count and explain PyTorch 2.7 "
+                             "export_chrome_trace output and record_shapes overhead.")
+        incomplete = {"content": '{"status":"answered","selected":["C1","C2"]}'}
+        complete = {"content": '{"status":"answered","selected":["C1","C2","C3"]}'}
+        for arm in ("agent_trace_documents", "workflow_registered_candidates"):
+            for proof in ("verified", "missing_version", "wrong_excerpt"):
+                with self.subTest(arm=arm, proof=proof):
+                    views = [ToolResult.model_validate(event["result"]) for event in events]
+                    if proof == "missing_version":
+                        views[-1] = failure("source_version_missing", "No exact-version document")
+                    elif proof == "wrong_excerpt":
+                        for row in views[-1].data:
+                            row["excerpt"] = "Unverified text"
+                    tools = RecordTools(*views)
+                    model = ScriptedModel(*([incomplete, complete] if proof == "verified" else []))
+                    result = run_case(case, arm, model, tools, None)
+                    self.assertEqual([name for name, _ in tools.calls], ["summarize_trace", "search_docs", "search_docs"])
+                    self.assertEqual({args["version"] for _, args in tools.calls[1:]}, {"2.7"})
+                    if proof != "verified":
+                        self.assertEqual(result["stop_reason"], "insufficient_evidence")
+                        self.assertFalse(result["answer"]["claims"])
+                        if proof == "missing_version":
+                            self.assertEqual(result["answer"]["refusal_evidence"]["trace_index"], 2)
+                    else:
+                        self.assertEqual(result["stop_reason"], "answered")
+                        self.assertIn("trace_document_selection_incomplete", [row.get("code") for row in result["trace"]])
+                        self.assertEqual({row["claim"].get("fact") for row in result["answer"]["claims"]},
+                                         {None, "profiler_export_trace", "profiler_record_shapes_overhead"})
+
+    def test_joint_trace_requires_budget_and_unambiguous_version_and_fact_scope(self):
+        from agent.trace_documents import profile_documentation
+
+        question = (f"For trace {LEGACY}/046-encoder-b1-s512-profile-w100-p0, give the kernel count and "
+                    "explain PyTorch 2.7 export_chrome_trace and record_shapes.")
+        scope = {"cohort": LEGACY, "version": "2.7", "sources": {"experiment", "official_docs"},
+                 "allowed": {"summarize_trace", "search_docs"}}
+        self.assertIsNotNone(profile_documentation(question, budget=3, **scope))
+        self.assertIsNone(profile_documentation(question, budget=2, **scope))
+        self.assertIsNone(profile_documentation(question + " Compare PyTorch 2.5.", budget=3, **scope))
+        self.assertIsNone(profile_documentation(question.replace("and record_shapes.", ". Do not explain record_shapes."),
+                                                budget=3, **scope))
+
     def test_explicit_comparison_keeps_named_roles_and_binds_negative_receipt(self):
         eager = f"{LEGACY}/003-ffn-b8-s512-eager-w10-p2"
         graph = f"{LEGACY}/001-ffn-b8-s512-graph-w100-p1"

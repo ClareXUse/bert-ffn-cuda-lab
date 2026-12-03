@@ -33,9 +33,11 @@ REGISTERED_METRICS = {
     "kernel_duration_sum_us": (
         r"\bsum of (?:cuda )?kernel durations?\b|\b(?:cumulative|total|summed) (?:cuda )?kernel duration\b"
         r"|\b(?:cuda )?kernel duration sum\b|持续时间(?:之和|总和)"),
-    "kernel_union_us": r"\b(?:cuda )?kernel (?:interval )?union\b|(?:Kernel\s*)?区间并集",
+    "kernel_union_us": (r"\b(?:cuda )?kernel (?:interval )?union\b"
+                        r"|\bunion of (?:cuda )?kernel (?:execution )?intervals?\b|(?:Kernel\s*)?区间并集"),
     "gaps_within_kernel_span_us": (
-        r"\b(?:kernel )?(?:gap time|gap duration)\b|首尾\s*Kernel\s*时间窗内的空档|空档(?:时间|时长)"
+        r"\b(?:kernel )?(?:gap time|gap duration)\b|\buncovered time (?:inside|within) the kernel span\b"
+        r"|首尾\s*Kernel\s*时间窗内的空档|空档(?:时间|时长)"
         r"|没有\s*Kernel\s*活动"),
 }
 _PATTERNS = {**REGISTERED_METRICS, **{key: item[0] for key, item in MEASUREMENTS.items()}}
