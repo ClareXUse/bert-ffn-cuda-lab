@@ -1,22 +1,6 @@
 name: profiler-agent
 
 services:
-  database:
-    image: pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
-    environment:
-      POSTGRES_DB: profiler
-      POSTGRES_USER: profiler
-      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-    secrets: [db_password]
-    volumes:
-      - postgres_state:/var/lib/postgresql
-      - ./vector-init.sql:/docker-entrypoint-initdb.d/vector-init.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U profiler -d profiler && psql -X -U profiler -d profiler -Atqc \"select count(*) from pg_extension where extname='vector'\" | grep -qx 1"]
-      interval: 3s
-      timeout: 3s
-      retries: 15
-
   model:
     image: ollama/ollama:0.23.0@sha256:5600a652d1081050f398152127c584222546354491f27fe47ccbc6351bc870bd
     network_mode: host
@@ -49,9 +33,6 @@ services:
       PROFILER_SESSION_QUEUE_LIMIT: "${PROFILER_SESSION_QUEUE_LIMIT:-0}"
       PROFILER_SESSION_STREAM_LIMIT: "${PROFILER_SESSION_STREAM_LIMIT:-0}"
       PROFILER_QUEUE_POLICY: "${PROFILER_QUEUE_POLICY:-fifo}"
-    depends_on:
-      database:
-        condition: service_healthy
     init: true
     read_only: true
     cap_drop: ["ALL"]
@@ -72,10 +53,5 @@ services:
       timeout: 3s
       retries: 15
 
-secrets:
-  db_password:
-    file: ${PROFILER_PG_PASSWORD_FILE:?Set the absolute PostgreSQL secret file}
-
 volumes:
-  postgres_state:
   task_state:

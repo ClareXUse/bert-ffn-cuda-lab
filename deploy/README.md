@@ -1,12 +1,12 @@
 # P12 可复现部署
 
-Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)启动。Docker Compose 面向 Linux Docker Engine，在宿主回环地址提供 API 和 Ollama。数据库位于 Compose 私有网络，schema 安装 pgvector。服务依赖镜像、Python 包和已登记的模型使用固定版本。
+Windows 和 WSL 上的本地 API/MCP 按[服务说明](../agent/P09_SERVICE.md)启动。Docker Compose 面向 Linux Docker Engine，在宿主回环地址提供 API 和 Ollama。可选的 PostgreSQL 位于 Compose 私有网络，schema 安装 pgvector。服务依赖镜像、Python 包和已登记的模型使用固定版本。
 
 ## Linux Compose
 
 1. 准备只读证据目录，其中包括 `reports/`、已构建的 `evidence.sqlite` 与 `corpus.sqlite`。按[数据工具说明](../agent/README.md)生成快照，停写后再用于部署。
-2. 准备 Ollama 模型目录及本地数据库密码文件。模型目录需含 `blobs/` 和 `manifests/` 两个子目录。先启动证据服务时，可以配置包含这两个子目录的空目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填三项绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 与 `PROFILER_MODEL_PORT`（默认 11434）未被其他进程使用。
-3. 从仓库根启动下列命令。数据库和证据服务可以先启动，随后单独启动 Ollama。Compose 在证据入口检查 `/ready`，模型容器用 `ollama list` 探测端点，并由应用的 `/ready/model` 检查登记模型。也可省略服务名一次启动全栈。
+2. 准备 Ollama 模型目录，其中含 `blobs/` 和 `manifests/` 两个子目录。先启动证据服务时，可以配置包含这两个子目录的空目录。复制 [.env.example](.env.example) 为 `deploy/.env`，填写证据和模型目录的绝对路径。使用已固定的 Qwen3 32B 进行真实模型任务。先确认宿主的 8765 与 `PROFILER_MODEL_PORT`（默认 11434）未被其他进程使用。
+3. 从仓库根启动证据服务，随后可单独启动 Ollama。Compose 在证据入口检查 `/ready`，模型容器用 `ollama list` 探测端点，并由应用的 `/ready/model` 检查登记模型。省略服务名会启动基础配置中的两个服务。
 
 ```bash
 docker compose --env-file deploy/.env -f deploy/compose.yaml config --quiet
@@ -18,7 +18,7 @@ curl -fsS http://127.0.0.1:8765/ready/model
 
 进程存活使用 `/health`。证据就绪和模型就绪均返回各依赖的检查状态，失败时使用 503 和 `Retry-After: 1`。模型元数据探测有一秒预算，检查结果共用一秒缓存。配置空模型目录时，`/ready` 可通过，`/ready/model` 会报告缺少登记模型。[部署与探测实测](P69_SERVICE_READINESS.md)
 
-服务的任务库和 OTel 尾迹保存在 task_state，数据库保存在 postgres_state。配置保留 P09 回环授权；运行不要求把服务发布到外网。已有数据库迁移时请单独对照 PostgreSQL 主版本和数据卷结构。默认应用仍用只读 SQLite 资料和 BM25，向量库的部署与精确排序用独立命令验收。
+服务的任务库和 OTel 尾迹保存在 `task_state`。配置保留 P09 回环授权。基础配置使用只读 SQLite 资料和 BM25，可以在 `PROFILER_PG_PASSWORD_FILE` 未设置时启动。部署 PostgreSQL 和验证向量排序使用下方的附加配置。
 
 能够由已核验回执直接完成的任务可在 Ollama 离线时结束。首次生成前失败会保留任务为 `queued`，任务查询中的 `result` 带有 `stop_reason` 和 `retryable: true`。`model_unavailable` 对应连接失败，`model_not_installed` 表示服务已连接但模型清单中缺少所需模型。模型恢复且原任务预算仍有剩余时，使用同一任务 ID 调用 `POST /v1/tasks/{task_id}/resume`，继续使用已保存的工具回执。[真实模型故障复现](../agent/P27_MODEL_OUTAGE.md)
 
@@ -59,6 +59,12 @@ python -m agent.task_backup restore --snapshot tmp/private-task-snapshot --outpu
 Compose 可在服务容器里运行同一命令。当前任务库路径是 `/state/tasks.sqlite`，备份包可先写入该卷中的新目录。恢复地址使用支持硬链接的本地文件系统，目标库及其 SQLite 伴随文件须为空闲新路径。恢复后用原来的证据和模型配置启动检查实例，让服务的 `--store` 指向恢复库。切换处理流量前停止旧实例。租约、任务预算和排队期限仍以原记录为准。数据库快照之外的证据和模型文件按各自部署流程保管。[恢复实测](P56_TASK_BACKUP.md)
 
 ## 向量后端验证
+
+需要本地 PostgreSQL 时，在 `deploy/.env` 单独设置 `PROFILER_PG_PASSWORD_FILE`，将 `compose.pgvector.yaml` 追加到基础配置。附加配置沿用 `database` 服务名、镜像、初始化脚本和同一项目的 `postgres_state` 卷。现有部署中的数据库可以继续使用这个卷。启动、停止或查看该数据库时，在命令中带上两份配置。[Docker Compose 配置合并说明](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/)
+
+```bash
+docker compose --env-file deploy/.env -f deploy/compose.yaml -f deploy/compose.pgvector.yaml up --wait --wait-timeout 180 database
+```
 
 在[固定的 CPU 检索环境](../agent/RETRIEVAL_EVALUATION.md)补装锁定的数据库驱动。数据库需已启用 vector 扩展，连接信息从 `PROFILER_PG_DSN` 读入。验证程序在事务中创建临时命名空间并清理，需有该数据库的创建 schema 权限。
 

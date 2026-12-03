@@ -18,6 +18,7 @@ from agent.ollama_local import DEFAULT_DIGEST, DEFAULT_MODEL, DEFAULT_PORT
 
 
 DEPLOY = ("docker", "compose", "-f", "deploy/compose.yaml")
+PGVECTOR = (*DEPLOY, "-f", "deploy/compose.pgvector.yaml")
 COHORT = "3090-round02-20261201-01"
 DIRECTORY = "046-encoder-b1-s512-profile-w100-p0"
 RUN = f"{COHORT}/{DIRECTORY}"
@@ -40,6 +41,18 @@ OLD_DEPENDENCY = """services:
   profiler:
     depends_on:
       model:
+        condition: service_healthy
+"""
+DATABASE_DEPENDENCY = """services:
+  database:
+    healthcheck:
+      test: ["CMD-SHELL", "exit 1"]
+      interval: 1s
+      timeout: 1s
+      retries: 1
+  profiler:
+    depends_on:
+      database:
         condition: service_healthy
 """
 
@@ -74,8 +87,8 @@ def prepare(root):
     return {name: entry["sha256"] for name, entry in artifacts.items()}
 
 
-def command(*argv, check=True):
-    result = subprocess.run(argv, check=False, capture_output=True, text=True, timeout=240)
+def command(*argv, check=True, env=None):
+    result = subprocess.run(argv, check=False, capture_output=True, text=True, timeout=240, env=env)
     if result.returncode and check:
         raise RuntimeError(f"{' '.join(argv)} failed: {result.stdout.strip()} {result.stderr.strip()}")
     return result
@@ -217,7 +230,20 @@ def verify(workdir, hashes):
     assert not command(*DEPLOY, "ps", "--all", "--quiet").stdout.strip(), "Choose a fresh CI project name"
     require_down(API + "/health")
     require_down(MODEL + "/api/version")
-    command(*DEPLOY, "config", "--quiet")
+    evidence_env = {key: value for key, value in os.environ.items() if key != "PROFILER_PG_PASSWORD_FILE"}
+    services = command(*DEPLOY, "config", "--services", env=evidence_env).stdout.splitlines()
+    assert set(services) == {"profiler", "model"}
+    db_control = workdir / "database-control.yaml"
+    db_control.write_text(DATABASE_DEPENDENCY, encoding="utf-8")
+    blocked_stack = (*PGVECTOR, "-f", str(db_control))
+    blocked = command(*blocked_stack, "up", "--build", "--wait", "--wait-timeout", "60", "profiler", check=False)
+    db_health = state(blocked_stack, "database")["Health"]["Status"]
+    db_control_started = state(blocked_stack, "profiler", optional=True).get("Running", False)
+    assert blocked.returncode != 0 and db_health == "unhealthy" and not db_control_started, blocked.stderr
+    require_down(API + "/health")
+    command(*blocked_stack, "stop", "database")
+    print("Control blocked the profiler on the unhealthy database.", flush=True)
+
     control = workdir / "control.yaml"
     control.write_text(OLD_DEPENDENCY, encoding="utf-8")
     replay = (*DEPLOY, "-f", str(control))
@@ -228,9 +254,10 @@ def verify(workdir, hashes):
     require_down(API + "/health")
     print("Control blocked the profiler on the unhealthy model.", flush=True)
 
-    command(*DEPLOY, "up", "--wait", "--wait-timeout", "60", "profiler")
+    command(*DEPLOY, "up", "--wait", "--wait-timeout", "60", "profiler", env=evidence_env)
     started = state(DEPLOY, "profiler")["StartedAt"]
     assert state(DEPLOY, "model")["Health"]["Status"] == "unhealthy"
+    assert not state(PGVECTOR, "database")["Running"]
     require_down(MODEL + "/api/version")
     assert http(API + "/health") == {"status": "ok"}
     ready = http(API + "/ready")
@@ -243,9 +270,6 @@ def verify(workdir, hashes):
     tool = http(API + "/v1/tools/summarize_trace", owner, {"run_id": RUN})
     assert tool["status"] == "ok" and tool["data"]["kernel_events"] == COUNT
     assert {item["sha256"] for item in tool["sources"]} == set(hashes.values())
-    db = command(*DEPLOY, "exec", "-T", "database", "psql", "-X", "-U", "profiler", "-d", "profiler",
-                 "-Atqc", "select extversion from pg_extension where extname = 'vector'").stdout.strip()
-    assert db == "0.8.7"
 
     missing = create(owner, "missing", f"For registered profiler trace {RUN}, report the measured SM occupancy.")
     generated = create(owner, "generation", f"For profiler trace {RUN}, give the recorded number of kernel events.",
@@ -259,6 +283,21 @@ def verify(workdir, hashes):
     unavailable = resume(generated, owner, "queued", "model_unavailable")
     assert unavailable["retryable"] and unavailable["tool_calls"] == 1
     print("Cold-start profiler served evidence and persisted a model deferral.", flush=True)
+
+    command(*PGVECTOR, "up", "--wait", "--wait-timeout", "60", "database")
+    assert state(PGVECTOR, "database")["Health"]["Status"] == "healthy"
+    db = command(*PGVECTOR, "exec", "-T", "database", "psql", "-X", "-U", "profiler", "-d", "profiler",
+                 "-Atqc", "select extversion from pg_extension where extname = 'vector'").stdout.strip()
+    vector_result = command(*PGVECTOR, "exec", "-T", "database", "psql", "-X", "-U", "profiler", "-d", "profiler",
+                            "-Atqc", "select '[1,0,0]'::vector <=> '[1,0,0]'::vector").stdout.strip()
+    assert db == "0.8.7" and vector_result == "0"
+    command(*PGVECTOR, "stop", "database")
+    assert not state(PGVECTOR, "database")["Running"]
+    assert state(DEPLOY, "profiler")["StartedAt"] == started
+    assert http(API + "/ready") == ready
+    assert http(API + "/v1/tools/summarize_trace", owner, {"run_id": RUN}) == tool
+    assert http(missing, owner)["result"] == refusal
+    print("Starting and stopping pgvector preserved evidence and the original profiler task.", flush=True)
 
     command(*DEPLOY, "up", "--wait", "--wait-timeout", "60", "model")
     assert state(DEPLOY, "model")["Health"]["Status"] == "healthy"
@@ -289,7 +328,14 @@ def verify(workdir, hashes):
     print("Ollama and protocol-fixture stages verified on the unchanged profiler container.", flush=True)
     return {"compose_version": command("docker", "compose", "version", "--short").stdout.strip(), "model_port": MODEL_PORT,
             "control": {"returncode": before.returncode, "model_health": model_error, "profiler_started": profiler_started},
-            "cold_start": {"profiler_health": "ok", "model_health": "unhealthy", "pgvector": db,
+            "database_dependency": {"control": {"returncode": blocked.returncode, "database_health": db_health,
+                                                 "profiler_started": db_control_started},
+                                    "base_services": sorted(services), "cold_start_with_database_stopped": True,
+                                    "cold_start_without_database_secret": True, "pgvector_version": db,
+                                    "pgvector_cosine_self_distance": float(vector_result),
+                                    "after_database_stop": {"ready": ready, "task_preserved": True, "trace_match": True,
+                                                            "profiler_restarted": False}},
+            "cold_start": {"profiler_health": "ok", "model_health": "unhealthy",
                            "mcp_unauthenticated": 401, "cross_session": 404, "direct_trace": tool, "refusal": refusal},
             "readiness": {"evidence_only": ready, "model_unreachable": disconnected, "real_empty_ollama": empty_readiness,
                           "protocol_fixture": ready_model, "fixture_routes": model_routes},
