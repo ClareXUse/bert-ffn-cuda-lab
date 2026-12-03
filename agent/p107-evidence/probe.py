@@ -140,7 +140,7 @@ def timeout_control(root):
 
     trace = run(f"{TRACE}. {TIMING}.", None, TimingTimeout(), verify_claims=True, bind_explicit_runs=True)
     replay(trace, require_references=True)
-    assert trace["stop_reason"] == "insufficient_evidence" and trace["answer"]["claims"] == []
+    assert trace["stop_reason"] == "tool_timeout" and trace["answer"]["claims"] == []
     assert not trace["answer"].get("refusal_evidence")
     return trace["stop_reason"]
 

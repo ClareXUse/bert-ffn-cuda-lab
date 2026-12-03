@@ -133,7 +133,8 @@ def verify_incomplete_rosters(transport, case):
 
     for truncated in (True, False):
         result = run_case(case, RELEASE_AGENT, SelectVerified(), InterruptedRoster(truncated), None)
-        assert result["stop_reason"] == "insufficient_evidence" and not result["answer"].get("refusal_evidence")
+        expected = "insufficient_evidence" if truncated else "tool_timeout"
+        assert result["stop_reason"] == expected and not result["answer"].get("refusal_evidence")
         assert [event["name"] for event in result["trace"] if event["event"] == "tool"] == ["list_runs", "list_runs"]
 
 

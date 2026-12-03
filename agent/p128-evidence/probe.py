@@ -146,7 +146,7 @@ def verify_failure_paths(transport, cases, records):
 
     case = cases[0][0]
     result = run_case(case, RELEASE_AGENT, NoGeneration(), Timeout(), None)
-    assert result["stop_reason"] == "insufficient_evidence" and not result["answer"].get("refusal_evidence")
+    assert result["stop_reason"] == "tool_timeout" and not result["answer"].get("refusal_evidence")
     assert all(row["name"] == "list_runs" for row in result["trace"] if row["event"] == "tool")
 
 

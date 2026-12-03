@@ -389,8 +389,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             return stop(answer["status"] if answer else "insufficient_evidence", trace, answer)
         if compound:
             answer = compound.answer(trace, claims_verifier(state, trace))
-            trace.append({"event": "answer_check", "code": TRACE_TIMING_MARKERS[answer["status"]]})
-            return stop(answer["status"], trace, answer)
+            result = stop(answer["status"], trace, answer)
+            if marker := TRACE_TIMING_MARKERS.get(result["stop_reason"]):
+                trace.append({"event": "answer_check", "code": marker})
+            return result
         if isinstance(scoped, CrossComparison):
             answer = scoped.refusal(trace)
             trace.append({"event": "answer_check",

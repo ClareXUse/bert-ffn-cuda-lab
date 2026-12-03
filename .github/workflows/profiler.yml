@@ -169,7 +169,7 @@ jobs:
           cmp release-preview/trace-timing.json agent/p106-evidence/after.json
           git worktree remove "$RUNNER_TEMP/profiler-p106"
           python agent/p107-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing-partial.json
-          cmp release-preview/trace-timing-partial.json agent/p107-evidence/after.json
+          python -c "import json; from pathlib import Path; historical = json.loads(Path('agent/p107-evidence/after.json').read_bytes()); observed = json.loads(Path('release-preview/trace-timing-partial.json').read_bytes()); assert observed == (historical | {'tool_timeout_control': 'tool_timeout'})"
       - name: Compare the released portable task and failure summaries
         run: |
           cmp release-preview/task-evidence-export.json agent/p108-evidence/offline-verification.json
