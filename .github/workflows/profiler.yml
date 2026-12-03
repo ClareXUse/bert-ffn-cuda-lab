@@ -204,7 +204,9 @@ jobs:
           git worktree add --detach --quiet "$parent" 987e131befbf7fae74df1980b1ab975be8060006
           python agent/p139-evidence/audit_live.py audit --stage before --checkout "$parent" --root release-preview/evidence --prepared release-preview/preflight --output "$RUNNER_TEMP/p139-before.json"
           git worktree remove "$parent"
-          python agent/p139-evidence/audit_live.py audit --stage candidate --root release-preview/evidence --prepared release-preview/preflight --output "$RUNNER_TEMP/p139-candidate.json"
+          candidate="$RUNNER_TEMP/p140-parent"
+          git worktree add --detach --quiet "$candidate" 201ba68e98220077e6450be951657cc39ff7cb54
+          python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root release-preview/evidence --prepared release-preview/preflight --output "$RUNNER_TEMP/p139-candidate.json"
           python agent/p139-evidence/audit_live.py compare --before "$RUNNER_TEMP/p139-before.json" --candidate "$RUNNER_TEMP/p139-candidate.json" --output release-preview/full-development-replay.json
           cmp release-preview/full-development-replay.json agent/p139-evidence/live-audit.json
           python agent/p139-evidence/probe.py --root release-preview/evidence --service --output release-preview/document-refocus-replay.json
@@ -212,7 +214,6 @@ jobs:
       - name: Recheck clock phrasing, clarification and the full public archive
         run: |
           parent="$RUNNER_TEMP/p140-parent"
-          git worktree add --detach --quiet "$parent" 201ba68e98220077e6450be951657cc39ff7cb54
           python agent/p140-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
           cmp release-preview/clock-wording-before.json agent/p140-evidence/before-summary.json
           git worktree remove "$parent"
