@@ -1,0 +1,77 @@
+{
+  "historical_results": {
+    "compound/triple-complete": {
+      "matched_tool_receipts": 3,
+      "skipped_non_catalog_failures": 0
+    },
+    "compound/triple-document-version-missing": {
+      "matched_tool_receipts": 4,
+      "skipped_non_catalog_failures": 0
+    },
+    "fixed-model/gateway": {
+      "matched_tool_receipts": 1,
+      "skipped_non_catalog_failures": 0
+    },
+    "paired/count-both": {
+      "matched_tool_receipts": 2,
+      "skipped_non_catalog_failures": 0
+    },
+    "paired/different-order-two-fields": {
+      "matched_tool_receipts": 2,
+      "skipped_non_catalog_failures": 0
+    },
+    "paired/one-summary-missing": {
+      "matched_tool_receipts": 2,
+      "skipped_non_catalog_failures": 0
+    }
+  },
+  "new_gpu_samples": 0,
+  "new_model_generations": 0,
+  "registered_replay": {
+    "altered_unrequested_metric": "rejected_against_registered_evidence",
+    "recorded": "passed",
+    "retargeted_citation": "rejected_against_registered_evidence"
+  },
+  "release_cli": {
+    "altered_catalog_refusal_rejected": true,
+    "raw_replay_required_for_candidate_check": true,
+    "registered_receipts_by_arm": {
+      "agent_trace_documents": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      },
+      "rag": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      },
+      "workflow_registered_candidates": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      }
+    },
+    "retained_quality_blockers": [
+      "below_planned_holdout_size",
+      "independent_consensus_pending"
+    ],
+    "synthetic_cases": 1,
+    "synthetic_cells": 3
+  },
+  "representative_tools": {
+    "matched_tool_receipts": 12,
+    "skipped_non_catalog_failures": 1,
+    "tool_kinds": [
+      "compare_runs",
+      "get_evidence",
+      "get_run_config",
+      "list_runs",
+      "search_code",
+      "search_docs",
+      "summarize_trace"
+    ]
+  },
+  "sealed_replay": {
+    "altered_unrequested_metric": "passed",
+    "recorded": "passed",
+    "retargeted_citation": "passed"
+  }
+}

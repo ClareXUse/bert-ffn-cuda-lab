@@ -328,6 +328,9 @@ class ReleaseEvaluationTests(unittest.TestCase):
         self.assertEqual(private_report["freeze_sha256"], public_report["freeze_sha256"])
         self.assertEqual(private_report["result_manifest_sha256"], public_report["result_manifest_sha256"])
         self.assertEqual(private_report["failures"], [])
+        self.assertEqual(public_report["registered_receipt_verification"], "not_requested")
+        self.assertIn("registered_receipt_replay_pending", public_report["candidate_release_blockers"])
+        self.assertNotIn("registered_receipt_replay_pending", public_report["blockers"])
         self.assertNotIn("failures", public_report)
 
 

@@ -11,10 +11,11 @@ from pydantic import ValidationError
 
 from .eval_freeze import hash_bytes
 from .evaluation_snapshot import encode
-from .evidence import EvidenceCatalog, EvidenceError
+from .evidence import EvidenceError
 from .observability import replay
 from .release_evaluation import audit_answer
-from .runtime_tools import TOOLS, ToolResult, dispatch
+from .registered_receipts import RegisteredReceiptReplay
+from .runtime_tools import TOOLS, ToolResult
 from .scoped_evidence import named_timing_cohort
 from .task_backup import private_file, readonly
 from .task_client import TASK_ID
@@ -25,8 +26,6 @@ from .task_store import REUSABLE_RESULTS, TERMINAL, TaskSpec
 FORMAT = "profiler-task-evidence/1"
 FAILURE_FORMAT = "profiler-task-failure/1"
 MAX_BYTES = 16 * 1024 * 1024
-REPLAYABLE_TOOL_ERRORS = {"no_runs", "no_match", "unknown_run", "config_conflict", "evidence_unavailable",
-                          "unknown_evidence", "source_version_missing"}
 
 
 def read_journal(path):
@@ -215,21 +214,7 @@ def verify_payload(payload, *, root=None):
 
 
 def replay_catalog(root, tools):
-    catalog = EvidenceCatalog(root, root / "evidence.sqlite")
-    corpus = root / "corpus.sqlite"
-    if not corpus.is_file():
-        raise ValueError("The evidence root must include both registered SQLite indexes")
-    checked = 0
-    for index, event in enumerate(tools, 1):
-        recorded = event["result"]
-        code = (recorded.get("error") or {}).get("code")
-        if recorded["status"] == "ok" or code in REPLAYABLE_TOOL_ERRORS:
-            name = event["name"]
-            expected = dispatch(catalog, corpus, name, event.get("effective_arguments", event["arguments"]))
-            if encode(expected.model_dump(mode="json")) != encode(recorded):
-                raise ValueError(f"Registered evidence differs at tool receipt {index} ({name})")
-            checked += 1
-    return {"matched_tool_receipts": checked, "skipped_non_catalog_failures": len(tools) - checked}
+    return RegisteredReceiptReplay(root).audit(tools)
 
 
 def export(journal, output):

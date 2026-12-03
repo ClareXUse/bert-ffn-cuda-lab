@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+from sqlite3 import DatabaseError
 
 from pydantic import TypeAdapter
 
@@ -13,10 +14,12 @@ from .claim_verification import ProposedAnswer, VerifyClaims, render
 from .eval_freeze import Case, FreezeError, Label, build_commitment, hash_bytes, parse_bundle, verify_commitment
 from .evaluate_answers import RELEASE_AGENT, score, summarize
 from .evaluation_results import FILE, verify_results
+from .evidence import EvidenceError
 from .inspect_eval_overlap import evidence_coverage
 from .numeric_evidence_audit import NumericEvidenceAudit
 from .observability import ReplayError, replay
-from .release_preflight import MANIFEST, checked_file, verify_implementation
+from .registered_receipts import RegisteredReceiptReplay
+from .release_preflight import MANIFEST, checked_file, verify_implementation, verify_snapshot
 from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
@@ -77,13 +80,14 @@ def quality_summary(scored, critical, labels):
     }
 
 
-def audit_scored_cells(run_dir, identity, run, summary, cases, labels, *, numeric=None):
+def audit_scored_cells(run_dir, identity, run, summary, cases, labels, *, numeric=None, registered_receipts=None):
     cells = verify_results(run_dir, run)
     arms = identity["arms"]
     if set(cells) != {(case.id, arm) for case in cases for arm in arms}:
         raise FreezeError("Result cells differ from the frozen questions and arms")
     scores = {arm: {} for arm in arms}
     critical = {arm: Counter() for arm in arms}
+    receipt_counts = {arm: Counter(matched_tool_receipts=0, skipped_non_catalog_failures=0) for arm in arms}
     evaluator_version = identity["configuration"].get("evaluator_version", 0)
     for case in cases:
         for arm in arms:
@@ -101,6 +105,13 @@ def audit_scored_cells(run_dir, identity, run, summary, cases, labels, *, numeri
                 raise FreezeError("Saved result differs from the frozen question, scope or budget")
             verified = score(labels[case.id], result, evaluator_version=evaluator_version)
             audit_answer(result)
+            if registered_receipts is not None:
+                try:
+                    receipt_counts[arm].update(registered_receipts.audit(
+                        event for event in result["trace"] if event["event"] == "tool"
+                    ))
+                except ValueError as exc:
+                    raise FreezeError(f"{exc} in {case.id}/{arm}") from exc
             if cell["score"] != verified:
                 raise FreezeError("Saved cell score differs from replay")
             scores[arm][case.id] = verified
@@ -112,7 +123,10 @@ def audit_scored_cells(run_dir, identity, run, summary, cases, labels, *, numeri
     if saved["split"] != identity["split"] or saved["arms"] != recomputed:
         raise FreezeError("Saved arm summary differs from replay")
     passed = {arm: {case: row["deterministic_gate"] for case, row in rows.items()} for arm, rows in scores.items()}
-    return recomputed, len(cells), quality_summary(passed, critical, labels)
+    quality = quality_summary(passed, critical, labels)
+    if registered_receipts is not None:
+        quality["registered_receipts_by_arm"] = {arm: dict(counts) for arm, counts in receipt_counts.items()}
+    return recomputed, len(cells), quality
 
 
 def audit_cells(run_dir, identity, run, summary, cases, labels):
@@ -135,7 +149,8 @@ def candidate_task_evidence(ratings, expected_counts, arms):
     return {"status": status, "answerable_cases": total, "passed": passed}
 
 
-def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *, numeric_failures=None):
+def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *, numeric_failures=None,
+                    evidence_root=None, require_registered_receipts=False):
     manifest = json.loads(MANIFEST.read_bytes())
     config, rubric = (checked_file(manifest[key]) for key in ("evaluation_config", "rubric"))
     configuration = json.loads(config)
@@ -155,8 +170,14 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
                 "result_manifest_required": True, "freeze_sha256": hash_bytes(freeze_raw)}
     if json.loads(run) != identity:
         raise FreezeError("Run identity differs from the committed holdout and published configuration")
+    registered = None
+    if evidence_root is not None:
+        evidence_root = evidence_root.resolve(strict=True)
+        root, db, corpus = verify_snapshot(evidence_root, configuration)
+        registered = RegisteredReceiptReplay(root, db=db, corpus=corpus)
     numeric = NumericEvidenceAudit(failures=numeric_failures)
-    recomputed, cell_count, quality = audit_scored_cells(run_dir, identity, run, summary, cases, gold, numeric=numeric)
+    recomputed, cell_count, quality = audit_scored_cells(run_dir, identity, run, summary, cases, gold, numeric=numeric,
+                                                        registered_receipts=registered)
     quality["numeric_targets"] = numeric.summary()
     sheets = attach_assignments(run_dir, assignments, expected_rubric=rubric)
     expected_outcomes = {case: label.outcome for case, label in gold.items()}
@@ -165,6 +186,8 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
     if ratings["run_sha256"] != hash_bytes(run) or any(path.read_bytes() != raw
             for path, raw in zip(paths, (run, summary, result_manifest))):
         raise FreezeError("Sealed results changed during the release audit")
+    if evidence_root is not None:
+        verify_snapshot(evidence_root, configuration)
     quorum = ratings["independent_coverage_complete"]
     blockers = []
     if len(cases) < PLANNED_CASES:
@@ -174,6 +197,8 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
         if ratings.get("independent_identity_conflicts"):
             blockers.append("independent_reviewer_identity_conflict")
     candidate_blockers = list(blockers)
+    if require_registered_receipts and registered is None:
+        candidate_blockers.append("registered_receipt_replay_pending")
     if RELEASE_AGENT not in identity["arms"]:
         candidate_blockers.append("candidate_arm_missing")
     else:
@@ -196,6 +221,7 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
         "holdout_evidence_coverage": evidence_coverage(held[-1]),
         "expected_outcomes": dict(expected_counts),
         "replayed_cells": cell_count,
+        "registered_receipt_verification": "performed" if registered is not None else "not_requested",
         "configuration_sha256": hash_bytes(config),
         "freeze_sha256": hash_bytes(freeze_raw),
         "result_manifest_sha256": hash_bytes(result_manifest),
@@ -215,6 +241,7 @@ def main():
                         help="Write the audit and exit 3 if evaluation or candidate evidence gates are pending")
     parser.add_argument("--private-numeric-details", type=Path,
                         help="Write failure details to a separate private file with original case and receipt identifiers")
+    parser.add_argument("--evidence-root", type=Path, help="Recompute catalog-backed tool receipts against the published evidence snapshot")
     args = parser.parse_args()
     if any(origin not in ORIGINS for _, _, origin in args.blind_review):
         parser.error("Unknown review origin")
@@ -225,7 +252,8 @@ def main():
         assignments = [(Path(exported), Path(raw), origin) for exported, raw, origin in args.blind_review]
         details = [] if args.private_numeric_details else None
         summary = release_summary(args.run, args.prepared, args.questions, args.labels, args.freeze, assignments,
-                                  numeric_failures=details)
+                                  numeric_failures=details, evidence_root=args.evidence_root,
+                                  require_registered_receipts=args.require_candidate_ready)
         if details is not None:
             document = {"format": "profiler-agent-private-numeric-audit/1",
                         "freeze_sha256": summary["freeze_sha256"],
@@ -236,11 +264,11 @@ def main():
         write_json(args.output, summary)
     except (FreezeError, ReviewReturnError) as exc:
         parser.exit(2, f"{exc}\n")
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, DatabaseError, EvidenceError, ValueError, KeyError, TypeError):
         parser.exit(2, "Release audit failed. Check the frozen inputs, sealed results and review packages.\n")
     print(json.dumps({key: summary[key] for key in ("release_ready", "blockers", "candidate_release_ready",
                                                    "candidate_release_blockers", "candidate_task_evidence",
-                                                   "holdout_cases", "replayed_cells")}))
+                                                   "holdout_cases", "replayed_cells", "registered_receipt_verification")}))
     if ((args.require_ready and not summary["release_ready"])
             or (args.require_candidate_ready and not summary["candidate_release_ready"])):
         parser.exit(3)

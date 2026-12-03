@@ -85,12 +85,12 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p119-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
+独立命题者可下载资料包，解压后直接用浏览器打开 `AUTHORING.html`。页面可以离线检索登记证据，把选定的计时轮次、Trace 指标或官方文档事实加入标注，并导出 `questions.json` 和 `labels.json`。针对两份指定 Trace，可用 `trace_numbers` 逐运行标注指标，并在完整 JSON 中用 `trace_pair_gaps` 标注各自的缺证。离开页面前，请把草稿保存到审查端的私有目录。浏览器先检查格式，导出后继续运行下面的正式预检。[当前候选命题资料包](../../agent/p121-evidence/holdout-authoring.zip) · [离线演练与校验](../../agent/P116_OFFLINE_HOLDOUT_AUTHORING.md)
 
 用同一版本的仓库和 Python 环境可脱离证据库核对包内文件及回执。将下载的 ZIP 放在 `tmp/downloads`。用更新后的发布预检目录重新导出时，运行最后一条命令。
 
 ```powershell
-$publishedSha = '048e5c654a8dc58bf70019fb7a6b576d41e63d0c6580264939ede020ff9d6e04'
+$publishedSha = '72c643bda78bd4a1174ca14be931ba0a785d4769c5e0d7cd6e2f3930571ecdd8'
 & $py -m agent.holdout_authoring --inspect tmp/downloads/holdout-authoring.zip --sha256 "$publishedSha"
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
 ```
@@ -130,7 +130,7 @@ $private = 'D:\review-private'
 审查端核实每位评审人的独立性，为其分配稳定私有代号，并在回执中使用一致的评审名。同名人员可在审查端使用可区分的私有评审名。跨包姓名、代号或评审来源发生冲突时，审计保留已签收评分，独立共识按身份关联一致的评分计算。公开汇总中的 `independent_identity_conflicts` 只给出受影响的代号数、评分数和结果数。[身份关联与冲突演练](../../agent/P114_INDEPENDENT_REVIEW_IDENTITIES.md)
 
 ```powershell
-& $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"
+& $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --evidence-root tmp/release-data --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"
 ```
 
 汇总包括可复算的质量指标、延迟、调用成本、缺评和分歧。确定性对照按预期完整回答、部分回答或拒答拆分，双方都失败的题也计入分母。完整的人工共识成对对照另行记录。发布评测报告时用 `--require-ready` 检查计划的 40 道题和共识覆盖。检查 Agent 候选时改用 `--require-candidate-ready`，同时要求候选没有已确认的关键证据违规。两种检查未通过时都保留汇总并返回退出码 3。校验失败返回退出码 2，命令不生成汇总。审查端核实参与者和来源，留存原始数据。[候选证据门槛及开发数据复算](../../agent/P100_RELEASE_QUALITY_GATE.md) · [双人盲评](../../agent/P38_REVIEW_QUORUM.md)
@@ -138,6 +138,8 @@ $private = 'D:\review-private'
 `candidate_task_evidence` 单独报告候选通过的可答题数，可答题含预期完整回答和部分回答。评审共识完成后，`review.holdout_pairwise_by_expected_outcome` 展开各类题目的成对结果。查阅 `both_pass` 可得成本对照的分母。耗时、工具及 token 只在双方都通过的相同题目上比较。[配对结果及成本复算](../../agent/P115_PAIRED_HOLDOUT_UTILITY.md)
 
 需要逐项追查数值时，追加 `--private-numeric-details "$private/numeric-findings.json"`。审查端保存这份明细。明细含题目 ID、预期与实际数值、工具事件序号、回执哈希和原始来源哈希。公开汇总只发布各策略的计数。候选对同口径目标报出的数值、单位或分母存在冲突时，候选门槛不通过。漏报计入整题失败和独立的漏报项。[数值回执审计](../../agent/P101_NUMERIC_EVIDENCE_AUDIT.md)
+
+`--evidence-root` 会对照冻结配置绑定的证据快照，重新执行可复算的只读工具，并逐项比对封存回执。汇总用 `registered_receipt_verification` 标记检查状态，用 `evidence_quality.registered_receipts_by_arm` 分策略记录匹配数和运行故障数。使用 `--require-candidate-ready` 时，缺少登记证据复算会保留汇总并把候选状态标为待验收。[登记证据复算与故障注入](../../agent/P121_REGISTERED_RECEIPT_EVALUATION.md)
 
 ## P13 开发演示与测试
 
