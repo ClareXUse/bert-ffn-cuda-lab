@@ -1,17 +1,17 @@
 {
   "evaluation_config": {
-    "path": "agent/p63-evidence/evaluation-config.json",
-    "sha256": "4b0ded8d46570da088424f985847aaf852226c67054541312243ba0dd30bc0b6"
+    "path": "agent/p64-evidence/evaluation-config.json",
+    "sha256": "d3397edbd76af14caa09922eef246463c06342e9306c163e4512e79a2d53117d"
   },
   "rubric": {
     "path": "agent/eval/RUBRIC.md",
     "sha256": "4d19fe35dd77c357af9e32820c290cc1d7e01dd7373d9652f09790599d425e1f"
   },
   "development_bundle": {
-    "count": 100,
-    "group_count": 57,
-    "questions_sha256": "30b09c8734e8963e2c242895c16034962cd45da679a6744c7f2b014915303182",
-    "labels_sha256": "0e5d565a184b98e362ccdd47f8e09bab7f631818cf6c2f5848e10e29ca442809"
+    "count": 112,
+    "group_count": 63,
+    "questions_sha256": "b4eeb67f08b67ee9b1e8adc99ac0dd66c53bc3778630a0c7f98953877c7974eb",
+    "labels_sha256": "987cf9eb5f7f462361ad040cce0b3c65818aa3d86319c394805e655fef9aa4da"
   },
   "development_members": [
     [
@@ -65,6 +65,10 @@
     [
       "agent/eval/trace-partial-questions.json",
       "agent/eval/trace-partial-labels.json"
+    ],
+    [
+      "agent/eval/native-baseline-questions.json",
+      "agent/eval/native-baseline-labels.json"
     ]
   ]
 }

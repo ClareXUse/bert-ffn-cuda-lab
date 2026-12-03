@@ -20,6 +20,8 @@ WALL_BASIS = re.compile(r"\b(?:wall[ -]?(?:clock|time)|wall_ms|synchronized wall
 OTHER_TIMING_BASIS = re.compile(r"\b(?:microseconds?|nanoseconds?|throughput|end[ -]to[ -]end|e2e|ttft|"
                                 r"(?:cpu|host|request|service|http)[ -]latency)\b|微秒|纳秒|吞吐|端到端|主机延迟|请求延迟",
                                 re.ASCII | re.IGNORECASE)
+TIMING_CLAUSE = re.compile(r"\band\b|以及|和|与|[,，、;；]", re.ASCII | re.IGNORECASE)
+NATIVE_ROUND = re.compile(r"\bround\s*([0-9]+)|第\s*([0-9]+)\s*轮", re.ASCII)
 
 
 def explicit_percentiles(text):
@@ -47,9 +49,8 @@ def timing_basis_requests(question, percentiles):
     if len(present) == 1 or len(percentiles) == 1:
         return tuple((basis, percentiles) for basis, _ in present)
     # Recognize clauses such as "GPU Event P50 and synchronized wall P95".
-    clauses = re.split(r"\band\b|以及|和|与|[,，、;；]", question, flags=re.ASCII | re.IGNORECASE)
     paired = {basis: set() for basis, _ in present}
-    for clause in clauses:
+    for clause in TIMING_CLAUSE.split(question):
         matches = [basis for basis, pattern in present if pattern.search(clause)]
         if len(matches) == 1:
             paired[matches[0]].update(explicit_percentiles(clause))
@@ -376,10 +377,10 @@ def profile_trace(question, cohort, sources, allowed):
 @dataclass(frozen=True)
 class NativeTimingScope:
     cohort: str
-    bases: tuple
-    round: int | None = None
+    selections: tuple[tuple[int | None, str, tuple[str, ...]], ...]
     run_id: str | None = None
     case: str | None = None
+    platform_conflict: bool = False
 
     def start(self):
         if self.run_id:
@@ -401,22 +402,57 @@ class NativeTimingScope:
         return []
 
     def covers(self, answer):
-        rounds = (self.round,) if self.round is not None else (0,1)
-        expected = {(basis, percentile, round_) for basis, percentiles in self.bases
-                    for percentile in percentiles for round_ in rounds}
-        actual = [(metric["basis"],metric["percentile"],metric["round"]) for row in answer["claims"]
-                  if self.accepts(row["claim"].get("run_id")) for metric in row.get("native_metrics", ())]
-        return bool(expected) and len(actual)==len(expected) and set(actual)==expected
+        expected = {(round_, basis, percentile) for selection, basis, percentiles in self.selections
+                    for round_ in ((0, 1) if selection is None else (selection,)) for percentile in percentiles}
+        claims = answer["claims"]
+        if any(not self.accepts(row["claim"].get("run_id")) or not row.get("native_metrics") for row in claims):
+            return False
+        actual = [(metric["round"], metric["basis"], metric["percentile"]) for row in claims for metric in row["native_metrics"]]
+        return bool(expected) and len(actual) == len(expected) and set(actual) == expected
 
     def options(self, trace, verifier):
         for event in trace:
             if (event.get("origin") == ORIGIN and event.get("name") == "get_run_config" and event.get("receipt")
                 and self.accepts(arguments(event).get("run_id"))):
                 claims = [{"kind":"native_timing","run_id":arguments(event)["run_id"],"receipt":event["receipt"],
-                           "basis":basis,"percentiles":list(percentiles),"round":self.round,
-                           "citations":event["reference_ids"]} for basis,percentiles in self.bases]
+                           "basis":basis,"percentiles":list(percentiles),"round":round_,
+                           "citations":event["reference_ids"]} for round_,basis,percentiles in self.selections]
                 return verified_options(claims,verifier) if claims else []
         return []
+
+
+def native_rounds(text):
+    return {int(english) if english else int(chinese) - 1 for english, chinese in NATIVE_ROUND.findall(text)}
+
+
+def native_selections(text, percentiles, rounds):
+    bases = timing_basis_requests(text, percentiles)
+    clauses = []
+    for part in TIMING_CLAUSE.split(text):
+        local = native_rounds(part)
+        metrics = explicit_percentiles(part)
+        named_clock = bool(GPU_BASIS.search(part) or WALL_BASIS.search(part))
+        if metrics or (local and named_clock):
+            clauses.append((part, local, metrics or (percentiles if len(percentiles) == 1 else ()), named_clock))
+    paired = {next(iter(local)) for _, local, _, _ in clauses if len(local) == 1}
+    if len(paired) < 2:
+        round_ = next(iter(rounds)) if len(rounds) == 1 else None
+        return tuple((round_, basis, metrics) for basis, metrics in bases)
+
+    # Explicit values in different round clauses must not expand to a cross product.
+    by_round = {}
+    for clause, local, metrics, named_clock in clauses:
+        if len(local) != 1 or not metrics:
+            return ()
+        if named_clock:
+            local_bases = timing_basis_requests(clause, metrics)
+        elif len(bases) == 1:
+            local_bases = ((bases[0][0], metrics),)
+        else:
+            return ()
+        for basis, selected in local_bases:
+            by_round.setdefault((next(iter(local)), basis), set()).update(selected)
+    return tuple((round_, basis, tuple(sorted(metrics))) for (round_, basis), metrics in sorted(by_round.items()))
 
 
 def native_timing_scope(question, cohort, sources, allowed):
@@ -429,15 +465,17 @@ def native_timing_scope(question, cohort, sources, allowed):
     percentiles = explicit_percentiles(text)
     if not percentiles:
         return None
+    platforms = {batch for token,batch in (("windows",NATIVE_WINDOWS),("wsl",NATIVE_WSL))
+                 if re.search(rf"\b{token}\b",text,re.ASCII)}
     native_shape = None
     run_id = next(iter(matches), None)
+    platform_conflict = False
     if run_id:
         batch = run_id.split("/",1)[0]
         if batch not in NATIVE_PROTOCOLS or "-eager-" not in run_id or (cohort and cohort != batch):
             return None
+        platform_conflict = bool(platforms and batch not in platforms)
     else:
-        platforms = {batch for token,batch in (("windows",NATIVE_WINDOWS),("wsl",NATIVE_WSL))
-                     if re.search(rf"\b{token}\b",text,re.ASCII)}
         if len(platforms)>1 or (cohort and platforms and cohort not in platforms):
             return None
         batch = cohort or next(iter(platforms), None)
@@ -448,13 +486,13 @@ def native_timing_scope(question, cohort, sources, allowed):
         if not dtype or warmup not in (None,10):
             return None
         native_shape = native_case(scope,dtype,batch_size,sequence)
-    rounds = {int(value) for value in re.findall(r"\bround\s*([0-9]+)",text)}
-    rounds.update(int(value)-1 for value in re.findall(r"第\s*([0-9]+)\s*轮",text))
+    rounds = native_rounds(text)
     if (set(percentiles) - set(TIMING_PERCENTILES) or OTHER_TIMING_BASIS.search(text)
-        or any(value not in {0,1} for value in rounds) or re.search(r"speedup|优化收益|加速比",text)):
-        return NativeTimingScope(batch, (), run_id=run_id, case=native_shape)
-    return NativeTimingScope(batch, timing_basis_requests(text,percentiles), next(iter(rounds)) if len(rounds)==1 else None,
-                             run_id=run_id,case=native_shape)
+        or any(value not in {0,1} for value in rounds) or re.search(r"speedup|优化收益|加速比",text) or platform_conflict):
+        selections = ()
+    else:
+        selections = native_selections(text, percentiles, rounds)
+    return NativeTimingScope(batch, selections, run_id=run_id, case=native_shape, platform_conflict=platform_conflict)
 
 
 def scoped_experiment(question, cohort, sources, budget, allowed, *, named=False, allow_unregistered_metrics=False):

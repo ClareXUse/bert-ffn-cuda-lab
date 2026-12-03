@@ -1,3 +1,4 @@
+from copy import deepcopy
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -57,14 +58,30 @@ class NativeBaselineTests(unittest.TestCase):
         scope = native_timing_scope("Windows encoder B1/S128 FP32 第 1 轮同步墙钟 P95？",None,set(),{"list_runs","get_run_config"})
         self.assertEqual(scope.cohort,NATIVE_WINDOWS)
         self.assertEqual(scope.case,"encoder-b1-s128-fp32")
-        self.assertEqual(scope.round,0)
-        self.assertEqual(scope.bases,(("synchronized_wall",("p95",)),))
+        self.assertEqual(scope.selections, ((0, "synchronized_wall", ("p95",)),))
+
+    def test_separate_round_clauses_bind_each_clock_and_percentile(self):
+        cases = {
+            "Windows encoder B1/S128 FP32: round 0 GPU Event P50 and round 1 synchronized wall P95.": (
+                (0, "gpu_event", ("p50",)), (1, "synchronized_wall", ("p95",))),
+            "WSL encoder B1/S128 FP32：第 1 轮 GPU Event P95、第 2 轮同步墙钟 P50。": (
+                (0, "gpu_event", ("p95",)), (1, "synchronized_wall", ("p50",))),
+            "Windows encoder B1/S128 FP32: synchronized wall P50 for round 0 and P95 for round 1.": (
+                (0, "synchronized_wall", ("p50",)), (1, "synchronized_wall", ("p95",))),
+            "WSL encoder B1/S128 FP32: P95 for round 0 GPU Event and round 1 synchronized wall.": (
+                (0, "gpu_event", ("p95",)), (1, "synchronized_wall", ("p95",))),
+            "Windows encoder B1/S128 FP32: for round 0 and round 1, GPU Event P95.": ((None, "gpu_event", ("p95",)),),
+            "Windows encoder B1/S128 FP32: round 0 GPU Event P50, round 1 wall P95 and P50.": (),
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                scope = native_timing_scope(question, None, {"experiment"}, {"list_runs", "get_run_config"})
+                self.assertEqual(scope.selections, expected)
 
     def test_native_target_recomputes_clock_round_and_actual_value(self):
-        class Select:
+        class UnexpectedModel:
             def chat(self, *args, **kwargs):
-                return {"message":{"role":"assistant","content":'{"status":"answered","selected":["C1"]}'},
-                        "prompt_eval_count":1,"eval_count":1}
+                raise AssertionError("The native timing scope is fully determined by the checked receipt")
 
         class Transport:
             def __init__(self, catalog):
@@ -74,15 +91,35 @@ class NativeBaselineTests(unittest.TestCase):
                 return dispatch(self.catalog,None,name,arguments)
 
         question = "Windows encoder B1/S128 FP32 第 1 轮同步墙钟 P95？"
-        result = run(question,Select(),Transport(self.catalog),verify_claims=True,grounded_diagnostics=True)
+        result = run(question,UnexpectedModel(),Transport(self.catalog),verify_claims=True,grounded_diagnostics=True)
         run_id = self.run_id(NATIVE_WINDOWS,"eager","encoder-b1-s128-fp32")
         refs = [ref["source_id"] for ref in result["answer"]["references"]]
         label = Label(id="native",outcome="answered",source_ids=refs,reviewer_checks=["Check raw data and clock."],
+                      exact_native_fields=True,
                       native_timings=[{"run_id":run_id,"round":0,"basis":"synchronized_wall",
                                        "percentile":"p95","unit":"ms","value":5.6869}])
         self.assertEqual(len(audit_native_timings(self.catalog,[label])),1)
         self.assertTrue(score(label,result)["deterministic_gate"])
+        broad = run("Windows encoder B1/S128 FP32 同步墙钟 P95？", UnexpectedModel(), Transport(self.catalog),
+                    verify_claims=True, grounded_diagnostics=True)
+        broad_score = score(label, broad)
+        self.assertTrue(broad_score["native_timing_checks"][0]["passed"])
+        self.assertFalse(broad_score["native_timing_scope"])
+        self.assertFalse(broad_score["deterministic_gate"])
         label.native_timings[0].basis = "gpu_event"
         self.assertFalse(score(label,result)["deterministic_gate"])
         with self.assertRaisesRegex(ValueError,"differs from the registered timing"):
             audit_native_timings(self.catalog,[label])
+
+        scope = native_timing_scope(question, None, {"experiment"}, {"list_runs", "get_run_config"})
+        other_id = self.run_id(NATIVE_WSL, "eager", "encoder-b1-s128-fp32")
+        extra = deepcopy(result["answer"])
+        extra["claims"].append(deepcopy(extra["claims"][0]))
+        extra["claims"][-1]["claim"]["run_id"] = other_id
+        self.assertFalse(scope.covers(extra))
+
+        conflict = run(f"For WSL, report round 0 GPU Event P50 for run {run_id}.", UnexpectedModel(),
+                       Transport(self.catalog), verify_claims=True, grounded_diagnostics=True)
+        self.assertEqual(conflict["stop_reason"], "insufficient_evidence")
+        self.assertEqual(conflict["answer"]["claims"], [])
+        self.assertEqual(conflict["trace"][-1]["code"], "native_timing_platform_conflict")

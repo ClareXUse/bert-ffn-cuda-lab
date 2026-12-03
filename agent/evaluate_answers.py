@@ -211,6 +211,12 @@ def score(label, result, *, evaluator_version=0):
     if native:
         result["native_timing_checks"] = native
         result["deterministic_gate"] &= all(row["passed"] for row in native)
+    if label.exact_native_fields:
+        measured = [row for claim in checked for row in claim.get("native_metrics", ())]
+        exact = (len(measured) == len(native) and all(item["passed"] for item in native)
+                 and all(claim["claim"]["kind"] == "native_timing" for claim in checked))
+        result["native_timing_scope"] = exact
+        result["deterministic_gate"] &= exact
     if trace_field_scope is not None:
         result["trace_field_scope"] = trace_field_scope
         result["deterministic_gate"] &= trace_field_scope
