@@ -10,16 +10,17 @@ import sqlite3
 
 from pydantic import ValidationError
 
-from .evidence import Artifact, EvidenceError, inside
+from .evidence import Artifact, EvidenceError, artifact_relative_path
 from .evaluation_snapshot import PORTABLE_INDEX_SCHEME, portable_indexes
 from .ollama_local import DEFAULT_PORT, ModelFailure, Ollama, add_model_port
 from .runtime import ToolTransport
+from .snapshot_artifacts import SnapshotArtifactReader
 from .task_store import TaskError, TaskSpec, TaskStore, execute
 
 
-def artifact_fingerprint(path):
+def artifact_fingerprint(path, *, opener=None):
     digest, size = sha256(), 0
-    with path.open("rb") as artifact:
+    with open(path, "rb", opener=opener) as artifact:
         for chunk in iter(lambda: artifact.read(256 * 1024), b""):
             digest.update(chunk)
             size += len(chunk)
@@ -47,31 +48,33 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
     # Multiple registered timing slices can reference the same physical CSV.
     # Keep the logical row order and re-read every unique file on each invocation.
     fingerprints = {}
-    for row in artifacts:
-        ref = Artifact.model_validate_json(row) if portable else None
-        file = ref.file if ref is not None else json.loads(row)["file"]
-        if file not in fingerprints:
-            path = inside(root, file)
-            try:
-                fingerprints[file] = artifact_fingerprint(path)
-            except OSError as exc:
-                if ref is not None:
-                    raise EvidenceError("file_missing", f"Evidence unavailable: {ref.id}") from exc
-                if not isinstance(exc, FileNotFoundError):
-                    raise
-                fingerprints[file] = None
-        fingerprint = fingerprints[file]
-        if fingerprint is None:
-            digest.update(b"\x00")
-            continue
-        size, content = fingerprint
-        if ref is not None and (ref.bytes != size or ref.sha256 != content.hex()):
-            raise EvidenceError("integrity_error", f"Evidence hash or size differs: {ref.id}")
-        digest.update(b"\x01" + content)
+    with closing(SnapshotArtifactReader(root)) as reader:
+        for row in artifacts:
+            ref = Artifact.model_validate_json(row) if portable else None
+            file = ref.file if ref is not None else json.loads(row)["file"]
+            if file not in fingerprints:
+                path = artifact_relative_path(file)
+                try:
+                    fingerprints[file] = artifact_fingerprint(path, opener=reader.open)
+                except OSError as exc:
+                    if ref is not None:
+                        raise EvidenceError("file_missing", f"Evidence unavailable: {ref.id}") from exc
+                    if not isinstance(exc, FileNotFoundError):
+                        raise
+                    fingerprints[file] = None
+            fingerprint = fingerprints[file]
+            if fingerprint is None:
+                digest.update(b"\x00")
+                continue
+            size, content = fingerprint
+            if ref is not None and (ref.bytes != size or ref.sha256 != content.hex()):
+                raise EvidenceError("integrity_error", f"Evidence hash or size differs: {ref.id}")
+            digest.update(b"\x01" + content)
+        reader.finish()
 
     code = Path(__file__).parent
     implementation = [code / name for name in (
-        "tasks.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
+        "tasks.py", "snapshot_artifacts.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
         "official-profiler-facts.json", "official-diagnostic-facts.json", "official-document-sections.json",

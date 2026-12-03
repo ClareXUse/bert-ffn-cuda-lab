@@ -40,6 +40,8 @@ HTTP 服务重启后会在原租约到期时自动恢复已排队的任务。原
 
 启用独立证据槽时，FIFO 派发会跳过本进程正在执行的证据任务，空闲的模型槽可处理下一项。真实 Qwen3 32B 的受控对照验证了先后关系和排队超时行为。[双槽 FIFO 实测](P86_INDEPENDENT_LANE_DISPATCH.md)
 
+支持目录句柄的平台会复用登记文件的父目录，缩短快照复核的路径解析。WSL 跨盘试验核对了完整指纹、符号链接边界和 HTTP 排队行为。[跨盘复核实测](P87_SNAPSHOT_PATH_RESOLUTION.md)
+
 SSE 在同一服务进程提交任务事件后唤醒相应订阅。订阅每秒还会读取一次 SQLite，以获取其他进程提交的事件。重连时使用该任务最近收到的 `Last-Event-ID`，服务从已保存记录继续发送。[空闲读取与重连对照](P41_SSE_NOTIFICATIONS.md)
 
 共享服务可设 `PROFILER_SESSION_STREAM_LIMIT=4`，限制每个会话同时打开的 SSE 流。本地服务等价参数为 `--session-stream-limit 4`。允许值为 0–16，默认 0 表示仅启用进程级 16 条上限。会话配额用尽返回 `429 session_stream_full`，进程配额用尽返回 `503 stream_full`，两种响应均含 `Retry-After: 1`。[五会话突发实测](P72_SSE_ADMISSION.md)

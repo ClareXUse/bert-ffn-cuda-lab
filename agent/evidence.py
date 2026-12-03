@@ -122,10 +122,15 @@ PROBE_FILES = {"metadata.json", "raw.csv", "summary.json", "gaps.json", "kernels
                "operators.json", "precision.json", "ffn-layers.json"}
 
 
-def inside(root: Path, relative: str) -> Path:
+def artifact_relative_path(relative: str) -> PurePosixPath:
     logical = PurePosixPath(relative)
     if logical.is_absolute() or ".." in logical.parts or "\\" in relative or ":" in relative:
         raise EvidenceError("path_outside_root", "Artifact is outside the evidence root")
+    return logical
+
+
+def inside(root: Path, relative: str) -> Path:
+    logical = artifact_relative_path(relative)
     candidate = (root / logical).resolve()
     if not candidate.is_relative_to(root):
         raise EvidenceError("path_outside_root", "Artifact is outside the evidence root")

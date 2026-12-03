@@ -82,6 +82,8 @@ jobs:
           python agent/p86-evidence/probe.py --root release-preview/evidence --output release-preview/lane-dispatch.json --expect parallel
           python agent/p86-evidence/replay.py --output lane-dispatch-replay.json
           cmp lane-dispatch-replay.json agent/p86-evidence/replay-summary.json
+      - name: Check both snapshot readers on the prepared evidence
+        run: python agent/p87-evidence/probe.py --root release-preview/evidence --output release-preview/snapshot-reader.json --pairs 1
       - name: Rehearse reviewer detection of concentrated holdout sources
         run: |
           python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
@@ -118,6 +120,7 @@ jobs:
             release-preview/telemetry-segments-audit.json
             release-preview/compact-task-backup-audit.json
             release-preview/lane-dispatch.json
+            release-preview/snapshot-reader.json
             release-preview/model-retry.json
             release-preview/sse-admission.json
             release-preview/model-isolation.json

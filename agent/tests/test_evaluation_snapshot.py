@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from agent.evaluation_snapshot import portable_indexes
 from agent.evidence import EvidenceError
+from agent.snapshot_artifacts import DIR_FD_SUPPORTED, SnapshotArtifactReader
 from agent.tasks import artifact_fingerprint, source_snapshot
 
 
@@ -44,6 +45,52 @@ def build(root, stamp, reverse):
 
 
 class EvaluationSnapshotTests(unittest.TestCase):
+    @unittest.skipUnless(DIR_FD_SUPPORTED, "requires POSIX directory handles and symbolic links")
+    def test_anchored_snapshot_matches_path_reader_and_rejects_external_links(self):
+        with TemporaryDirectory() as path:
+            base = Path(path)
+            root = base / "fixture"
+            catalog, corpus = build(root, "stamp", False)
+            nested = root / "nested"
+            nested.mkdir()
+            (root / "a").rename(nested / "a")
+            (root / "b").rename(nested / "b")
+            (root / "alias").symlink_to(nested, target_is_directory=True)
+            (root / "single").symlink_to(nested / "b")
+            with closing(sqlite3.connect(catalog)) as db, db:
+                for ident, name in (("a", "alias/a"), ("b", "single")):
+                    data = json.loads(db.execute("SELECT payload FROM artifacts WHERE id=?", (ident,)).fetchone()[0])
+                    db.execute("UPDATE artifacts SET payload=? WHERE id=?", (json.dumps(data | {"file": name}), ident))
+            for portable in (False, True):
+                expected = source_snapshot(root, catalog, corpus, portable=portable)
+                with patch("agent.snapshot_artifacts.DIR_FD_SUPPORTED", False):
+                    self.assertEqual(source_snapshot(root, catalog, corpus, portable=portable), expected)
+
+            outside = base / "other"
+            outside.mkdir()
+            (outside / "a").write_bytes(b"a content")
+            (root / "alias").unlink()
+            (root / "alias").symlink_to(outside, target_is_directory=True)
+            for portable in (False, True):
+                with self.assertRaises(EvidenceError) as error:
+                    source_snapshot(root, catalog, corpus, portable=portable)
+                self.assertEqual(error.exception.code, "path_outside_root")
+
+    @unittest.skipUnless(DIR_FD_SUPPORTED, "requires POSIX directory handles")
+    def test_snapshot_rejects_replaced_parent_even_if_opened_directory_survives(self):
+        with TemporaryDirectory() as path:
+            root = Path(path).resolve()
+            directory = root / "nested"
+            directory.mkdir()
+            (directory / "a").write_bytes(b"same content")
+            with closing(SnapshotArtifactReader(root)) as reader:
+                artifact_fingerprint(Path("nested/a"), opener=reader.open)
+                directory.rename(root / "former")
+                directory.mkdir()
+                (directory / "a").write_bytes(b"same content")
+                with self.assertRaisesRegex(EvidenceError, "directory changed"):
+                    reader.finish()
+
     def test_shared_artifact_is_read_once_per_invocation_and_hashed_again_after_an_edit(self):
         with TemporaryDirectory() as path:
             root = Path(path) / "fixture"
