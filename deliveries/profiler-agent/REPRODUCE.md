@@ -85,7 +85,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 ## 审查端独立评测
 
-独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p113-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
+独立命题者可先下载并解压命题资料包，从 `AUTHORING.md` 查看历史计时、Trace 和官方文档小节。`evidence.json` 提供原始来源 ID、完整精度和可核对的工具回执，两个 `.schema.json` 对应题目和标签的输入格式。资料包绑定当前配置与证据快照。用更新的发布预检工作区重新导出时执行下方命令。[命题资料包](../../agent/p114-evidence/holdout-authoring.zip) · [资料包生成与验证方式](../../agent/P80_HOLDOUT_AUTHORING_PACKET.md)
 
 ```powershell
 & $py -m agent.holdout_authoring --root tmp/release-data --prepared tmp/release-preflight --output tmp/holdout-authoring.zip
@@ -122,6 +122,8 @@ $private = 'D:\review-private'
 将各自包中的 `share/` 私下交给对应的评审人。打开 `review.html`，按页面上的评分口径核对问题、答案和引用。评审人可分次导出已完成的条目，并在下次打开同一评审页时载入续评。收到评分后，审查端保留原发包目录，重放封存结果及其证据，再附回评分并生成聚合汇总。[离线评审页](../../agent/P74_BLIND_REVIEW_PAGE.md)
 
 同一评审包收到多份续评文件时，为每份文件重复传入 `--blind-review`，沿用原发包目录和评审来源。审计会合并相同姓名下的评分，每个条目只计一次。多份回执对同一条目的评分或备注有出入时，请评审人确认并提交一份包含修订结果的最终文件。[48 个开发结果的续评演练](../../agent/p91-evidence/quorum-rehearsal.json)
+
+审查端核实每位评审人的独立性，为其分配稳定私有代号，并在回执中使用一致的评审名。同名人员可在审查端使用可区分的私有评审名。跨包姓名、代号或评审来源发生冲突时，审计保留已签收评分，独立共识按身份关联一致的评分计算。公开汇总中的 `independent_identity_conflicts` 只给出受影响的代号数、评分数和结果数。[身份关联与冲突演练](../../agent/P114_INDEPENDENT_REVIEW_IDENTITIES.md)
 
 ```powershell
 & $py -m agent.release_evaluation --run "$private/run" --prepared "$preflight" --questions "$private/questions.json" --labels "$private/labels.json" --freeze "$private/freeze.json" --blind-review "$private/blind-a" "$private/returned-a.json" independent_human --blind-review "$private/blind-b" "$private/returned-b.json" independent_human --require-ready --output "$private/release-summary.json"

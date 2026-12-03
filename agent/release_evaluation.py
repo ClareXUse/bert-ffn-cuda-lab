@@ -147,6 +147,8 @@ def release_summary(run_dir, prepared, questions, labels, freeze, assignments, *
         blockers.append("below_planned_holdout_size")
     if not quorum:
         blockers.append("independent_consensus_pending")
+        if ratings.get("independent_identity_conflicts"):
+            blockers.append("independent_reviewer_identity_conflict")
     candidate_blockers = list(blockers)
     if RELEASE_AGENT not in identity["arms"]:
         candidate_blockers.append("candidate_arm_missing")

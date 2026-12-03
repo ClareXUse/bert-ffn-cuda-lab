@@ -54,6 +54,28 @@ def disagrees(entries):
     return len({(row["citations_support"], row["attribution"], row["completeness"]) for row in entries}) > 1
 
 
+def reviewer_name(name):
+    return " ".join(unicodedata.normalize("NFKC", name).casefold().split())
+
+
+def conflicting_independent_ids(sheets):
+    names_by_id = defaultdict(set)
+    ids_by_name = defaultdict(set)
+    origins_by_id = defaultdict(set)
+    for sheet in sheets:
+        if sheet.reviewer_id is None:
+            continue
+        origins_by_id[sheet.reviewer_id].add(sheet.origin)
+        if sheet.origin != "model":
+            name = reviewer_name(sheet.reviewer)
+            names_by_id[sheet.reviewer_id].add(name)
+            ids_by_name[name].add(sheet.reviewer_id)
+    conflicting = {reviewer for reviewer, names in names_by_id.items() if len(names) > 1}
+    conflicting.update(reviewer for reviewers in ids_by_name.values() if len(reviewers) > 1 for reviewer in reviewers)
+    conflicting.update(reviewer for reviewer, origins in origins_by_id.items() if len(origins) > 1)
+    return {reviewer for reviewer in conflicting if "independent_human" in origins_by_id[reviewer]}
+
+
 def compare_ready_arms(ready):
     pairs = []
     outcomes = {(True, True): "both_pass", (True, False): "left_only",
@@ -78,12 +100,13 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
     rows = defaultdict(list)
     grades = []
     seen = set()
+    assigned_sheets = tuple(assigned_sheets)
+    conflicts = conflicting_independent_ids(assigned_sheets)
     for sheet, attached in chain(((sheet, False) for sheet in sheets), ((sheet, True) for sheet in assigned_sheets)):
         if sheet.run_sha256 != run_hash:
             raise ValueError("Reviewer sheet belongs to a different evaluation")
         assigned = attached and sheet.reviewer_id is not None
-        name = " ".join(unicodedata.normalize("NFKC", sheet.reviewer).casefold().split())
-        reviewer = sheet.reviewer_id if assigned else name
+        reviewer = sheet.reviewer_id if assigned else reviewer_name(sheet.reviewer)
         for grade in sheet.grades:
             key = (sheet.origin, assigned, reviewer, grade.arm, grade.case_id)
             if key in seen:
@@ -103,6 +126,8 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
             row = grade.model_dump() | {"origin": sheet.origin, "reviewer": sheet.reviewer,
                                        "reviewer_id": sheet.reviewer_id, "assignment_verified": assigned,
                                        "full_gate": corroborated and cell["score"]["deterministic_gate"]}
+            if assigned and sheet.origin == "independent_human" and reviewer in conflicts:
+                row["independent_identity_conflict"] = True
             rows[(sheet.origin, grade.arm)].append(row)
             grades.append(row)
     by_source = {}
@@ -122,7 +147,7 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
         eligible = defaultdict(list)
         for item in rows[("independent_human", arm)]:
             reviewed[item["case_id"]].append(item)
-            if item["assignment_verified"]:
+            if item["assignment_verified"] and not item.get("independent_identity_conflict"):
                 eligible[item["case_id"]].append(item)
         expected = sum(item_arm == arm for _, item_arm in manifested) if manifested is not None else None
         conflicted = {case for case, entries in eligible.items() if disagrees(entries)}
@@ -155,6 +180,12 @@ def report(run_dir: Path, sheets, *, assigned_sheets=(), summary_only=False):
               "independent_coverage": independent, "independent_coverage_complete": complete,
               "holdout_pairwise_comparison": compare_ready_arms(ready) if complete and identity["split"] == "holdout" else None,
               "result_manifest_verified": manifested is not None}
+    if conflicts:
+        excluded = [row for row in grades if row.get("independent_identity_conflict")]
+        output["independent_identity_conflicts"] = {
+            "reviewer_ids": len(conflicts), "excluded_ratings": len(excluded),
+            "affected_cells": len({(row["case_id"], row["arm"]) for row in excluded}),
+        }
     if not summary_only:
         output["reviews"] = grades
     return output

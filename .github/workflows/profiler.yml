@@ -161,11 +161,15 @@ jobs:
           cmp release-preview/public-evidence-quality.json agent/p100-evidence/public-quality.json
           python agent/p101-evidence/replay.py --output release-preview/public-numeric-audit.json
           cmp release-preview/public-numeric-audit.json agent/p101-evidence/public-numeric.json
+      - name: Check that conflicting review assignments do not satisfy independent quorum
+        run: |
+          python agent/p114-evidence/probe.py --output release-preview/reviewer-identity-audit.json
+          cmp release-preview/reviewer-identity-audit.json agent/p114-evidence/after.json
       - name: Export independently authorable evidence
         run: |
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
           python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
-          cmp release-preview/holdout-authoring.zip agent/p113-evidence/holdout-authoring.zip
+          cmp release-preview/holdout-authoring.zip agent/p114-evidence/holdout-authoring.zip
       - name: Save the independent authoring packet
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -187,6 +191,7 @@ jobs:
             release-preview/holdout-coverage-rehearsal.json
             release-preview/public-evidence-quality.json
             release-preview/public-numeric-audit.json
+            release-preview/reviewer-identity-audit.json
             release-preview/receipts/*.json
             release-preview/session-dispatch.json
             release-preview/trace-wording.json

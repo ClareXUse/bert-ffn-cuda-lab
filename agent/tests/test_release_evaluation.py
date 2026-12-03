@@ -197,6 +197,30 @@ class ReleaseEvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Conflicting ratings"):
             self.publication(*resumed, other)
 
+    def test_duplicate_review_identity_remains_pending_and_private(self):
+        first = self.reviewer("review-a")
+        second = self.reviewer("review-b")
+        first_return = json.loads(first[1].read_bytes())
+        second_return = json.loads(second[1].read_bytes())
+        second_return["reviewer"] = first_return["reviewer"].upper().replace(" ", "\u3000")
+        second[1].write_bytes(json_bytes(second_return))
+
+        pending = self.publication(first, second)
+        self.assertFalse(pending["release_ready"])
+        self.assertFalse(pending["candidate_release_ready"])
+        self.assertEqual(pending["blockers"], ["independent_consensus_pending", "independent_reviewer_identity_conflict"])
+        self.assertEqual(pending["review"]["independent_identity_conflicts"],
+                         {"reviewer_ids": 2, "excluded_ratings": 240, "affected_cells": 120})
+        self.assertIsNone(pending["review"]["holdout_pairwise_comparison"])
+        for private in ("review-a", "review-b", first_return["reviewer"], second_return["reviewer"]):
+            self.assertNotIn(private, json.dumps(pending, ensure_ascii=False))
+
+        repaired = self.publication(first, second, self.reviewer("review-c"), self.reviewer("review-d"))
+        self.assertTrue(repaired["release_ready"])
+        self.assertEqual(repaired["review"]["independent_identity_conflicts"],
+                         pending["review"]["independent_identity_conflicts"])
+        self.assertEqual([row["cases"] for row in repaired["review"]["holdout_pairwise_comparison"]], [40] * 3)
+
     def test_operational_failure_stays_in_the_paired_denominator(self):
         cell = self.cells["private-00", "rag"]
         cell["result"]["stop_reason"] = "invalid_final_response"
