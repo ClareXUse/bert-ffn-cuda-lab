@@ -3,7 +3,7 @@
 import argparse
 import asyncio
 from collections import OrderedDict, deque
-from contextlib import asynccontextmanager, nullcontext
+from contextlib import ExitStack, asynccontextmanager, nullcontext
 from functools import partial
 import json
 import logging
@@ -32,7 +32,7 @@ import uvicorn
 
 from .evidence import EvidenceError, EvidenceRequest
 from .http_metrics import RequestMetrics
-from .local_lock import FileLockUnavailable, exclusive_file_lock
+from .local_lock import FileLockBusy, FileLockUnavailable, exclusive_file_lock
 from .observability import error_code, OUTCOMES
 from .ollama_local import ModelFailure, add_model_port
 from .queue_preflight import assess
@@ -85,7 +85,7 @@ class ErrorResponse(JSONResponse):
 def error_response(code, message, *, status=None, headers=None):
     if code == "unauthorized":
         headers = {"WWW-Authenticate": "Bearer"}
-    elif code in STORE_RETRYABLE | {ADMISSION_PAUSED, "queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
+    elif code in STORE_RETRYABLE | {ADMISSION_PAUSED, "worker_busy", "queue_full", "session_queue_full", "stream_full", "session_stream_full"}:
         headers = {"Retry-After": "1"}
     return ErrorResponse(code, message, status_code=status or ERROR_STATUS.get(code, 422), headers=headers)
 
@@ -356,7 +356,7 @@ class TaskEventSignal:
 
 def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=30, reuse_tool_workers=False,
                run_evidence_task=None, session_queue_limit=0, session_stream_limit=0, queue_policy="fifo", readiness=None,
-               expose_metrics=False, gateway_only=False):
+               expose_metrics=False, gateway_only=False, model_slot_file=None):
     workers = {}
     lanes = {}
     dispatch_lock = asyncio.Lock()
@@ -544,14 +544,33 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 metrics["error"] = "worker_failed"
                 LOG.error("Profiler worker failed with %s", type(exc).__name__)
                 await anyio.to_thread.run_sync(store.worker_error, token, task_id, "worker_failed")
-            finally:
-                workers.pop(task_id, None)
-                lanes.pop(lane, None)
-                queue_changed.set()
 
     def start_worker(token, task_id, lane, runner):
-        lanes[lane] = task_id
-        workers[task_id] = asyncio.create_task(run_worker(token, task_id, lane, runner))
+        with ExitStack() as reservation:
+            if lane == "model" and model_slot_file is not None:
+                try:
+                    reservation.enter_context(exclusive_file_lock(model_slot_file))
+                except FileLockBusy:
+                    return False
+            worker_reservation = reservation.pop_all()
+            try:
+                worker = asyncio.create_task(run_worker(token, task_id, lane, runner))
+            except BaseException:
+                worker_reservation.close()
+                raise
+
+            def release_worker(_):
+                try:
+                    worker_reservation.close()
+                finally:
+                    workers.pop(task_id, None)
+                    lanes.pop(lane, None)
+                    queue_changed.set()
+
+            worker.add_done_callback(release_worker)
+            workers[task_id] = worker
+            lanes[lane] = task_id
+        return True
 
     async def pending_worker(select):
         try:
@@ -574,6 +593,7 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                 if exc.code not in STORE_RETRYABLE:
                     raise
             async with dispatch_lock:
+                shared_slot_busy = False
                 if "model" not in lanes and not stopping:
                     evidence_task = lanes.get("evidence")
                     select = store.pending_dispatch
@@ -582,10 +602,11 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
                     elif evidence_task is not None:
                         select = partial(store.pending_dispatch, evidence_task=evidence_task)
                     if pending := await pending_worker(select):
-                        start_worker(*pending, "model", run_task)
-                if run_evidence_task is not None and "model" in lanes and "evidence" not in lanes and not stopping:
-                    pending = await pending_worker(partial(store.pending_evidence, lanes["model"]))
-                    if pending and "model" in lanes:
+                        shared_slot_busy = not start_worker(*pending, "model", run_task)
+                if (run_evidence_task is not None and ("model" in lanes or shared_slot_busy)
+                        and "evidence" not in lanes and not stopping):
+                    pending = await pending_worker(partial(store.pending_evidence, lanes.get("model")))
+                    if pending and ("model" in lanes or shared_slot_busy):
                         start_worker(*pending, "evidence", run_evidence_task)
             with anyio.move_on_after(.5):
                 await queue_changed.wait()
@@ -617,7 +638,12 @@ def create_app(store, transport, run_task, *, request_limit=120, stream_seconds=
             pending = partial(store.pending_dispatch, include_waiting=True)
             if workers or await anyio.to_thread.run_sync(pending) is not None:
                 raise TaskError("worker_busy", "The model worker is busy; retry shortly")
-            start_worker(token, task_id, "model", run_task)
+            try:
+                if not start_worker(token, task_id, "model", run_task):
+                    raise TaskError("worker_busy", "The shared model slot is busy; retry shortly")
+            except FileLockUnavailable:
+                LOG.exception("The shared model slot file is unavailable")
+                raise TaskError("worker_busy", "The shared model slot is unavailable; retry shortly") from None
             return {"task_id": task_id, "status": current["status"], "scheduled": True}
 
     @app.get("/v1/tasks/{task_id}/events", response_class=StreamingResponse,
@@ -705,7 +731,8 @@ def serve(args, queue_policy, parser):
                      run_evidence_task=evidence, session_queue_limit=args.session_queue_limit, queue_policy=queue_policy,
                      session_stream_limit=args.session_stream_limit,
                      readiness=Readiness(**locations, store=args.store, model_port=args.model_port),
-                     expose_metrics=args.prometheus_metrics, gateway_only=args.gateway_only)
+                     expose_metrics=args.prometheus_metrics, gateway_only=args.gateway_only,
+                     model_slot_file=args.model_slot_file)
     span_target = args.telemetry_file
     if args.telemetry_segment_bytes:
         span_target = SegmentedSpans(span_target, args.telemetry_segment_bytes, args.telemetry_retained_segments)
@@ -726,6 +753,8 @@ def main():
                         help="Let dispatch fail tasks bound to a different source snapshot")
     parser.add_argument("--gateway-only", action="store_true",
                         help="Serve HTTP, SSE and MCP without starting a task dispatcher")
+    parser.add_argument("--model-slot-file", type=Path,
+                        help="Coordinate one model worker across local dispatchers that share this lock file")
     parser.add_argument("--telemetry-segment-bytes", type=int, default=os.environ.get("PROFILER_TELEMETRY_SEGMENT_BYTES", "0"),
                         help="Maximum bytes per JSONL segment (0 writes one append-only file)")
     parser.add_argument("--telemetry-retained-segments", type=int,
@@ -768,7 +797,17 @@ def main():
     if not args.root.is_dir() or not args.db.is_file() or not args.corpus.is_file():
         parser.error("The operator must provide an existing evidence root and both indexes")
     args.store = args.store.resolve()
-    guard = nullcontext() if args.gateway_only else exclusive_file_lock(args.store.with_name(args.store.name + ".dispatcher.lock"))
+    dispatcher_lock = args.store.with_name(args.store.name + ".dispatcher.lock")
+    if args.model_slot_file is not None:
+        args.model_slot_file = args.model_slot_file.resolve()
+        if args.gateway_only or args.model_slot_file in {args.store, dispatcher_lock, args.db.resolve(), args.corpus.resolve()}:
+            parser.error("Use a dedicated model slot file for a dispatching service.")
+        try:
+            with args.model_slot_file.open("a+b"):
+                pass
+        except OSError:
+            parser.error("Cannot open the shared model slot file.")
+    guard = nullcontext() if args.gateway_only else exclusive_file_lock(dispatcher_lock)
     try:
         with guard:
             serve(args, queue_policy, parser)

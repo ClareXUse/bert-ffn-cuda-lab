@@ -428,7 +428,7 @@ class TaskStore:
     def pending_evidence(self, model_task):
         return self._pending(
             "SELECT t.id,t.owner,t.lease_until FROM task_queue q JOIN task_evidence_queue e ON e.task=q.task "
-            "JOIN tasks t ON t.id=q.task WHERE q.task<>? AND (t.lease_until IS NULL OR t.lease_until<=?) "
+            "JOIN tasks t ON t.id=q.task WHERE q.task IS NOT ? AND (t.lease_until IS NULL OR t.lease_until<=?) "
             "ORDER BY q.seq LIMIT 1", (model_task, self.clock()))
 
     def _pending(self, query, parameters=()):

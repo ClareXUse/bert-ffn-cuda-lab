@@ -26,6 +26,8 @@ curl -fsS http://127.0.0.1:8765/ready/model
 
 `PROFILER_MODEL_PORT` 同时配置 Compose 中的 Ollama 和 Profiler，模型地址使用 IPv4 回环。直接运行服务时可用 `--model-port` 覆盖此值。两个独立实例可以共用只读证据，分别使用自己的 API 端口、任务库和模型端口。[双实例故障隔离实测](P73_MODEL_ISOLATION.md)
 
+两个独立任务库的服务若共用一个模型端点，可用同一 `--model-slot-file` 限制为一个共享生成槽。等待的任务留在各自队列，启用证据槽的实例仍可处理已识别的只读任务。[共享模型容量配置与对照](P112_SHARED_MODEL_CAPACITY.md)
+
 同一主机可让队列调度进程与额外 API 网关共用一个本地任务库。网关用 `--gateway-only` 启动，在单独的端口提供 HTTP、SSE 和 MCP，模型任务仍由唯一的调度进程执行。[共享任务库的双进程实测与配置](P104_SHARED_STORE_GATEWAY.md)
 
 本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
