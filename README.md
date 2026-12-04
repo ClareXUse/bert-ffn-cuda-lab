@@ -16,6 +16,8 @@
 
 原任务 Bias + ReLU 保留在 `coursework/`。BERT 实验使用模型原有的 GELU 和 LayerNorm，算子实现与替换需保持这一语义。
 
+第二周新增[融合算子与 CUDA 入口任务说明](coursework/week02/README.md)及导师原始任务书。计划先完成基础索引测试与 CPU 对照，再补 RTX 3090 实测；当前尚未产生本周实验结果。
+
 ## 环境
 
 RTX 3090 实验使用 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：
