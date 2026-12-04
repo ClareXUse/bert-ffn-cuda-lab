@@ -14,7 +14,8 @@ int main(int argc, char** argv) {
     const int tokens = std::stoi(argv[2]), h = std::stoi(argv[3]);
     if (tokens < 1 || h < 1 || tokens > 10000000 / h) return 2;
     const int n = tokens * h;
-    std::vector<float> x(n), b(h), tmp(n), y(n), ref(n);
+    // Allocate the full intermediate only for the unfused path, outside timing.
+    std::vector<float> x(n), b(h), tmp(mode == "base" ? n : 0), y(n), ref(n);
     for (int j = 0; j < h; ++j) b[j] = float(j % 13 - 6) / 16;
     for (int i = 0; i < n; ++i) {
         x[i] = float(i % 97 - 48) / 32;

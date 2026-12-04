@@ -1,0 +1,90 @@
+{
+  "run_id": "week02-3090-20261204-01",
+  "source_commit": "db3473564c8786cd9cad55c1ed8f29e680542d07",
+  "initial_commit": "77a97af924a6670bf6b9a4af38f3ef7977a1439b",
+  "os": "Windows 11 Pro 10.0.26300",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900KF",
+  "gpu": "RTX 3090",
+  "driver": "596.49",
+  "driver_model": "WDDM",
+  "cuda_toolkit": "12.2.91",
+  "cuda_runtime": 12020,
+  "compute_capability": "8.6",
+  "cpu_compiler": "MSVC 19.44.35222",
+  "gpu_host_toolset": "MSVC 14.29.30133 (VS 2019)",
+  "cpu_flags": "/O2 /EHsc /std:c++17 /utf-8",
+  "gpu_flags": "-O3 -std=c++17 -arch=sm_86 -Xcompiler /utf-8",
+  "profiler": "Nsight Systems 2023.2.3.1001",
+  "gpu_isolation": "No other model compute workload observed; desktop/display applications remain active",
+  "cpu_protocol": {
+    "warmup": 10,
+    "samples": 50,
+    "processes_per_condition": 1,
+    "order": "all base shapes, then all candidate shapes"
+  },
+  "gpu_protocol": {
+    "warmup": 100,
+    "samples": 200,
+    "processes_per_condition": 3,
+    "processes": 24,
+    "total_samples": 4800
+  },
+  "binaries": [
+    {
+      "file": "build/bench.exe",
+      "bytes": 269312,
+      "sha256": "17f8ea27d26a9b7ac499fed9cbcbcfbad958ab98647d41b0704440d6a40a30bf"
+    },
+    {
+      "file": "build/gpu_bench.exe",
+      "bytes": 441344,
+      "sha256": "d43fe67d85559754f04d346984dd771e7c2bb7500cd8fa0e2a4939e9416a5bd2"
+    },
+    {
+      "file": "build/index_test.exe",
+      "bytes": 263680,
+      "sha256": "5be3653af763a302cbb21bac6d0132a447a0318561b2199b25d4694f41a9ab15"
+    },
+    {
+      "file": "build/index_test_initial.exe",
+      "bytes": 263680,
+      "sha256": "6e059fb2303af037ffc5773552fb570096c2f2893f4c630465871215ec043b80"
+    },
+    {
+      "file": "build/semantic_test.exe",
+      "bytes": 265216,
+      "sha256": "68ed84b3e4920c7bf1a505be934f9af24ec587e6252a2731d180fdc1b28e7b32"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "coursework/\u5de5\u5177/element.cuh",
+      "sha256": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962"
+    },
+    {
+      "path": "coursework/\u5de5\u5177/kernel.cu",
+      "sha256": "d35a919d0b1a0059ca632dbc4dee8731deb614efae5efb658ef68053297d3f15"
+    },
+    {
+      "path": "coursework/\u5de5\u5177/bench.cpp",
+      "sha256": "4de7d739d93892b48c585579642f5bdd1c66257ca2a16a575503bf0d468e52d7"
+    },
+    {
+      "path": "coursework/\u5de5\u5177/candidate.hpp",
+      "sha256": "e405ecc2698941b910e8e36796982421c5a9f49fc5bca809112a37528258fc87"
+    },
+    {
+      "path": "coursework/\u5de5\u5177/index_test.cpp",
+      "sha256": "6091e5b380be05fad285f76a1c6844ff0b209c9986f8e5b5ae99c42b0d3b396f"
+    },
+    {
+      "path": "coursework/week02/semantic_test.cpp",
+      "sha256": "1d4c422aa57a0bc1cb0ce43af1e62690900cfa6e5d72ba084928d8ad02a38f80"
+    },
+    {
+      "path": "coursework/week02/gpu_bench.cu",
+      "sha256": "09521910b865a2b8abec58a4caee5775a01074589c5e49f3f5d2724a4925ce76"
+    }
+  ],
+  "gpu_host_compiler": "MSVC 19.29.30159"
+}

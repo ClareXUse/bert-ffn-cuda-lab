@@ -1,0 +1,56 @@
+{
+  "warmup": 3,
+  "samples": 5,
+  "repeats": 1,
+  "seed": 20261204,
+  "dtype": "FP32",
+  "block": 128,
+  "source_commit": "bf306aaf07bdb6b3697b99aaf6d215bb00fb8c11",
+  "binary_sha256": "c7605b5b3babe087fc9b481be243bfe6e0a2b488c10ff3dd231bce1f008f6669",
+  "correctness_scope": "two checks per process (before/after), not one check per latency sample",
+  "scope": "one operation; CUDA events on explicit stream; host wall includes event record and synchronization",
+  "order": [
+    [
+      "prefill",
+      "candidate",
+      0
+    ],
+    [
+      "long",
+      "candidate",
+      0
+    ],
+    [
+      "long",
+      "base",
+      0
+    ],
+    [
+      "decode",
+      "candidate",
+      0
+    ],
+    [
+      "tail",
+      "base",
+      0
+    ],
+    [
+      "prefill",
+      "base",
+      0
+    ],
+    [
+      "decode",
+      "base",
+      0
+    ],
+    [
+      "tail",
+      "candidate",
+      0
+    ]
+  ],
+  "started_utc": "2026-12-04T10:44:34.836792+00:00",
+  "completed_utc": "2026-12-04T10:44:36.212437+00:00"
+}

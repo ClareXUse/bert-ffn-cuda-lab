@@ -17,3 +17,8 @@ dist/
 
 /tmp/
 /output/packages/
+# Supplemental raw process files are preserved byte-for-byte in each run's
+# raw-processes.zip; samples.csv and process summaries remain directly readable.
+/reports/week02/audit/cpu/0*
+/reports/week02/audit/gpu-isolated/0*
+/reports/week02/audit/gpu-batch64/0*

@@ -1,0 +1,25 @@
+{
+  "kind": "cpu",
+  "source_commit": "bf306aaf07bdb6b3697b99aaf6d215bb00fb8c11",
+  "source_digest": "d3a4091612f46efc51b121f7dd207cf8c4af35030af549c821cb190795734265",
+  "sources": {
+    "coursework/\u5de5\u5177/bench.cpp": "4de7d739d93892b48c585579642f5bdd1c66257ca2a16a575503bf0d468e52d7",
+    "coursework/\u5de5\u5177/candidate.hpp": "e405ecc2698941b910e8e36796982421c5a9f49fc5bca809112a37528258fc87",
+    "coursework/\u5de5\u5177/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "coursework/\u5de5\u5177/kernel.cu": "d35a919d0b1a0059ca632dbc4dee8731deb614efae5efb658ef68053297d3f15"
+  },
+  "binary": "cpu.exe",
+  "binary_sha256": "7e6054acfba7e7397a78e9b730156f637923b1ee722db2935dc0f6a6ef889e99",
+  "command": [
+    "cl",
+    "/nologo",
+    "/O2",
+    "/EHsc",
+    "/std:c++17",
+    "/utf-8",
+    "coursework/\u5de5\u5177/bench.cpp",
+    "/Fe:build\\audit2\\cpu.exe",
+    "/Fo:build\\audit2\\cpu.obj"
+  ],
+  "completed_utc": "2026-12-04T10:43:31.723333+00:00"
+}
