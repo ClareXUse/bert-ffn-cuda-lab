@@ -67,6 +67,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 排查 PyTorch 1.11.0 的采集窗口时，可用 `--with-profiler-1-11` 加入该发布版本的调度、步进及 Autograd 退出源码。服务读取这一证据目录后，可以核对明确给出的调度参数，并指出复现实际采集原因需要的证据。[1.11.0 诊断实测](../../agent/P150_PROFILER_111_SCHEDULE.md)
 
+已有 Kineto 原始 Trace 时，可用 `python -m agent.trace_window_audit` 核对文件哈希，区分采集窗口、主机提交和 GPU 执行。指定 `--range` 时以主机标记名称选取区间，详情见实测命令和逐项回执。[原始 Trace 窗口审计](../../agent/P151_RAW_TRACE_WINDOWS.md)
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

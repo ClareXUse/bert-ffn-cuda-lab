@@ -1,0 +1,269 @@
+{
+  "raw_gpu_samples_added": 0,
+  "traces": {
+    "windows_failed_ffn": {
+      "capture_window": {
+        "duration_us": 2908.2,
+        "kernel_intervals_crossing_end": 0,
+        "kernel_intervals_crossing_start": 0,
+        "kernel_window": null,
+        "kernels_ending_at_or_before_start": 0,
+        "kernels_starting_at_or_after_end": 0,
+        "markers": 1,
+        "status": "observed"
+      },
+      "format": "profiler-trace-window/1",
+      "host_range": {
+        "instances": 3,
+        "linked_kernel_intervals_overlapping_host_range": 0,
+        "linked_kernels": 0,
+        "linked_kernels_ending_after_host_range": 0,
+        "linked_kernels_starting_at_or_after_host_range_end": 0,
+        "name": "bert_ffn",
+        "status": "observed",
+        "zero_duration_instances": 0
+      },
+      "input_sha256": "48ce58bdbada8db42b81b34afae848acd63223715f4c47f40f12dc96cbe6b242",
+      "kernel_linkage": {
+        "ambiguous_launch": 0,
+        "kernel_starts_before_launch": 0,
+        "linked": 0,
+        "missing_identity": 0,
+        "no_launch": 0,
+        "recognized_launches_without_linked_kernel": 0
+      },
+      "recorded_events": {
+        "cpu_ops": 78,
+        "kernels": 0,
+        "profiler_step_markers": 0,
+        "recognized_launches": 0
+      },
+      "trace_bytes": 275298,
+      "trace_sha256": "48ce58bdbada8db42b81b34afae848acd63223715f4c47f40f12dc96cbe6b242",
+      "units": "microseconds"
+    },
+    "wsl_encoder": {
+      "capture_window": {
+        "duration_us": 23349.327,
+        "kernel_intervals_crossing_end": 0,
+        "kernel_intervals_crossing_start": 0,
+        "kernel_window": {
+          "first_start_from_capture_start_us": 1935.352,
+          "last_end_from_capture_start_us": 23303.27
+        },
+        "kernels_ending_at_or_before_start": 0,
+        "kernels_starting_at_or_after_end": 0,
+        "markers": 1,
+        "status": "observed"
+      },
+      "format": "profiler-trace-window/1",
+      "host_range": {
+        "instances": 3,
+        "linked_kernel_intervals_overlapping_host_range": 585,
+        "linked_kernels": 639,
+        "linked_kernels_ending_after_host_range": 55,
+        "linked_kernels_starting_at_or_after_host_range_end": 54,
+        "name": "bert_encoder",
+        "status": "observed",
+        "zero_duration_instances": 0
+      },
+      "input_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+      "kernel_linkage": {
+        "ambiguous_launch": 0,
+        "kernel_starts_before_launch": 0,
+        "linked": 639,
+        "missing_identity": 0,
+        "no_launch": 0,
+        "recognized_launches_without_linked_kernel": 0
+      },
+      "layer_checks": [
+        {
+          "instances": 3,
+          "layer": 0,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.0.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 1,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.1.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 2,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.2.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 3,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.3.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 4,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.4.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 5,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.5.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 6,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.6.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 7,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.7.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 8,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.8.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 9,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.9.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 10,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.10.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        },
+        {
+          "instances": 3,
+          "layer": 11,
+          "linked_kernel_intervals_overlapping_host_range": 0,
+          "linked_kernels": 15,
+          "linked_kernels_ending_after_host_range": 15,
+          "linked_kernels_starting_at_or_after_host_range_end": 15,
+          "name": "bert.layer.11.ffn",
+          "status": "observed",
+          "zero_duration_instances": 0
+        }
+      ],
+      "recorded_events": {
+        "cpu_ops": 4452,
+        "kernels": 639,
+        "profiler_step_markers": 0,
+        "recognized_launches": 639
+      },
+      "trace_bytes": 6797488,
+      "trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+      "units": "microseconds"
+    },
+    "wsl_ffn": {
+      "capture_window": {
+        "duration_us": 3382.277,
+        "kernel_intervals_crossing_end": 0,
+        "kernel_intervals_crossing_start": 0,
+        "kernel_window": {
+          "first_start_from_capture_start_us": 2916.534,
+          "last_end_from_capture_start_us": 3285.235
+        },
+        "kernels_ending_at_or_before_start": 0,
+        "kernels_starting_at_or_after_end": 0,
+        "markers": 1,
+        "status": "observed"
+      },
+      "format": "profiler-trace-window/1",
+      "host_range": {
+        "instances": 3,
+        "linked_kernel_intervals_overlapping_host_range": 0,
+        "linked_kernels": 15,
+        "linked_kernels_ending_after_host_range": 15,
+        "linked_kernels_starting_at_or_after_host_range_end": 15,
+        "name": "bert_ffn",
+        "status": "observed",
+        "zero_duration_instances": 0
+      },
+      "input_sha256": "edfc71713a10f6c086b78309421a60c48e4bbdc28e505f29317915f21c3c1216",
+      "kernel_linkage": {
+        "ambiguous_launch": 0,
+        "kernel_starts_before_launch": 0,
+        "linked": 15,
+        "missing_identity": 0,
+        "no_launch": 0,
+        "recognized_launches_without_linked_kernel": 0
+      },
+      "recorded_events": {
+        "cpu_ops": 84,
+        "kernels": 15,
+        "profiler_step_markers": 0,
+        "recognized_launches": 15
+      },
+      "trace_bytes": 312927,
+      "trace_sha256": "edfc71713a10f6c086b78309421a60c48e4bbdc28e505f29317915f21c3c1216",
+      "units": "microseconds"
+    }
+  },
+  "windows_publication_status": "failed; not accepted as CUDA profiling"
+}

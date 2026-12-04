@@ -104,6 +104,10 @@ jobs:
           python -m agent.prepare_demo --docs-via-curl --with-profiler-1-11 --output release-preview/legacy-profiler-evidence
           python agent/p150-evidence/probe.py --base release-preview/evidence --expanded release-preview/legacy-profiler-evidence --http --output release-preview/profiler-111-schedule.json
           cmp release-preview/profiler-111-schedule.json agent/p150-evidence/audit.json
+      - name: Check raw Trace window receipts against their published manifests
+        run: |
+          python agent/p151-evidence/probe.py --check agent/p151-evidence/audit.json --output release-preview/raw-trace-window.json
+          cmp release-preview/raw-trace-window.json agent/p151-evidence/audit.json
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
@@ -492,6 +496,7 @@ jobs:
             release-preview/capture-diagnosis.json
             release-preview/profiler-cycle-diagnosis.json
             release-preview/profiler-111-schedule.json
+            release-preview/raw-trace-window.json
             release-preview/native-capture-pair-before.json
             release-preview/native-capture-pair.json
           if-no-files-found: error
