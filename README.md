@@ -18,6 +18,8 @@
 
 第二周 Bias + ReLU 已完成实现及[补充复核](reports/week02/audit/README.md)：真实 GPU 114 组输入、memcheck/initcheck 通过，CPU 与 GPU 补充十对进程/形状复测。CPU decode 与 GPU decode 的 host 稳定收益尚未建立，设备时间和批量摊销时间分别报告。开发结果待独立评审验收；[原任务说明](coursework/week02/README.md)及[首次实测](reports/week02/README.md)保留。
 
+导师可从[逐项验收入口](reports/week02/ACCEPTANCE.md)开始，先读[一页实现说明 PDF](output/pdf/week02-implementation.pdf)，再按证据链接核对；完整数据支持无 GPU 的一条命令只读复算。
+
 ## 环境
 
 RTX 3090 实验使用 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：

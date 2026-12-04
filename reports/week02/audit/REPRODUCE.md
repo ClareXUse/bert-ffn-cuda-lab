@@ -35,11 +35,13 @@ python coursework/week02/package_audit.py results/week02-replay/cpu
 python coursework/week02/package_audit.py results/week02-replay/gpu-isolated
 python coursework/week02/package_audit.py results/week02-replay/gpu-batch64
 python coursework/week02/package_audit.py reports/week02/audit/cpu --verify
-python coursework/week02/audit_run.py summarize reports/week02/audit/cpu
-python coursework/week02/audit_run.py summarize reports/week02/audit/gpu-isolated
-python coursework/week02/audit_run.py summarize reports/week02/audit/gpu-batch64
+python coursework/week02/audit_run.py summarize reports/week02/audit/cpu --check
+python coursework/week02/audit_run.py summarize reports/week02/audit/gpu-isolated --check
+python coursework/week02/audit_run.py summarize reports/week02/audit/gpu-batch64 --check
 python -m unittest discover -s tests -p test_week02_audit.py -v
 python coursework/week02/verify_delivery.py --git-ref HEAD
 ```
 
 原先的九次运算 Nsight 诊断协议保持不变，用本轮相同哈希的二进制在 ASCII 目录分别输出 `audit-base`、`audit-candidate`。公开的小型统计与核对结果在 `profiler/`；原 `.nsys-rep`、SQLite 的位置由私有协作记录提供，没有上传原 trace。可用 `check_profile.py <绝对SQLite路径> <base|candidate> <输出.json>` 核对；该脚本现在同时检查实际 GPU kernel 数量与名称，Python `-O` 不会禁用必要检查。
+
+`--check` 和总核验命令均只读，不改写提交的结果表。总核验会同时检查哈希、原始文件覆盖、协议约束和每个派生统计单元格。原执行 Python 为 3.10.9；跨 Python 版本只对派生浮点统计允许 `1e-12` 的末位数值容差，原始文件的字节哈希不放宽。重新生成导师 PDF 才需要 reportlab、pypdf、pypdfium2 和中文字体，数据核验不依赖这些包。

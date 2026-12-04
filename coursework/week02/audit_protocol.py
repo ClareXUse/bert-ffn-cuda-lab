@@ -13,14 +13,20 @@ ROOT=Path(__file__).resolve().parents[2]
 SHAPES={'decode':(1,768),'prefill':(64,768),'long':(256,1024),'tail':(7,769)}
 
 def quantile(values,p):
+    if not values or not 0<p<=1 or any(not math.isfinite(v) for v in values):
+        raise ValueError('invalid quantile input')
     return sorted(values)[math.ceil(len(values)*p)-1]
 
 def validate_csv(text,kind,count):
+    if kind not in ('cpu','gpu') or type(count) is not int or count<1:
+        raise ValueError('invalid measurement kind/count')
     reader=csv.DictReader(io.StringIO(text))
     fields=['trial','us','max_abs'] if kind=='cpu' else ['trial','device_us','host_wall_us','process_max_abs']
     if reader.fieldnames!=fields: raise ValueError('CSV schema mismatch')
     rows=list(reader)
     if len(rows)!=count: raise ValueError('sample count mismatch')
+    if any(set(r)!=set(fields) or any(r[f] is None for f in fields) for r in rows):
+        raise ValueError('malformed CSV row')
     if [int(r['trial']) for r in rows]!=list(range(count)): raise ValueError('trial sequence mismatch')
     error_field=fields[-1]
     for row in rows:
@@ -61,6 +67,8 @@ def plan(repeats,seed):
     return tasks
 
 def validate_plan(tasks,repeats):
+    if type(repeats) is not int or repeats<2 or repeats%2:
+        raise ValueError('balanced design requires a positive even number of pairs')
     expected={(c,m,r) for c in SHAPES for m in ('base','candidate') for r in range(repeats)}
     actual=[(t['case'],t['mode'],t['repeat']) for t in tasks]
     if len(actual)!=len(expected) or set(actual)!=expected: raise ValueError('condition coverage mismatch')
@@ -69,6 +77,22 @@ def validate_plan(tasks,repeats):
         if a['case']!=b['case'] or a['repeat']!=b['repeat']: raise ValueError('pair adjacency mismatch')
         modes=('base','candidate') if a['repeat']%2==0 else ('candidate','base')
         if (a['mode'],b['mode'])!=modes: raise ValueError('AB/BA ordering mismatch')
+
+def validate_protocol(config):
+    """Check the protocol actually implemented by the two benchmark programs."""
+    kind=config.get('kind')
+    if kind not in ('cpu','gpu'):raise ValueError('unknown measurement kind')
+    if config.get('state')!='completed':raise ValueError('run incomplete')
+    for key in ('warmup','samples','batch_ops','repeats','seed'):
+        if type(config.get(key)) is not int:raise ValueError('integer protocol field required: '+key)
+    expected=(10,50) if kind=='cpu' else (100,200)
+    if (config['warmup'],config['samples'])!=expected:
+        raise ValueError('warmup/sample metadata differs from the implemented audit protocol')
+    if config['batch_ops'] not in ((1,) if kind=='cpu' else (1,64)):
+        raise ValueError('invalid operation count for this benchmark')
+    validate_plan(config['order'],config['repeats'])
+    if config['order']!=plan(config['repeats'],config['seed']):
+        raise ValueError('recorded seed does not reproduce the execution order')
 
 def summarize_records(records,kind,repeats,seed):
     validate_plan([dict(case=r['case'],mode=r['mode'],repeat=r['repeat']) for r in records],repeats)

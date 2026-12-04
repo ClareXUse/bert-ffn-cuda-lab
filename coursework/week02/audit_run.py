@@ -9,7 +9,7 @@ import subprocess
 import zipfile
 from datetime import datetime,timezone
 from pathlib import Path
-from audit_protocol import SHAPES,plan,quantile,validate_build,validate_csv,validate_plan,summarize_records
+from audit_protocol import SHAPES,plan,quantile,validate_build,validate_csv,validate_plan,validate_protocol,summarize_records
 
 def dump(path,value): path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
@@ -33,9 +33,27 @@ def gpu_snapshot():
                 suspected_compute_processes=compute,gpu=list(csv.DictReader(state.splitlines())),
                 limitation='Snapshots cannot establish exclusivity. WDDM display/C+G activity remains.')
 
-def summarize(directory):
+def check_table(path,expected):
+    """Check every derived cell without rewriting the submitted table."""
+    with path.open(encoding='utf-8',newline='') as f:
+        reader=csv.DictReader(f)
+        if reader.fieldnames!=list(expected[0]):raise ValueError('summary schema mismatch: '+path.name)
+        actual=list(reader)
+    if len(actual)!=len(expected):raise ValueError('summary row count mismatch: '+path.name)
+    for index,(got,want) in enumerate(zip(actual,expected)):
+        if set(got)!=set(want):raise ValueError('malformed summary row: '+path.name)
+        for key,value in want.items():
+            if isinstance(value,float):
+                try: number=float(got[key])
+                except (TypeError,ValueError):raise ValueError(f'invalid summary number: {path.name}:{index}:{key}')
+                # Allow insignificant floating-point differences between Python versions.
+                agrees=math.isfinite(number) and math.isclose(number,value,rel_tol=1e-12,abs_tol=1e-12)
+            else:agrees=got[key]==str(value)
+            if not agrees:raise ValueError(f'summary differs from raw data: {path.name}:{index}:{key}')
+
+def summarize(directory,check=False):
     config=json.loads((directory/'protocol.json').read_text(encoding='utf-8'))
-    if config.get('state')!='completed':raise ValueError('run incomplete')
+    validate_protocol(config)
     build=json.loads((directory/'build-receipt.json').read_text(encoding='utf-8'))
     if any(config[k]!=build[k] for k in ('kind','source_commit','binary_sha256')):raise ValueError('build/protocol mismatch')
     validate_plan(config['order'],config['repeats'])
@@ -68,17 +86,19 @@ def summarize(directory):
             times=[float(r[field])/config['batch_ops'] for r in rows]
             record[field+'_p50']=quantile(times,.5);record[field+'_p95']=quantile(times,.95)
         records.append(record)
-    write_csv(directory/'process-summary.csv',records)
-    write_csv(directory/'comparison.csv',summarize_records(records,config['kind'],config['repeats'],config['seed']))
-    print(f"Validated {len(records)} independent processes ({config['repeats']} pairs per shape)")
+    comparisons=summarize_records(records,config['kind'],config['repeats'],config['seed'])
+    operation=check_table if check else write_csv
+    operation(directory/'process-summary.csv',records)
+    operation(directory/'comparison.csv',comparisons)
+    print(f"{'Read-only recheck' if check else 'Summarized'}: {len(records)} independent processes ({config['repeats']} pairs per shape)")
 
 def main():
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='action',required=True)
     run=sub.add_parser('run');run.add_argument('exe',type=Path);run.add_argument('receipt',type=Path);run.add_argument('out',type=Path)
     run.add_argument('--repeats',type=int,default=10);run.add_argument('--batch-ops',type=int,choices=(1,64),default=1)
-    summ=sub.add_parser('summarize');summ.add_argument('out',type=Path)
+    summ=sub.add_parser('summarize');summ.add_argument('out',type=Path);summ.add_argument('--check',action='store_true')
     a=p.parse_args()
-    if a.action=='summarize':return summarize(a.out)
+    if a.action=='summarize':return summarize(a.out,check=a.check)
     receipt=json.loads(a.receipt.read_text(encoding='utf-8'));kind=receipt['kind']
     if kind not in ('cpu','gpu'):raise ValueError('benchmark receipt required')
     if kind=='cpu' and a.batch_ops!=1:raise ValueError('instructor CPU protocol is unbatched')

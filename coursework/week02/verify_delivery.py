@@ -4,7 +4,7 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
-from package_audit import verify as verify_archive
+from audit_run import summarize
 
 ROOT=Path(__file__).resolve().parents[2]
 MANIFEST='reports/week02/artifact-manifest.json'
@@ -28,7 +28,7 @@ def main():
             if len(data)!=entry['bytes'] or hashlib.sha256(data).hexdigest()!=entry['sha256']:
                 raise ValueError(label+' manifest mismatch: '+entry['path'])
     for name in ('cpu','gpu-isolated','gpu-batch64'):
-        verify_archive(ROOT/'reports/week02/audit'/name)
-    print(f"Verified {len(entries)} delivery entries against Git and worktree, plus the manifest itself")
+        summarize(ROOT/'reports/week02/audit'/name,check=True)
+    print(f"Verified {len(entries)} delivery entries against Git/worktree and recomputed every process statistic and comparison cell")
 
 if __name__=='__main__':main()

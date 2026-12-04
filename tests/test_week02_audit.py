@@ -4,9 +4,11 @@ import tempfile
 import unittest
 import sqlite3
 import subprocess
+import csv
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'coursework/week02'))
-from audit_protocol import validate_csv,validate_build,plan,validate_plan,summarize_records
+from audit_protocol import validate_csv,validate_build,plan,validate_plan,validate_protocol,summarize_records
+from audit_run import check_table
 
 class AuditTests(unittest.TestCase):
     def sample(self,latency='4',error='0'):
@@ -63,5 +65,29 @@ class AuditTests(unittest.TestCase):
             run=subprocess.run([sys.executable,'-O',str(script),str(database),'base',str(Path(folder)/'result.json')],capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)
             self.assertIn('Event/copy count mismatch',run.stderr)
+
+    def test_rejects_protocol_metadata_that_would_rescale_or_misdescribe_cpu(self):
+        config=dict(state='completed',kind='cpu',warmup=10,samples=50,batch_ops=1,repeats=10,seed=42,order=plan(10,42))
+        validate_protocol(config)
+        for key,value in [('batch_ops',64),('warmup',100),('samples',200),('kind','unknown'),('repeats',True),('seed',43)]:
+            with self.subTest(key=key),self.assertRaises(ValueError):validate_protocol(dict(config,**{key:value}))
+
+    def test_empty_or_unbalanced_design_is_rejected(self):
+        for repeats in (0,-2,3,True):
+            with self.subTest(repeats=repeats),self.assertRaises(ValueError):validate_plan([],repeats)
+
+    def test_derived_table_is_checked_without_rewriting_it(self):
+        expected=[dict(case='decode',samples=50,p50=0.9,p95=1.0)]
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'summary.csv'
+            def save(value):
+                with path.open('w',newline='') as f:
+                    writer=csv.DictWriter(f,fieldnames=list(expected[0]));writer.writeheader();writer.writerow(value)
+            save(expected[0]);before=path.read_bytes();check_table(path,expected)
+            self.assertEqual(path.read_bytes(),before)
+            for key,value in [('p50',.1),('p95',float('nan')),('samples',500),('case','tail')]:
+                save(dict(expected[0],**{key:value}));before=path.read_bytes()
+                with self.subTest(key=key),self.assertRaises(ValueError):check_table(path,expected)
+                self.assertEqual(path.read_bytes(),before)
 
 if __name__=='__main__':unittest.main()
