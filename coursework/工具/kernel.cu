@@ -1,5 +1,6 @@
 #include "element.cuh"
-// 第2周填写一维全局线程索引，并调用共享逐元素函数。
+// 相邻线程访问相邻列，尾块由共享逐元素函数保护。
 __global__ void bias_relu(const float* x, const float* b, float* y, int n, int h) {
-    // TODO
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    element(i, x, b, y, n, h);
 }
