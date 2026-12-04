@@ -1,0 +1,137 @@
+{
+  "commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e",
+  "documents": [
+    {
+      "source": {
+        "id": "pytorch-profiler-251",
+        "kind": "official_docs",
+        "version": "2.5.1",
+        "title": "torch.profiler and profiler schedule API",
+        "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py",
+        "explicit_version_only": true
+      },
+      "path": "torch/profiler/profiler.py",
+      "sections": [
+        {
+          "start": 214,
+          "end": 222,
+          "title": "export_chrome_trace path Kineto profiler trace export"
+        },
+        {
+          "start": 409,
+          "end": 418,
+          "title": "torch.profiler.schedule wait warmup active skip_first_wait"
+        },
+        {
+          "start": 488,
+          "end": 497,
+          "title": "ProfilerActivity CPU CUDA activities supported values"
+        },
+        {
+          "start": 545,
+          "end": 551,
+          "title": "record_shapes additional overhead tensor references"
+        }
+      ],
+      "article": {
+        "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py",
+        "version": "2.5.1",
+        "revision_id": "pytorch-profiler-251:bd4426034812312620263313d652723d1600e85445a0a10ff6c918e50aaee48a",
+        "source_digest": "92fb6e96ebc2d85f72ffc4a145d29a35c6dfb782ff6d0126235cfb6d99017e68",
+        "article_sha256": "8107e0628701578c544f7ff66bd80de926adfee5a0e940d0f9247f5663fd0c3a"
+      }
+    },
+    {
+      "source": {
+        "id": "pytorch-kineto-251",
+        "kind": "official_docs",
+        "version": "2.5.1",
+        "title": "PyTorch Kineto CUDA CUPTI Windows MSVC build",
+        "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/cmake/Dependencies.cmake",
+        "explicit_version_only": true
+      },
+      "path": "cmake/Dependencies.cmake",
+      "sections": [
+        {
+          "start": 1548,
+          "end": 1554,
+          "title": "MSVC USE_KINETO USE_CUDA LIBKINETO_NOCUPTI CUPTI Windows build"
+        }
+      ],
+      "article": {
+        "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/cmake/Dependencies.cmake",
+        "version": "2.5.1",
+        "revision_id": "pytorch-kineto-251:bd3fdc3ffc71269abbfc82246ba8b1bc06ec8c9d2434db510efcce8af9ef82ca",
+        "source_digest": "3929f4304f6a773417a5c035ef21727d5d26af3cf55d3b251040fcd4e49a003a",
+        "article_sha256": "8cf5a346b36b99b6ccb3cb39da1a1a625217a0030e7057125d51c22539bdf362"
+      }
+    }
+  ],
+  "facts": {
+    "profiler_export_trace": {
+      "version": "2.5.1",
+      "description": "export_chrome_trace path Kineto profiler trace export",
+      "text": "PyTorch 2.5.1 的 export_chrome_trace(path) 将采集结果导出为 Chrome JSON。启用 Kineto 时，导出计划中的最后一个周期。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-251:bd4426034812312620263313d652723d1600e85445a0a10ff6c918e50aaee48a:0",
+          "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L214-L222",
+          "source_digest": "92fb6e96ebc2d85f72ffc4a145d29a35c6dfb782ff6d0126235cfb6d99017e68",
+          "excerpt_sha256": "138c6b16bfa105b33a6c53bcd4364e56ce04b374cec3211d8174181fe70e0916"
+        }
+      ]
+    },
+    "profiler_schedule_steps": {
+      "version": "2.5.1",
+      "description": "torch.profiler.schedule wait warmup active skip_first_wait",
+      "text": "PyTorch 2.5.1 的 schedule 签名接收 wait、warmup、active、repeat 和 skip_first，签名中没有 skip_first_wait。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-251:bd4426034812312620263313d652723d1600e85445a0a10ff6c918e50aaee48a:1",
+          "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L409-L418",
+          "source_digest": "92fb6e96ebc2d85f72ffc4a145d29a35c6dfb782ff6d0126235cfb6d99017e68",
+          "excerpt_sha256": "3daeb4839f7ff41532bc526e6b04c205ef865a5164c0d081e7df588c44aff661"
+        }
+      ]
+    },
+    "profiler_activity_selection": {
+      "version": "2.5.1",
+      "description": "ProfilerActivity CPU CUDA activities supported values",
+      "text": "PyTorch 2.5.1 的 activities 参数选择采集类别，可显式指定 ProfilerActivity.CPU 与 ProfilerActivity.CUDA。可用活动还取决于实际构建和设备。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-251:bd4426034812312620263313d652723d1600e85445a0a10ff6c918e50aaee48a:2",
+          "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L488-L497",
+          "source_digest": "92fb6e96ebc2d85f72ffc4a145d29a35c6dfb782ff6d0126235cfb6d99017e68",
+          "excerpt_sha256": "9718336b6c5acc7506d745d39f7ffa3cab68f4c36d8b6550afb11c682c94c84b"
+        }
+      ]
+    },
+    "profiler_record_shapes_overhead": {
+      "version": "2.5.1",
+      "description": "record_shapes additional overhead tensor references",
+      "text": "PyTorch 2.5.1 的 Profiler 源码文档说明，形状与调用栈采集会增加开销。record_shapes=True 会暂时持有张量引用，可能影响依赖引用计数的优化或引入额外复制。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-251:bd4426034812312620263313d652723d1600e85445a0a10ff6c918e50aaee48a:3",
+          "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L545-L551",
+          "source_digest": "92fb6e96ebc2d85f72ffc4a145d29a35c6dfb782ff6d0126235cfb6d99017e68",
+          "excerpt_sha256": "97321fc137aaebb8861515282144e5871f37690f980a27536beb704ed6c60f11"
+        }
+      ]
+    },
+    "profiler_msvc_cupti": {
+      "version": "2.5.1",
+      "description": "MSVC USE_KINETO USE_CUDA LIBKINETO_NOCUPTI CUPTI Windows build",
+      "text": "PyTorch 2.5.1 的官方构建脚本在启用 USE_KINETO 时检查 MSVC 或未启用 CUDA，并在这两种条件下设定 LIBKINETO_NOCUPTI=ON。该分支描述的是 Kineto 的 CUPTI 采集支持。",
+      "proofs": [
+        {
+          "id": "pytorch-kineto-251:bd3fdc3ffc71269abbfc82246ba8b1bc06ec8c9d2434db510efcce8af9ef82ca:0",
+          "url": "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/cmake/Dependencies.cmake#L1548-L1554",
+          "source_digest": "3929f4304f6a773417a5c035ef21727d5d26af3cf55d3b251040fcd4e49a003a",
+          "excerpt_sha256": "cb1ef6173eb659137c3cf636c03f2d420b2ddc259817f6ff8b4ef7e7d0b77ab1"
+        }
+      ]
+    }
+  }
+}

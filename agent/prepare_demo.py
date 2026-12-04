@@ -11,7 +11,7 @@ import tarfile
 
 from .claim_verification import official_document_sections, official_facts, snapshot_digests
 from .code_index import build_code_index
-from .corpus import DEFAULT, digest, official_doc_url, passages, profiler_26_registration, update
+from .corpus import DEFAULT, digest, official_doc_download, passages, profiler_26_registration, profiler_251_registration, update
 from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
 from .native_baseline import PUBLICATIONS as NATIVE_PUBLICATIONS, index as index_native
 
@@ -39,11 +39,15 @@ def archive_publication(repo, output, publication):
                 shutil.copyfileobj(source, target)
 
 
-def verify_documents(corpus, manifest, include_profiler_2_6=False):
+def verify_documents(corpus, manifest, include_profiler_2_6=False, include_profiler_2_5_1=False):
     expected = snapshot_digests()
     if include_profiler_2_6:
-        article = profiler_26_registration()["article"]
-        expected[article["url"]] = (article["version"], article["source_digest"])
+        profiler_26_article = profiler_26_registration()["article"]
+        expected[profiler_26_article["url"]] = (profiler_26_article["version"], profiler_26_article["source_digest"])
+    if include_profiler_2_5_1:
+        for entry in profiler_251_registration()["documents"]:
+            article = entry["article"]
+            expected[article["url"]] = (article["version"], article["source_digest"])
     matched = {row["url"] for row in manifest["documents"] if row["active"]
                and expected.get(row["url"]) == (row["version"], row["source_digest"])}
     if matched != set(expected):
@@ -56,7 +60,12 @@ def verify_documents(corpus, manifest, include_profiler_2_6=False):
         for url in {row["url"] for row in alternatives}:
             _, anchor = url.split("#", 1)
             original = sections[f"https://docs.pytorch.org/docs/2.7/profiler.html#{anchor}"]
-            sections[url] = [article["revision_id"] + ":" + key.rsplit(":", 1)[1] for key in original]
+            sections[url] = [profiler_26_article["revision_id"] + ":" + key.rsplit(":", 1)[1] for key in original]
+    if include_profiler_2_5_1:
+        for fact in official_facts("2.5.1").values():
+            for proof in fact["proofs"]:
+                proofs[proof["id"]] = proof
+                sections.setdefault(proof["url"], []).append(proof["id"])
     if set(sections) != {row["url"] for row in proofs.values()}:
         raise ValueError("Registered documentation sections differ from the declared fact anchors")
     observed = {url: [] for url in sections}
@@ -81,12 +90,11 @@ def download_with_curl(cache, specs):
         if spec["kind"] != "official_docs":
             continue
         url = spec["url"]
-        if not official_doc_url(url, spec["version"]):
-            raise ValueError("Unexpected official documentation URL")
+        download = official_doc_download(spec)
         target = cache / (digest(url.encode()) + ".html")
         result = subprocess.run(
             ["curl", "-q", "--silent", "--show-error", "--fail", "--proto", "=https",
-             "--max-time", "25", "--max-filesize", "1500000", "--write-out", "%{http_code}", url],
+             "--max-time", "25", "--max-filesize", "1500000", "--write-out", "%{http_code}", download],
             check=True, capture_output=True, timeout=30,
         )
         if not result.stdout.endswith(b"200") or len(result.stdout) > 1_500_003:
@@ -95,7 +103,7 @@ def download_with_curl(cache, specs):
             stream.write(result.stdout[:-3])
 
 
-def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profiler_2_6=False):
+def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profiler_2_6=False, include_profiler_2_5_1=False):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     archived = set()
@@ -114,6 +122,10 @@ def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profil
         registration = profiler_26_registration()
         spec.append(registration["source"])
         pins[registration["source"]["id"]] = registration["article"]
+    if include_profiler_2_5_1:
+        for entry in profiler_251_registration()["documents"]:
+            spec.append(entry["source"])
+            pins[entry["source"]["id"]] = entry["article"]
     sources = output / "corpus-input"
     for row in spec:
         if row["kind"] == "official_docs":
@@ -126,7 +138,7 @@ def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profil
     if docs_via_curl:
         download_with_curl(cache, spec)
     docs = update(corpus, sources, cache, spec, offline=offline or docs_via_curl, pinned_articles=pins)
-    documents, proofs = verify_documents(corpus, docs, include_profiler_2_6)
+    documents, proofs = verify_documents(corpus, docs, include_profiler_2_6, include_profiler_2_5_1)
     source_hashes = [{key: row[key] for key in
                       ("url", "version", "revision_id", "source_digest", "observed_source_digest", "article_sha256")}
                      for row in docs["documents"] if row["kind"] == "official_docs"]
@@ -148,13 +160,15 @@ def main():
     mode.add_argument("--offline-docs", action="store_true")
     mode.add_argument("--docs-via-curl", action="store_true")
     parser.add_argument("--with-profiler-2-6", action="store_true", help="Add the pinned PyTorch 2.6 Profiler comparison source")
+    parser.add_argument("--with-profiler-2-5-1", action="store_true", help="Add the pinned PyTorch 2.5.1 Profiler API and build sources")
     args = parser.parse_args()
     if args.offline_docs and args.doc_cache is None:
         parser.error("--offline-docs requires --doc-cache")
     if args.docs_via_curl and args.doc_cache is not None:
         parser.error("--docs-via-curl uses a fresh dedicated cache under --output")
     result = prepare(args.repo, args.output, args.doc_cache or args.output / "doc-cache",
-                     args.offline_docs, args.docs_via_curl, include_profiler_2_6=args.with_profiler_2_6)
+                     args.offline_docs, args.docs_via_curl, include_profiler_2_6=args.with_profiler_2_6,
+                     include_profiler_2_5_1=args.with_profiler_2_5_1)
     print(json.dumps(result))
 
 

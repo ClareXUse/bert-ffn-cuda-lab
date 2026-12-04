@@ -19,6 +19,8 @@ REQUESTS = (
     (r"\b(?:wait_stream|record_stream)\b", "cuda_stream_tensor_lifetime", "wait_stream record_stream normal_"),
     (r"\b(?:torch\.profiler\.schedule|skip_first_wait)\b", "profiler_schedule_steps",
      "torch.profiler.schedule skip_first_wait"),
+    (r"\blibkineto_nocupti\b|\b(?:msvc|windows)[^.!?;。！？；]{0,50}\b(?:kineto|cupti)\b|(?:Windows|MSVC)[^。！？；]{0,24}(?:Kineto|CUPTI)",
+     "profiler_msvc_cupti", "MSVC USE_KINETO USE_CUDA LIBKINETO_NOCUPTI CUPTI Windows build"),
     (r"\ballow_(?:fp16|bf16)_reduced_precision_reduction\b", "gemm_reduced_precision_reduction",
      "allow_fp16_reduced_precision_reduction"),
 )
@@ -155,7 +157,7 @@ def document_version_check(question, version, sources, allowed):
     if not 1 <= len(versions) <= 4 or any(len(item) > 24 for item in versions) or len(facts) != 1:
         return None
     fact, query = facts[0]
-    if len(versions) == 1 and (versions[0] != "2.6" or fact not in official_facts("2.6")):
+    if len(versions) == 1 and (versions[0] not in {"2.5.1", "2.6"} or fact not in official_facts(versions[0])):
         return None
     return DocumentVersionCheck(versions, fact, query,
                                 bool(VERSION_ROWS.search(question) and not REQUIRE_ALL_VERSIONS.search(question)))

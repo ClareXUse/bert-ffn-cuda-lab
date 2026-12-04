@@ -11,15 +11,16 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .corpus import profiler_26_registration
+from .corpus import profiler_26_registration, profiler_251_registration
 from .evidence import (
-    LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS, NATIVE_WSL,
+    LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS, NATIVE_WINDOWS, NATIVE_WSL,
     has_synchronized_wall,
 )
 from .native_baseline import NATIVE_TRACE_ARTIFACTS, NATIVE_TRACE_METRICS, native_context
 
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
+WINDOWS_PROFILE_RUN = f"{NATIVE_WINDOWS}/024-ffn-b1-s128-fp32-profile-w10-p0"
 GRAPH_DOC = "https://docs.pytorch.org/docs/2.7/notes/cuda.html"
 GRAPH_TEXT = "PyTorch 2.7 文档说明，CUDA Graph 用一次 cudaGraphLaunch 提交图，可减少主机侧逐次提交开销。"
 TRACE_METRICS = {
@@ -133,6 +134,12 @@ class TraceSummary(ScopedClaim):
     run_id: str = Field(min_length=1, max_length=160)
 
 
+class ProfileCapture(ScopedClaim):
+    kind: Literal["profile_capture"]
+    receipt: str = Field(pattern=r"^T[1-8]$")
+    run_id: Literal[WINDOWS_PROFILE_RUN]
+
+
 class Protocol(ScopedClaim):
     kind: Literal["protocol"]
     fact: Literal["legacy_sequence", "controlled_sequence"]
@@ -149,7 +156,7 @@ class NextExperiment(ScopedClaim):
     topic: Literal["matched_warmup", "capture_timing_followup"]
 
 
-Claim = Annotated[Measurement | TimingSummary | NativeTiming | TraceSummary | Official | Protocol | Hypothesis | NextExperiment,
+Claim = Annotated[Measurement | TimingSummary | NativeTiming | TraceSummary | ProfileCapture | Official | Protocol | Hypothesis | NextExperiment,
                   Field(discriminator="kind")]
 
 
@@ -185,6 +192,8 @@ def official_facts(version="2.7"):
     facts = {"cuda_graph_launch": graphs, **profilers, **diagnostics}
     if version == "2.7":
         return facts
+    if version == "2.5.1":
+        return profiler_251_registration()["facts"]
     if version != "2.6":
         return {}
     registration = profiler_26_registration()
@@ -329,6 +338,9 @@ class VerifyClaims:
         self.snapshots = snapshot_digests()
         article = profiler_26_registration()["article"]
         self.snapshots[article["url"]] = (article["version"], article["source_digest"])
+        for entry in profiler_251_registration()["documents"]:
+            article = entry["article"]
+            self.snapshots[article["url"]] = (article["version"], article["source_digest"])
         for event in trace:
             if event.get("event") != "tool" or event["result"]["status"] != "ok":
                 continue
@@ -564,6 +576,28 @@ class VerifyClaims:
             text.append("采样元数据记录了工作树改动。")
         return {"text":"".join(text),"citations":list(refs),"native_metrics":values,"study_context":study}
 
+    def profile_capture(self, claim, refs):
+        receipt = self.receipts.get(claim.receipt)
+        require(receipt and receipt["name"] == "get_run_config" and self.args(receipt).get("run_id") == claim.run_id,
+                "capture_receipt_missing", "Use the registered Windows profile configuration receipt")
+        data = receipt["result"]["data"]
+        scope = data["args"]
+        require(data.get("run_id") == claim.run_id and data.get("study_context") == native_context(NATIVE_WINDOWS)
+                and (scope["mode"], scope["scope"], scope["batch"], scope["sequence"], scope["dtype"], scope["warmup"])
+                == ("profile", "ffn", 1, 128, "float32", 10), "capture_scope_conflict", "Capture metadata differs from the registered run")
+        proof = {f"{claim.run_id}/{name}" for name in ("metadata.json", "trace-manifest.json")}
+        require(all(row["kind"] == "experiment" for row in refs.values())
+                and set(refs) <= set(receipt["reference_ids"])
+                and {row["source_id"] for row in refs.values()} == proof,
+                "irrelevant_citation", "Cite both capture metadata and trace manifest for the registered run")
+        capture = data.get("profile_capture", {})
+        require(capture.get("status") == "failed" and type(capture.get("cuda_kernel_events")) is int
+                and capture["cuda_kernel_events"] == 0 and type(capture.get("cpu_op_events")) is int
+                and capture["cpu_op_events"] > 0, "capture_scope_conflict", "The failure receipt must record CPU events and zero CUDA kernel events")
+        return {"text":f"RTX 3090 的 Windows 运行使用 PyTorch {data['study_context']['pytorch']}。"
+                       f"已登记的 FP32 FFN 采集有 {capture['cpu_op_events']} 个 CPU 算子事件、0 个 CUDA kernel 事件，采集状态为失败。",
+                "citations":list(refs), "capture":capture}
+
     def documentation(self, claim, refs):
         fact = official_facts(claim.version).get(claim.fact)
         if not fact:
@@ -660,6 +694,8 @@ class VerifyClaims:
                     output = self.native_timing(claim, refs)
                 elif isinstance(claim, TraceSummary):
                     output = self.trace_summary(claim, refs)
+                elif isinstance(claim, ProfileCapture):
+                    output = self.profile_capture(claim, refs)
                 elif isinstance(claim, Official):
                     output = self.documentation(claim, refs)
                 elif isinstance(claim, Protocol):
@@ -673,7 +709,7 @@ class VerifyClaims:
                     }[claim.topic]
                     output = {"text": text, "citations": list(refs)}
                 state = "deterministic_checks_passed" if claim.kind in {
-                    "measurement", "timing_summary", "native_timing", "trace_summary", "documentation", "protocol"} else "proposal_only"
+                    "measurement", "timing_summary", "native_timing", "trace_summary", "profile_capture", "documentation", "protocol"} else "proposal_only"
                 claim_data = claim.model_dump(exclude_none=isinstance(claim, TimingSummary),
                     exclude={"basis"} if isinstance(claim, Measurement) and claim.basis is None else None)
                 claims.append({"claim": claim_data, "check_status": state, **output,
@@ -692,7 +728,7 @@ def unfence(text):
 
 def render(status, claims):
     labels = {"measurement": "测量事实", "timing_summary": "测量事实", "native_timing": "基线记录", "trace_summary": "Profiler 记录",
-              "documentation": "文档事实", "protocol": "协议事实",
+              "profile_capture": "采集记录", "documentation": "文档事实", "protocol": "协议事实",
               "hypothesis": "假设", "next_experiment": "建议实验"}
     text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)
     if any(row.get("study_context", {}).get("protocol") == LAPTOP_PROTOCOL

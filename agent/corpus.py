@@ -141,22 +141,55 @@ def profiler_26_registration():
     return json.loads(Path(__file__).with_name("profiler-docs-26.json").read_bytes())
 
 
+def profiler_251_registration():
+    return json.loads(Path(__file__).with_name("profiler-docs-251.json").read_bytes())
+
+
+def upstream_doc(spec):
+    if spec["version"] != "2.5.1":
+        return None
+    registration = profiler_251_registration()
+    for row in registration["documents"]:
+        if row["source"] == spec:
+            expected = f"pytorch/pytorch/{registration['commit']}/{row['path']}"
+            return f"https://raw.githubusercontent.com/{expected}", row
+    return None
+
+
+def official_doc_download(spec):
+    if official_doc_url(spec["url"], spec["version"]):
+        return spec["url"]
+    if match := upstream_doc(spec):
+        return match[0]
+    raise EvidenceError("source_not_allowed", "Official documentation URL not in the allowlist")
+
+
 def read_source(spec, root, cache, offline):
     if spec["kind"] == "official_docs":
-        if not official_doc_url(spec["url"], spec["version"]):
-            raise EvidenceError("source_not_allowed", "Official documentation URL not in the allowlist")
+        download = official_doc_download(spec)
+        upstream = upstream_doc(spec)
         key = digest(spec["url"].encode()) + ".html"
         path = cache / key
         if not offline:
-            with build_opener(NoRedirect).open(spec["url"], timeout=25) as response:
+            with build_opener(NoRedirect).open(download, timeout=25) as response:
                 raw = response.read(1_500_001)
             if len(raw) > 1_500_000:
                 raise EvidenceError("source_too_large", "Official document exceeds the fetch budget")
             path.write_bytes(raw)
         raw = path.read_bytes()
+        if len(raw) > 1_500_000:
+            raise EvidenceError("source_too_large", "Official document exceeds the fetch budget")
+        fetched = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
+        if upstream:
+            _, entry = upstream
+            if digest(raw) != entry["article"]["source_digest"]:
+                raise EvidenceError("integrity_error", "Pinned upstream source bytes differ")
+            lines = raw.decode("utf-8").splitlines()
+            sections = [(f"L{row['start']}-L{row['end']}", row["title"],
+                         "\n".join(lines[row["start"] - 1:row["end"]]).strip("\n")) for row in entry["sections"]]
+            return raw, sections, LICENSE_URL, fetched
         article = Article()
         article.feed(raw.decode("utf-8"))
-        fetched = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
         return raw, article.sections, LICENSE_URL, fetched
     if LOCAL_SOURCES.get(spec["kind"]) != spec.get("file"):
         raise EvidenceError("source_not_allowed", "Local source is not registered")

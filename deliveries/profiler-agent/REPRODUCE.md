@@ -59,6 +59,12 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --output tmp/release-data-versioned
 ```
 
+复核 RTX 3090 的 Windows Profiler 采集时，可再加 `--with-profiler-2-5-1`。该选项加入锁定到 v2.5.1 发布提交的 Profiler API 原文件和 Kineto 构建片段。服务使用这个证据目录时，可对照实际采集记录和对应构建条件。[Windows 采集诊断](../../agent/P145_WINDOWS_CAPTURE_BUILD_EVIDENCE.md)
+
+```powershell
+& $py -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output tmp/release-data-profiler-diagnosis
+```
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

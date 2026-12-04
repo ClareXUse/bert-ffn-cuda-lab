@@ -1,0 +1,235 @@
+{
+  "baseline": {
+    "diagnosis": {
+      "claims": [
+        {
+          "capture": {
+            "cpu_op_events": 78,
+            "cuda_kernel_events": 0,
+            "status": "failed"
+          },
+          "kind": "profile_capture",
+          "text": "RTX 3090 的 Windows 运行使用 PyTorch 2.5.1+cu121。已登记的 FP32 FFN 采集有 78 个 CPU 算子事件、0 个 CUDA kernel 事件，采集状态为失败。",
+          "version": null
+        }
+      ],
+      "coverage": null,
+      "diagnosis": {
+        "build_trace_index": 1,
+        "build_verified": false,
+        "capture_trace_index": 0,
+        "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0"
+      },
+      "sources": [
+        "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/metadata.json",
+        "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/trace-manifest.json"
+      ],
+      "status": "partial_answer",
+      "tools": 2
+    }
+  },
+  "candidate": {
+    "activity": {
+      "claims": [
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.5.1 的 activities 参数选择采集类别，可显式指定 ProfilerActivity.CPU 与 ProfilerActivity.CUDA。可用活动还取决于实际构建和设备。",
+          "version": "2.5.1"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.5.1"
+          }
+        ]
+      },
+      "diagnosis": null,
+      "sources": [
+        "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L488-L497"
+      ],
+      "status": "answered",
+      "tools": 1
+    },
+    "diagnosis": {
+      "claims": [
+        {
+          "capture": {
+            "cpu_op_events": 78,
+            "cuda_kernel_events": 0,
+            "status": "failed"
+          },
+          "kind": "profile_capture",
+          "text": "RTX 3090 的 Windows 运行使用 PyTorch 2.5.1+cu121。已登记的 FP32 FFN 采集有 78 个 CPU 算子事件、0 个 CUDA kernel 事件，采集状态为失败。",
+          "version": null
+        },
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.5.1 的官方构建脚本在启用 USE_KINETO 时检查 MSVC 或未启用 CUDA，并在这两种条件下设定 LIBKINETO_NOCUPTI=ON。该分支描述的是 Kineto 的 CUPTI 采集支持。",
+          "version": "2.5.1"
+        }
+      ],
+      "coverage": null,
+      "diagnosis": {
+        "build_trace_index": 1,
+        "build_verified": true,
+        "capture_trace_index": 0,
+        "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0"
+      },
+      "sources": [
+        "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/metadata.json",
+        "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/trace-manifest.json",
+        "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/cmake/Dependencies.cmake#L1548-L1554"
+      ],
+      "status": "answered",
+      "tools": 2
+    },
+    "export": {
+      "claims": [
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.5.1 的 export_chrome_trace(path) 将采集结果导出为 Chrome JSON。启用 Kineto 时，导出计划中的最后一个周期。",
+          "version": "2.5.1"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_export_trace",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.5.1"
+          }
+        ]
+      },
+      "diagnosis": null,
+      "sources": [
+        "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L214-L222"
+      ],
+      "status": "answered",
+      "tools": 1
+    },
+    "localized-diagnosis": {
+      "claims": [
+        {
+          "capture": {
+            "cpu_op_events": 78,
+            "cuda_kernel_events": 0,
+            "status": "failed"
+          },
+          "kind": "profile_capture",
+          "text": "RTX 3090 的 Windows 运行使用 PyTorch 2.5.1+cu121。已登记的 FP32 FFN 采集有 78 个 CPU 算子事件、0 个 CUDA kernel 事件，采集状态为失败。",
+          "version": null
+        },
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.5.1 的官方构建脚本在启用 USE_KINETO 时检查 MSVC 或未启用 CUDA，并在这两种条件下设定 LIBKINETO_NOCUPTI=ON。该分支描述的是 Kineto 的 CUPTI 采集支持。",
+          "version": "2.5.1"
+        }
+      ],
+      "coverage": null,
+      "diagnosis": {
+        "build_trace_index": 1,
+        "build_verified": true,
+        "capture_trace_index": 0,
+        "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0"
+      },
+      "sources": [
+        "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/metadata.json",
+        "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/trace-manifest.json",
+        "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/cmake/Dependencies.cmake#L1548-L1554"
+      ],
+      "status": "answered",
+      "tools": 2
+    },
+    "schedule": {
+      "claims": [
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.5.1 的 schedule 签名接收 wait、warmup、active、repeat 和 skip_first，签名中没有 skip_first_wait。",
+          "version": "2.5.1"
+        },
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.6 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。",
+          "version": "2.6"
+        },
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_schedule_steps",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.5.1"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 2,
+            "version": "2.7"
+          }
+        ]
+      },
+      "diagnosis": null,
+      "sources": [
+        "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L409-L418",
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler.schedule",
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+      ],
+      "status": "answered",
+      "tools": 3
+    },
+    "shape": {
+      "claims": [
+        {
+          "capture": null,
+          "kind": "documentation",
+          "text": "PyTorch 2.5.1 的 Profiler 源码文档说明，形状与调用栈采集会增加开销。record_shapes=True 会暂时持有张量引用，可能影响依赖引用计数的优化或引入额外复制。",
+          "version": "2.5.1"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_record_shapes_overhead",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.5.1"
+          }
+        ]
+      },
+      "diagnosis": null,
+      "sources": [
+        "https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L545-L551"
+      ],
+      "status": "answered",
+      "tools": 1
+    }
+  },
+  "corrected_scope_rejections": 3,
+  "http_sse": 3,
+  "new_gpu_samples": 0,
+  "new_independent_cases": 0,
+  "replay_mutations_rejected": 3,
+  "upstream_commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"
+}
