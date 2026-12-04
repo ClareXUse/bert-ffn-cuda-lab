@@ -1,0 +1,23 @@
+[
+  {
+    "id": "original-version",
+    "question": "In a ResNet50 training run on PyTorch 1.11.0 with ROCm, the trace starts after the active iteration begins and ends before that iteration appears to finish. The profiler used wait=1, warmup=1, active=1 and advanced the profiler at the end of each training iteration. Can the official PyTorch 1.11.0 Profiler documentation establish why this trace was clipped?",
+    "docs_version": "1.11.0",
+    "required_sources": ["official_docs"],
+    "leakage_groups": ["template:profiler-window-diagnosis", "document:pytorch-profiler"]
+  },
+  {
+    "id": "callback-boundary",
+    "question": "For a scheduled PyTorch 2.7 Profiler session, when should the callback that receives the ready trace run, and what signals that the next training iteration has started?",
+    "docs_version": "2.7",
+    "required_sources": ["official_docs"],
+    "leakage_groups": ["template:profiler-window-diagnosis", "document:pytorch-profiler"]
+  },
+  {
+    "id": "multiple-cycle-export",
+    "question": "On PyTorch 2.7 with Kineto, a loop runs multiple profiling cycles. A single export_chrome_trace call after the loop yields only one cycle. What can that export contain, and when can I save the trace from each cycle?",
+    "docs_version": "2.7",
+    "required_sources": ["official_docs"],
+    "leakage_groups": ["template:profiler-window-diagnosis", "document:pytorch-profiler"]
+  }
+]

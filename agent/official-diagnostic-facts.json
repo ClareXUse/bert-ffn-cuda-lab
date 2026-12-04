@@ -64,6 +64,45 @@
     "text": "PyTorch 2.7 在部分 CUDA GEMM 路径允许降低中间规约精度。需要禁用时，分别将 torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction 或 allow_bf16_reduced_precision_reduction 设为 False。",
     "version": "2.7"
   },
+  "profiler_step_boundary": {
+    "description": "profiler step() signals the start of the next profiling step",
+    "proofs": [
+      {
+        "excerpt_sha256": "6bc529155d74ed0e9dc323369b37ccd579fbbd8c701e0775af1d8cec8d957aed",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:25",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile.step"
+      }
+    ],
+    "text": "PyTorch 2.7 的 profiler.step() 通知 Profiler 开始下一个采集步骤。",
+    "version": "2.7"
+  },
+  "profiler_trace_ready": {
+    "description": "on_trace_ready callback runs when the profiler schedule returns RECORD_AND_SAVE",
+    "proofs": [
+      {
+        "excerpt_sha256": "2dd5f1d41c8a7d66aecd6f52d7809640b617e7eb5f89d8ffcc4ee2f578f46ea8",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+      }
+    ],
+    "text": "PyTorch 2.7 中，调度函数在某一步返回 ProfilerAction.RECORD_AND_SAVE 时触发 on_trace_ready 回调。",
+    "version": "2.7"
+  },
+  "profiler_export_each_cycle": {
+    "description": "saving a trace per cycle in on_trace_ready with export_chrome_trace and a step_num filename",
+    "proofs": [
+      {
+        "excerpt_sha256": "e361c1214cb1b3b34d0679af844f79760ef50b2fd7a4b6e438fecb09196c9f32",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+      }
+    ],
+    "text": "PyTorch 2.7 的官方示例在 on_trace_ready 回调中处理每份就绪的 Trace。可在回调内调用 export_chrome_trace，并用 step_num 生成不同文件名以保存各周期。",
+    "version": "2.7"
+  },
   "profiler_schedule_steps": {
     "description": "torch.profiler.schedule wait, warmup, active, repeat, and skip_first_wait",
     "proofs": [

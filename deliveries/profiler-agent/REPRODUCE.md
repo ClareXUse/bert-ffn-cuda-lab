@@ -73,7 +73,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.release_preflight --root tmp/release-data --output tmp/release-preflight
 ```
 
-命令将 153 道公开题从 23 组题目与标签合并到 `development/`，核对数值标签、Trace 和计时部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[常用轮次和形状表达](../../agent/P125_NATIVE_ROUND_PHRASING.md) · [分协议复算组内差异](../../agent/P128_SEPARATE_PROTOCOL_COMPARISONS.md) · [组内对照的部分应答](../../agent/P129_PARTIAL_PROTOCOL_EVIDENCE.md)
+命令将 156 道公开题从 24 组题目与标签合并到 `development/`，核对数值标签、Trace 和计时部分应答的字段范围、指定缺证回执、工具回执和候选证据指纹。还会导出可直接用于冻结的 `evaluation-config.json` 和 `rubric.md`。`preflight.json` 保存预检结果和现有登记证据的开发覆盖情况。已有 Ollama 时可在同一命令添加 `--check-model`。该选项只检查模型配置。预检失败时使用新目录记录重试。[常用轮次和形状表达](../../agent/P125_NATIVE_ROUND_PHRASING.md) · [分协议复算组内差异](../../agent/P128_SEPARATE_PROTOCOL_COMPARISONS.md) · [组内对照的部分应答](../../agent/P129_PARTIAL_PROTOCOL_EVIDENCE.md)
 
 ## 验证正在运行的服务
 
@@ -97,7 +97,7 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 发布候选还使用固定模型执行了 12 道公开题的成对对照，并对其中三道题移除结构化参数复测。可以离线重算分数和回源复查工具收据。[题面取证和开发对照](../../agent/P137_PROSE_SOURCE_SCOPE.md) · [双协议计时的固定工作流复测](../../agent/P138_FIXED_PROTOCOL_PARITY.md)
 
-最新候选已在固定模型上跑完 153 道公开开发题。两版均保存逐题轨迹，可用各自的实现离线重算分数，并从登记目录逐条核对引用及工具回执。[完整公开开发复测](../../agent/P139_FULL_DEVELOPMENT_REPLAY.md) · [改写问法与计时口径复测](../../agent/P140_CLOCK_WORDING.md) · [请求冲突与澄清回执](../../agent/P141_SCOPE_CLARIFICATION.md) · [澄清后的版本覆盖](../../agent/P142_DOCUMENT_VERSION_COVERAGE.md)
+P139 使用固定模型跑完当时的 153 道公开开发题。两版均保存逐题轨迹，可用各自的实现离线重算分数。P149 对比运行新增的三道 Profiler 诊断题，补充了逐周期导出和回调证据。[完整公开开发复测](../../agent/P139_FULL_DEVELOPMENT_REPLAY.md) · [改写问法与计时口径复测](../../agent/P140_CLOCK_WORDING.md) · [请求冲突与澄清回执](../../agent/P141_SCOPE_CLARIFICATION.md) · [澄清后的版本覆盖](../../agent/P142_DOCUMENT_VERSION_COVERAGE.md) · [Profiler 周期诊断](../../agent/P149_PROFILER_CYCLE_DIAGNOSIS.md)
 
 ## 审查端独立评测
 

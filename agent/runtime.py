@@ -38,9 +38,10 @@ from .scoped_evidence import (
     timing_basis_requests, timing_request_percentiles,
 )
 from .telemetry import accept_worker_stages, active, phase, source_key
-from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
+from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_CYCLE_EXPORT_VERIFIED, DOCUMENT_QUERY_REFOCUSED,
                               DOCUMENT_RECOVERY_ORIGIN as DOC_RECOVERY, ProfileDocumentation,
-                              inferred_trace_document_scope, profile_documentation, refocused_document_lookup,
+                              inferred_trace_document_scope, profile_documentation, refocused_document_lookups,
+                              verified_cycle_export,
                               repair_document_citations, requested_document_versions, document_version_check,
                               DOCUMENT_VERSION_CHECKED, VERSION_CHECK_ORIGIN)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_pair, trace_request
@@ -491,6 +492,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                 and trace[-1]["result"]["status"] == "ok"):
             if repaired := document_repair(trace, claims_verifier(state, trace)):
                 return repaired
+        if can_repair_documents and trace and trace[-1].get("name") == "search_docs":
+            if answer := verified_cycle_export(question, docs_version, required_sources, claims_verifier(state, trace)):
+                trace.append({"event": "answer_check", "code": DOCUMENT_CYCLE_EXPORT_VERIFIED})
+                return stop("answered", trace, answer)
         options = []
         if paired:
             if budget.max_tools < 2:
@@ -701,10 +706,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                     pending = []
                     if (recover_docs and not fixed and "search_docs" in allowed
                         and state["tool_calls"] < budget.max_tools):
-                        refocused = (refocused_document_lookup(question, docs_version, required_sources, proposal,
-                                                                issues, trace) if can_repair_documents else None)
+                        refocused = (refocused_document_lookups(question, docs_version, required_sources, proposal,
+                                                                 issues, trace) if can_repair_documents else [])
                         if refocused:
-                            pending = [{"function": {"name": "search_docs", "arguments": refocused}, "origin": DOC_RECOVERY}]
+                            pending = [{"function": {"name": "search_docs", "arguments": lookup}, "origin": DOC_RECOVERY}
+                                       for lookup in refocused]
                             trace.append({"event": "answer_check", "code": DOCUMENT_QUERY_REFOCUSED})
                         elif pending := wider_document_lookup(proposal, issues, trace):
                             trace.append({"event": "answer_check", "code": "document_window_expanded"})

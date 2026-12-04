@@ -20,10 +20,11 @@ from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VE
                               timing_basis_requests, timing_request_percentiles)
 from .task_client import TASK_ID
 from .task_store import QUEUE_WAIT_TIMEOUT, REUSABLE_RESULTS, TERMINAL, TaskError, TaskStore
-from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED, DOCUMENT_RECOVERY_ORIGIN,
-                              profile_documentation, refocused_document_lookup, repair_document_citations,
+from .trace_documents import (DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_CYCLE_EXPORT_VERIFIED, DOCUMENT_QUERY_REFOCUSED,
+                              DOCUMENT_RECOVERY_ORIGIN,
+                              profile_documentation, refocused_document_lookups, repair_document_citations,
                               document_version_check, replay_document_version_check, DOCUMENT_VERSION_CHECKED,
-                              VERSION_CHECK_ORIGIN)
+                              VERSION_CHECK_ORIGIN, verified_cycle_export)
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, replay_trace_pair, replay_trace_partial, trace_pair
 from .trace_timing import LEGACY_UNAVAILABLE, MARKERS as TRACE_TIMING_MARKERS, PARTIAL as TRACE_TIMING_PARTIAL, replay_trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS, replay_within_protocol_comparison
@@ -45,7 +46,7 @@ ATTEMPT_ERRORS = {
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
-    DOCUMENT_VERSION_CHECKED, PROFILE_DIAGNOSED,
+    DOCUMENT_VERSION_CHECKED, DOCUMENT_CYCLE_EXPORT_VERIFIED, PROFILE_DIAGNOSED,
     *BUDGET_RECEIPT_REASONS,
     "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
@@ -290,16 +291,21 @@ def verify_document_refocus(result, sources):
         version = result["document_version"]
         verifier = VerifyClaims(evidence, previous, cohort=result["cohort"], docs_version=version)
         _, issues = verifier.review(proposal)
-        expected = refocused_document_lookup(result["question"], version, result["required_sources"], proposal, issues, previous)
+        expected = refocused_document_lookups(result["question"], version, result["required_sources"], proposal, issues, previous)
     except (ClaimError, KeyError, TypeError, ValueError):
         expected = None
-    if expected is None or issues != rejection.get("issues"):
+    if not expected or issues != rejection.get("issues"):
         raise ReplayError("Refocused documentation lookup differs from the original declaration or its scope")
-    if position + 1 == len(trace) and result["stop_reason"] in {"cancelled", "time_budget_exhausted", "tool_budget_exhausted"}:
-        return
-    step = trace[position + 1] if position + 1 < len(trace) else {}
-    if (step.get("name") != "search_docs" or step.get("origin") != DOCUMENT_RECOVERY_ORIGIN
-            or step.get("effective_arguments", step.get("arguments")) != expected):
+    for index, lookup in enumerate(expected, position + 1):
+        step = trace[index] if index < len(trace) else {}
+        if (step.get("name") == "search_docs" and step.get("origin") == DOCUMENT_RECOVERY_ORIGIN
+                and step.get("effective_arguments", step.get("arguments")) == lookup):
+            continue
+        if result["stop_reason"] in {"cancelled", "time_budget_exhausted", "tool_budget_exhausted"}:
+            tail = trace[index:]
+            if not tail or (len(tail) == 1 and tail[0].get("event") == "answer_check"
+                            and tail[0].get("code") == result["stop_reason"]):
+                break
         raise ReplayError("Refocused documentation receipt differs from the verified lookup")
 
 
@@ -393,6 +399,15 @@ def replay(result, *, require_references=False):
     proof_code = (answer.get("refusal_evidence") or {}).get("code")
     if DOCUMENT_QUERY_REFOCUSED in codes:
         verify_document_refocus(result, sources)
+    if DOCUMENT_CYCLE_EXPORT_VERIFIED in codes:
+        trace = result["trace"]
+        evidence = {key: {field: value for field, value in row.items() if field != "id"} for key, row in sources.items()}
+        verifier = VerifyClaims(evidence, trace[:-1], docs_version=result["document_version"])
+        expected = verified_cycle_export(result["question"], result["document_version"], result["required_sources"], verifier)
+        actual = {key: value for key, value in answer.items() if key != "references"}
+        if (result.get("claim_verification") is not True or reason != "answered" or expected != actual
+                or trace[-1] != {"event": "answer_check", "code": DOCUMENT_CYCLE_EXPORT_VERIFIED}):
+            raise ReplayError("Kineto export facts differ from the exact-version tool receipts")
     if DOCUMENT_CITATIONS_REPAIRED in codes or "citation_repair" in answer:
         trace = result["trace"]
         markers = [index for index, row in enumerate(trace)

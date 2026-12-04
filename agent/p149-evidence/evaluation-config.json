@@ -1,0 +1,83 @@
+{
+  "arms": [
+    "rag",
+    "workflow_registered_candidates",
+    "agent_trace_documents"
+  ],
+  "budget": {
+    "context_bytes": 23000,
+    "max_tools": 8,
+    "model_retries": 1,
+    "model_timeout": 40,
+    "tool_timeout": 12,
+    "total_seconds": 85
+  },
+  "evaluator_version": 27,
+  "implementation": {
+    "audit_eval_numbers.py": "25572f217b3755e7e598af55929177f0a98a08d6df61cb4bdc717faa2606146e",
+    "blind_review.html": "1a4f00a706b23d817c012fe7e8cc663176ba229e4d5cce95de34b89db3149900",
+    "blind_review.py": "c9c973a16b39f17cd1aeb145461836c37dd184656913a84483d48f72c1aa8c51",
+    "claim_verification.py": "6d63ad72db5ae7c360a47fa40a7ce79e28b1bb12595d0e980984900fe3fdeefe",
+    "comparison_attribution.py": "004e57a03e730e7265765b0f0a12656ba6d9b7c9f1cf6987c4a7fc764d3cfa6d",
+    "comparison_refusals.py": "ae8d3abd0e365f20ec9abe5be5b7b9c619f68084c73cd2f95e9f6e601867e27f",
+    "eval_freeze.py": "271f504500439edaf0d5f337b0c395d29aa26237b51a498490fd0da15b46e77b",
+    "eval_overlap.py": "dccc254870b0af880bdc9da0e2f3dfe19fc1542fd1bdd390b4340755b35d49cc",
+    "evaluate_answers.py": "8d2565955975466d77de6eeffdb2c4720272c4e3765c8871ff8bdb041eec6296",
+    "evaluation_results.py": "f192cd83127442f2cef4d214d34ced3b34d6191b56f0c99f48da21bfb9bed090",
+    "evaluation_snapshot.py": "95b50f5db9611973c481dc5e5874e5be92d8344685f74a6b35b06c655c854d02",
+    "frozen_receipts.py": "47dcdce3a75341595e3f08abcc7a743fc6fa93b970640c76c8ea92aeefdec4ea",
+    "hybrid_documents.py": "99fa599bd4c01f2b7bfdb16910b8651902e87539dc0d707ce8ac97178b9a8de9",
+    "inspect_eval_overlap.py": "f376c6446d863961f42b54efcbb14eebbf32f829587d62f59176834095fda7de",
+    "joint_evidence.py": "f1baa75997a21987ed733dc837374d6a586d6bdcb9c3269b1ad13b7f670647c1",
+    "laptop-native-pins.json": "1fde2f8861b0cf5ee3736b3ccf443bd6495263959bebc4f4366e904424951d29",
+    "model_deadline.py": "bd81bedbea9a9e99f915e15c4f52861fd94b7c4091232983be87ff5ade6ca890",
+    "native_baseline.py": "d819e680ac6f5b476ae7dd1fb73096304b4abd68f3b20d291234523b9dcafe06",
+    "numeric_evidence_audit.py": "e316a878070a537f3e477bb4ece81f0fac6862b254179169eae348c58b4e7c5c",
+    "observability.py": "ee58f0222aaabe30966ba0213361ea10445269fd7168fc4b4caf2cb0626ba04a",
+    "official-diagnostic-facts.json": "a043849e0e06298113c7743ef9ddaffb4e46fbe3f4b5ef8b5616a3929cc001e9",
+    "official-document-sections.json": "823fc351d885e6e78871e169bbb9c6d9bf84454cfa98e0ded3d2a6c181ac0d8c",
+    "ollama_local.py": "6e36603fbfbf37249ab609ffa071a64fe1cac546ea2ed515a77f1498008ca09e",
+    "profile_capture_diagnosis.py": "6366a342a1ac48c17e1942e3965d5868e205f52f1bd988ba843bc1452da7cfda",
+    "profiler-docs-251.json": "733325eb9f8f5d33f1f631d8afe43d15c5cb95c8848ee3da65e1d4b162226caf",
+    "profiler-docs-26.json": "f0107b98ccce8b16c862c9835a207f1ab9300f62421dc8d2ca297200f6b7db25",
+    "registered_receipts.py": "b553c3168e7dd2d5e0242765514d5ab14ae626763c1bc5b294cc93cf79677b15",
+    "registered_workflow.py": "8844dc1eb11611e9f310ec64805b5b3020fe677557995e55a29fcf5b9cbf5e86",
+    "release_evaluation.py": "53951fab25228d5ab65d1c6133316e7ecfadc700603824688bdd9c2046a72fef",
+    "release_preflight.py": "aa8e5f6b8a2f98585616dcb1c99f3343920673238fd8a30b4b13789f8e2f26b8",
+    "review_cases.py": "04dc9a77f7556a7e93f2a177bc096bcb89022d298520c78f08779ebc1927735e",
+    "review_evaluation.py": "54940455e773ed04f928ab43c98f69de0fd3ed0da92355eb86f6a321fc4e7f92",
+    "reviewed_cases.json": "ad45a9fb96c44fc66a1dd3ecb3e3be827da7a3e2e4b62e9991818810ebb2c989",
+    "reviewer_preflight.py": "98971cf8937b05cc73ed48848fc7f1a4bc12347edc245eb6f719b0baf5d867d7",
+    "runtime-requirements.lock": "f7dc02a8fa0f19acfd50b34eb2db916c46bfa3791a8747c13339f0feec93ae2e",
+    "runtime.py": "e1edae7536e96fa7f513398a00a56c3e7ae2b751705f2516966d99cd36dca0e5",
+    "runtime_tools.py": "e9e933fe3fd69de8e04f9ea9441e5b325293d7f759df43d8458ced1c2e06586e",
+    "scoped_evidence.py": "5ed3ade2ac721fb709bf7fc2fcee21fb59722e389ed9b9fc82e0bc9900510b4c",
+    "service-requirements.lock": "e37492a7aba5f905bdba614a875d8a5a4c578ad089daeea6cef11a7bb8dc5da4",
+    "trace_documents.py": "4db37e8673d225da92a76100ddceeb837d6c115ac4bece95ca58bae963e9513f",
+    "trace_requests.py": "b3274d54048dc9a83f59876860ab1e2689038b62d67beab2fb52f1dcc6238e09",
+    "trace_timing.py": "f11acfd4c8eb5e466d350f9ce0da9205fc21ceb29485389a4c5b3e58c84fa1a1",
+    "within_protocol_comparison.py": "603109a2407fc93d27c6555d6df3666848aba913a25ce896847fa156081aa07f"
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "source_snapshot": "ced21593adf260220e095d5a3760373e4ae2bf010f5717979dbc9513557e8656",
+  "source_snapshot_scheme": "portable-index/2"
+}

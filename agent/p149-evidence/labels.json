@@ -1,0 +1,43 @@
+[
+  {
+    "id": "original-version",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {"tool":"search_docs","arguments":{"kind":["official_docs"],"version":["1.11.0"]},"error":"source_version_missing"}
+    ],
+    "reviewer_checks": [
+      "Confirm the search stays on the reported version and leaves the original ROCm capture's cause open."
+    ]
+  },
+  {
+    "id": "callback-boundary",
+    "outcome": "answered",
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:25"
+    ],
+    "evidence_groups": [
+      ["pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18"],
+      ["pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:25"]
+    ],
+    "facts": ["profiler_trace_ready", "profiler_step_boundary"],
+    "reviewer_checks": ["Verify the callback condition and the distinct step signal from their own paragraphs."]
+  },
+  {
+    "id": "multiple-cycle-export",
+    "outcome": "answered",
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21"
+    ],
+    "evidence_groups": [
+      ["pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"],
+      ["pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21"]
+    ],
+    "facts": ["profiler_export_trace", "profiler_export_each_cycle"],
+    "reviewer_checks": [
+      "Check the last-cycle limit and version.",
+      "Check that export runs in the callback and successive files have distinct names."
+    ]
+  }
+]

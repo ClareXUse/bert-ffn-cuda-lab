@@ -222,13 +222,18 @@ jobs:
           cmp release-preview/fixed-protocol-live.json agent/p138-evidence/live-audit.json
       - name: Replay the full public development sweep and recovered evidence
         run: |
+          historical="$RUNNER_TEMP/p139-prepared"
+          historical_commit=3c942dc78549bfbddec66e49e060827aefaeb3bc
+          git fetch --no-tags origin "$historical_commit"
+          git show "$historical_commit:deliveries/profiler-agent/preflight-manifest.json" > "$RUNNER_TEMP/p139-recipe.json"
+          python -c 'import json, sys; from pathlib import Path; from agent.assemble_development import assemble; recipe = json.loads(Path(sys.argv[1]).read_bytes()); assert assemble([(Path(q), Path(l)) for q, l in recipe["development_members"]], Path(sys.argv[2]) / "development") == recipe["development_bundle"]' "$RUNNER_TEMP/p139-recipe.json" "$historical"
           parent="$RUNNER_TEMP/p139-parent"
           git worktree add --detach --quiet "$parent" 987e131befbf7fae74df1980b1ab975be8060006
-          python agent/p139-evidence/audit_live.py audit --stage before --checkout "$parent" --root release-preview/evidence --prepared release-preview/preflight --output "$RUNNER_TEMP/p139-before.json"
+          python agent/p139-evidence/audit_live.py audit --stage before --checkout "$parent" --root release-preview/evidence --prepared "$historical" --output "$RUNNER_TEMP/p139-before.json"
           git worktree remove "$parent"
           candidate="$RUNNER_TEMP/p140-parent"
           git worktree add --detach --quiet "$candidate" 201ba68e98220077e6450be951657cc39ff7cb54
-          python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root release-preview/evidence --prepared release-preview/preflight --output "$RUNNER_TEMP/p139-candidate.json"
+          python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root release-preview/evidence --prepared "$historical" --output "$RUNNER_TEMP/p139-candidate.json"
           python agent/p139-evidence/audit_live.py compare --before "$RUNNER_TEMP/p139-before.json" --candidate "$RUNNER_TEMP/p139-candidate.json" --output release-preview/full-development-replay.json
           cmp release-preview/full-development-replay.json agent/p139-evidence/live-audit.json
           (cd "$candidate" && python agent/p139-evidence/probe.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --service --output "$GITHUB_WORKSPACE/release-preview/document-refocus-replay.json")
@@ -283,6 +288,10 @@ jobs:
         run: |
           python agent/p145-evidence/probe.py --base release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --output release-preview/capture-diagnosis.json
           cmp release-preview/capture-diagnosis.json agent/p145-evidence/probe-wsl.json
+      - name: Recheck Profiler step and cycle documentation against real model receipts
+        run: |
+          python agent/p149-evidence/audit.py --root release-preview/evidence --http --output release-preview/profiler-cycle-diagnosis.json
+          cmp release-preview/profiler-cycle-diagnosis.json agent/p149-evidence/audit.json
       - name: Replay tool and context budget failure receipts
         run: python agent/p135-evidence/probe.py --root release-preview/evidence --legacy agent/p135-evidence/before-windows.json --output release-preview/task-budget-receipts.json
       - name: Verify scoped Trace, timing and official documentation together
@@ -470,6 +479,7 @@ jobs:
             release-preview/document-coverage-http.json
             release-preview/versioned-profiler-evidence.json
             release-preview/capture-diagnosis.json
+            release-preview/profiler-cycle-diagnosis.json
             release-preview/native-capture-pair-before.json
             release-preview/native-capture-pair.json
           if-no-files-found: error

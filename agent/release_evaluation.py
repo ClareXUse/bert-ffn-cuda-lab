@@ -24,7 +24,7 @@ from .release_preflight import MANIFEST, checked_file, verify_implementation, ve
 from .review_evaluation import ORIGINS, compare_ready_arms, report
 from .runtime_tools import TOOLS
 from .scoped_evidence import named_timing_cohort
-from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_VERSION_CHECKED
+from .trace_documents import DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_CYCLE_EXPORT_VERIFIED, DOCUMENT_VERSION_CHECKED
 from .trace_requests import PAIR_MARKERS, PARTIAL_ANSWER, trace_request
 from .trace_timing import VERIFIED as TRACE_TIMING_VERIFIED, trace_timing
 from .within_protocol_comparison import MARKERS as WITHIN_PROTOCOL_MARKERS
@@ -35,7 +35,8 @@ PLANNED_CASES = 40
 
 def audit_answer(result):
     answer = result["answer"]
-    if any(row.get("code") in {*WITHIN_PROTOCOL_MARKERS.values(), DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_VERSION_CHECKED, PROFILE_DIAGNOSED}
+    if any(row.get("code") in {*WITHIN_PROTOCOL_MARKERS.values(), DOCUMENT_CITATIONS_REPAIRED,
+                              DOCUMENT_CYCLE_EXPORT_VERIFIED, DOCUMENT_VERSION_CHECKED, PROFILE_DIAGNOSED}
            for row in result["trace"]):
         replay(result, require_references=True)
         return

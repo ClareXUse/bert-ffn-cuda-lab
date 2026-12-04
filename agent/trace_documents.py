@@ -19,6 +19,14 @@ REQUESTS = (
     (r"\b(?:wait_stream|record_stream)\b", "cuda_stream_tensor_lifetime", "wait_stream record_stream normal_"),
     (r"\b(?:torch\.profiler\.schedule|skip_first_wait)\b", "profiler_schedule_steps",
      "torch.profiler.schedule skip_first_wait"),
+    (r"\b(?:on_trace_ready|trace[- ]ready callback|callback that (?:receives|handles) (?:the )?(?:ready|completed) trace)\b"
+     r"|(?:采集|跟踪)就绪回调",
+     "profiler_trace_ready", "on_trace_ready RECORD_AND_SAVE"),
+    (r"\b(?:(?:profiler|prof|p)\.step|(?:signals?|notify|notifies)\b[^.!?;]{0,18}"
+     r"\bnext (?:profiling step|training (?:iteration|step)))\b|通知[^。！？；]{0,12}下一个(?:采集|训练)(?:步骤|迭代)",
+     "profiler_step_boundary", "step next profiling step"),
+    (r"\b(?:save|export) (?:the |a )?trace (?:from |for |at )?each (?:profiling )?cycle\b|逐周期导出",
+     "profiler_export_each_cycle", "trace_handler step_num export_chrome_trace"),
     (r"\blibkineto_nocupti\b|\b(?:msvc|windows)[^.!?;。！？；]{0,50}\b(?:kineto|cupti)\b|(?:Windows|MSVC)[^。！？；]{0,24}(?:Kineto|CUPTI)",
      "profiler_msvc_cupti", "MSVC USE_KINETO USE_CUDA LIBKINETO_NOCUPTI CUPTI Windows build"),
     (r"\ballow_(?:fp16|bf16)_reduced_precision_reduction\b", "gemm_reduced_precision_reduction",
@@ -31,6 +39,7 @@ MULTI_DOC_EXCLUSION = re.compile(
 DOCUMENT_CITATIONS_REPAIRED = "documentation_citations_repaired"
 DOCUMENT_QUERY_REFOCUSED = "document_query_refocused"
 DOCUMENT_RECOVERY_ORIGIN = "documentation_recovery"
+DOCUMENT_CYCLE_EXPORT_VERIFIED = "document_cycle_export_verified"
 DOCUMENT_VERSION_CHECKED = "document_versions_checked"
 VERSION_CHECK_ORIGIN = "document_version_check"
 CITATION_ISSUES = {"irrelevant_citation", "mechanism_evidence_missing"}
@@ -193,27 +202,51 @@ def documentation_scope(question, version, sources):
     return None
 
 
-def refocused_document_lookup(question, version, sources, proposal, issues, trace):
-    """Recover a registered fact when the model's first search missed its supporting section."""
+def verified_cycle_export(question, version, sources, verifier):
+    """Resolve an exact-version request for single and per-cycle Kineto export."""
+    facts = {"profiler_export_trace", "profiler_export_each_cycle"}
     scope = documentation_scope(question, version, sources)
-    if (scope is None or FIXED_DOCUMENT_QUERY.search(question) or len(proposal.claims) != 1
+    if (scope is None or scope[1].keys() != facts or not re.search(r"\bkineto\b", question, re.I)
+            or FIXED_DOCUMENT_QUERY.search(question)):
+        return None
+    release, matches = scope
+    claims = []
+    for fact in matches:
+        for reference, source in verifier.evidence.items():
+            if source["kind"] != "official_docs":
+                continue
+            checked = verified_options([{"kind": "documentation", "fact": fact, "version": release,
+                                         "citations": [reference]}], verifier)
+            if checked:
+                claims.extend(checked)
+                break
+        else:
+            return None
+    return render("answered", claims)
+
+
+def refocused_document_lookups(question, version, sources, proposal, issues, trace):
+    """Search for supporting sections for the rejected facts in a scoped document answer."""
+    scope = documentation_scope(question, version, sources)
+    if (scope is None or FIXED_DOCUMENT_QUERY.search(question)
             or proposal.status != "answered" or not issues
-            or any(issue.get("claim") != 1 or issue["code"] not in CITATION_ISSUES for issue in issues)
+            or any(type(issue.get("claim")) is not int or not 1 <= issue["claim"] <= len(proposal.claims)
+                   or issue["code"] not in CITATION_ISSUES for issue in issues)
             or any(row.get("origin") == DOCUMENT_RECOVERY_ORIGIN for row in trace)):
-        return None
+        return []
     version, facts = scope
-    claim = proposal.claims[0]
-    if len(facts) != 1 or claim.kind != "documentation" or claim.version != version or claim.fact not in facts:
-        return None
-    query = facts[claim.fact]
-    searches = [arguments(row) for row in trace
-                if row.get("name") == "search_docs" and row["result"]["status"] == "ok"]
-    if not any(item.get("version") == version and item.get("kind") == "official_docs" for item in searches):
-        return None
-    if any(item.get("version") == version and item.get("kind") == "official_docs"
-           and item.get("query", "").casefold() == query.casefold() for item in searches):
-        return None
-    return {"query": query, "version": version, "kind": "official_docs", "limit": 3}
+    if (len(proposal.claims) != len(facts) or any(claim.kind != "documentation" or claim.version != version
+                                                 for claim in proposal.claims)
+            or {claim.fact for claim in proposal.claims} != facts.keys()):
+        return []
+    scoped_searches = [row for row in trace if row.get("name") == "search_docs"
+                       and arguments(row).get("version") == version and arguments(row).get("kind") == "official_docs"]
+    if not any(row["result"]["status"] == "ok" for row in scoped_searches):
+        return []
+    searched = {arguments(row).get("query", "").casefold() for row in scoped_searches}
+    queries = dict.fromkeys(facts[proposal.claims[issue["claim"] - 1].fact] for issue in issues)
+    return [{"query": query, "version": version, "kind": "official_docs", "limit": 3}
+            for query in queries if query.casefold() not in searched]
 
 
 def repair_document_citations(question, version, sources, trace, verifier):

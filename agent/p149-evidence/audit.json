@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "callback-boundary": {
+      "model_calls": 3,
+      "passes": false,
+      "proposals": 0,
+      "status": "insufficient_evidence",
+      "verified_tool_receipts": 1
+    },
+    "multiple-cycle-export": {
+      "model_calls": 3,
+      "passes": false,
+      "proposals": 1,
+      "status": "answered",
+      "verified_tool_receipts": 1
+    },
+    "original-version": {
+      "model_calls": 2,
+      "passes": true,
+      "proposals": 0,
+      "status": "insufficient_evidence",
+      "verified_tool_receipts": 1
+    }
+  },
+  "candidate": {
+    "callback-boundary": {
+      "model_calls": 2,
+      "passes": true,
+      "proposals": 0,
+      "status": "answered",
+      "verified_tool_receipts": 3
+    },
+    "multiple-cycle-export": {
+      "model_calls": 1,
+      "passes": true,
+      "proposals": 0,
+      "status": "answered",
+      "verified_tool_receipts": 1
+    },
+    "original-version": {
+      "model_calls": 2,
+      "passes": true,
+      "proposals": 0,
+      "status": "insufficient_evidence",
+      "verified_tool_receipts": 1
+    }
+  },
+  "controls": {
+    "exhaustion_preserved": true,
+    "http_sse_checks": 2,
+    "mutations_rejected": 4
+  }
+}
