@@ -12,7 +12,7 @@ import re
 from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, replay_partial_comparison
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfence
-from .profile_capture_diagnosis import PROFILE_DIAGNOSED, replay_profile_diagnosis
+from .profile_capture_diagnosis import PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, replay_profile_diagnosis
 from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope, requested_scope_clarification
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
@@ -376,6 +376,9 @@ def replay(result, *, require_references=False):
             verified_capture = False
         if not verified_capture:
             raise ReplayError("Profile diagnosis differs from the registered capture or the pinned build source")
+    elif (answer["status"] in {"answered", PARTIAL_ANSWER}
+          and any(row.get("origin") == PROFILE_DIAGNOSIS_ORIGIN for row in result["trace"])):
+        raise ReplayError("The profile diagnosis is missing its verified record")
     version_coverage = DOCUMENT_VERSION_CHECKED in codes or "document_coverage" in answer
     if version_coverage:
         try:

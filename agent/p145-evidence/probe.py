@@ -71,22 +71,24 @@ def compare(root, cases):
 
 
 def check_altered(result):
-    changed_number, changed_build, changed_scope = (deepcopy(result) for _ in range(3))
+    changed_number, changed_build, changed_scope, omitted = (deepcopy(result) for _ in range(4))
     changed_number['answer']['claims'][0]['capture']['cpu_op_events'] = 77
     changed_build['answer']['profile_diagnosis']['build_verified'] = False
     changed_scope['trace'][1]['effective_arguments'] = {**changed_scope['trace'][1]['arguments'], 'version':'2.7'}
-    for payload in (changed_number, changed_build, changed_scope):
+    omitted['answer'].pop('profile_diagnosis')
+    omitted['trace'].pop()
+    for payload in (changed_number, changed_build, changed_scope, omitted):
         try:
             replay(payload, require_references=True)
         except ReplayError:
             continue
         raise AssertionError('Replay accepted a mutated profiler diagnosis')
-    return 3
+    return 4
 
 
 def check_http(root, cases, reports):
     catalog = RegisteredReceiptReplay(root)
-    with TemporaryDirectory(prefix='profiler-251-evidence-') as local, socket.socket() as backend:
+    with TemporaryDirectory(prefix='profiler-251-evidence-', ignore_cleanup_errors=True) as local, socket.socket() as backend:
         backend.bind(('127.0.0.1', 0))
         model_port = backend.getsockname()[1]
         with socket.socket() as listener:

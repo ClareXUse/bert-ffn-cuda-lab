@@ -9,7 +9,7 @@
 | 对照三版 `torch.profiler.schedule` | 2.5.1 的函数签名列出 `skip_first` 等五个参数。2.6 和 2.7 的资料还说明了 `skip_first_wait` 如何跳过首轮等待。 |
 | 单版 API 查询 | 核验 2.5.1 的活动选择、Trace 导出和形状采集开销。 |
 
-2.5.1 的五段证据取自官方发布提交的 Profiler Python 源码和 CMake 文件，文件与引用片段均按 SHA-256 核验。Windows 和 WSL 的重建对照一致，三条代表请求走通实际 HTTP/SSE。离线重放拒绝更改 CPU 事件数、构建覆盖状态或构建查询版本的结果。本轮复用历史采集，没有新增 GPU 样本和独立评分。[2.5.1 调度签名](https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L409-L418) · [2.6 调度文档](https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler.schedule) · [Windows 复核](p145-evidence/probe-windows.json) · [WSL 复核](p145-evidence/probe-wsl.json)
+2.5.1 的五段证据取自官方发布提交的 Profiler Python 源码和 CMake 文件，文件与引用片段均按 SHA-256 核验。Windows 和 WSL 的重建对照一致，三条代表请求走通实际 HTTP/SSE。离线重放拒绝四类改动，覆盖 CPU 事件数、构建覆盖状态、构建查询版本和诊断回执缺失。本轮复用历史采集，没有新增 GPU 样本和独立评分。[2.5.1 调度签名](https://github.com/pytorch/pytorch/blob/a8d6afb511a69687bbb2b7e88a3cf67917e1697e/torch/profiler/profiler.py#L409-L418) · [2.6 调度文档](https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler.schedule) · [Windows 复核](p145-evidence/probe-windows.json) · [WSL 复核](p145-evidence/probe-wsl.json)
 
 ```powershell
 python -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output tmp/release-data-profiler-diagnosis
