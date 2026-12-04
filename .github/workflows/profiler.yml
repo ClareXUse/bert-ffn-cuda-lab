@@ -161,6 +161,17 @@ jobs:
           git worktree remove "$parent"
           python agent/p147-evidence/probe.py --root release-preview/evidence --output release-preview/proxy-gateway-failover.json --require-failover
           cmp release-preview/proxy-gateway-failover.json agent/p147-evidence/after.json
+      - name: Recover a durable client when the gateway response stalls
+        run: |
+          baseline=9d694b31be0e75d5303cb0c210ad9607d4d0c7d2
+          parent="$RUNNER_TEMP/p148-parent"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach --quiet "$parent" "$baseline"
+          python agent/p148-evidence/probe.py --root release-preview/evidence --checkout "$parent" --output release-preview/stalled-gateway-before.json
+          cmp release-preview/stalled-gateway-before.json agent/p148-evidence/before.json
+          git worktree remove "$parent"
+          python agent/p148-evidence/probe.py --root release-preview/evidence --output release-preview/stalled-gateway-failover.json --require-failover
+          cmp release-preview/stalled-gateway-failover.json agent/p148-evidence/after.json
       - name: Verify shared model capacity and independent evidence dispatch
         run: |
           python agent/p112-evidence/probe.py --root release-preview/evidence --output release-preview/shared-model-capacity.json
@@ -413,6 +424,8 @@ jobs:
             release-preview/gateway-stream-failover.json
             release-preview/proxy-gateway-before.json
             release-preview/proxy-gateway-failover.json
+            release-preview/stalled-gateway-before.json
+            release-preview/stalled-gateway-failover.json
             release-preview/shared-model-capacity.json
             release-preview/queue-expiration-timing.json
             release-preview/queue-expiration-events.json

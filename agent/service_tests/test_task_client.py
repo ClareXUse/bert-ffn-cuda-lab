@@ -288,3 +288,45 @@ class TaskClientTests(unittest.IsolatedAsyncioTestCase):
                     await asyncio.wait_for(run(journal, ORIGIN, token, .08), timeout=1)
             self.assertEqual(journal.cursor(), 1)
             self.assertIsNone(journal.task()["final"])
+
+    async def test_success_status_body_deadline_switches_to_verified_standby(self):
+        class SlowBody(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield b'{"task_id":'
+                await asyncio.Event().wait()
+
+        task_id = "b" * 32
+        terminal = {"task_id": task_id, "status": "answered", "result": {"stop_reason": "answered"}}
+        finished = {"id": 5, "kind": "finished", "detail": {"status": "answered", "reason": "answered"}}
+        calls = []
+
+        def handle(request):
+            port, path = request.url.port, request.url.path
+            calls.append((port, path))
+            if path == TASK_STORE_ROUTE:
+                return httpx.Response(200, json={"affinity": "a" * 64})
+            self.assertEqual(request.headers[TASK_STORE_HEADER], "a" * 64)
+            if port == 8765:
+                return httpx.Response(200, stream=SlowBody(), headers={"Content-Type": "application/json"})
+            if path.endswith("/events"):
+                self.assertEqual(request.headers["Last-Event-ID"], "2")
+                return httpx.Response(200, text=f"id: 5\nevent: finished\ndata: {json.dumps(finished)}\n\n",
+                                      headers={"Content-Type": "text/event-stream"})
+            return httpx.Response(200, json={**terminal, "event_receipt": {"count": 2, "cursor": 5}})
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Follow the original task"))
+            journal.bind(task_id)
+            journal.mark_dispatched()
+            journal.pin_affinity("a" * 64)
+            journal.record({"id": 2, "kind": "started"})
+            transport = httpx.MockTransport(handle)
+            async with httpx.AsyncClient(base_url=ORIGIN, transport=transport) as primary, httpx.AsyncClient(
+                base_url="http://127.0.0.1:8877", transport=transport,
+            ) as standby:
+                result = await asyncio.wait_for(follow(primary, journal, fallback=standby, gateway_seconds=.1), timeout=1)
+            task_path = f"/v1/tasks/{task_id}"
+            self.assertEqual(calls, [(8765, TASK_STORE_ROUTE), (8765, task_path), (8877, TASK_STORE_ROUTE),
+                                     (8877, task_path), (8877, task_path + "/events")])
+            self.assertEqual(result, terminal)
+            self.assertEqual(journal.saved_result(journal.task()), terminal)

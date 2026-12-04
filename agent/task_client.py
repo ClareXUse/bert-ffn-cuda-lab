@@ -26,6 +26,8 @@ STATUSES = {"queued", "running"} | TERMINAL
 TASK_ID = re.compile(r"[a-f0-9]{32}")
 SESSION_TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 EVENT_ID = re.compile(r"[0-9]{1,19}")
+STREAM_WAIT_SECONDS = 4
+MAX_GATEWAY_SECONDS = 6
 
 
 class ClientError(ValueError):
@@ -151,9 +153,23 @@ def check_response(response, *, stream_capacity=False):
         raise ClientError(f"Service returned HTTP {response.status_code}.")
 
 
-def task_status(reply, expected_id=None):
-    check_response(reply)
-    data = reply.json()
+async def gateway_operation(operation, timeout):
+    if timeout is None:
+        return await operation
+    try:
+        return await asyncio.wait_for(operation, timeout)
+    except asyncio.TimeoutError:
+        raise RetryRequest(1, switch_gateway=True) from None
+
+
+async def read_json(client, method, path, **options):
+    async with client.stream(method, path, **options) as reply:
+        check_response(reply)
+        await reply.aread()
+        return reply.json()
+
+
+def task_status(data, expected_id=None):
     if (not isinstance(data, dict) or not isinstance(data.get("task_id"), str)
         or not TASK_ID.fullmatch(data["task_id"]) or type(data.get("status")) is not str
         or data["status"] not in STATUSES or (expected_id is not None and data["task_id"] != expected_id)):
@@ -189,9 +205,9 @@ async def stream_capacity_error(response):
     return isinstance(code, str) and (response.status_code, code) in STREAM_CAPACITY
 
 
-async def capture(client, path, journal, *, after=None, allow_failover=False):
+async def capture(client, path, journal, *, after=None, allow_failover=False, wait_seconds=STREAM_WAIT_SECONDS):
     cursor = journal.cursor() if after is None else after
-    async with aconnect_sse(client, "GET", path + "/events", params={"wait_seconds": 4},
+    async with aconnect_sse(client, "GET", path + "/events", params={"wait_seconds": wait_seconds},
                              headers={"Last-Event-ID": str(cursor)}) as stream:
         limited = allow_failover and await stream_capacity_error(stream.response)
         check_response(stream.response, stream_capacity=limited)
@@ -208,10 +224,8 @@ async def capture(client, path, journal, *, after=None, allow_failover=False):
                 raise RetryRequest(frame.retry / 1000)
 
 
-async def check_store(client, journal):
-    reply = await client.get(TASK_STORE_ROUTE)
-    check_response(reply)
-    data = reply.json()
+async def check_store(client, journal, timeout):
+    data = await gateway_operation(read_json(client, "GET", TASK_STORE_ROUTE), timeout)
     value = data.get("affinity") if isinstance(data, dict) else None
     if not isinstance(value, str) or not AFFINITY.fullmatch(value):
         raise ClientError("The gateway returned an invalid task store identity.")
@@ -219,10 +233,13 @@ async def check_store(client, journal):
     client.headers[TASK_STORE_HEADER] = value
 
 
-async def follow(client, journal, *, fallback=None):
+async def follow(client, journal, *, fallback=None, gateway_seconds=None):
     primary = client
     loop = asyncio.get_running_loop()
     gateway_retry_at = {}
+    # Leave time for the stream to close normally after the server's long poll.
+    stream_wait = STREAM_WAIT_SECONDS if gateway_seconds is None else min(
+        STREAM_WAIT_SECONDS, max(.1, gateway_seconds * .75))
     while True:
         saved = journal.task()
         if final := journal.saved_result(saved):
@@ -231,28 +248,33 @@ async def follow(client, journal, *, fallback=None):
         if delay > 0:
             await asyncio.sleep(delay)
         try:
+            timeout = gateway_seconds if journal.affinity() is not None else None
             if (fallback is not None or journal.affinity() is not None) and TASK_STORE_HEADER not in client.headers:
-                await check_store(client, journal)
+                await check_store(client, journal, timeout)
+                timeout = gateway_seconds
             task_id = saved["task_id"]
             if task_id is None:
-                reply = await client.post("/v1/tasks", json={"request_id": saved["request_id"],
-                                                            "spec": json.loads(saved["spec"])})
-                registered = task_status(reply)
-                task_id = registered["task_id"]
+                registered = await gateway_operation(read_json(client, "POST", "/v1/tasks",
+                    json={"request_id": saved["request_id"], "spec": json.loads(saved["spec"])}), timeout)
+                task_id = task_status(registered)["task_id"]
                 journal.bind(task_id)
             path = f"/v1/tasks/{task_id}"
-            status = task_status(await client.get(path, params={"include_event_receipt": "true"}), expected_id=task_id)
+            data = await gateway_operation(read_json(client, "GET", path, params={"include_event_receipt": "true"}), timeout)
+            status = task_status(data, expected_id=task_id)
             receipt = event_receipt(status)
             if not saved["dispatched"] and status["status"] not in TERMINAL:
-                reply = await client.post(path + "/resume", params={"retry_model": "true"})
-                task_status(reply, expected_id=task_id)
+                dispatched = await gateway_operation(read_json(
+                    client, "POST", path + "/resume", params={"retry_model": "true"}), timeout)
+                task_status(dispatched, expected_id=task_id)
                 journal.mark_dispatched()
             terminal = status["status"] in TERMINAL
             if not terminal or not journal.history_matches(status, receipt):
-                await capture(client, path, journal, allow_failover=fallback is not None)
+                await gateway_operation(capture(client, path, journal, allow_failover=fallback is not None,
+                                                wait_seconds=stream_wait), timeout)
             if terminal:
                 if receipt and journal.cursor() >= receipt["cursor"] and not journal.history_matches(status, receipt):
-                    await capture(client, path, journal, after=0, allow_failover=fallback is not None)
+                    await gateway_operation(capture(client, path, journal, after=0,
+                                                    allow_failover=fallback is not None, wait_seconds=stream_wait), timeout)
                 if journal.history_matches(status, receipt):
                     journal.finish(status, receipt)
                     return status
@@ -281,7 +303,9 @@ async def run(journal, origin, bearer, wait_seconds, *, fallback_origin=None):
         client = await stack.enter_async_context(httpx.AsyncClient(base_url=origin, **options))
         fallback = (await stack.enter_async_context(httpx.AsyncClient(base_url=fallback_origin, **options))
                     if fallback_origin is not None else None)
-        return await asyncio.wait_for(follow(client, journal, fallback=fallback), timeout=wait_seconds)
+        gateway_seconds = min(MAX_GATEWAY_SECONDS, wait_seconds / 3) if fallback is not None else None
+        return await asyncio.wait_for(follow(client, journal, fallback=fallback,
+                                            gateway_seconds=gateway_seconds), timeout=wait_seconds)
 
 
 def main():
