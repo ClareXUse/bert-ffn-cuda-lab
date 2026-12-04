@@ -19,7 +19,8 @@ from .task_affinity import AFFINITY, TASK_STORE_HEADER, TASK_STORE_ROUTE
 from .task_store import REUSABLE_RESULTS, TERMINAL, TaskSpec, dump
 
 
-RETRY_HTTP = {429, 502, 503, 504}
+GATEWAY_HTTP = {502, 503, 504}
+RETRY_HTTP = {429} | GATEWAY_HTTP
 STREAM_CAPACITY = {(429, "session_stream_full"), (503, "stream_full")}
 STATUSES = {"queued", "running"} | TERMINAL
 TASK_ID = re.compile(r"[a-f0-9]{32}")
@@ -32,9 +33,9 @@ class ClientError(ValueError):
 
 
 class RetryRequest(Exception):
-    def __init__(self, seconds, *, stream_capacity=False):
+    def __init__(self, seconds, *, switch_gateway=False):
         self.seconds = seconds
-        self.stream_capacity = stream_capacity
+        self.switch_gateway = switch_gateway
 
 
 class Journal:
@@ -134,11 +135,18 @@ class Journal:
             self.db.execute("UPDATE task SET final = ? WHERE singleton = 1", (dump(status),))
 
 
+def is_json_response(response):
+    media = response.headers.get("content-type", "").partition(";")[0].strip().lower()
+    return media == "application/json" or media.endswith("+json")
+
+
 def check_response(response, *, stream_capacity=False):
     if response.status_code in RETRY_HTTP:
         delay = response.headers.get("retry-after", "")
+        # Task API errors carry JSON. A proxy error page can be local to this gateway.
+        switch_gateway = stream_capacity or (response.status_code in GATEWAY_HTTP and not is_json_response(response))
         raise RetryRequest(int(delay) if re.fullmatch(r"[0-9]{1,9}", delay) else 1,
-                           stream_capacity=stream_capacity)
+                           switch_gateway=switch_gateway)
     if not response.is_success:
         raise ClientError(f"Service returned HTTP {response.status_code}.")
 
@@ -165,7 +173,7 @@ def event_receipt(status):
 
 
 async def stream_capacity_error(response):
-    if response.status_code not in (429, 503):
+    if response.status_code not in (429, 503) or not is_json_response(response):
         return False
     body = bytearray()
     async for chunk in response.aiter_bytes():
@@ -214,12 +222,12 @@ async def check_store(client, journal):
 async def follow(client, journal, *, fallback=None):
     primary = client
     loop = asyncio.get_running_loop()
-    stream_retry_at = {}
+    gateway_retry_at = {}
     while True:
         saved = journal.task()
         if final := journal.saved_result(saved):
             return final
-        delay = stream_retry_at.get(client, 0) - loop.time()
+        delay = gateway_retry_at.get(client, 0) - loop.time()
         if delay > 0:
             await asyncio.sleep(delay)
         try:
@@ -251,10 +259,10 @@ async def follow(client, journal, *, fallback=None):
                 await asyncio.sleep(.1)
         except RetryRequest as exc:
             delay = max(.1, exc.seconds)
-            if exc.stream_capacity and fallback is not None:
-                stream_retry_at[client] = loop.time() + delay
+            if exc.switch_gateway and fallback is not None and journal.affinity() is not None:
+                gateway_retry_at[client] = loop.time() + delay
                 other = fallback if client is primary else primary
-                if stream_retry_at.get(other, 0) < stream_retry_at[client]:
+                if gateway_retry_at.get(other, 0) < gateway_retry_at[client]:
                     client = other
                     client.headers.pop(TASK_STORE_HEADER, None)
             else:

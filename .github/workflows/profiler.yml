@@ -150,6 +150,17 @@ jobs:
         run: |
           python agent/p123-evidence/probe.py --root release-preview/evidence --output release-preview/gateway-stream-failover.json --require-failover
           cmp release-preview/gateway-stream-failover.json agent/p123-evidence/after.json
+      - name: Recover a durable client after an HTTP gateway error
+        run: |
+          baseline=d612586918e5b95bd2baf24719a5d589db52c8d2
+          parent="$RUNNER_TEMP/p147-parent"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach --quiet "$parent" "$baseline"
+          python agent/p147-evidence/probe.py --root release-preview/evidence --checkout "$parent" --output release-preview/proxy-gateway-before.json
+          cmp release-preview/proxy-gateway-before.json agent/p147-evidence/before.json
+          git worktree remove "$parent"
+          python agent/p147-evidence/probe.py --root release-preview/evidence --output release-preview/proxy-gateway-failover.json --require-failover
+          cmp release-preview/proxy-gateway-failover.json agent/p147-evidence/after.json
       - name: Verify shared model capacity and independent evidence dispatch
         run: |
           python agent/p112-evidence/probe.py --root release-preview/evidence --output release-preview/shared-model-capacity.json
@@ -400,6 +411,8 @@ jobs:
             release-preview/gateway-failover.json
             release-preview/gateway-failover-receipt.json
             release-preview/gateway-stream-failover.json
+            release-preview/proxy-gateway-before.json
+            release-preview/proxy-gateway-failover.json
             release-preview/shared-model-capacity.json
             release-preview/queue-expiration-timing.json
             release-preview/queue-expiration-events.json

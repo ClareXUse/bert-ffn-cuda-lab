@@ -34,6 +34,8 @@ curl -fsS http://127.0.0.1:8765/ready/model
 
 在同一主机运行备用网关时，持久客户端可配置 `--fallback-port`。客户端核对两个端口是否访问同一份任务库，随后在主连接中断或 SSE 配额用尽时从备用端口续读原任务。[连接中断实测](P118_GATEWAY_FAILOVER.md) · [SSE 配额满载实测](P123_STREAM_CAPACITY_FAILOVER.md)
 
+日志已绑定任务库时，主端口返回非 JSON 502、503 或 504 也可触发切换。客户端遵守原端口的 `Retry-After`，并在继续任务前核对备用端口的任务库标识。[代理故障实测](P147_PROXY_GATEWAY_FAILOVER.md)
+
 本地服务可用 `agent.service --separate-evidence-worker` 启用一个有界证据槽。Compose 部署可在 `deploy/.env` 中设定 `PROFILER_SEPARATE_EVIDENCE_WORKER=1`，随后用上面的 `up ... profiler` 命令应用配置。设置为 `0` 可恢复默认单槽。主槽忙时，证据槽可以处理已识别的 Trace 缺证、跨协议拒答和范围明确的登记计时缺证请求。两槽共享队列容量。[混合负载实测](../agent/P29_EVIDENCE_DISPATCH.md) · [计时证据槽](P57_TIMING_EVIDENCE_DISPATCH.md)
 
 Linux Compose 对照覆盖了 16 个队列位置全部占用、取消后重新接纳，以及模型返回错误后的续跑。开启独立证据槽后，模型阻塞期间有 2/2 个已知缺证任务完成。全部任务结束后重建服务容器，任务结果和 SSE 历史仍可核对。[满队列与容器重建实测](P30_COMPOSE_EVIDENCE_WORKER.md)

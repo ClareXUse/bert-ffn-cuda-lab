@@ -63,8 +63,10 @@ class TaskClientTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(tasks.execute("SELECT COUNT(*) FROM tasks").fetchone()[0], 1)
 
     async def test_failover_refuses_unpinned_or_different_store(self):
-        for preflight_passed in (False, True):
-            with self.subTest(preflight_passed=preflight_passed), closing(sqlite3.connect(":memory:")) as db:
+        for preflight_passed, gateway_error in ((False, None), (True, None), (False, 503), (True, 504)):
+            with self.subTest(preflight_passed=preflight_passed, gateway_error=gateway_error), closing(
+                sqlite3.connect(":memory:"),
+            ) as db:
                 journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Local task only"))
                 requests = []
 
@@ -75,6 +77,8 @@ class TaskClientTests(unittest.IsolatedAsyncioTestCase):
                         return httpx.Response(200, json={"affinity": "b" * 64})
                     if preflight_passed and request.url.path == TASK_STORE_ROUTE:
                         return httpx.Response(200, json={"affinity": "a" * 64})
+                    if gateway_error:
+                        return httpx.Response(gateway_error, text="Upstream unavailable", headers={"Retry-After": "10"})
                     raise httpx.ConnectError("Primary is unavailable", request=request)
 
                 transport = httpx.MockTransport(handler)
@@ -131,12 +135,15 @@ class TaskClientTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_stream_failover_respects_backoff_on_both_gateways_and_keeps_shared_errors_local(self):
         task_id = "b" * 32
-        for payload, ports in (
-            ({"error": {"code": "session_stream_full"}}, [8765, 8877]),
-            ({"error": {"code": "rate_limited"}}, [8765]),
-            ({"error": {"code": ["session_stream_full"]}}, [8765]),
+        for status, response_body, ports in (
+            (429, {"json": {"error": {"code": "session_stream_full"}}}, [8765, 8877]),
+            (503, {"json": {"error": {"code": "stream_full"}}}, [8765, 8877]),
+            (503, {"text": "Proxy upstream unavailable"}, [8765, 8877]),
+            (429, {"json": {"error": {"code": "rate_limited"}}}, [8765]),
+            (503, {"json": {"error": {"code": "store_busy"}}}, [8765]),
+            (429, {"json": {"error": {"code": ["session_stream_full"]}}}, [8765]),
         ):
-            with self.subTest(payload=payload), closing(sqlite3.connect(":memory:")) as db:
+            with self.subTest(status=status, body=response_body), closing(sqlite3.connect(":memory:")) as db:
                 journal = Journal(db, ORIGIN, "a" * 43, TaskSpec(question="Read queued evidence"))
                 journal.bind(task_id)
                 journal.mark_dispatched()
@@ -148,7 +155,7 @@ class TaskClientTests(unittest.IsolatedAsyncioTestCase):
                     if request.url.path.endswith("/events"):
                         streams.append(request.url.port)
                         self.assertEqual(request.headers[TASK_STORE_HEADER], "a" * 64)
-                        return httpx.Response(429, headers={"Retry-After": "10"}, json=payload)
+                        return httpx.Response(status, headers={"Retry-After": "10"}, **response_body)
                     return httpx.Response(200, json={"task_id": task_id, "status": "running"})
 
                 transport = httpx.MockTransport(handle)
