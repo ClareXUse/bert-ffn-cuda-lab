@@ -1,0 +1,57 @@
+[
+  {
+    "id": "timing-p95-controlled",
+    "question": "For cohort 3090-p00-20261202-02, compare encoder B1/S128 FP16 eager and Graph GPU Event P95 at warmup 100.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "timing-p50-p95-controlled",
+    "question": "For cohort 3090-p00-20261202-02, compare encoder B1/S128 FP16 eager and Graph GPU Event P50 and P95 at warmup 100.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "timing-p95-legacy-zh",
+    "question": "在批次 3090-round02-20261201-01，比较 encoder B1/S128 FP16 eager 和 Graph 的 GPU Event P95，100 次预热。",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "timing-p99-unsupported",
+    "question": "For cohort 3090-p00-20261202-02, compare encoder B1/S128 FP16 eager and Graph GPU Event P99 at warmup 100.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "timing-request-p95-unsupported",
+    "question": "For cohort 3090-p00-20261202-02, compare end-to-end request P95 for encoder B1/S128 FP16 eager and Graph at warmup 100.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

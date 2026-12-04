@@ -1,0 +1,46 @@
+[
+  {
+    "id": "wall-p95-controlled",
+    "question": "For cohort 3090-p00-20261202-02, compare encoder B1/S128 FP16 eager and Graph synchronized wall P95 at warmup 100.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "timing-two-clocks-different-percentiles",
+    "question": "For cohort 3090-p00-20261202-02, compare encoder B1/S128 FP16 eager and Graph at warmup 100 using GPU Event P50 and synchronized wall P95.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "wall-p50-p95-legacy-zh",
+    "question": "在批次 3090-round02-20261201-01，比较 encoder B1/S128 FP16 eager 和 Graph 的同步墙钟 P50 与 P95 中位数，100 次预热。",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "timing-two-clocks-p95",
+    "question": "For cohort 3090-p00-20261202-02, compare encoder B1/S128 FP16 eager and Graph using both CUDA Event and wall-clock P95 at warmup 100.",
+    "leakage_groups": [
+      "template:timing-percentile",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

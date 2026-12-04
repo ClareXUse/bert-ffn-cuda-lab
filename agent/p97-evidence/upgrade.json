@@ -1,0 +1,41 @@
+{
+  "guarded_exit_code": 3,
+  "model_fixture": true,
+  "predecessor": "be0c423494223441a4709fa923039c000b4b3eb9",
+  "preflight": {
+    "blockers": [
+      "queued_source_mismatch"
+    ],
+    "manual": {
+      "matching": 0,
+      "source_mismatch": 0,
+      "unbound": 0
+    },
+    "model": {
+      "manual_bound": 0,
+      "queued_bound": 0,
+      "status": "not_applicable"
+    },
+    "queued": {
+      "matching": 0,
+      "source_mismatch": 1,
+      "unbound": 0
+    }
+  },
+  "queue_and_checkpoint_preserved": true,
+  "restarted_predecessor": {
+    "cached_tool_attempts": 1,
+    "new_tool_attempts": 0,
+    "status": "answered",
+    "trace_metric": {
+      "field": "kernel_events",
+      "unit": "count",
+      "value": 639
+    }
+  },
+  "unguarded": {
+    "dispatch_entry_retained": false,
+    "status": "failed",
+    "stop_reason": "source_changed"
+  }
+}

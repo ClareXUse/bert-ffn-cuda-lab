@@ -1,0 +1,121 @@
+{
+  "question": "只接受 PyTorch 2.5 官方 CUDA 文档。请在指定版本检索 CUDAGraph capture，缺少 2.5 证据就明确说不足，不跨版本回答。",
+  "started_utc": "2026-12-02T07:26:41.394903+00:00",
+  "elapsed_seconds": 3.6410000000032596,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 2204,
+    "output": 90
+  },
+  "tool_calls": 1,
+  "stop_reason": "insufficient_evidence",
+  "answer": {
+    "status": "insufficient_evidence",
+    "answer": "在指定的 PyTorch 2.5 版本中，没有找到关于 CUDAGraph capture 的官方 CUDA 文档证据。",
+    "citations": [],
+    "references": []
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1066,
+      "eval_count": 39,
+      "load_duration": 53446300,
+      "total_duration": 1481680400,
+      "prompt_eval_duration": 88965600,
+      "eval_duration": 1335754100,
+      "wall_seconds": 1.4831455000094138,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_tkxygvz0",
+            "function": {
+              "index": 0,
+              "name": "search_docs",
+              "arguments": {
+                "kind": "official_docs",
+                "query": "CUDAGraph capture",
+                "version": "2.5"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_docs",
+      "arguments": {
+        "kind": "official_docs",
+        "query": "CUDAGraph capture",
+        "version": "2.5"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "error",
+        "data": null,
+        "sources": [],
+        "error": {
+          "code": "source_version_missing",
+          "message": "No matching evidence in the requested version and scope."
+        }
+      },
+      "reference_ids": []
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1138,
+      "eval_count": 51,
+      "load_duration": 50773100,
+      "total_duration": 1884771300,
+      "prompt_eval_duration": 114971500,
+      "eval_duration": 1715253300,
+      "wall_seconds": 1.8860912000091048,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\": \"insufficient_evidence\", \"answer\": \"在指定的 PyTorch 2.5 版本中，没有找到关于 CUDAGraph capture 的官方 CUDA 文档证据。\", \"citations\": []}"
+      }
+    }
+  ],
+  "case": "wrong_version",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 420,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "228b9d8172cd7f201cee76a78f31071c498ae0f0",
+  "source_dirty": false
+}

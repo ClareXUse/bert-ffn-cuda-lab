@@ -1,0 +1,311 @@
+{
+  "baseline": true,
+  "completed_events": {
+    "active": [
+      {
+        "at": 1796238683.8291616,
+        "detail": {},
+        "id": 1,
+        "kind": "created"
+      },
+      {
+        "at": 1796238684.0818868,
+        "detail": {},
+        "id": 19,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796238684.1697905,
+        "detail": {
+          "cached_tool_attempts": 0,
+          "next_node": "model"
+        },
+        "id": 20,
+        "kind": "started"
+      },
+      {
+        "at": 1796238684.4794233,
+        "detail": {
+          "attempt": 1,
+          "error_code": null,
+          "name": "summarize_trace",
+          "status": "ok"
+        },
+        "id": 21,
+        "kind": "tool"
+      },
+      {
+        "at": 1796238684.4794233,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 1
+        },
+        "id": 22,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796238685.1931176,
+        "detail": {
+          "next_node": "__end__",
+          "tool_attempts": 1
+        },
+        "id": 70,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796238685.2780223,
+        "detail": {
+          "reason": "answered",
+          "status": "answered"
+        },
+        "id": 71,
+        "kind": "finished"
+      }
+    ],
+    "first": [
+      {
+        "at": 1796238683.843027,
+        "detail": {},
+        "id": 2,
+        "kind": "created"
+      },
+      {
+        "at": 1796238684.547074,
+        "detail": {},
+        "id": 23,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796238685.3642156,
+        "detail": {
+          "cached_tool_attempts": 0,
+          "next_node": "model"
+        },
+        "id": 72,
+        "kind": "started"
+      },
+      {
+        "at": 1796238685.6696863,
+        "detail": {
+          "attempt": 1,
+          "error_code": null,
+          "name": "summarize_trace",
+          "status": "ok"
+        },
+        "id": 73,
+        "kind": "tool"
+      },
+      {
+        "at": 1796238685.6696863,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 1
+        },
+        "id": 74,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796238685.7025502,
+        "detail": {
+          "next_node": "__end__",
+          "tool_attempts": 1
+        },
+        "id": 75,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796238685.7831717,
+        "detail": {
+          "reason": "answered",
+          "status": "answered"
+        },
+        "id": 76,
+        "kind": "finished"
+      }
+    ],
+    "second": [
+      {
+        "at": 1796238684.0658078,
+        "detail": {},
+        "id": 18,
+        "kind": "created"
+      },
+      {
+        "at": 1796238685.1812572,
+        "detail": {},
+        "id": 69,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796238685.8828063,
+        "detail": {
+          "cached_tool_attempts": 0,
+          "next_node": "model"
+        },
+        "id": 77,
+        "kind": "started"
+      },
+      {
+        "at": 1796238686.1859326,
+        "detail": {
+          "attempt": 1,
+          "error_code": null,
+          "name": "summarize_trace",
+          "status": "ok"
+        },
+        "id": 78,
+        "kind": "tool"
+      },
+      {
+        "at": 1796238686.1859326,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 1
+        },
+        "id": 79,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796238686.2490647,
+        "detail": {
+          "next_node": "__end__",
+          "tool_attempts": 1
+        },
+        "id": 80,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796238686.3416722,
+        "detail": {
+          "reason": "answered",
+          "status": "answered"
+        },
+        "id": 81,
+        "kind": "finished"
+      }
+    ]
+  },
+  "concurrent_first_session": {
+    "error": "queue_full",
+    "http_status": 503,
+    "retry_after": "1",
+    "scheduled": null
+  },
+  "concurrent_second_session": {
+    "error": "queue_full",
+    "http_status": 503,
+    "retry_after": "1",
+    "scheduled": null
+  },
+  "cross_session_status": 404,
+  "first_burst_admissions_excluding_active": 15,
+  "first_burst_attempts": [
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    },
+    {
+      "error": null,
+      "http_status": 202,
+      "retry_after": null,
+      "scheduled": true
+    }
+  ],
+  "first_session_after_cancel": {
+    "error": null,
+    "http_status": 202,
+    "retry_after": null,
+    "scheduled": true
+  },
+  "global_limit": 16,
+  "model_calls": [
+    "stalled",
+    "model-first",
+    "model-second"
+  ],
+  "session_limit": 0,
+  "source_sha256": {
+    "service.py": "ec3861e8990d074f30e09305fb0b9084c0a030e0be3181daf87fd73bb4df5369",
+    "task_store.py": "fbbef220055e9137dcfce045e89fcf12cad2dacc3fd3f164f03f821a4c25a576"
+  }
+}

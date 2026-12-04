@@ -1,0 +1,813 @@
+{
+  "admission_attempt_failures": {},
+  "bundle": {
+    "count": 84,
+    "group_count": 56,
+    "labels_sha256": "379d5b7b1423399db19e32de22bd2af64d7f9a27d2db6467d2e80b930bc578a4",
+    "questions_sha256": "e019750c71e3698aa1e24eb9c8d8cafd4bed9e3efac6733c6b2e95a929cf2135"
+  },
+  "completed": 16,
+  "dispatch_mode": "fifo",
+  "elapsed_seconds": 56.2649848999863,
+  "end_to_end": {
+    "count": 16,
+    "max_ms": 8913.397,
+    "p50_ms": 5139.454,
+    "p95_ms": 8913.397
+  },
+  "evaluation": {
+    "citation_identity": {
+      "passed": 16,
+      "total": 16
+    },
+    "deterministic_gate": {
+      "passed": 16,
+      "total": 16
+    },
+    "expected_refusal": {
+      "passed": 7,
+      "total": 7
+    },
+    "failure_categories": {
+      "answered": 9,
+      "insufficient_evidence": 7
+    },
+    "independent_review_count": 0,
+    "latency_ms": {
+      "p50": 2391.4235,
+      "p95_nearest_rank": 8436.337
+    },
+    "numbers": {
+      "denominator": {
+        "passed": 9,
+        "total": 9
+      },
+      "unit": {
+        "passed": 9,
+        "total": 9
+      },
+      "value": {
+        "passed": 9,
+        "total": 9
+      }
+    },
+    "questions": 16,
+    "refusal_evidence": {
+      "passed": 3,
+      "total": 3
+    },
+    "retrieval": {
+      "mean_recall_at_5": 1.0,
+      "mrr": 0.75,
+      "questions": 6
+    },
+    "status_decision": {
+      "passed": 16,
+      "total": 16
+    },
+    "totals": {
+      "input_tokens": 29313,
+      "model_calls": 12,
+      "output_tokens": 288,
+      "tool_calls": 40
+    },
+    "trace_values_and_units": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_unchanged": true,
+  "offered": 16,
+  "queue_and_admission": {
+    "count": 16,
+    "max_ms": 6319.389,
+    "p50_ms": 339.594,
+    "p95_ms": 6319.389
+  },
+  "rate_limit_probe": {
+    "first_requests": {
+      "404": 120
+    },
+    "limited_status": 429,
+    "other_session_status": 404,
+    "retry_after": "60"
+  },
+  "registration_attempt_failures": {},
+  "schedule": {
+    "burst_every": 4,
+    "cases": [
+      "trace-coverage-18-process",
+      "trace-coverage-10-export",
+      "encoder-cross-protocol-comparison",
+      "joint-p00-ffn-b8-s512",
+      "docs-graph-host"
+    ],
+    "client_slots": 12,
+    "interval_seconds": 5,
+    "seconds": 60,
+    "sessions": 4
+  },
+  "tasks": [
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-18-process",
+      "dispatched_seconds": 0.0002,
+      "end_to_end_ms": 746.695,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 0,
+      "queue_and_admission_ms": 331.813,
+      "raw_file": "001-trace-coverage-18-process.json",
+      "raw_sha256": "b82d14f8803f0f8f81dc54a09dace54151894b5fe32a558730ca6583c8328fcf",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 320.648,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "tool_calls": 1,
+        "tool_ms": 285.384
+      },
+      "sequence": 1,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-10-export",
+      "dispatched_seconds": 5.0119,
+      "end_to_end_ms": 8913.397,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 5,
+      "queue_and_admission_ms": 347.375,
+      "raw_file": "002-trace-coverage-10-export.json",
+      "raw_sha256": "855a1450cc12703f8c90cd6c4920f028d979b926f6592184b7b5c58e35f24d17",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 8436.337,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1965,
+        "model_calls": 1,
+        "model_ms": 7666.186,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 14,
+        "tool_calls": 2,
+        "tool_ms": 573.675,
+        "trace_checks": [
+          {
+            "field": "kernel_events",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 2,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 10.0139,
+      "end_to_end_ms": 1596.719,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 10,
+      "queue_and_admission_ms": 309.329,
+      "raw_file": "003-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "d4ad2ae3bf885acdca0a3d882b9ac4df8f82a3fd84dd26f90100ce15c786b279",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1185.125,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 1122.915
+      },
+      "sequence": 3,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "joint-p00-ffn-b8-s512",
+      "dispatched_seconds": 15.0051,
+      "end_to_end_ms": 6462.242,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 15,
+      "queue_and_admission_ms": 282.52,
+      "raw_file": "004-joint-p00-ffn-b8-s512.json",
+      "raw_sha256": "d08e7fa0e96a3e9f4ef6efe0a71be25de77115c8fe270e3e59d24fd351d4c113",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        "duration_ms": 5981.469,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3874,
+        "model_calls": 1,
+        "model_ms": 3999.464,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 17,
+        "tool_calls": 6,
+        "tool_ms": 1740.054
+      },
+      "sequence": 4,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 20.0106,
+      "end_to_end_ms": 6164.697,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 20,
+      "queue_and_admission_ms": 1354.27,
+      "raw_file": "005-docs-graph-host.json",
+      "raw_sha256": "fa6b32d0b5e4d820af6fb4ae7f7351cf96ca823a1f5704060d6428a01ac4b10d",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4638.026,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 4178.917,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 281.739
+      },
+      "sequence": 5,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-18-process",
+      "dispatched_seconds": 20.0107,
+      "end_to_end_ms": 750.585,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 20,
+      "queue_and_admission_ms": 313.417,
+      "raw_file": "006-trace-coverage-18-process.json",
+      "raw_sha256": "838ba3366cc99a0c66599c0ea3386f12830f11d8c2e15894e2a470f908ee9ee2",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 335.539,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "tool_calls": 1,
+        "tool_ms": 303.597
+      },
+      "sequence": 6,
+      "session": 2,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-10-export",
+      "dispatched_seconds": 20.011,
+      "end_to_end_ms": 8698.157,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 20,
+      "queue_and_admission_ms": 6319.389,
+      "raw_file": "007-trace-coverage-10-export.json",
+      "raw_sha256": "8688dc8c28596df6f500bb76e89e13ef95529f5b754626411773a9f7121b8f86",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2322.046,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1965,
+        "model_calls": 1,
+        "model_ms": 1614.296,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 14,
+        "tool_calls": 2,
+        "tool_ms": 576.761,
+        "trace_checks": [
+          {
+            "field": "kernel_events",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 7,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 24.9995,
+      "end_to_end_ms": 1349.689,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 25,
+      "queue_and_admission_ms": 294.249,
+      "raw_file": "008-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "eef56d6e8d540805aa59df9e13856ec83591dfb025b0f13494666d5a24f20906",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 956.459,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 897.039
+      },
+      "sequence": 8,
+      "session": 4,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "joint-p00-ffn-b8-s512",
+      "dispatched_seconds": 30.0138,
+      "end_to_end_ms": 6212.251,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 30,
+      "queue_and_admission_ms": 266.812,
+      "raw_file": "009-joint-p00-ffn-b8-s512.json",
+      "raw_sha256": "e58c03dee0c2581283d5b1fe20c977b6020f4e01330de87daa9c7f063575396f",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        "duration_ms": 5964.059,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3874,
+        "model_calls": 1,
+        "model_ms": 3980.024,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 17,
+        "tool_calls": 6,
+        "tool_ms": 1772.063
+      },
+      "sequence": 9,
+      "session": 1,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 35.0069,
+      "end_to_end_ms": 6463.206,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 35,
+      "queue_and_admission_ms": 1311.171,
+      "raw_file": "010-docs-graph-host.json",
+      "raw_sha256": "81a9327941bbe58e660597b8e9bd681d85359d78a7efdcd604ce425b76496c15",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4910.438,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 4452.981,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 298.238
+      },
+      "sequence": 10,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-18-process",
+      "dispatched_seconds": 40.0051,
+      "end_to_end_ms": 799.793,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 40,
+      "queue_and_admission_ms": 326.54,
+      "raw_file": "011-trace-coverage-18-process.json",
+      "raw_sha256": "5a14d39de8dfd1830ba36906b3f85bd4644dc52b62c21b5a361080c7622f93f7",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 343.508,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "tool_calls": 1,
+        "tool_ms": 308.963
+      },
+      "sequence": 11,
+      "session": 3,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-10-export",
+      "dispatched_seconds": 40.0052,
+      "end_to_end_ms": 4114.211,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 40,
+      "queue_and_admission_ms": 1577.382,
+      "raw_file": "012-trace-coverage-10-export.json",
+      "raw_sha256": "50d3dbdacf6130383bd80d38ddd36df0a8a73e32b4d17e213e0dd43041e05cee",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 2460.801,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 1965,
+        "model_calls": 1,
+        "model_ms": 1670.301,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 14,
+        "tool_calls": 2,
+        "tool_ms": 605.64,
+        "trace_checks": [
+          {
+            "field": "kernel_events",
+            "passed": true
+          }
+        ]
+      },
+      "sequence": 12,
+      "session": 4,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "encoder-cross-protocol-comparison",
+      "dispatched_seconds": 40.0053,
+      "end_to_end_ms": 2055.583,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 40,
+      "queue_and_admission_ms": 788.889,
+      "raw_file": "013-encoder-cross-protocol-comparison.json",
+      "raw_sha256": "f2ead1fa0d439a922c7a1ff79d285443127813f5fad6295b6781fccdaf0a8d06",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 1040.41,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "refusal_evidence": true,
+        "tool_calls": 3,
+        "tool_ms": 933.0
+      },
+      "sequence": 13,
+      "session": 1,
+      "status": "insufficient_evidence"
+    },
+    {
+      "attempt_failures": [],
+      "case": "joint-p00-ffn-b8-s512",
+      "dispatched_seconds": 45.0084,
+      "end_to_end_ms": 6541.196,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 45,
+      "queue_and_admission_ms": 388.961,
+      "raw_file": "014-joint-p00-ffn-b8-s512.json",
+      "raw_sha256": "f171aaf6a565910b0d029032d0f9432949eae2b6b980ff5e26ec1c059ea8eea0",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20"
+          ]
+        },
+        "duration_ms": 6117.051,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3874,
+        "model_calls": 1,
+        "model_ms": 3894.483,
+        "model_retries": 0,
+        "numeric_checks": [
+          {
+            "denominator": true,
+            "field": "baseline_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "treatment_p50",
+            "unit": true,
+            "value": true
+          },
+          {
+            "denominator": true,
+            "field": "relative_change_percent",
+            "unit": true,
+            "value": true
+          }
+        ],
+        "output_tokens": 17,
+        "tool_calls": 6,
+        "tool_ms": 1999.156
+      },
+      "sequence": 14,
+      "session": 2,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "docs-graph-host",
+      "dispatched_seconds": 50.0087,
+      "end_to_end_ms": 6256.016,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 50,
+      "queue_and_admission_ms": 1545.329,
+      "raw_file": "015-docs-graph-host.json",
+      "raw_sha256": "d03bc0d60295c7ff049c74bfa8654f2d54ebee3e92845eae6d43aa4f7f7b5c6a",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "answered",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": {
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.5,
+          "returned_source_ids": [
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+          ]
+        },
+        "duration_ms": 4604.162,
+        "expected_status": "answered",
+        "fact_ids": true,
+        "failure_category": "answered",
+        "input_tokens": 3932,
+        "model_calls": 2,
+        "model_ms": 4136.571,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 65,
+        "tool_calls": 1,
+        "tool_ms": 283.421
+      },
+      "sequence": 15,
+      "session": 3,
+      "status": "answered"
+    },
+    {
+      "attempt_failures": [],
+      "case": "trace-coverage-18-process",
+      "dispatched_seconds": 55.0049,
+      "end_to_end_ms": 696.107,
+      "foreign_status": 404,
+      "health_status": 200,
+      "offered_seconds": 55,
+      "queue_and_admission_ms": 282.266,
+      "raw_file": "016-trace-coverage-18-process.json",
+      "raw_sha256": "910d3774a3b89cd2f66eae94cef1311ff9521e98dece15e387857f135b7b896f",
+      "registration_failures": [],
+      "score": {
+        "answer_or_refusal": true,
+        "answer_status": "insufficient_evidence",
+        "citation_identity": true,
+        "deterministic_gate": true,
+        "doc_retrieval": null,
+        "duration_ms": 325.238,
+        "expected_status": "insufficient_evidence",
+        "fact_ids": true,
+        "failure_category": "insufficient_evidence",
+        "input_tokens": 0,
+        "model_calls": 0,
+        "model_ms": 0,
+        "model_retries": 0,
+        "numeric_checks": [],
+        "output_tokens": 0,
+        "tool_calls": 1,
+        "tool_ms": 293.04
+      },
+      "sequence": 16,
+      "session": 4,
+      "status": "insufficient_evidence"
+    }
+  ],
+  "verified_utc": "2026-12-02T16:04:15.049079+00:00"
+}

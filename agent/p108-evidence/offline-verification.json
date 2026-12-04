@@ -1,0 +1,47 @@
+{
+  "cases": {
+    "answered": {
+      "credential_not_exported": true,
+      "events": 9,
+      "journal_unchanged": true,
+      "references": 9,
+      "registered_replay": {
+        "matched_tool_receipts": 2,
+        "skipped_non_catalog_failures": 0
+      },
+      "tool_receipts": 2
+    },
+    "insufficient_evidence": {
+      "credential_not_exported": true,
+      "events": 9,
+      "journal_unchanged": true,
+      "references": 0,
+      "registered_replay": {
+        "matched_tool_receipts": 2,
+        "skipped_non_catalog_failures": 0
+      },
+      "tool_receipts": 2
+    },
+    "partial_answer": {
+      "controls": {
+        "dropped_tool_events_rejected": true,
+        "edited_gap_rejected": true,
+        "legacy_without_receipt_rejected": true,
+        "rewritten_file_rejected_by_expected_sha256": true,
+        "rewritten_source_rejected_by_registered_replay": true
+      },
+      "credential_not_exported": true,
+      "events": 9,
+      "journal_unchanged": true,
+      "references": 3,
+      "registered_replay": {
+        "matched_tool_receipts": 2,
+        "skipped_non_catalog_failures": 0
+      },
+      "tool_receipts": 2
+    }
+  },
+  "model_calls": 0,
+  "new_gpu_samples": 0,
+  "service_stopped_before_export": true
+}

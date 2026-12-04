@@ -1,0 +1,96 @@
+{
+  "study": "unblinded development; raw local cells by included digests",
+  "llm": "Qwen3 32B GGUF Q4_K_M; inferred locally via Ollama",
+  "configuration_case_pairs": 89,
+  "distinct_questions": 11,
+  "independent_reviews": 0,
+  "tests_per_platform": {
+    "repository": 29,
+    "agent": 45,
+    "service": 8
+  },
+  "studies": {
+    "original": {
+      "commit": "6104a93561f2f13a543a5e7bf755788a4e312cac",
+      "cells": 50
+    },
+    "repair": {
+      "commit": "b57cdae",
+      "cells": 15
+    },
+    "hybrid": {
+      "commit": "b57cdae",
+      "cells": 12
+    },
+    "guided": {
+      "commit": "2a5b32d34beca260bbd4e4c794e6647c75f17466",
+      "cells": 12
+    }
+  },
+  "artifacts": {
+    "development-target-audit.json": {
+      "bytes": 7464,
+      "sha256": "136fdf03a4601308fbcba0e1b68461a58cf333e71840fc85ecfb633911885adf"
+    },
+    "guided/cells.jsonl": {
+      "bytes": 105096,
+      "sha256": "b8d0b4aab36ee41b507692268c112293b5cf4fc6a9825523d3de9256d8fccfc8"
+    },
+    "guided/configuration.json": {
+      "bytes": 2175,
+      "sha256": "603def51c6064f5d7f525bbca405fd3c1b25e4c453ceb8e0b9a3a7595c70b4e4"
+    },
+    "guided/summary.json": {
+      "bytes": 4656,
+      "sha256": "bcfd23c4494a4779050e808c74c73978b9e9e1b1ddacd9c48aa0d3844dcebfa6"
+    },
+    "guided-target-audit.json": {
+      "bytes": 8250,
+      "sha256": "7ecb5a2d80a7a450bcfa0ebfaa74ca11b44bb2b947474082e48c1f93418468e3"
+    },
+    "hybrid/cells.jsonl": {
+      "bytes": 43750,
+      "sha256": "0f264f0cf241a87a4cad2a620b08604eea0fe44327755b73d899b0ff7bb5484b"
+    },
+    "hybrid/configuration.json": {
+      "bytes": 2596,
+      "sha256": "263731ad7d6f4f525578d3a4b58b90a88f4ba28b8d01148202986f15ec701cf1"
+    },
+    "hybrid/summary.json": {
+      "bytes": 7074,
+      "sha256": "5ac02c59ed9c54f079f12b6bcbc6f3fd127c1ac26b5fae1a190822dba2334fef"
+    },
+    "original/cells.jsonl": {
+      "bytes": 192185,
+      "sha256": "8e90615fb33d788abb51ab4778c11d97289025ea02649eb8b5fafb46fe571014"
+    },
+    "original/configuration.json": {
+      "bytes": 2192,
+      "sha256": "31f360c2c52a9138b3a67406340f4a2c6d6055ef3d1c1b8d33fe901a3beb6bf0"
+    },
+    "original/summary.json": {
+      "bytes": 11980,
+      "sha256": "2038703e5227313642ac40762aa56b889727c2a4347597be8d0146e4de1a0a95"
+    },
+    "repair/cells.jsonl": {
+      "bytes": 80811,
+      "sha256": "7750adc495fa959b91590ee387d249166dc2ea35f93eed6f0b460903e67a2d8a"
+    },
+    "repair/configuration.json": {
+      "bytes": 2191,
+      "sha256": "da8e64bb4a2e2e856909535a32be9d36bf2500b86d509a59a7e7dc3dad579a0d"
+    },
+    "repair/summary.json": {
+      "bytes": 6756,
+      "sha256": "669ad35a51c87888165ae4f19eae237dd83d7e7ef966650b282e8531e03c57c2"
+    },
+    "repair-target-audit.json": {
+      "bytes": 7464,
+      "sha256": "48408c43cfe908d0af297f0de507273c23d6d407b023de81dd9c7bea455a19fa"
+    },
+    "rerank-target-audit.json": {
+      "bytes": 2960,
+      "sha256": "0936bf46caa88b5edf8056e3018f0a0a942dd19905761f618d25163c35ee9dcf"
+    }
+  }
+}

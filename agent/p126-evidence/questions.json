@@ -1,0 +1,34 @@
+[
+  {
+    "id": "alias-p00",
+    "leakage_groups": [
+      "template:batch-alias-and-discovery",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "In P00, compare encoder B1/S128 FP16 eager and CUDA Graph GPU Event P50 at warmup 100."
+  },
+  {
+    "id": "alias-legacy-zh",
+    "leakage_groups": [
+      "template:batch-alias-and-discovery",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "旧协议下比较 encoder B1/S128 FP16 eager 和 CUDA Graph 的 GPU Event P50，100 次预热。"
+  },
+  {
+    "id": "device-two-batches",
+    "leakage_groups": [
+      "template:batch-alias-and-discovery",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "For RTX 3090, compare encoder B1/S128 FP16 eager and CUDA Graph GPU Event P50 at warmup 100."
+  },
+  {
+    "id": "device-single-batch",
+    "leakage_groups": [
+      "template:batch-alias-and-discovery",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "For RTX 3090, compare FFN B1/S128 FP32 eager and CUDA Graph GPU Event P50 at warmup 100."
+  }
+]

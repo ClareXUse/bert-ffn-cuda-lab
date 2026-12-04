@@ -1,0 +1,748 @@
+{
+  "question": "结合三类证据回答 RTX 3090 第二轮 FP16 encoder B1/S128。复算两模式标记预热 100 次的进程 P50 中位数；定位旧脚本的额外 replay 预热和采样间检查、CSV 写入；检索 PyTorch 2.7 CUDA 语义的 Why CUDA Graphs 一节（搜索词 why CUDA graphs host kernel launch overhead），说明单次提交的机制。最后说明旧对照为何不能量化提交的因果收益。",
+  "started_utc": "2026-12-02T07:39:26.384896+00:00",
+  "elapsed_seconds": 58.76499999999942,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 25117,
+    "output": 984
+  },
+  "required_sources": [
+    "code",
+    "experiment",
+    "official_docs"
+  ],
+  "cohort": "3090-round02-20261201-01",
+  "tool_calls": 5,
+  "stop_reason": "answered",
+  "answer": {
+    "status": "answered",
+    "answer": "在 RTX 3090 第二轮 FP16 encoder B1/S128 的实验中，通过比较 eager 模式和 graph 模式的预热 100 次的进程 P50 中位数，发现 graph 模式的中位数为 1.160 ms，而 eager 模式的中位数为 2.573 ms，graph 模式比 eager 模式快了约 54.91%。旧脚本的额外 replay 预热和采样间检查、CSV 写入可能影响了实验的准确性，因此建议将比较视为探索性。PyTorch 2.7 的 CUDA 语义中，CUDA Graphs 通过减少 CPU 开销来提高性能，因为它们跳过了所有参数设置和内核分发的层次，包括 Python、C++ 和 CUDA 驱动的开销。单次提交的机制是通过一次调用 cudaGraphLaunch 提交整个图的工作到 GPU。旧对照不能量化提交的因果收益，因为实验设计中存在额外的预热和采样间检查，这可能掩盖了实际的性能差异。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "sha256": "ca3d766b2fa82dced0028a755d07d3143e1b3fb326e7c2814af352f774a49b3b",
+        "kind": "experiment"
+      },
+      {
+        "id": "E2",
+        "source_id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "sha256": "981450240d98337a4d90c8c5c807aec90ee36afcb41e1f15170071d890f94ba6",
+        "kind": "experiment"
+      },
+      {
+        "id": "E3",
+        "source_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "sha256": "d800c6b9d580d151201194957865fa01e74ffc77fbb5c1e493c12dd4c093ec3f",
+        "kind": "experiment"
+      },
+      {
+        "id": "E4",
+        "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "sha256": "6bb0ec6fc056c2f222bf480d6c8bcd5f323710f37c58aa61b2f4e89d0ab36381",
+        "kind": "experiment"
+      },
+      {
+        "id": "E5",
+        "source_id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "sha256": "74e47fbb746e507f512202d3a90dd3d4c5198a1d0a3a4322c185ff3266baf2d7",
+        "kind": "experiment"
+      },
+      {
+        "id": "E6",
+        "source_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "sha256": "64cb16328c3d290106786939e4ad397448d363e646a998d7449d323981d044fd",
+        "kind": "experiment"
+      },
+      {
+        "id": "E7",
+        "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+        "title": "metadata.json",
+        "sha256": "586648bb5f6d94fbc97fd5aa3b06de8762f79d2316d0bd1b37840d4a1ca1e6d2",
+        "kind": "experiment"
+      },
+      {
+        "id": "E8",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+        "title": "Why CUDA Graphs?",
+        "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "kind": "official_docs"
+      },
+      {
+        "id": "E9",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#use-nn-parallel-distributeddataparallel-instead-of-multiprocessing-or-nn-dataparallel",
+        "title": "Use nn.parallel.DistributedDataParallel instead of multiprocessing or nn.DataParallel",
+        "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "kind": "official_docs"
+      },
+      {
+        "id": "E10",
+        "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L143-L174",
+        "title": "scripts/round2_probe.py:run",
+        "sha256": "68a9227c98fef705b9128be152646c71c9876bc6f47672a10df5b6df2f952d5b",
+        "kind": "code"
+      },
+      {
+        "id": "E11",
+        "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L117-L148",
+        "title": "scripts/round2_probe.py:run",
+        "sha256": "dbb2f114c928963ff8a12975855c6e38caa9025ac8658e182fb79f40e29ef817",
+        "kind": "code"
+      },
+      {
+        "id": "E12",
+        "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/run_round2.py:main:48",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/run_round2.py#L48-L79",
+        "title": "scripts/run_round2.py:main",
+        "sha256": "89c7b54ffb201182f2c1ff43ee9ab51c5c6e1416eab42958a32ac3cae7e2cc7d",
+        "kind": "code"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1228,
+      "eval_count": 66,
+      "load_duration": 4900132800,
+      "total_duration": 8928143300,
+      "prompt_eval_duration": 1295637000,
+      "eval_duration": 2700566300,
+      "wall_seconds": 8.929016299996874,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_tdl07wdy",
+            "function": {
+              "index": 0,
+              "name": "list_runs",
+              "arguments": {
+                "case": "encoder-b1-s128-fp16",
+                "cohort": "3090-round02-20261201-01",
+                "mode": null,
+                "warmup": null
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "mode": null,
+        "warmup": null
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 11,
+          "runs": [
+            {
+              "id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/024-encoder-b1-s128-fp16-eager-w10-p1",
+              "mode": "eager",
+              "warmup": 10,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/026-encoder-b1-s128-fp16-eager-w10-p0",
+              "mode": "eager",
+              "warmup": 10,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/041-encoder-b1-s128-fp16-eager-w10-p2",
+              "mode": "eager",
+              "warmup": 10,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/053-encoder-b1-s128-fp16-precision-w100-p0",
+              "mode": "precision",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+              "mode": "profile",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "cohort": "3090-round02-20261201-01",
+        "case": "encoder-b1-s128-fp16",
+        "limit": 12
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 2028,
+      "eval_count": 113,
+      "load_duration": 55152200,
+      "total_duration": 5353698900,
+      "prompt_eval_duration": 946814000,
+      "eval_duration": 4344846900,
+      "wall_seconds": 5.354850999996415,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_fr3s5e7j",
+            "function": {
+              "index": 0,
+              "name": "compare_runs",
+              "arguments": {
+                "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+                "unit": "ms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "compare_runs",
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+        "unit": "ms"
+      },
+      "elapsed_seconds": 0.2970000000059372,
+      "result": {
+        "status": "ok",
+        "data": {
+          "unit": "ms",
+          "relative_change_percent": -54.913885411621976,
+          "denominator_ms": 2.573280096054077,
+          "protocol_limit": "Round 2 Graph had additional replay warmup and the sampling loop interleaved output checks and CSV writes. Treat the comparison as exploratory.",
+          "baseline": {
+            "mode": "eager",
+            "process_p50_median": 2.573280096054077,
+            "process_p50_ms_range": [
+              2.3614718914031982,
+              3.547136068344116
+            ],
+            "processes": [
+              {
+                "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 2.3614718914031982,
+                "gpu_p95_ms": 3.5509440898895264,
+                "p95_over_p50": 1.503699494716212
+              },
+              {
+                "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 3.547136068344116,
+                "gpu_p95_ms": 4.695712089538574,
+                "p95_over_p50": 1.3238037670572473
+              },
+              {
+                "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 2.573280096054077,
+                "gpu_p95_ms": 4.488128185272217,
+                "p95_over_p50": 1.7441273463212996
+              }
+            ]
+          },
+          "treatment": {
+            "mode": "graph",
+            "process_p50_median": 1.1601920127868652,
+            "process_p50_ms_range": [
+              1.1581439971923828,
+              1.4161920547485352
+            ],
+            "processes": [
+              {
+                "id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 1.1581439971923828,
+                "gpu_p95_ms": 2.037760019302368,
+                "p95_over_p50": 1.7595048838852374
+              },
+              {
+                "id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 1.4161920547485352,
+                "gpu_p95_ms": 2.144256114959717,
+                "p95_over_p50": 1.5140998057219432
+              },
+              {
+                "id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 1.1601920127868652,
+                "gpu_p95_ms": 1.9486720561981201,
+                "p95_over_p50": 1.679611680412511
+              }
+            ]
+          }
+        },
+        "sources": [
+          {
+            "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "ca3d766b2fa82dced0028a755d07d3143e1b3fb326e7c2814af352f774a49b3b",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "981450240d98337a4d90c8c5c807aec90ee36afcb41e1f15170071d890f94ba6",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "d800c6b9d580d151201194957865fa01e74ffc77fbb5c1e493c12dd4c093ec3f",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "6bb0ec6fc056c2f222bf480d6c8bcd5f323710f37c58aa61b2f4e89d0ab36381",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "74e47fbb746e507f512202d3a90dd3d4c5198a1d0a3a4322c185ff3266baf2d7",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "64cb16328c3d290106786939e4ad397448d363e646a998d7449d323981d044fd",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 3252,
+      "eval_count": 63,
+      "load_duration": 52658500,
+      "total_duration": 4098230500,
+      "prompt_eval_duration": 1561915900,
+      "eval_duration": 2474528200,
+      "wall_seconds": 4.09955890000856,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_qem3u0ly",
+            "function": {
+              "index": 0,
+              "name": "get_run_config",
+              "arguments": {
+                "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "get_run_config",
+      "arguments": {
+        "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "source_commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+          "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+          "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+          "correctness_note": "Three selected outputs checked outside timing; not every timed output.",
+          "protocol": "round02-legacy",
+          "protocol_limit": "Round 2 Graph had additional replay warmup and the sampling loop interleaved output checks and CSV writes. Treat the comparison as exploratory.",
+          "args": {
+            "mode": "eager",
+            "scope": "encoder",
+            "batch": 1,
+            "sequence": 128,
+            "dtype": "float16",
+            "warmup": 100,
+            "samples": 200
+          },
+          "stages": [],
+          "evidence_ids": [
+            "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+            "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/summary.json"
+          ]
+        },
+        "sources": [
+          {
+            "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+            "title": "metadata.json",
+            "sha256": "586648bb5f6d94fbc97fd5aa3b06de8762f79d2316d0bd1b37840d4a1ca1e6d2",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E7"
+      ]
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 3684,
+      "eval_count": 36,
+      "load_duration": 53798600,
+      "total_duration": 2075508400,
+      "prompt_eval_duration": 569963900,
+      "eval_duration": 1442671300,
+      "wall_seconds": 2.076863799986313,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_e1obz9bn",
+            "function": {
+              "index": 0,
+              "name": "search_docs",
+              "arguments": {
+                "kind": "official_docs",
+                "query": "why CUDA graphs host kernel launch overhead",
+                "version": "2.7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_docs",
+      "arguments": {
+        "kind": "official_docs",
+        "query": "why CUDA graphs host kernel launch overhead",
+        "version": "2.7"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "version": "2.7",
+            "excerpt_sha256": "5a030a5754c1c5385661392cb535a9a0c1328b0ec86b5afd652a6c90ccf0158e",
+            "excerpt_chars": 749
+          },
+          {
+            "version": "2.7",
+            "excerpt_sha256": "ab5c09964c1137aa6ea40e7c240a29f57a94bb3a548d98ab8f3a0296eb6af153",
+            "excerpt_chars": 1042
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+            "title": "Why CUDA Graphs?",
+            "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+            "kind": "official_docs"
+          },
+          {
+            "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:42",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#use-nn-parallel-distributeddataparallel-instead-of-multiprocessing-or-nn-dataparallel",
+            "title": "Use nn.parallel.DistributedDataParallel instead of multiprocessing or nn.DataParallel",
+            "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+            "kind": "official_docs"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E8",
+        "E9"
+      ],
+      "effective_arguments": {
+        "query": "why CUDA graphs host kernel launch overhead",
+        "version": "2.7",
+        "kind": "official_docs",
+        "limit": 2
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 4158,
+      "eval_count": 310,
+      "load_duration": 50538600,
+      "total_duration": 13689607800,
+      "prompt_eval_duration": 625178900,
+      "eval_duration": 12993143600,
+      "wall_seconds": 13.704349599996931,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"在 RTX 3090 第二轮 FP16 encoder B1/S128 的实验中，通过比较 eager 模式和 graph 模式的预热 100 次的进程 P50 中位数，发现 graph 模式的中位数为 1.160 ms，而 eager 模式的中位数为 2.573 ms，graph 模式比 eager 模式快了约 54.91%。旧脚本的额外 replay 预热和采样间检查、CSV 写入可能影响了实验的准确性，因此建议将比较视为探索性。PyTorch 2.7 的 CUDA 语义中，CUDA Graphs 通过减少 CPU 开销来提高性能，因为它们跳过了所有参数设置和内核分发的层次，包括 Python、C++ 和 CUDA 驱动的开销。单次提交的机制是通过一次调用 cudaGraphLaunch 提交整个图的工作到 GPU。旧对照不能量化提交的因果收益，因为实验设计中存在额外的预热和采样间检查，这可能掩盖了实际的性能差异。\",\n  \"citations\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\", \"E6\", \"E7\", \"E8\", \"E9\"]\n}"
+      }
+    },
+    {
+      "event": "answer_check",
+      "code": "source_coverage_missing",
+      "kinds": [
+        "code"
+      ]
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 4501,
+      "eval_count": 71,
+      "load_duration": 50346700,
+      "total_duration": 6862250800,
+      "prompt_eval_duration": 3879653000,
+      "eval_duration": 2922310600,
+      "wall_seconds": 6.885907699994277,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_zjf9k3qk",
+            "function": {
+              "index": 0,
+              "name": "search_code",
+              "arguments": {
+                "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "query": "replay warmup CSV write"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_code",
+      "arguments": {
+        "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "query": "replay warmup CSV write"
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "line_start": 143,
+            "line_end": 174,
+            "excerpt": "                        torch.cuda.synchronize()\n                        torch.testing.assert_close(graph_output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                   atol=1e-5 if dtype==torch.float32 else 1e-3)\n                        for _ in range(a.warmup):graph.replay()\n                        torch.cuda.synchronize()\n                    start=torch.cuda.Event(enable_timing=True)\n                    end=torch.cuda.Event(enable_timing=True)\n                    checks=[]\n                    meta['measurement_started_unix']=time.time()\n                    with (a.out/'raw.csv').open('w',newline='',encoding='utf-8') as f:\n                        writer=csv.DictWriter(f,fieldnames=['trial','gpu_ms','wall_ms'])\n                        writer.writeheader()\n                        for trial in range(a.samples):\n                            begin=time.perf_counter_ns()\n                            start.record()\n                            if graph is None:output=fn()\n                            else:\n                                graph.replay()\n                                output=graph_output\n                            end.record()\n                            end.synchronize()\n                            wall=(time.perf_counter_ns()-begin)/1e6\n                            writer.writerow({'trial':trial,'gpu_ms':start.elapsed_time(end),'wall_ms':wall})\n                            if trial in {0,a.samples//2,a.samples-1}:\n                                finite=bool(torch.isfinite(output).all().item())\n                                err=(output.float()-ref.float()).abs().max().item()\n                                checks.append({'trial':trial,'finite':finite,'repeat_max_abs':err})\n                                torch.testing.assert_close(output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                           atol=1e-5 if dtype==torch.float32 else 1e-3)\n                    meta['measurement_finished_unix']=time.time()\n                    meta['checked_trials']=checks\n                    meta['correctness_note']='Three selected outputs checked outside timing; not every timed output.'\n"
+          },
+          {
+            "commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "line_start": 117,
+            "line_end": 148,
+            "excerpt": "                    model(input_ids=ids,attention_mask=mask)\n                    hook.remove()\n                    hidden=captured.pop()\n                ref=fn().clone()\n                for _ in range(a.warmup):fn()\n                torch.cuda.synchronize()\n                if a.mode=='profile':\n                    with ffn_ranges(model),torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,\n                            torch.profiler.ProfilerActivity.CUDA],record_shapes=True,profile_memory=True) as prof:\n                        for _ in range(3):\n                            with torch.profiler.record_function('round2_'+a.scope):output=fn()\n                            prof.step()\n                        torch.cuda.synchronize()\n                    trace_path=a.out/'trace.json'\n                    prof.export_chrome_trace(str(trace_path))\n                    trace=json.loads(trace_path.read_text())\n                    for name,value in [('gaps',trace_gaps(trace)),('kernels',kernel_summary(trace)),\n                                       ('operators',operator_summary(prof))]:\n                        (a.out/(name+'.json')).write_text(json.dumps(value,indent=2)+'\\n',encoding='utf-8')\n                    meta['trace_bytes']=trace_path.stat().st_size\n                    with trace_path.open('rb') as f:meta['trace_sha256']=hashlib.file_digest(f,'sha256').hexdigest()\n                else:\n                    graph=None\n                    if a.mode=='graph':\n                        with torch.cuda.graph(graph:=torch.cuda.CUDAGraph()):graph_output=fn()\n                        graph.replay()\n                        torch.cuda.synchronize()\n                        torch.testing.assert_close(graph_output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                   atol=1e-5 if dtype==torch.float32 else 1e-3)\n                        for _ in range(a.warmup):graph.replay()\n                        torch.cuda.synchronize()\n                    start=torch.cuda.Event(enable_timing=True)\n"
+          },
+          {
+            "commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "line_start": 48,
+            "line_end": 79,
+            "excerpt": "    random.Random(2026).shuffle(jobs)\n    for case in a.cases:\n        if not a.skip_precision:jobs.append(dict(case=case,mode='precision',warmup=max(a.warmups),repetition=0))\n        if not a.skip_profile:jobs.append(dict(case=case,mode='profile',warmup=max(a.warmups),repetition=0))\n    for i,job in enumerate(jobs):job['directory']=f'{i:03d}-{job[\"case\"]}-{job[\"mode\"]}-w{job[\"warmup\"]}-p{job[\"repetition\"]}'\n    plan={'status':'running','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),\n          'gpu_requirement':a.require_gpu_name,'samples':a.samples,'repeats':a.repeats,'seed':2026,'jobs':jobs,\n          'allow_busy':a.allow_busy,'idle_threshold_percent':a.idle_threshold,\n          'started_unix':time.time(),'note':'Each job is a new process; jobs run serially. Profile/correctness are separate.'}\n    def save():\n        (a.out/'plan.json').write_text(json.dumps(plan,indent=2)+'\\n',encoding='utf-8')\n    save()\n    observations=[]\n    try:\n        for _ in range(3):\n            result=subprocess.run(['nvidia-smi','-i','0','--query-gpu=name,utilization.gpu,memory.used',\n                                   '--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=15,check=True)\n            name,util,memory=next(csv.reader(result.stdout.splitlines(),skipinitialspace=True))\n            if a.require_gpu_name.lower() not in name.lower():raise ValueError('Unexpected GPU')\n            observations.append({'unix':time.time(),'gpu':name,'utilization_percent':float(util),\n                                 'memory_used_mib':float(memory)})\n            time.sleep(1)\n    except (OSError,subprocess.SubprocessError,ValueError,StopIteration) as exc:\n        plan.update(status='not_started_preflight_unavailable',preflight=observations,preflight_error=str(exc))\n        save()\n        raise SystemExit('Preflight unavailable; no GPU experiment launched. See plan.json.')\n    plan['preflight']=observations\n    if max(x['utilization_percent'] for x in observations)>a.idle_threshold and not a.allow_busy:\n        plan['status']='not_started_gpu_busy'\n        save()\n        raise SystemExit('GPU busy; no experiment launched. Preserve this run directory and retry later with a new run ID.')\n    save()\n"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L143-L174",
+            "title": "scripts/round2_probe.py:run",
+            "sha256": "68a9227c98fef705b9128be152646c71c9876bc6f47672a10df5b6df2f952d5b",
+            "kind": "code"
+          },
+          {
+            "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L117-L148",
+            "title": "scripts/round2_probe.py:run",
+            "sha256": "dbb2f114c928963ff8a12975855c6e38caa9025ac8658e182fb79f40e29ef817",
+            "kind": "code"
+          },
+          {
+            "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/run_round2.py:main:48",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/run_round2.py#L48-L79",
+            "title": "scripts/run_round2.py:main",
+            "sha256": "89c7b54ffb201182f2c1ff43ee9ab51c5c6e1416eab42958a32ac3cae7e2cc7d",
+            "kind": "code"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E10",
+        "E11",
+        "E12"
+      ],
+      "effective_arguments": {
+        "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "query": "replay warmup CSV write",
+        "limit": 5
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 6266,
+      "eval_count": 325,
+      "load_duration": 52946500,
+      "total_duration": 16300579200,
+      "prompt_eval_duration": 2176629800,
+      "eval_duration": 14046062700,
+      "wall_seconds": 16.301983999990625,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"在 RTX 3090 第二轮 FP16 encoder B1/S128 的实验中，通过比较 eager 模式和 graph 模式的预热 100 次的进程 P50 中位数，发现 graph 模式的中位数为 1.160 ms，而 eager 模式的中位数为 2.573 ms，graph 模式比 eager 模式快了约 54.91%。旧脚本的额外 replay 预热和采样间检查、CSV 写入可能影响了实验的准确性，因此建议将比较视为探索性。PyTorch 2.7 的 CUDA 语义中，CUDA Graphs 通过减少 CPU 开销来提高性能，因为它们跳过了所有参数设置和内核分发的层次，包括 Python、C++ 和 CUDA 驱动的开销。单次提交的机制是通过一次调用 cudaGraphLaunch 提交整个图的工作到 GPU。旧对照不能量化提交的因果收益，因为实验设计中存在额外的预热和采样间检查，这可能掩盖了实际的性能差异。\",\n  \"citations\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\", \"E6\", \"E7\", \"E8\", \"E9\", \"E10\", \"E11\", \"E12\"]\n}"
+      }
+    }
+  ],
+  "case": "legacy_joint",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "source_commit": "72cfe429982785c527436863178fec62efa3d964",
+  "source_dirty": false
+}

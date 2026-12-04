@@ -1,0 +1,134 @@
+[
+  {
+    "id": "native-round-clock-win-mixed",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-windows-fp32"
+    ],
+    "question": "Windows encoder B1/S128 FP32: round 0 GPU Event P50 and round 1 synchronized wall P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-wsl-mixed-zh",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-wsl-fp32"
+    ],
+    "question": "WSL encoder B1/S128 FP32：第 1 轮 GPU Event P95、第 2 轮同步墙钟 P50。",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-wsl-shared-clock",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-wsl-fp32"
+    ],
+    "question": "Report GPU Event P50 for round 0 and P95 for round 1 for 3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-win-shared-clock",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-windows-fp32"
+    ],
+    "question": "Windows encoder B1/S128 FP32: synchronized wall P50 for round 0 and P95 for round 1.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-win-shared-rounds",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-windows-fp32"
+    ],
+    "question": "Windows encoder B1/S128 FP32: for round 0 and round 1, report GPU Event P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-win-single-round",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-windows-fp32"
+    ],
+    "question": "Windows encoder B1/S128 FP32，第 2 轮同步墙钟 P95？",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-wsl-one-round-two-clocks",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-wsl-fp32"
+    ],
+    "question": "WSL encoder B1/S128 FP32: round 0 GPU Event P95 and synchronized wall P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-win-wrong-platform",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-windows-fp32"
+    ],
+    "question": "For WSL, report round 0 GPU Event P50 for run 3090-windows-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-wsl-wrong-platform",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-wsl-fp32"
+    ],
+    "question": "Windows encoder baseline: show round 1 synchronized wall P95 for run 3090-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-round-clock-wsl-unavailable-p99",
+    "leakage_groups": [
+      "template:native-round-clock",
+      "experiment:native-wsl-fp32"
+    ],
+    "question": "WSL encoder B1/S128 FP32: report GPU Event P99.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-profile-wsl-prior-preview",
+    "leakage_groups": [
+      "template:native-profile-coverage",
+      "experiment:native-wsl-profile"
+    ],
+    "question": "Trace 3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0: kernel event count and kernel interval union?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "native-profile-windows-failed-capture",
+    "leakage_groups": [
+      "template:native-profile-coverage",
+      "experiment:native-windows-profile"
+    ],
+    "question": "Summarize the registered CUDA profiler trace for run 3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0.",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

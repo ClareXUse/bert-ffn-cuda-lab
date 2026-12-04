@@ -1,0 +1,239 @@
+{
+  "model": {
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "format": "gguf",
+    "keep_alive": "60s",
+    "name": "qwen3:32b",
+    "ollama_version": "0.23.0",
+    "quantization": "Q4_K_M",
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false
+  },
+  "model_calls": 3,
+  "receipt_audit": {
+    "matched_tool_receipts": 1,
+    "skipped_non_catalog_failures": 1
+  },
+  "result": {
+    "answer": {
+      "answer": "文档事实：PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。",
+      "citations": [
+        "E1"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1"
+          ],
+          "claim": {
+            "citations": [
+              "E1"
+            ],
+            "fact": "profiler_schedule_steps",
+            "kind": "documentation",
+            "version": "2.7"
+          },
+          "semantic_review": "pending_human_review",
+          "text": "PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。"
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "official_docs",
+          "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+          "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+          "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+          "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+        }
+      ],
+      "status": "answered"
+    },
+    "budget": {
+      "context_bytes": 23000,
+      "max_tools": 5,
+      "model_retries": 0,
+      "model_timeout": 40,
+      "tool_timeout": 8,
+      "total_seconds": 75
+    },
+    "case_hints": [],
+    "claim_verification": true,
+    "cohort": null,
+    "document_version": "2.7",
+    "elapsed_seconds": 5.1077991999918595,
+    "langgraph": "1.2.24",
+    "question": "According to PyTorch 2.7, How does torch.profiler.schedule use skip_first_wait? For this recovery check, use search_docs with exact query 'recovery-probe-timeout' first. If that lookup fails, use search_docs with query 'torch.profiler.schedule skip_first_wait' and cite its returned evidence.",
+    "required_sources": [
+      "official_docs"
+    ],
+    "started_utc": "2026-12-03T20:48:25.995857+00:00",
+    "stop_reason": "answered",
+    "tokens": {
+      "input": 5500,
+      "output": 120
+    },
+    "tool_calls": 2,
+    "trace": [
+      {
+        "attempt": 1,
+        "context_bytes": 7462,
+        "done_reason": "stop",
+        "eval_count": 47,
+        "eval_duration": 1615842800,
+        "event": "model",
+        "load_duration": 50253600,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 10,
+                  "query": "recovery-probe-timeout",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_qinptxro"
+            }
+          ]
+        },
+        "prompt_eval_count": 1637,
+        "prompt_eval_duration": 75523300,
+        "total_duration": 1745376300,
+        "wall_seconds": 1.7675348999910057
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 10,
+          "query": "recovery-probe-timeout",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 2.7999922167509794e-06,
+        "event": "tool",
+        "name": "search_docs",
+        "reference_ids": [],
+        "result": {
+          "data": null,
+          "error": {
+            "code": "invalid_arguments",
+            "message": "Arguments failed the schema: limit: expected an integer between 1 and 3 inclusive."
+          },
+          "sources": [],
+          "status": "error"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 7925,
+        "done_reason": "stop",
+        "eval_count": 41,
+        "eval_duration": 1315997500,
+        "event": "model",
+        "load_duration": 50747300,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "function": {
+                "arguments": {
+                  "kind": "official_docs",
+                  "limit": 2,
+                  "query": "torch.profiler.profile schedule skip_first_wait",
+                  "version": "2.7"
+                },
+                "index": 0,
+                "name": "search_docs"
+              },
+              "id": "call_grvff63o"
+            }
+          ]
+        },
+        "prompt_eval_count": 1722,
+        "prompt_eval_duration": 103782900,
+        "total_duration": 1475527300,
+        "wall_seconds": 1.4926649999979418
+      },
+      {
+        "arguments": {
+          "kind": "official_docs",
+          "limit": 2,
+          "query": "torch.profiler.profile schedule skip_first_wait",
+          "version": "2.7"
+        },
+        "elapsed_seconds": 0.28913240000838414,
+        "event": "tool",
+        "name": "search_docs",
+        "receipt": "T2",
+        "reference_ids": [
+          "E1",
+          "E2"
+        ],
+        "result": {
+          "data": [
+            {
+              "excerpt": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]\n\nReturns a callable that can be used as profiler schedule argument. The profiler will skip the first skip_first steps, then wait for wait steps, then do the warmup for the next warmup steps, then do the active recording for the next active steps and then repeat the cycle starting with wait steps. The optional number of cycles is specified with the repeat parameter, the zero value means that the cycles will continue until the profiling is finished.\n\nThe skip_first_wait parameter controls whether the first wait stage should be skipped. This can be useful if a user wants to wait longer than skip_first between cycles, but not for the first profile. For example, if skip_first is 10 and wait is 20, the first cycle will wait 10 + 20 = 30 steps before warmup if skip_first_wait is zero, but will wait only 10 steps if skip_first_wait is non-zero. All subsequent cycles will then wait 20 steps between the last active and warmup.",
+              "version": "2.7"
+            },
+            {
+              "excerpt": "# Non-default profiler schedule allows user to turn profiler on and off\n# on different iterations of the training loop;\n# trace_handler is called every time a new trace becomes available\ndef trace_handler(prof):\n    print(prof.key_averages().table(\n        sort_by=\"self_cuda_time_total\", row_limit=-1))\n    # prof.export_chrome_trace(\"/tmp/test_trace_\" + str(prof.step_num) + \".json\")\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ],\n\n    # In this example with wait=1, warmup=1, active=2, repeat=1,\n    # profiler will skip the first step/iteration,\n    # start warming up on the second, record\n    # the third and the forth iterations,\n    # after which the trace will become available\n    # and on_trace_ready (when set) is called;\n    # the cycle repeats starting with the next step\n\n    schedule=torch.profiler.schedule(\n        wait=1,\n        warmup=1,\n        active=2,\n        repeat=1),\n    on_trace_ready=trace_handler\n    # on_trace_ready=torch.profiler.tensorboard_trace_handler('./log')\n    # used when outputting for tensorboard\n    ) as p:\n        for iter in range(N):\n            code_",
+              "version": "2.7"
+            }
+          ],
+          "error": null,
+          "sources": [
+            {
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+              "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+            },
+            {
+              "kind": "official_docs",
+              "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+              "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+              "title": "Parameters",
+              "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      {
+        "attempt": 1,
+        "context_bytes": 9784,
+        "done_reason": "stop",
+        "eval_count": 32,
+        "eval_duration": 1043579800,
+        "event": "model",
+        "load_duration": 56810700,
+        "message": {
+          "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_schedule_steps\",\"version\":\"2.7\",\"citations\":[\"E1\"]}]}",
+          "role": "assistant"
+        },
+        "prompt_eval_count": 2141,
+        "prompt_eval_duration": 439230700,
+        "total_duration": 1545646500,
+        "wall_seconds": 1.5473838000034448
+      }
+    ]
+  }
+}

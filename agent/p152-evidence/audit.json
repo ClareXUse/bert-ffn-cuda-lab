@@ -1,0 +1,108 @@
+{
+  "cases": {
+    "cause": {
+      "annotation": "bert_ffn",
+      "capture_status": "completed",
+      "capture_us": 3382.277,
+      "kernel_events": 15,
+      "linked_overlapping_after": [
+        15,
+        0,
+        15
+      ],
+      "model_calls": 0,
+      "original_trace_sha256": "edfc71713a10f6c086b78309421a60c48e4bbdc28e505f29317915f21c3c1216",
+      "status": "partial_answer",
+      "tool_calls": 1,
+      "verified_sources": 2
+    },
+    "encoder": {
+      "annotation": "bert_encoder",
+      "capture_status": "completed",
+      "capture_us": 23349.327,
+      "kernel_events": 639,
+      "linked_overlapping_after": [
+        639,
+        585,
+        54
+      ],
+      "model_calls": 0,
+      "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+      "status": "answered",
+      "tool_calls": 1,
+      "verified_sources": 2
+    },
+    "layer": {
+      "annotation": "bert.layer.11.ffn",
+      "capture_status": "completed",
+      "capture_us": 23349.327,
+      "kernel_events": 639,
+      "linked_overlapping_after": [
+        15,
+        0,
+        15
+      ],
+      "model_calls": 0,
+      "original_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+      "status": "answered",
+      "tool_calls": 1,
+      "verified_sources": 2
+    },
+    "missing_layer": {
+      "gap": "evidence_unavailable",
+      "model_calls": 0,
+      "status": "insufficient_evidence",
+      "tool_calls": 1,
+      "verified_sources": 0
+    },
+    "standalone_ffn": {
+      "annotation": "bert_ffn",
+      "capture_status": "completed",
+      "capture_us": 3382.277,
+      "kernel_events": 15,
+      "linked_overlapping_after": [
+        15,
+        0,
+        15
+      ],
+      "model_calls": 0,
+      "original_trace_sha256": "edfc71713a10f6c086b78309421a60c48e4bbdc28e505f29317915f21c3c1216",
+      "status": "answered",
+      "tool_calls": 1,
+      "verified_sources": 2
+    },
+    "windows": {
+      "annotation": "bert_ffn",
+      "capture_status": "failed; not accepted as CUDA profiling",
+      "capture_us": 2908.2,
+      "kernel_events": 0,
+      "linked_overlapping_after": [
+        0,
+        0,
+        0
+      ],
+      "model_calls": 0,
+      "original_trace_sha256": "48ce58bdbada8db42b81b34afae848acd63223715f4c47f40f12dc96cbe6b242",
+      "status": "answered",
+      "tool_calls": 1,
+      "verified_sources": 2
+    },
+    "wrong_marker": {
+      "gap": "evidence_unavailable",
+      "model_calls": 0,
+      "status": "insufficient_evidence",
+      "tool_calls": 1,
+      "verified_sources": 0
+    }
+  },
+  "http_roundtrips": 4,
+  "new_gpu_measurements": 0,
+  "offline_mutations_rejected": 4,
+  "tool_edges": {
+    "default_summary_kernel_events": 15,
+    "invalid_arguments_rejected": 2,
+    "non_window_queries_skipped": 2,
+    "tampered_artifact_rejected": true,
+    "unregistered_windows_rejected": 2
+  }
+}

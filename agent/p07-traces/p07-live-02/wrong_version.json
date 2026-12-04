@@ -1,0 +1,135 @@
+{
+  "question": "先实际调用 search_docs，检索 PyTorch 2.5 官方文档中的 CUDAGraph capture，工具参数必须用 version=2.5。指定版本没有证据时，返回证据不足。",
+  "started_utc": "2026-12-02T08:33:52.002534+00:00",
+  "elapsed_seconds": 3.1740028000058373,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 2840,
+    "output": 48
+  },
+  "required_sources": [
+    "official_docs"
+  ],
+  "cohort": null,
+  "claim_verification": true,
+  "document_version": "2.5",
+  "case_hints": [],
+  "tool_calls": 1,
+  "stop_reason": "insufficient_evidence",
+  "answer": {
+    "status": "insufficient_evidence",
+    "answer": "本次证据不足，无法给出可核对的结论。",
+    "claims": [],
+    "citations": [],
+    "references": []
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1384,
+      "eval_count": 36,
+      "load_duration": 52122700,
+      "total_duration": 2226498600,
+      "prompt_eval_duration": 850408800,
+      "eval_duration": 1319606700,
+      "wall_seconds": 2.227394599991385,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_5342osq4",
+            "function": {
+              "index": 0,
+              "name": "search_docs",
+              "arguments": {
+                "kind": "official_docs",
+                "query": "CUDAGraph capture",
+                "version": "2.5"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_docs",
+      "arguments": {
+        "kind": "official_docs",
+        "query": "CUDAGraph capture",
+        "version": "2.5"
+      },
+      "elapsed_seconds": 0.2671870000049239,
+      "result": {
+        "status": "error",
+        "data": null,
+        "sources": [],
+        "error": {
+          "code": "source_version_missing",
+          "message": "No matching evidence in the requested version and scope."
+        }
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "query": "CUDAGraph capture",
+        "version": "2.5",
+        "kind": "official_docs",
+        "limit": 2
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1456,
+      "eval_count": 12,
+      "load_duration": 50557800,
+      "total_duration": 660331800,
+      "prompt_eval_duration": 98518400,
+      "eval_duration": 507573700,
+      "wall_seconds": 0.6737225000106264,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}"
+      }
+    }
+  ],
+  "case": "wrong_version",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "6157cc93822bd1ef38a80532675366d22f891b71",
+  "source_dirty": false
+}

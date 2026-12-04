@@ -1,0 +1,69 @@
+{
+  "executed_utc": "2026-12-02T10:38:02.812459+00:00",
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "scope": "targeted development demonstration",
+  "cases": {
+    "mentor-warmup": {
+      "passed": true,
+      "stop_reason": "answered",
+      "injected_fault": null,
+      "tool_origins": []
+    },
+    "joint-legacy": {
+      "passed": true,
+      "stop_reason": "answered",
+      "injected_fault": null,
+      "tool_origins": [
+        "list_runs",
+        "compare_runs",
+        "search_docs",
+        "search_code",
+        "search_code"
+      ]
+    },
+    "joint-p00": {
+      "passed": true,
+      "stop_reason": "answered",
+      "injected_fault": null,
+      "tool_origins": [
+        "list_runs",
+        "compare_runs",
+        "search_docs",
+        "search_code",
+        "get_run_config",
+        "get_run_config"
+      ]
+    },
+    "missing-version": {
+      "passed": true,
+      "stop_reason": "insufficient_evidence",
+      "injected_fault": null,
+      "tool_origins": []
+    },
+    "tool-recovery": {
+      "passed": true,
+      "stop_reason": "answered",
+      "injected_fault": "first_distinct_document_call_times_out",
+      "tool_origins": []
+    }
+  }
+}

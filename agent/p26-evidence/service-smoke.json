@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "tasks": [
+    {
+      "answer": {
+        "answer": "指定运行的登记 Profiler 摘要缺少所请求的字段：导致空档的后台进程。",
+        "citations": [],
+        "claims": [],
+        "references": [],
+        "refusal_evidence": {
+          "available_metrics": [
+            "kernel_events",
+            "kernel_duration_sum_us",
+            "kernel_union_us",
+            "gaps_within_kernel_span_us"
+          ],
+          "code": "requested_trace_measurement_unavailable",
+          "missing_metrics": [
+            "process_attribution"
+          ],
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        },
+        "status": "insufficient_evidence"
+      },
+      "case": "trace-coverage-18-process",
+      "cross_session": 404,
+      "events": [
+        {
+          "detail": {},
+          "id": 1,
+          "kind": "created"
+        },
+        {
+          "detail": {},
+          "id": 2,
+          "kind": "dispatch_requested"
+        },
+        {
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 3,
+          "kind": "started"
+        },
+        {
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 4,
+          "kind": "tool"
+        },
+        {
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 5,
+          "kind": "checkpoint"
+        },
+        {
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 6,
+          "kind": "checkpoint"
+        },
+        {
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 7,
+          "kind": "finished"
+        }
+      ],
+      "model_calls": 0,
+      "status": "insufficient_evidence",
+      "tool_calls": 1,
+      "used_only_question": true
+    },
+    {
+      "answer": {
+        "answer": "指定运行的登记 Profiler 摘要缺少所请求的字段：SM 占用率。",
+        "citations": [],
+        "claims": [],
+        "references": [],
+        "refusal_evidence": {
+          "available_metrics": [
+            "kernel_events",
+            "kernel_duration_sum_us",
+            "kernel_union_us",
+            "gaps_within_kernel_span_us"
+          ],
+          "code": "requested_trace_measurement_unavailable",
+          "missing_metrics": [
+            "sm_occupancy"
+          ],
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        },
+        "status": "insufficient_evidence"
+      },
+      "case": "trace-coverage-23-doc-sm",
+      "cross_session": 404,
+      "events": [
+        {
+          "detail": {},
+          "id": 8,
+          "kind": "created"
+        },
+        {
+          "detail": {},
+          "id": 9,
+          "kind": "dispatch_requested"
+        },
+        {
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 10,
+          "kind": "started"
+        },
+        {
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 11,
+          "kind": "tool"
+        },
+        {
+          "detail": {
+            "next_node": "tools",
+            "tool_attempts": 1
+          },
+          "id": 12,
+          "kind": "checkpoint"
+        },
+        {
+          "detail": {
+            "attempt": 2,
+            "error_code": null,
+            "name": "search_docs",
+            "status": "ok"
+          },
+          "id": 13,
+          "kind": "tool"
+        },
+        {
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 2
+          },
+          "id": 14,
+          "kind": "checkpoint"
+        },
+        {
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 2
+          },
+          "id": 15,
+          "kind": "checkpoint"
+        },
+        {
+          "detail": {
+            "reason": "insufficient_evidence",
+            "status": "insufficient_evidence"
+          },
+          "id": 16,
+          "kind": "finished"
+        }
+      ],
+      "model_calls": 0,
+      "status": "insufficient_evidence",
+      "tool_calls": 2,
+      "used_only_question": false
+    }
+  ],
+  "verified_utc": "2026-12-02T14:56:46.951895+00:00"
+}

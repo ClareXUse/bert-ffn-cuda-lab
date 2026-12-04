@@ -1,0 +1,208 @@
+{
+  "authoring_groups_added": [
+    {
+      "cohort": "4070-native-wsl-20261201-01",
+      "group_type": "native_publication_slice",
+      "modes": [
+        "eager"
+      ],
+      "run_ids": [
+        "4070-native-wsl-20261201-01/000-encoder-b1-s128-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/001-encoder-b1-s32-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/002-encoder-b1-s512-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/003-encoder-b8-s128-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/004-encoder-b8-s32-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/005-encoder-b8-s512-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/006-ffn-b1-s128-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/007-ffn-b1-s32-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/008-ffn-b1-s512-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/009-ffn-b8-s128-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/010-ffn-b8-s32-fp16-eager-w10-p0",
+        "4070-native-wsl-20261201-01/011-ffn-b8-s512-fp16-eager-w10-p0"
+      ],
+      "scope": "fp16"
+    },
+    {
+      "cohort": "4070-native-wsl-20261201-01",
+      "group_type": "native_publication_slice",
+      "modes": [
+        "eager"
+      ],
+      "run_ids": [
+        "4070-native-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/013-encoder-b1-s32-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/014-encoder-b1-s512-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/015-encoder-b8-s128-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/016-encoder-b8-s32-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/017-encoder-b8-s512-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/018-ffn-b1-s128-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/019-ffn-b1-s32-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/020-ffn-b1-s512-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/021-ffn-b8-s128-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/022-ffn-b8-s32-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/023-ffn-b8-s512-fp32-eager-w10-p0",
+        "4070-native-wsl-20261201-01/024-encoder-b8-s512-fp32-eager-w10-p1"
+      ],
+      "scope": "fp32"
+    },
+    {
+      "cohort": "4070-native-wsl-20261201-01",
+      "group_type": "native_publication_slice",
+      "modes": [
+        "profile"
+      ],
+      "run_ids": [
+        "4070-native-wsl-20261201-01/025-encoder-b1-s128-fp32-profile-w5-p0",
+        "4070-native-wsl-20261201-01/026-ffn-b1-s128-fp32-profile-w5-p0"
+      ],
+      "scope": "profile"
+    }
+  ],
+  "historical_timing_samples": 20500,
+  "holdout_inventory": {
+    "authoring_groups": 7,
+    "blocked_run_fixtures": 94,
+    "development_cases": 120,
+    "eligible_experiment_families": 50,
+    "eligible_run_fixtures": 73,
+    "new_gpu_samples": 0,
+    "real_independent_cases": 0,
+    "registered_runs_checked": 167
+  },
+  "http_tool_validation": {
+    "cases": {
+      "3090-control-trace": {
+        "http_status": 200,
+        "receipt_sha256": "ca8975d975554b9e3b5df4246893f2d93b1663674e4e8b159788caa04d1ed8c8"
+      },
+      "different-device-comparison": {
+        "http_status": 422,
+        "receipt_sha256": "6eb54c53846e4678d62ef09c0bd4d73c8832fafaac6f3591570c05e41ccb34ab"
+      },
+      "laptop-trace": {
+        "http_status": 200,
+        "kernel_events": 639,
+        "receipt_sha256": "5a3353ab77a0df9c04cc0461f5dca1314ec8235cad6d12b646a4e6b0cc2b8d20",
+        "trace_sha256": "aa87e140d26b7d19bf2970b1957cf2695a9be2a164bd781e339ddcf66ff0132e"
+      },
+      "original": {
+        "excluded_samples": 50,
+        "http_status": 200,
+        "receipt_sha256": "7183b93873bbd87548503c3ba99e1e8d164fbec93f95262cc04749c87aa18c6b"
+      },
+      "recheck": {
+        "http_status": 200,
+        "receipt_sha256": "39402765bec0363375b6147d985f0e300296f0f8417a7fc6fb55399888ce4f0a"
+      }
+    },
+    "new_gpu_samples": 0,
+    "other_device_trace_sha256": "014cbe6ddf3b50800c67c26cbae2f9f731f3658a3b31b86bf0583763efeaee31",
+    "passed": 5
+  },
+  "new_archive": {
+    "clock_order_check": {
+      "excluded_rounds": [
+        {
+          "clock_order_violations": 50,
+          "round": 1,
+          "samples": 50
+        }
+      ],
+      "original_run": "4070-native-wsl-20261201-01/017-encoder-b8-s512-fp32-eager-w10-p0",
+      "recheck_run": "4070-native-wsl-20261201-01/024-encoder-b8-s512-fp32-eager-w10-p1",
+      "recheck_timing": [
+        {
+          "gpu_p50_ms": 157.8567657470703,
+          "gpu_p95_ms": 162.78221130371094,
+          "round": 0,
+          "samples": 50,
+          "wall_p50_ms": 160.328747,
+          "wall_p95_ms": 165.583967
+        },
+        {
+          "gpu_p50_ms": 154.61990356445312,
+          "gpu_p95_ms": 159.1173095703125,
+          "round": 1,
+          "samples": 50,
+          "wall_p50_ms": 156.389733,
+          "wall_p95_ms": 160.569632
+        }
+      ]
+    },
+    "context": {
+      "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "platform": "WSL",
+      "protocol": "native-laptop-wsl-eager-v1",
+      "protocol_limit": "Historical RTX 4070 Laptop eager baseline. Two rounds belong to one process per publication slice. Rounds with recorded clock-order anomalies are excluded from timing claims. No matched treatment.",
+      "pytorch": "2.7.1+cu126",
+      "source_dirty": false
+    },
+    "profile_captures": [
+      {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 14561.251000000002
+          }
+        ],
+        "original_trace_sha256": "aa87e140d26b7d19bf2970b1957cf2695a9be2a164bd781e339ddcf66ff0132e",
+        "run_id": "4070-native-wsl-20261201-01/025-encoder-b1-s128-fp32-profile-w5-p0"
+      },
+      {
+        "metrics": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 572.328
+          }
+        ],
+        "original_trace_sha256": "23bbd703292eff1cc4b89bc27a7e10e04afd536f9db074a186ddca43cb96372a",
+        "run_id": "4070-native-wsl-20261201-01/026-ffn-b1-s128-fp32-profile-w5-p0"
+      }
+    ],
+    "representative_run": "4070-native-wsl-20261201-01/012-encoder-b1-s128-fp32-eager-w10-p0",
+    "timing": [
+      {
+        "gpu_p50_ms": 6.44704008102417,
+        "gpu_p95_ms": 17.45110321044922,
+        "round": 0,
+        "samples": 50,
+        "wall_p50_ms": 6.532183,
+        "wall_p95_ms": 17.669148
+      },
+      {
+        "gpu_p50_ms": 6.497568130493164,
+        "gpu_p95_ms": 19.941375732421875,
+        "round": 1,
+        "samples": 50,
+        "wall_p50_ms": 6.586548,
+        "wall_p95_ms": 20.144006
+      }
+    ],
+    "timing_samples": 2500,
+    "timing_slices": 25
+  },
+  "registered_runs": 167,
+  "unchanged_public_development_bundle": {
+    "count": 120,
+    "group_count": 67,
+    "labels_sha256": "c88302ba82c9e1da126bca1d6ea14e4eb4b47a9290d483e22b9d4ee90f1ccc82",
+    "questions_sha256": "95ff8497a45a5b10b9852157cfdd4c7da22fa063d39911e54403e4d0ecb94813"
+  },
+  "windows_tests": {
+    "agent/service_tests": 24,
+    "agent/tests": 171,
+    "tests": 31
+  }
+}

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "triple-complete",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the recorded kernel event count. Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using GPU Event P95. According to PyTorch 2.7, what file does export_chrome_trace produce?",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "triple-named-bilingual",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "核对 Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 的 Kernel 事件数。在批次 3090-p00-20261202-02 比较 encoder B1/S128 FP16 正式预热 100 次的 eager 和 CUDA Graph 的 GPU Event P95。根据官方文档，说明 export_chrome_trace 和 record_shapes。",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "id": "triple-document-version-missing",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the recorded kernel event count. Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using GPU Event P95. According to PyTorch 2.5, explain export_chrome_trace and record_shapes.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "id": "triple-trace-missing",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report measured SM occupancy. Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using GPU Event P95. According to PyTorch 2.7, what file does export_chrome_trace produce?",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "id": "triple-percentile-missing",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the recorded kernel event count. Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using E2E P99.9. According to PyTorch 2.7, what file does export_chrome_trace produce?",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "id": "triple-only-documents",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report measured SM occupancy. Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using E2E P99.9. According to PyTorch 2.7, explain export_chrome_trace and record_shapes.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  },
+  {
+    "id": "triple-all-missing",
+    "leakage_groups": [
+      "template:trace-timing-documents",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128",
+      "document:profiler-chrome-export",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report measured SM occupancy. Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using E2E P99.9. According to PyTorch 2.5, explain export_chrome_trace and record_shapes.",
+    "required_sources": [
+      "experiment",
+      "official_docs"
+    ]
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "mixed-comparison-compound-zh",
+    "leakage_groups": [
+      "template:timing-with-metric-gaps",
+      "experiment:attribution-p00"
+    ],
+    "question": "在批次 3090-p00-20261202-02 比较 encoder B1/S128 FP16 eager 和 Graph，100 次预热，GPU Event P50 和 P99，能否证明背景负载导致差异？",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "mixed-comparison-gpu-partial",
+    "leakage_groups": [
+      "template:timing-with-metric-gaps",
+      "experiment:attribution-p00"
+    ],
+    "question": "For cohort 3090-p00-20261202-02, compare GPU Event P50 and P99 for encoder B1/S128 FP16 eager and Graph at warmup 100.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "mixed-comparison-legacy-wall-partial",
+    "leakage_groups": [
+      "template:timing-with-metric-gaps",
+      "experiment:attribution-legacy"
+    ],
+    "question": "Compare baseline 3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2 and treatment 3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2 using GPU Event P50 and P99 and synchronized wall P95. Did extra replay warmup cause the gap?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "mixed-comparison-wall-request-partial",
+    "leakage_groups": [
+      "template:timing-with-metric-gaps",
+      "experiment:attribution-p00"
+    ],
+    "question": "Compare baseline 3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0 and treatment 3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0 using synchronized wall P95 and end-to-end request P95.",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

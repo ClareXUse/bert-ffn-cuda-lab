@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "batch-disagreement": {
+      "clarification": {
+        "field": "cohort",
+        "kind": "cohort",
+        "requested": [
+          "3090-p00-20261202-02"
+        ],
+        "supplied": "3090-round02-20261201-01"
+      },
+      "cli_exit": 0,
+      "model_calls": 0,
+      "mutations_rejected": 4,
+      "terminal": "insufficient_evidence",
+      "tool_calls": 0
+    },
+    "different-doc-version": {
+      "clarification": {
+        "field": "docs_version",
+        "kind": "document_version",
+        "requested": [
+          "2.5"
+        ],
+        "supplied": "2.7"
+      },
+      "cli_exit": 0,
+      "model_calls": 0,
+      "mutations_rejected": 4,
+      "terminal": "insufficient_evidence",
+      "tool_calls": 0
+    },
+    "reverse-doc-version": {
+      "clarification": {
+        "field": "docs_version",
+        "kind": "document_version",
+        "requested": [
+          "2.7"
+        ],
+        "supplied": "2.5"
+      },
+      "cli_exit": 0,
+      "model_calls": 0,
+      "mutations_rejected": 4,
+      "terminal": "insufficient_evidence",
+      "tool_calls": 0
+    },
+    "two-explicit-versions": {
+      "clarification": {
+        "field": "docs_version",
+        "kind": "document_version",
+        "requested": [
+          "2.5",
+          "2.7"
+        ],
+        "supplied": "2.7"
+      },
+      "cli_exit": 0,
+      "model_calls": 0,
+      "mutations_rejected": 4,
+      "terminal": "insufficient_evidence",
+      "tool_calls": 0
+    },
+    "unresolved-clock": {
+      "clarification": {
+        "clocks": [
+          "gpu_event",
+          "synchronized_wall"
+        ],
+        "field": "question",
+        "kind": "timing_clock",
+        "percentiles": [
+          "p50",
+          "p95"
+        ]
+      },
+      "cli_exit": 0,
+      "model_calls": 0,
+      "mutations_rejected": 4,
+      "terminal": "insufficient_evidence",
+      "tool_calls": 0
+    }
+  },
+  "model_endpoint_started": false,
+  "new_gpu_samples": 0,
+  "version_wordings": 5
+}

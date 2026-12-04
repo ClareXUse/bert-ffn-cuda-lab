@@ -1,0 +1,41 @@
+{
+  "cases": {
+    "cross-protocol-control": {
+      "cohorts": [],
+      "model_calls": 0,
+      "passed": true,
+      "status": "insufficient_evidence",
+      "tool_calls": 3
+    },
+    "separate-protocol-missing": {
+      "cohorts": [],
+      "model_calls": 0,
+      "passed": true,
+      "status": "insufficient_evidence",
+      "tool_calls": 2
+    },
+    "separate-protocol-p50": {
+      "cohorts": [
+        "3090-p00-20261202-02",
+        "3090-round02-20261201-01"
+      ],
+      "model_calls": 0,
+      "passed": true,
+      "status": "answered",
+      "tool_calls": 4
+    },
+    "separate-protocol-p95-zh": {
+      "cohorts": [
+        "3090-p00-20261202-02",
+        "3090-round02-20261201-01"
+      ],
+      "model_calls": 0,
+      "passed": true,
+      "status": "answered",
+      "tool_calls": 4
+    }
+  },
+  "http_sse_cases": 4,
+  "new_gpu_samples": 0,
+  "passed": 4
+}

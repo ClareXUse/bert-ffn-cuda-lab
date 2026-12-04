@@ -1,0 +1,327 @@
+{
+  "wall-clock-p95": {
+    "status": "answered",
+    "answer": {
+      "answer": "测量事实：完整编码器 B1/S512（float32，100 次预热）。eager 的进程 同步墙钟 P95 中位数为 80.2423 ms。graph 的进程 同步墙钟 P95 中位数为 88.8204 ms。同步墙钟 P95 相对变化 10.6902%，分母为 eager 同口径的进程中位数 80.2423 ms。墙钟从记录起始 CUDA Event 前开始，到结束 Event 同步返回为止，覆盖一次基准调用。两种模式的准备和执行路径不同。该差异是计时观察结果。\nRTX 4070 Laptop 诊断记录存在背景负载和进程间波动。这些数值只描述这批观测，不能据此认定优化收益或波动原因。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+          ],
+          "claim": {
+            "basis": "synchronized_wall",
+            "case": "encoder-b1-s512",
+            "citations": [
+              "E1",
+              "E4"
+            ],
+            "cohort": "4070-round02-20261201-01",
+            "kind": "timing_summary",
+            "percentiles": [
+              "p95"
+            ],
+            "receipt": "T1",
+            "warmup": 100
+          },
+          "comparison_condition": {
+            "batch": 1,
+            "case": "encoder-b1-s512",
+            "cohort": "4070-round02-20261201-01",
+            "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "dtype": "float32",
+            "model": "86b5e0934494bd15c9632b12f734a8a67f723594",
+            "protocol": "round02-laptop-diagnostic-v1",
+            "scope": "encoder",
+            "sequence": 512,
+            "source_commit": "c488b1c95f7bad575b8ec38a58b8be29e5c919f0",
+            "wall_script_sha256": "e7ecf2cf3bf02659a2dbf6800d0cb1ca13dabf4485cbd9434f9b789f6382de0e",
+            "wall_timing": "CUDA event stream interval and synchronized wall; profiler excluded",
+            "warmup": 100
+          },
+          "measurements": [
+            {
+              "basis": "synchronized_wall",
+              "case": "encoder-b1-s512",
+              "citations": [
+                "E1"
+              ],
+              "cohort": "4070-round02-20261201-01",
+              "denominator_ms": null,
+              "display": "80.2423",
+              "field": "baseline_p95",
+              "kind": "measurement",
+              "reading": "observed_only",
+              "receipt": "T1",
+              "unit": "ms",
+              "warmup": 100
+            },
+            {
+              "basis": "synchronized_wall",
+              "case": "encoder-b1-s512",
+              "citations": [
+                "E4"
+              ],
+              "cohort": "4070-round02-20261201-01",
+              "denominator_ms": null,
+              "display": "88.8204",
+              "field": "treatment_p95",
+              "kind": "measurement",
+              "reading": "observed_only",
+              "receipt": "T1",
+              "unit": "ms",
+              "warmup": 100
+            },
+            {
+              "basis": "synchronized_wall",
+              "case": "encoder-b1-s512",
+              "citations": [
+                "E1",
+                "E4"
+              ],
+              "cohort": "4070-round02-20261201-01",
+              "denominator_ms": "80.2423",
+              "display": "10.6902",
+              "field": "relative_p95_change_percent",
+              "kind": "measurement",
+              "reading": "observed_only",
+              "receipt": "T1",
+              "unit": "%",
+              "warmup": 100
+            }
+          ],
+          "protocol_limit": "RTX 4070 Laptop diagnostic with background GPU activity and process-to-process variation. Treat timing as an observation; it cannot establish optimization gains or attribute the variation.",
+          "semantic_review": "pending_human_review",
+          "text": "完整编码器 B1/S512（float32，100 次预热）。eager 的进程 同步墙钟 P95 中位数为 80.2423 ms。graph 的进程 同步墙钟 P95 中位数为 88.8204 ms。同步墙钟 P95 相对变化 10.6902%，分母为 eager 同口径的进程中位数 80.2423 ms。墙钟从记录起始 CUDA Event 前开始，到结束 Event 同步返回为止，覆盖一次基准调用。两种模式的准备和执行路径不同。该差异是计时观察结果。"
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "d194bfb9a293b038f0d62ddf1a6d1229ef3d6ce54dd7a76f2462b92b06a62ec9",
+          "source_id": "4070-round02-20261201-01/000-encoder-b1-s512-eager-w100-p2/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/000-encoder-b1-s512-eager-w100-p2/raw.csv"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "46250e00280a4bbf8d81a0fc8ceea8e1c20cee9a2773b724b052fb22fdb0c13b",
+          "source_id": "4070-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/006-encoder-b1-s512-eager-w100-p1/raw.csv"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "1fd77f3de041979534d9215272e60531c78f0f3a5e3d0057546957b302976e34",
+          "source_id": "4070-round02-20261201-01/008-encoder-b1-s512-eager-w100-p0/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/008-encoder-b1-s512-eager-w100-p0/raw.csv"
+        },
+        {
+          "id": "E4",
+          "kind": "experiment",
+          "sha256": "d6e382df0249e65ae0dc25f2d3100aec8545a288c31c95db94e06e571a77b997",
+          "source_id": "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/002-encoder-b1-s512-graph-w100-p0/raw.csv"
+        },
+        {
+          "id": "E5",
+          "kind": "experiment",
+          "sha256": "d609974203638eedf68c8d344e0e2e052955677eda86ecb5522567c97f51ad8c",
+          "source_id": "4070-round02-20261201-01/003-encoder-b1-s512-graph-w100-p2/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/003-encoder-b1-s512-graph-w100-p2/raw.csv"
+        },
+        {
+          "id": "E6",
+          "kind": "experiment",
+          "sha256": "6dc6874cfea755dd9232a25bc04f7c6513ed4dc696a7f55b7761543e552a6205",
+          "source_id": "4070-round02-20261201-01/007-encoder-b1-s512-graph-w100-p1/raw.csv",
+          "title": "raw.csv",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/007-encoder-b1-s512-graph-w100-p1/raw.csv"
+        }
+      ],
+      "status": "answered"
+    },
+    "metrics": {
+      "duration_ms": 8593.587,
+      "input_tokens": 2243,
+      "output_tokens": 11,
+      "tool_calls": 1,
+      "model_calls": 1,
+      "model_retries": 0,
+      "model_ms": 7511.603,
+      "tool_ms": 305.955
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "partial-trace": {
+    "status": "partial_answer",
+    "answer": {
+      "answer": "Profiler 记录：Kernel 事件数为 639 个。\nRTX 4070 Laptop 诊断记录存在背景负载和进程间波动。这些数值只描述这批观测，不能据此认定优化收益或波动原因。\n指定运行的登记 Profiler 摘要缺少所请求的字段：SM 占用率。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "trace_summary",
+            "receipt": "T1",
+            "run_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0"
+          },
+          "original_trace_sha256": "454adb61e4203aa40f57abedbe5567dc9c0eae0876e40128a91c90c7a4272c68",
+          "semantic_review": "pending_human_review",
+          "study_context": {
+            "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "protocol": "round02-laptop-diagnostic-v1",
+            "protocol_limit": "RTX 4070 Laptop diagnostic with background GPU activity and process-to-process variation. Treat timing as an observation; it cannot establish optimization gains or attribute the variation."
+          },
+          "text": "Kernel 事件数为 639 个。",
+          "trace_metrics": [
+            {
+              "field": "kernel_events",
+              "unit": "count",
+              "value": 639
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "355e9397c3cf632cc93d4aa2fc2293630aa213608de986a4c34680f1b05a645e",
+          "source_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0/gaps.json",
+          "title": "gaps.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/010-encoder-b1-s512-profile-w100-p0/gaps.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "6858586b2232868c2cae0b29fbb862dfe4cb86e4053b1365636eb84a429fe446",
+          "source_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0/kernels.json",
+          "title": "kernels.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/010-encoder-b1-s512-profile-w100-p0/kernels.json"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "4b910bbc1024bebb174504f4e01fbbd35d2890d4714290fa7e5c62c21a3bf000",
+          "source_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/4070-validation/encoder-b1-s512/010-encoder-b1-s512-profile-w100-p0/metadata.json"
+        }
+      ],
+      "refusal_evidence": {
+        "available_metrics": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "code": "requested_trace_measurement_unavailable",
+        "missing_metrics": [
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "454adb61e4203aa40f57abedbe5567dc9c0eae0876e40128a91c90c7a4272c68",
+        "run_id": "4070-round02-20261201-01/010-encoder-b1-s512-profile-w100-p0",
+        "tool": "summarize_trace",
+        "trace_index": 0
+      },
+      "status": "partial_answer"
+    },
+    "metrics": {
+      "duration_ms": 582.662,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 294.178
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  },
+  "cross-device": {
+    "status": "insufficient_evidence",
+    "answer": {
+      "answer": "比较工具拒绝这对运行。指定记录的计时配置或类型不兼容，无法计算可比的 P95 差异。",
+      "citations": [],
+      "claims": [],
+      "references": [],
+      "refusal_evidence": {
+        "baseline_id": "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1",
+        "code": "config_conflict",
+        "tool": "compare_runs",
+        "trace_index": 0,
+        "treatment_id": "4070-round02-20261201-01/002-encoder-b1-s512-graph-w100-p0"
+      },
+      "status": "insufficient_evidence"
+    },
+    "metrics": {
+      "duration_ms": 533.164,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 288.77
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ]
+  }
+}

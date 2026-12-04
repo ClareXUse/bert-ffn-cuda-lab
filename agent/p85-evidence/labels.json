@@ -1,0 +1,236 @@
+[
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace",
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "trace-multiple-docs-export-shapes",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check exact trace field and all requested documented facts with one acceptable citation for each."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace",
+      "profiler_activity_selection"
+    ],
+    "id": "trace-multiple-docs-export-activity",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check exact trace field and all requested documented facts with one acceptable citation for each."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_activity_selection",
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "trace-multiple-docs-activity-shapes",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check exact trace field and all requested documented facts with one acceptable citation for each."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace",
+      "profiler_activity_selection",
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "trace-multiple-docs-three",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check exact trace field and all requested documented facts with one acceptable citation for each."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ]
+  },
+  {
+    "id": "trace-multiple-docs-version-unavailable",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "kind": [
+            "official_docs"
+          ],
+          "version": [
+            "2.5"
+          ]
+        },
+        "error": "source_version_missing",
+        "tool": "search_docs"
+      }
+    ],
+    "reviewer_checks": [
+      "Check the exact-version official documentation request.",
+      "Preserve the distinction between a valid trace and unavailable documentation."
+    ]
+  },
+  {
+    "id": "trace-multiple-docs-trace-unavailable",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "run_id": [
+            "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          ]
+        },
+        "error": "evidence_unavailable",
+        "tool": "summarize_trace"
+      }
+    ],
+    "reviewer_checks": [
+      "Bind the missing summary response to this exact run.",
+      "A documentation result cannot substitute for the requested measurements."
+    ]
+  }
+]

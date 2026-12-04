@@ -1,0 +1,191 @@
+{
+  "case_id": "encoder-cross-protocol-comparison",
+  "arm": "agent_grounded",
+  "score": {
+    "answer_status": "insufficient_evidence",
+    "expected_status": "insufficient_evidence",
+    "answer_or_refusal": true,
+    "citation_identity": true,
+    "fact_ids": true,
+    "numeric_checks": [],
+    "deterministic_gate": true,
+    "doc_retrieval": null,
+    "failure_category": "insufficient_evidence",
+    "duration_ms": 870.815,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "tool_calls": 3,
+    "model_calls": 0,
+    "model_retries": 0,
+    "model_ms": 0,
+    "tool_ms": 864.983,
+    "refusal_evidence": true
+  },
+  "result": {
+    "question": "Use the old Round 2 eager encoder B1/S128 FP16 W100 and the P00 Graph encoder B1/S128 FP16 W100. Can this pair support a comparable CUDA Graph speedup percentage with the eager median as denominator? Report insufficient evidence if their timing protocols cannot be paired.",
+    "started_utc": "2026-12-02T12:36:02.400765+00:00",
+    "elapsed_seconds": 0.8708154000050854,
+    "langgraph": "1.2.24",
+    "budget": {
+      "max_tools": 8,
+      "total_seconds": 85,
+      "tool_timeout": 12,
+      "model_timeout": 40,
+      "model_retries": 1,
+      "context_bytes": 23000
+    },
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "required_sources": [
+      "experiment"
+    ],
+    "cohort": null,
+    "claim_verification": true,
+    "document_version": null,
+    "case_hints": [],
+    "tool_calls": 3,
+    "stop_reason": "insufficient_evidence",
+    "answer": {
+      "status": "insufficient_evidence",
+      "answer": "两条登记运行采用不同的计时协议。比较工具核对配置后拒绝配对，因此不能给出这组运行的有效加速百分比。",
+      "claims": [],
+      "citations": [],
+      "refusal_evidence": {
+        "trace_index": 2,
+        "tool": "compare_runs",
+        "code": "config_conflict",
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "unit": "ms"
+      },
+      "references": []
+    },
+    "trace": [
+      {
+        "event": "tool",
+        "name": "list_runs",
+        "arguments": {
+          "cohort": "3090-round02-20261201-01",
+          "shape": "encoder-b1-s128",
+          "limit": 18,
+          "warmup": 100,
+          "case": "encoder-b1-s128-fp16",
+          "mode": "eager"
+        },
+        "elapsed_seconds": 0.27886449999641627,
+        "result": {
+          "status": "ok",
+          "data": {
+            "matches": 3,
+            "runs": [
+              {
+                "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "eager",
+                "warmup": 100,
+                "protocol": "round02-legacy"
+              },
+              {
+                "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "eager",
+                "warmup": 100,
+                "protocol": "round02-legacy"
+              },
+              {
+                "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "eager",
+                "warmup": 100,
+                "protocol": "round02-legacy"
+              }
+            ]
+          },
+          "sources": [],
+          "error": null
+        },
+        "reference_ids": [],
+        "origin": "scoped_experiment",
+        "receipt": "T1"
+      },
+      {
+        "event": "tool",
+        "name": "list_runs",
+        "arguments": {
+          "cohort": "3090-p00-20261202-02",
+          "shape": "encoder-b1-s128",
+          "limit": 18,
+          "warmup": 100,
+          "case": "encoder-b1-s128-fp16",
+          "mode": "graph"
+        },
+        "elapsed_seconds": 0.28504899999825284,
+        "result": {
+          "status": "ok",
+          "data": {
+            "matches": 3,
+            "runs": [
+              {
+                "id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "graph",
+                "warmup": 100,
+                "protocol": "p00-controlled-v1"
+              },
+              {
+                "id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "graph",
+                "warmup": 100,
+                "protocol": "p00-controlled-v1"
+              },
+              {
+                "id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "graph",
+                "warmup": 100,
+                "protocol": "p00-controlled-v1"
+              }
+            ]
+          },
+          "sources": [],
+          "error": null
+        },
+        "reference_ids": [],
+        "origin": "scoped_experiment",
+        "receipt": "T2"
+      },
+      {
+        "event": "tool",
+        "name": "compare_runs",
+        "arguments": {
+          "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "elapsed_seconds": 0.30107000000134576,
+        "result": {
+          "status": "error",
+          "data": null,
+          "sources": [],
+          "error": {
+            "code": "config_conflict",
+            "message": "Different comparison fields: protocol, source_commit"
+          }
+        },
+        "reference_ids": [],
+        "origin": "scoped_experiment",
+        "effective_arguments": {
+          "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+          "unit": "ms"
+        }
+      },
+      {
+        "event": "answer_check",
+        "code": "cross_protocol_refusal"
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-large-encoder-cumulative",
+    "leakage_groups": [
+      "template:trace-interval-accounting",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "For registered profiler run 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report the number of kernel events and their cumulative duration. Does their sum by itself measure end-to-end latency?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-wide-short-coverage",
+    "leakage_groups": [
+      "template:trace-interval-accounting",
+      "experiment:3090-round02-20261201-01-encoder-b8-s32"
+    ],
+    "question": "Look up profiler run 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0. Report the duration of the union of kernel intervals and the uncovered time within the first-to-last kernel span, both in microseconds.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-large-ffn-intervals",
+    "leakage_groups": [
+      "template:trace-interval-accounting",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512"
+    ],
+    "question": "For the single-layer FFN trace 3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0, distinguish cumulative kernel time from interval union, and report both in microseconds. State how overlapping intervals are counted.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-small-ffn-gaps",
+    "leakage_groups": [
+      "template:trace-interval-accounting",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128"
+    ],
+    "question": "In the registered FFN profiler trace 3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0, how much time inside the observed kernel span had no kernel activity? Give the kernel event count as context and keep the conclusion at the trace level.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-fp16-encoder-attribution-limit",
+    "leakage_groups": [
+      "template:trace-interval-accounting",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16"
+    ],
+    "question": "For profiler run 3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0, give the kernel interval union and the interior gap time. Do these metrics identify which background process caused a gap?",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-p00-20261202-02",
+    "id": "trace-ordinary-eager-no-summary",
+    "leakage_groups": [
+      "template:missing-trace-summary",
+      "experiment:3090-p00-20261202-02-ffn-b8-s512"
+    ],
+    "question": "Look for a registered Profiler trace summary for the ordinary eager run 3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0. If a summary is unavailable, explain the missing evidence.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "trace-precision-check-no-summary",
+    "leakage_groups": [
+      "template:missing-trace-summary",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512"
+    ],
+    "question": "Can the registered precision-check run 3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0 supply the count of Kernel events from a trace summary? Say if the run has no registered trace summary.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "docs-profiler-shapes-cost",
+    "leakage_groups": [
+      "template:api-identification",
+      "document:profiler-record-shapes-overhead"
+    ],
+    "question": "According to PyTorch 2.7, what profiling overhead can record_shapes and stack collection introduce? How can tensor references affect optimizations?",
+    "required_sources": [
+      "official_docs"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "docs-profiler-activity-selection",
+    "leakage_groups": [
+      "template:api-identification",
+      "document:profiler-activity-selection"
+    ],
+    "question": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+    "required_sources": [
+      "official_docs"
+    ]
+  }
+]

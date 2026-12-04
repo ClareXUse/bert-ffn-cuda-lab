@@ -1,0 +1,107 @@
+{
+  "cases": {
+    "both-sides-partial": {
+      "altered_gap_rejected": true,
+      "claims": [
+        "trace_summary",
+        "timing_summary"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "timing_gap": {
+          "available_metrics": {
+            "gpu_event": [
+              "p50",
+              "p95"
+            ],
+            "synchronized_wall": [
+              "p50",
+              "p95"
+            ]
+          },
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "code": "partial_comparison_metrics",
+          "missing_metrics": [
+            {
+              "basis": "request_latency",
+              "percentile": "p99.9"
+            }
+          ],
+          "tool": "compare_runs",
+          "trace_index": 1,
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        },
+        "trace_gap": {
+          "available_metrics": [
+            "kernel_events",
+            "kernel_duration_sum_us",
+            "kernel_union_us",
+            "gaps_within_kernel_span_us"
+          ],
+          "code": "requested_trace_measurement_unavailable",
+          "missing_metrics": [
+            "sm_occupancy"
+          ],
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      },
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    },
+    "missing-endpoint-tail": {
+      "altered_gap_rejected": true,
+      "claims": [
+        "trace_summary"
+      ],
+      "fixed_workflow_matches": true,
+      "mislabel_rejected_before_freeze": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "timing_gap": {
+          "available_metrics": {
+            "gpu_event": [
+              "p50",
+              "p95"
+            ],
+            "synchronized_wall": [
+              "p50",
+              "p95"
+            ]
+          },
+          "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+          "code": "requested_comparison_metric_unavailable",
+          "requested_basis": "request_latency",
+          "requested_percentile": "p99.9",
+          "tool": "compare_runs",
+          "trace_index": 1,
+          "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+        }
+      },
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs"
+      ]
+    }
+  },
+  "independent_questions": 0,
+  "model": {
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "name": "qwen3:32b"
+  },
+  "model_fixture": false,
+  "new_gpu_samples": 0,
+  "passed": 2,
+  "tool_timeout_control": "insufficient_evidence"
+}

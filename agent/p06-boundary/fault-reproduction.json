@@ -1,0 +1,21 @@
+{
+  "reviewer_reproduction_before": {
+    "budget_ms": 80,
+    "observed_ms": 375,
+    "array_exception": "AttributeError"
+  },
+  "reviewer_reproduction_after": [
+    {
+      "case": "slow_response",
+      "budget_seconds": 0.08,
+      "observed_seconds": 0.10899999999674037,
+      "stop_reason": "time_budget_exhausted"
+    },
+    {
+      "case": "non_object_response",
+      "exception": "ModelFailure",
+      "message": "Expected a JSON object from Ollama"
+    }
+  ],
+  "unit_tests_passed": 20
+}

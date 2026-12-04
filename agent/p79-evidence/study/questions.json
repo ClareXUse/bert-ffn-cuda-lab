@@ -1,0 +1,80 @@
+[
+  {
+    "docs_version": "2.7",
+    "id": "docs-graph-host",
+    "leakage_groups": [
+      "template:mechanism-explanation",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "Why can CUDA Graph replay reduce CPU launch work even when the kernels do the same work? Use PyTorch 2.7 official documentation.",
+    "required_sources": [
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "id": "legacy-sequence",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:round2-encoder-b1-s128-fp16"
+    ],
+    "question": "Round 2 encoder B1/S128 FP16 at warmup 100: which preparation repeats only for Graph, and what happens between timing samples? Check the probe and the registered runs.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "docs_version": "2.7",
+    "id": "docs-profiler-export",
+    "leakage_groups": [
+      "template:api-identification",
+      "document:profiler-chrome-export"
+    ],
+    "question": "Which PyTorch 2.7 profiler API exports recorded events to a Chrome trace JSON, and what is the path argument?",
+    "required_sources": [
+      "official_docs"
+    ]
+  },
+  {
+    "cohort": "3090-p00-20261202-02",
+    "id": "p00-sequence",
+    "leakage_groups": [
+      "template:trace-protocol",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "question": "For the P00 encoder B1/S128 FP16, how many formal warmups did eager and Graph run? Place Graph capture, output checking and CSV writing relative to the timed samples, using both runs and source code.",
+    "required_sources": [
+      "experiment",
+      "code"
+    ]
+  },
+  {
+    "cohort": "3090-round02-20261201-01",
+    "docs_version": "2.7",
+    "id": "joint-legacy-ffn",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-ffn-b8-s512",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "For Round 2 FFN B8/S512 at warmup 100, compare the eager and Graph process P50 medians and the relative change in ms and percent. What does the old probe do before and between samples? Use PyTorch 2.7 docs to explain how Graph replay can change host submission overhead.",
+    "required_sources": [
+      "experiment",
+      "official_docs",
+      "code"
+    ]
+  },
+  {
+    "docs_version": "2.6",
+    "id": "missing-doc-version",
+    "leakage_groups": [
+      "template:version-refusal",
+      "document:cuda-graph-host-launch"
+    ],
+    "question": "Use only PyTorch 2.6 official docs to explain how Graph replay reduces CPU scheduling overhead. If the exact version is unavailable, say so.",
+    "required_sources": [
+      "official_docs"
+    ]
+  }
+]

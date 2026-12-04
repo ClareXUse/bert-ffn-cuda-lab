@@ -1,0 +1,57 @@
+[
+  {
+    "evidence_groups": [
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "docs-profiler-activity-selection",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Check the documented activity or overhead statement against the matched version."
+    ],
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ]
+  },
+  {
+    "evidence_groups": [],
+    "facts": [],
+    "id": "encoder-cross-protocol-comparison",
+    "numbers": [],
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "baseline_id": [
+            "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+            "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+            "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0"
+          ],
+          "treatment_id": [
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+            "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+            "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2"
+          ]
+        },
+        "error": "config_conflict",
+        "tool": "compare_runs"
+      }
+    ],
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Verify the old and P00 runs exist with the stated shape.",
+      "Preserve the protocol distinction and avoid reporting a paired speedup percentage."
+    ],
+    "source_ids": []
+  }
+]

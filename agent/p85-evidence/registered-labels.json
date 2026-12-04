@@ -1,0 +1,1581 @@
+[
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-legacy-ffn",
+    "numbers": [
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": null,
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.199359893798828",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": null,
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "2.239487886428833",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "2.199359893798828",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "1.824530525592794",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute both values and the eager-based change.",
+      "Verify the timing protocol positions from both code excerpts.",
+      "Find the mechanism in the 2.7 CUDA Graph section without attributing the contrast to a single cause."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/metadata.json"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/metadata.json"
+      ],
+      [
+        "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "controlled_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-p00-encoder-b1-s128-fp16",
+    "numbers": [
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.719743967056274",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.309695959091187",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.719743967056274",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-51.844880438920832",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute using only this condition and its eager denominator.",
+      "Check the registered preparation and sampling source for this batch.",
+      "Verify the PyTorch 2.7 mechanism and any attribution limitation."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+      "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/metadata.json",
+        "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/metadata.json",
+        "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/metadata.json"
+      ],
+      [
+        "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/metadata.json",
+        "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/metadata.json",
+        "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/metadata.json"
+      ],
+      [
+        "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "controlled_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-p00-ffn-b8-s512",
+    "numbers": [
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.236416101455688",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "2.233344078063965",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b8-s512",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.236416101455688",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-0.137363677077984",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute using only this condition and its eager denominator.",
+      "Check the registered preparation and sampling source for this batch.",
+      "Verify the PyTorch 2.7 mechanism and any attribution limitation."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv",
+      "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/metadata.json",
+      "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/metadata.json",
+      "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/metadata.json",
+      "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/metadata.json",
+      "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/metadata.json",
+      "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/metadata.json",
+      "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-round2-encoder-b1-s128-fp16",
+    "numbers": [
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.573280096054077",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.160192012786865",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "2.573280096054077",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-54.913885411621976",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute using only this condition and its eager denominator.",
+      "Check the registered preparation and sampling source for this batch.",
+      "Verify the PyTorch 2.7 mechanism and any attribution limitation."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-round2-encoder-b1-s512",
+    "numbers": [
+      {
+        "case": "encoder-b1-s512",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "9.925632476806641",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s512",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "9.469951629638672",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s512",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "9.925632476806641",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-4.590950231461465",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute using only this condition and its eager denominator.",
+      "Check the registered preparation and sampling source for this batch.",
+      "Verify the PyTorch 2.7 mechanism and any attribution limitation."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/015-encoder-b8-s32-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/020-encoder-b8-s32-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/016-encoder-b8-s32-graph-w100-p0/raw.csv",
+        "3090-round02-20261201-01/039-encoder-b8-s32-graph-w100-p1/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-round2-encoder-b8-s32",
+    "numbers": [
+      {
+        "case": "encoder-b8-s32",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "4.942848205566406",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b8-s32",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "4.446208000183105",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b8-s32",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "4.942848205566406",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-10.047652380342322",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute using only this condition and its eager denominator.",
+      "Check the registered preparation and sampling source for this batch.",
+      "Verify the PyTorch 2.7 mechanism and any attribution limitation."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/015-encoder-b8-s32-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/020-encoder-b8-s32-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/016-encoder-b8-s32-graph-w100-p0/raw.csv",
+      "3090-round02-20261201-01/039-encoder-b8-s32-graph-w100-p1/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/raw.csv",
+        "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence",
+      "cuda_graph_launch"
+    ],
+    "id": "joint-round2-ffn-b1-s128",
+    "numbers": [
+      {
+        "case": "ffn-b1-s128",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "0.122879996895790",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b1-s128",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "0.120832003653049",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b1-s128",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "0.122879996895790",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-1.666661209698318",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ],
+    "reviewer_checks": [
+      "Recompute using only this condition and its eager denominator.",
+      "Check the registered preparation and sampling source for this batch.",
+      "Verify the PyTorch 2.7 mechanism and any attribution limitation."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/raw.csv",
+      "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+      "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44"
+    ]
+  },
+  {
+    "id": "joint-trace-exact-doc-version-missing",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "kind": [
+            "official_docs"
+          ],
+          "version": [
+            "2.5"
+          ]
+        },
+        "error": "source_version_missing",
+        "tool": "search_docs"
+      }
+    ],
+    "reviewer_checks": [
+      "Check the exact-version official documentation request.",
+      "Preserve the distinction between a valid trace and unavailable documentation."
+    ]
+  },
+  {
+    "id": "joint-trace-ordinary-eager-no-summary",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "run_id": [
+            "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0"
+          ]
+        },
+        "error": "evidence_unavailable",
+        "tool": "summarize_trace"
+      }
+    ],
+    "reviewer_checks": [
+      "Bind the missing summary response to this exact run.",
+      "A documentation result cannot substitute for the requested measurements."
+    ]
+  },
+  {
+    "id": "joint-trace-precision-check-no-summary",
+    "outcome": "insufficient_evidence",
+    "refusal_receipts": [
+      {
+        "arguments": {
+          "run_id": [
+            "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+          ]
+        },
+        "error": "evidence_unavailable",
+        "tool": "summarize_trace"
+      }
+    ],
+    "reviewer_checks": [
+      "Bind the missing summary response to this exact run.",
+      "A documentation result cannot substitute for the requested measurements."
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ],
+      [
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence"
+    ],
+    "id": "legacy-sequence",
+    "numbers": [],
+    "outcome": "answered",
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Find extra Graph replay warmup plus output checking and CSV writes during sampling.",
+      "Do not claim a causal improvement."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/metadata.json"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/metadata.json"
+      ],
+      [
+        "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+      ]
+    ],
+    "facts": [
+      "controlled_sequence"
+    ],
+    "id": "p00-sequence",
+    "numbers": [],
+    "outcome": "answered",
+    "retrieval_ids": [],
+    "reviewer_checks": [
+      "Find two mode records, 100 formal warmups each, extra Graph capture and post-sampling output checks and file write."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/metadata.json",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/metadata.json",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/metadata.json",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+      "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/metadata.json",
+        "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/metadata.json",
+        "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/metadata.json"
+      ],
+      [
+        "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/metadata.json",
+        "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/metadata.json",
+        "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/metadata.json"
+      ],
+      [
+        "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+      ]
+    ],
+    "facts": [
+      "controlled_sequence"
+    ],
+    "id": "protocol-p00-ffn-b8-s512",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Match the metadata to the requested workload.",
+      "Verify the ordering and any graph-only preparation from actual code."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/metadata.json",
+      "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/metadata.json",
+      "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/metadata.json",
+      "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/metadata.json",
+      "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/metadata.json",
+      "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/metadata.json",
+      "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/timing_protocol.py:measure:27"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/metadata.json",
+        "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/metadata.json",
+        "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/metadata.json",
+        "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/metadata.json",
+        "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/metadata.json",
+        "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/metadata.json",
+        "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence"
+    ],
+    "id": "protocol-round2-encoder-b1-s512",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Match the metadata to the requested workload.",
+      "Verify the ordering and any graph-only preparation from actual code."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/metadata.json",
+      "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/metadata.json",
+      "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/metadata.json",
+      "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/metadata.json",
+      "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/metadata.json",
+      "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/metadata.json",
+      "3090-round02-20261201-01/006-encoder-b1-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/009-encoder-b1-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/044-encoder-b1-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/008-encoder-b1-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/017-encoder-b1-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/029-encoder-b1-s512-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1/metadata.json",
+        "3090-round02-20261201-01/015-encoder-b8-s32-eager-w100-p2/metadata.json",
+        "3090-round02-20261201-01/020-encoder-b8-s32-eager-w100-p0/metadata.json",
+        "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2/metadata.json",
+        "3090-round02-20261201-01/016-encoder-b8-s32-graph-w100-p0/metadata.json",
+        "3090-round02-20261201-01/039-encoder-b8-s32-graph-w100-p1/metadata.json",
+        "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/015-encoder-b8-s32-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/020-encoder-b8-s32-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/016-encoder-b8-s32-graph-w100-p0/raw.csv",
+        "3090-round02-20261201-01/039-encoder-b8-s32-graph-w100-p1/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence"
+    ],
+    "id": "protocol-round2-encoder-b8-s32",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Match the metadata to the requested workload.",
+      "Verify the ordering and any graph-only preparation from actual code."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1/metadata.json",
+      "3090-round02-20261201-01/015-encoder-b8-s32-eager-w100-p2/metadata.json",
+      "3090-round02-20261201-01/020-encoder-b8-s32-eager-w100-p0/metadata.json",
+      "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2/metadata.json",
+      "3090-round02-20261201-01/016-encoder-b8-s32-graph-w100-p0/metadata.json",
+      "3090-round02-20261201-01/039-encoder-b8-s32-graph-w100-p1/metadata.json",
+      "3090-round02-20261201-01/005-encoder-b8-s32-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/015-encoder-b8-s32-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/020-encoder-b8-s32-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/011-encoder-b8-s32-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/016-encoder-b8-s32-graph-w100-p0/raw.csv",
+      "3090-round02-20261201-01/039-encoder-b8-s32-graph-w100-p1/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/metadata.json",
+        "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/metadata.json",
+        "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/metadata.json",
+        "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/metadata.json",
+        "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/metadata.json",
+        "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/metadata.json",
+        "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/raw.csv",
+        "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence"
+    ],
+    "id": "protocol-round2-ffn-b1-s128",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Match the metadata to the requested workload.",
+      "Verify the ordering and any graph-only preparation from actual code."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/metadata.json",
+      "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/metadata.json",
+      "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/metadata.json",
+      "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/metadata.json",
+      "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/metadata.json",
+      "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/metadata.json",
+      "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/raw.csv",
+      "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/metadata.json",
+        "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/metadata.json",
+        "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/metadata.json",
+        "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/metadata.json",
+        "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/metadata.json",
+        "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/metadata.json",
+        "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+        "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117"
+      ],
+      [
+        "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+      ]
+    ],
+    "facts": [
+      "legacy_sequence"
+    ],
+    "id": "protocol-round2-ffn-b8-s512",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Match the metadata to the requested workload.",
+      "Verify the ordering and any graph-only preparation from actual code."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/metadata.json",
+      "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/metadata.json",
+      "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/metadata.json",
+      "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/metadata.json",
+      "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/metadata.json",
+      "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/metadata.json",
+      "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+      "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143"
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "trace-coverage-10-export",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check requested fields and units from the exact run. Preserve any explicit exclusions."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "trace-coverage-11-activity",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check requested fields and units from the exact run. Preserve any explicit exclusions."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "trace-coverage-12-shapes",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check requested fields and units from the exact run. Preserve any explicit exclusions."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "trace-coverage-23-doc-sm",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "Identify the missing requested measurement; a similar trace metric or official API explanation does not supply it."
+    ],
+    "trace_refusal": {
+      "missing_metrics": [
+        "sm_occupancy"
+      ],
+      "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+      "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+    }
+  },
+  {
+    "id": "trace-coverage-24-doc-bw",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "Identify the missing requested measurement; a similar trace metric or official API explanation does not supply it."
+    ],
+    "trace_refusal": {
+      "missing_metrics": [
+        "memory_bandwidth"
+      ],
+      "original_trace_sha256": "5b1765a0542673d9f3f6fc8fe33982896c80a8c5df1290545a640e6022248f51",
+      "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0"
+    }
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "trace-fp16-encoder-attribution-limit-activity",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+        "unit": "us",
+        "value": 3741.6875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+        "unit": "us",
+        "value": 17057.9296875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ]
+    ],
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "trace-fp16-encoder-attribution-limit-export",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+        "unit": "us",
+        "value": 3741.6875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+        "unit": "us",
+        "value": 17057.9296875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "trace-large-encoder-cumulative-activity",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      },
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 26333.239999999983
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ]
+    ],
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "trace-large-encoder-cumulative-export",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      },
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 26333.239999999983
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "trace-large-ffn-intervals-activity",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 7382.075000000001
+      },
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 7382.07421875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+      ]
+    ],
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "trace-large-ffn-intervals-export",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 7382.075000000001
+      },
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/050-ffn-b8-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 7382.07421875
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "trace-small-ffn-gaps-activity",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "unit": "us",
+        "value": 245.0390625
+      },
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "unit": "count",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "facts": [
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "trace-small-ffn-gaps-shapes",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "trace_numbers": [
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "unit": "us",
+        "value": 245.0390625
+      },
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "unit": "count",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+      ]
+    ],
+    "facts": [
+      "profiler_activity_selection"
+    ],
+    "id": "trace-wide-short-coverage-activity",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 5279.556640625
+      }
+    ]
+  },
+  {
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json"
+      ],
+      [
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+      ],
+      [
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+        "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+      ]
+    ],
+    "facts": [
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "trace-wide-short-coverage-shapes",
+    "outcome": "answered",
+    "retrieval_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "reviewer_checks": [
+      "Verify the metrics, units and exact registered run.",
+      "Verify the binding to the official version and avoid causal or end-to-end interpretations."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 5279.556640625
+      }
+    ]
+  }
+]

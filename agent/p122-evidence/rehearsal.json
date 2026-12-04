@@ -1,0 +1,160 @@
+{
+  "independent_cases": 0,
+  "independent_human_ratings": 0,
+  "new_gpu_samples": 0,
+  "new_model_generations": 0,
+  "rehearsal": {
+    "candidate_answers_zero": {
+      "candidate_check": {
+        "candidate_release_blockers": [
+          "verified_answerable_results_absent"
+        ],
+        "candidate_release_ready": false,
+        "candidate_task_evidence": {
+          "answerable_cases": 1,
+          "passed": 0,
+          "status": "no_verified_answers_observed"
+        },
+        "exit_code": 3,
+        "registered_receipt_verification": "performed",
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 39,
+            "skipped_non_catalog_failures": 0
+          },
+          "rag": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          },
+          "workflow_registered_candidates": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          }
+        },
+        "release_ready": true,
+        "replayed_cells": 120
+      },
+      "expected_outcomes": {
+        "answered": 1,
+        "insufficient_evidence": 39
+      },
+      "report_check": {
+        "candidate_release_blockers": [
+          "registered_receipt_replay_pending",
+          "verified_answerable_results_absent"
+        ],
+        "candidate_release_ready": false,
+        "candidate_task_evidence": {
+          "answerable_cases": 1,
+          "passed": 0,
+          "status": "no_verified_answers_observed"
+        },
+        "exit_code": 0,
+        "registered_receipt_verification": "not_requested",
+        "registered_receipts_by_arm": null,
+        "release_ready": true,
+        "replayed_cells": 120
+      }
+    },
+    "candidate_has_verified_answer": {
+      "candidate_check": {
+        "candidate_release_blockers": [],
+        "candidate_release_ready": true,
+        "candidate_task_evidence": {
+          "answerable_cases": 1,
+          "passed": 1,
+          "status": "verified_answers_observed"
+        },
+        "exit_code": 0,
+        "registered_receipt_verification": "performed",
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          },
+          "rag": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          },
+          "workflow_registered_candidates": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          }
+        },
+        "release_ready": true,
+        "replayed_cells": 120
+      },
+      "expected_outcomes": {
+        "answered": 1,
+        "insufficient_evidence": 39
+      },
+      "report_check": {
+        "candidate_release_blockers": [
+          "registered_receipt_replay_pending"
+        ],
+        "candidate_release_ready": false,
+        "candidate_task_evidence": {
+          "answerable_cases": 1,
+          "passed": 1,
+          "status": "verified_answers_observed"
+        },
+        "exit_code": 0,
+        "registered_receipt_verification": "not_requested",
+        "registered_receipts_by_arm": null,
+        "release_ready": true,
+        "replayed_cells": 120
+      }
+    },
+    "only_refusal_cases": {
+      "candidate_check": {
+        "candidate_release_blockers": [
+          "answerable_holdout_cases_absent"
+        ],
+        "candidate_release_ready": false,
+        "candidate_task_evidence": {
+          "answerable_cases": 0,
+          "passed": 0,
+          "status": "answerable_cases_absent"
+        },
+        "exit_code": 3,
+        "registered_receipt_verification": "performed",
+        "registered_receipts_by_arm": {
+          "agent_trace_documents": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          },
+          "rag": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          },
+          "workflow_registered_candidates": {
+            "matched_tool_receipts": 40,
+            "skipped_non_catalog_failures": 0
+          }
+        },
+        "release_ready": true,
+        "replayed_cells": 120
+      },
+      "expected_outcomes": {
+        "insufficient_evidence": 40
+      },
+      "report_check": {
+        "candidate_release_blockers": [
+          "registered_receipt_replay_pending",
+          "answerable_holdout_cases_absent"
+        ],
+        "candidate_release_ready": false,
+        "candidate_task_evidence": {
+          "answerable_cases": 0,
+          "passed": 0,
+          "status": "answerable_cases_absent"
+        },
+        "exit_code": 0,
+        "registered_receipt_verification": "not_requested",
+        "registered_receipts_by_arm": null,
+        "release_ready": true,
+        "replayed_cells": 120
+      }
+    }
+  }
+}

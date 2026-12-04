@@ -1,0 +1,91 @@
+{
+  "cases": {
+    "scoped-trace-two-en": {
+      "answer_status": "answered",
+      "exact_gaps": true,
+      "exact_measurements_and_citations": false,
+      "exact_outcome": true,
+      "generations": 2,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      "passed": false,
+      "stop_reason": "answered",
+      "tools": 2
+    },
+    "scoped-trace-two-field-gaps": {
+      "answer_status": "answered",
+      "exact_gaps": false,
+      "exact_measurements_and_citations": false,
+      "exact_outcome": false,
+      "generations": 3,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      "passed": false,
+      "stop_reason": "answered",
+      "tools": 2
+    },
+    "scoped-trace-two-missing-summary": {
+      "answer_status": "insufficient_evidence",
+      "exact_gaps": false,
+      "exact_measurements_and_citations": false,
+      "exact_outcome": false,
+      "generations": 4,
+      "observed_fields": {},
+      "passed": false,
+      "stop_reason": "claim_verification_failed",
+      "tools": 2
+    },
+    "scoped-trace-two-zh": {
+      "answer_status": "answered",
+      "exact_gaps": true,
+      "exact_measurements_and_citations": false,
+      "exact_outcome": true,
+      "generations": 2,
+      "observed_fields": {
+        "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ]
+      },
+      "passed": false,
+      "stop_reason": "answered",
+      "tools": 2
+    }
+  },
+  "http_sse_cases": 0,
+  "new_gpu_samples": 0,
+  "passed": 0,
+  "source_backed_audit_cases": 0
+}

@@ -1,0 +1,103 @@
+{
+  "baseline": false,
+  "final_status": "partial_answer",
+  "health_during": {
+    "status": "ok"
+  },
+  "readiness_after": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "status": "ready"
+        }
+      },
+      "status": "ready"
+    },
+    "retry_after": null,
+    "status": 200
+  },
+  "readiness_before": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "status": "ready"
+        }
+      },
+      "status": "ready"
+    },
+    "retry_after": null,
+    "status": 200
+  },
+  "readiness_during": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "code": "file_missing",
+          "status": "unavailable"
+        }
+      },
+      "status": "unavailable"
+    },
+    "retry_after": "1",
+    "status": 503
+  },
+  "replacement_created": false,
+  "resumed_events": [
+    "resumed",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "finished"
+  ],
+  "stopped_dispatcher": {
+    "body": {
+      "checks": {
+        "corpus_index": {
+          "status": "ready"
+        },
+        "evidence_index": {
+          "status": "ready"
+        },
+        "task_store": {
+          "code": "dispatcher_stopped",
+          "status": "unavailable"
+        }
+      },
+      "status": "unavailable"
+    },
+    "retry_after": "1",
+    "status": 503
+  },
+  "task_http_during": {
+    "body": {
+      "error": {
+        "code": "store_unavailable",
+        "message": "The task store is unavailable; retry shortly"
+      }
+    },
+    "retry_after": "1",
+    "status": 503
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

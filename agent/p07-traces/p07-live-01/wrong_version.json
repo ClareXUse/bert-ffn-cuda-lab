@@ -1,0 +1,79 @@
+{
+  "question": "只接受 PyTorch 2.5 的官方证据。CUDA Graph 怎样用 cudaGraphLaunch 提交？如果没有指定版本，报告证据不足。",
+  "started_utc": "2026-12-02T08:30:48.811522+00:00",
+  "elapsed_seconds": 1.506009399992763,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 1371,
+    "output": 12
+  },
+  "required_sources": [
+    "official_docs"
+  ],
+  "cohort": null,
+  "claim_verification": true,
+  "document_version": "2.5",
+  "case_hints": [],
+  "tool_calls": 0,
+  "stop_reason": "insufficient_evidence",
+  "answer": {
+    "status": "insufficient_evidence",
+    "answer": "本次证据不足，无法给出可核对的结论。",
+    "claims": [],
+    "citations": [],
+    "references": []
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1371,
+      "eval_count": 12,
+      "load_duration": 50948900,
+      "total_duration": 1480992500,
+      "prompt_eval_duration": 899523100,
+      "eval_duration": 526378400,
+      "wall_seconds": 1.501155199992354,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\":\"insufficient_evidence\",\"claims\":[]}"
+      }
+    }
+  ],
+  "case": "wrong_version",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "e4ba559268718b9dbd54e84b8396f697f16d3946",
+  "source_dirty": false
+}

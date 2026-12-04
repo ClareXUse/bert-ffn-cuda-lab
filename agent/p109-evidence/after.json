@@ -1,0 +1,108 @@
+{
+  "cases": {
+    "cancel_before_start": {
+      "events": 3,
+      "model_errors": [],
+      "model_retry_causes": [],
+      "references": 0,
+      "registered_replay": {
+        "matched_tool_receipts": 0,
+        "skipped_non_catalog_failures": 0
+      },
+      "resumed_retries": 0,
+      "status": "cancelled",
+      "stop_reason": "cancelled",
+      "tool_events": 0,
+      "tool_receipts": 0,
+      "trace_available": false
+    },
+    "cancel_during_retry": {
+      "events": 9,
+      "model_errors": [],
+      "model_retry_causes": [
+        "model_not_installed"
+      ],
+      "references": 0,
+      "registered_replay": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      },
+      "resumed_retries": 0,
+      "status": "cancelled",
+      "stop_reason": "cancelled",
+      "tool_events": 1,
+      "tool_receipts": 1,
+      "trace_available": true
+    },
+    "model_http_failure": {
+      "controls": {
+        "failure_relabelled_as_an_answer_rejected": true
+      },
+      "events": 7,
+      "model_errors": [
+        "model_http_error"
+      ],
+      "model_retry_causes": [],
+      "references": 0,
+      "registered_replay": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      },
+      "resumed_retries": 0,
+      "status": "failed",
+      "stop_reason": "model_http_error",
+      "tool_events": 1,
+      "tool_receipts": 1,
+      "trace_available": true
+    },
+    "retry_exhausted": {
+      "controls": {
+        "changed_retry_attempt_rejected": true,
+        "changed_terminal_cause_rejected": true,
+        "changed_tool_count_rejected": true
+      },
+      "events": 16,
+      "model_errors": [],
+      "model_retry_causes": [
+        "model_not_installed",
+        "model_not_installed",
+        "model_not_installed"
+      ],
+      "references": 0,
+      "registered_replay": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      },
+      "resumed_retries": 3,
+      "status": "failed",
+      "stop_reason": "model_retry_exhausted",
+      "tool_events": 1,
+      "tool_receipts": 1,
+      "trace_available": true
+    },
+    "retry_reproduced": {
+      "events": 16,
+      "model_errors": [],
+      "model_retry_causes": [
+        "model_not_installed",
+        "model_not_installed",
+        "model_not_installed"
+      ],
+      "references": 0,
+      "registered_replay": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 0
+      },
+      "resumed_retries": 3,
+      "status": "failed",
+      "stop_reason": "model_retry_exhausted",
+      "tool_events": 1,
+      "tool_receipts": 1,
+      "trace_available": true
+    }
+  },
+  "fixture_chat_attempts": 1,
+  "model_protocol_fixture": true,
+  "new_gpu_samples": 0,
+  "service_stopped_before_export": true
+}

@@ -1,0 +1,140 @@
+{
+  "activity-pair": {
+    "calls": [
+      {
+        "code": "source_version_missing",
+        "version": "2.5"
+      },
+      {
+        "code": "ok",
+        "version": "2.7"
+      }
+    ],
+    "document_coverage": {
+      "fact": "profiler_activity_selection",
+      "versions": [
+        {
+          "status": "source_version_missing",
+          "trace_index": 0,
+          "version": "2.5"
+        },
+        {
+          "status": "verified",
+          "trace_index": 1,
+          "version": "2.7"
+        }
+      ]
+    },
+    "model_calls": 0,
+    "reason": "partial_answer",
+    "status": "partial_answer",
+    "verified_tool_receipts": 2,
+    "versions_in_answer": [
+      "2.7"
+    ]
+  },
+  "activity-pair-zh": {
+    "calls": [
+      {
+        "code": "source_version_missing",
+        "version": "2.6"
+      },
+      {
+        "code": "ok",
+        "version": "2.7"
+      }
+    ],
+    "document_coverage": {
+      "fact": "profiler_activity_selection",
+      "versions": [
+        {
+          "status": "source_version_missing",
+          "trace_index": 0,
+          "version": "2.6"
+        },
+        {
+          "status": "verified",
+          "trace_index": 1,
+          "version": "2.7"
+        }
+      ]
+    },
+    "model_calls": 0,
+    "reason": "partial_answer",
+    "status": "partial_answer",
+    "verified_tool_receipts": 2,
+    "versions_in_answer": [
+      "2.7"
+    ]
+  },
+  "exact-version-only": {
+    "calls": [
+      {
+        "code": "source_version_missing",
+        "version": "2.5"
+      },
+      {
+        "code": "document_version_conflict",
+        "version": "2.7"
+      }
+    ],
+    "document_coverage": null,
+    "model_calls": 3,
+    "reason": "insufficient_evidence",
+    "status": "insufficient_evidence",
+    "verified_tool_receipts": 1,
+    "versions_in_answer": []
+  },
+  "missing-pair": {
+    "calls": [
+      {
+        "code": "source_version_missing",
+        "version": "2.5"
+      },
+      {
+        "code": "source_version_missing",
+        "version": "2.6"
+      }
+    ],
+    "document_coverage": {
+      "fact": "profiler_record_shapes_overhead",
+      "versions": [
+        {
+          "status": "source_version_missing",
+          "trace_index": 0,
+          "version": "2.5"
+        },
+        {
+          "status": "source_version_missing",
+          "trace_index": 1,
+          "version": "2.6"
+        }
+      ]
+    },
+    "model_calls": 0,
+    "reason": "insufficient_evidence",
+    "status": "insufficient_evidence",
+    "verified_tool_receipts": 2,
+    "versions_in_answer": []
+  },
+  "released-control": {
+    "calls": [
+      {
+        "code": "ok",
+        "version": "2.7"
+      },
+      {
+        "code": "ok",
+        "version": "2.7"
+      }
+    ],
+    "document_coverage": null,
+    "model_calls": 2,
+    "reason": "answered",
+    "status": "answered",
+    "verified_tool_receipts": 2,
+    "versions_in_answer": [
+      "2.7"
+    ]
+  }
+}

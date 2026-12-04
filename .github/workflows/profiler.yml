@@ -1,0 +1,672 @@
+name: Profiler validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --require-hashes -r agent/service-requirements.lock
+      - run: python -m unittest discover -s tests
+      - run: python -m unittest discover -s agent/tests
+      - run: python -m unittest discover -s agent/service_tests
+      - name: Exercise the total model deadline against loopback HTTP faults
+        run: python agent/p130-evidence/probe.py --samples 8 --output model-http-deadline.json
+      - name: Save the model deadline observations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-http-deadline-${{ matrix.os }}
+          path: model-http-deadline.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Rehearse blind review on sealed development results
+        run: python agent/p32-evidence/rehearse.py --output blind-review-rehearsal.json
+      - name: Recheck citation links in sealed development results
+        run: python -m agent.audit_citation_replay --output citation-replay-audit.json
+      - name: Check recorded Trace refusals against the typed evidence labels
+        run: python -m agent.audit_trace_refusal_gate --output trace-refusal-audit.json
+      - name: Check exact Trace field scope against sealed answers
+        run: python -m agent.audit_trace_field_scope --output trace-field-scope-audit.json
+      - name: Check both parts of a mixed Trace question
+        run: python -m agent.audit_partial_trace --output partial-trace-audit.json
+      - name: Rehearse independent review quorum on sealed development results
+        run: |
+          python -m agent.audit_review_quorum --output review-quorum-audit.json
+          python -c "from pathlib import Path; assert Path('review-quorum-audit.json').read_bytes() == Path('agent/p91-evidence/quorum-rehearsal.json').read_bytes().replace(b'\r\n', b'\n')"
+      - name: Replay the frozen publication checks on a real public comparison
+        run: python agent/p52-evidence/replay_public.py --output release-evaluation-audit.json
+      - name: Replay the release-agent ablation on sealed public results
+        run: |
+          python agent/p79-evidence/replay.py --output release-ablation-audit.json
+          python -c "from pathlib import Path; assert Path('release-ablation-audit.json').read_bytes() == Path('agent/p79-evidence/windows-replay.json').read_bytes()"
+      - name: Replay the Trace and official documentation comparison
+        run: |
+          python agent/p85-evidence/replay.py --output trace-document-comparison.json
+          python -c "from pathlib import Path; assert Path('trace-document-comparison.json').read_bytes() == Path('agent/p85-evidence/replay-summary.json').read_bytes()"
+      - name: Recheck fixed-workflow synthesis against identical saved tool data
+        run: python agent/p53-evidence/replay_comparator.py --output fixed-workflow-comparison.json
+      - name: Replay grounded refusals for unavailable benchmark metrics
+        run: python agent/p54-evidence/audit_development.py --output timing-refusal-audit.json
+      - name: Reclassify fallback refusals that ended in an operational failure
+        run: python agent/p55-evidence/rescore_refusals.py --output refusal-termination-audit.json
+      - name: Check subscribed task events and bounded idle reads
+        run: python -m agent.sse_notification_probe --workdir . --output sse-notification-audit.json
+      - name: Check reported HTTP reasons against actual responses
+        run: python -m agent.request_health_probe --workdir . --output request-health-audit.json
+      - name: Check per-session, shared and credential admission over loopback HTTP
+        run: |
+          python -m agent.rate_isolation_probe --output rate-isolation.json
+          python -c "from pathlib import Path; assert Path('rate-isolation.json').read_bytes() == Path('agent/p96-evidence/after.json').read_bytes()"
+
+  release-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Fetch registered evidence and source history
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed 440b3a9761a31737b75e5d45fad70b39b31dae66 987e131befbf7fae74df1980b1ab975be8060006 201ba68e98220077e6450be951657cc39ff7cb54 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01 99eda533987672a8a8de5ac27af6d82b167ef9de 851650126544da6197cf33227783af31e759bb47 6cdf59a9ff8307173af96ecc41ec00d2cb881057 da9df3f1a5c3fee648bfdc5fc2d943380da2597f
+      - run: python -m pip install --require-hashes -r agent/service-requirements.lock
+      - name: Build and replay the full reviewer delivery
+        env:
+          CANDIDATE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
+          python -m agent.reviewer_delivery --output release-preview
+          python deliveries/profiler-agent/p89-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/offline-review-verification.json
+          python deliveries/profiler-agent/p90-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/raw-timing-verification.json
+          python deliveries/profiler-agent/p94-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/durable-recovery-verification.json
+          python deliveries/profiler-agent/p110-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/portable-task-verification.json
+          cmp release-preview/portable-task-verification.json deliveries/profiler-agent/p110-evidence/offline-verification.json
+          python deliveries/profiler-agent/p127-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/scoped-diagnostic-verification.json
+          cmp release-preview/scoped-diagnostic-verification.json deliveries/profiler-agent/p127-evidence/offline-verification.json
+      - name: Rebuild and audit the PyTorch 1.11.0 Profiler schedule evidence
+        run: |
+          python -m agent.prepare_demo --docs-via-curl --with-profiler-1-11 --output release-preview/legacy-profiler-evidence
+          python agent/p150-evidence/probe.py --base release-preview/evidence --expanded release-preview/legacy-profiler-evidence --http --output release-preview/profiler-111-schedule.json
+          cmp release-preview/profiler-111-schedule.json agent/p150-evidence/audit.json
+      - name: Check raw Trace window receipts against their published manifests
+        run: |
+          python agent/p151-evidence/probe.py --check agent/p151-evidence/audit.json --output release-preview/raw-trace-window.json
+          cmp release-preview/raw-trace-window.json agent/p151-evidence/audit.json
+      - name: Verify registered Trace window answers and HTTP evidence dispatch
+        run: |
+          python agent/p152-evidence/probe.py --root release-preview/evidence --http --output release-preview/registered-trace-window.json
+          cmp release-preview/registered-trace-window.json agent/p152-evidence/audit.json
+      - name: Verify the holdout source inventory against the freeze gate
+        run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
+      - name: Check telemetry retention across two HTTP service processes
+        run: python agent/p83-evidence/rehearse.py --root release-preview/evidence --output release-preview/telemetry-segments-audit.json
+      - name: Separate response-start latency from a held-open event stream
+        run: python -m agent.http_metrics_probe --root release-preview/evidence --output release-preview/http-metrics.json --exposition release-preview/http-metrics.prom
+      - name: Scrape the durable queue through backlog, backoff, and store recovery
+        run: |
+          python agent/p120-evidence/probe.py --root release-preview/evidence --output release-preview/scheduler-metrics.json --raw-output release-preview/scheduler-expositions.json
+          cmp release-preview/scheduler-metrics.json agent/p120-evidence/after.json
+      - name: Compare guarded startup with unguarded dispatch of a predecessor checkpoint
+        run: |
+          python -m agent.queue_upgrade_probe --root release-preview/evidence --output release-preview/queue-upgrade.json
+          cmp release-preview/queue-upgrade.json agent/p97-evidence/upgrade.json
+      - name: Drain admitted tasks and preserve the closed state across restart
+        run: |
+          python -m agent.task_drain_probe --root release-preview/evidence --output release-preview/task-drain.json
+          cmp release-preview/task-drain.json agent/p98-evidence/drain.json
+      - name: Restore compacted task backup and resume from the preserved checkpoint
+        run: python agent/p84-evidence/rehearse.py --root release-preview/evidence --output release-preview/compact-task-backup-audit.json
+      - name: Verify FIFO dispatch while the evidence worker is still running
+        run: |
+          python agent/p86-evidence/probe.py --root release-preview/evidence --output release-preview/lane-dispatch.json --expect parallel
+          python agent/p86-evidence/replay.py --output lane-dispatch-replay.json
+          cmp lane-dispatch-replay.json agent/p86-evidence/replay-summary.json
+      - name: Check both snapshot readers on the prepared evidence
+        run: python agent/p87-evidence/probe.py --root release-preview/evidence --output release-preview/snapshot-reader.json --pairs 1
+      - name: Verify HTTP backoff and SSE resume during task store contention
+        run: python agent/p88-evidence/probe.py --root release-preview/evidence --output release-preview/store-read-backoff.json --expect backoff
+      - name: Compare the sealed durable recovery scenarios with their published summaries
+        run: |
+          cmp release-preview/store-reappearance.json agent/p92-evidence/after.json
+          cmp release-preview/task-client-recovery.json agent/p93-evidence/recovery.json
+          python agent/p103-evidence/probe.py --root release-preview/evidence --output release-preview/terminal-event-recovery.json
+          cmp release-preview/terminal-event-recovery.json agent/p103-evidence/terminal-event-recovery.json
+      - name: Verify one dispatcher across two HTTP processes sharing a local task store
+        run: |
+          python agent/p104-evidence/probe.py --root release-preview/evidence --output release-preview/shared-store-gateway.json
+          cmp release-preview/shared-store-gateway.json agent/p104-evidence/shared-store-gateway.json
+      - name: Verify queued tracing across separate gateway and worker processes
+        run: |
+          python agent/p117-evidence/probe.py --root release-preview/evidence --expect linked --output release-preview/queued-dispatch-tracing.json --raw-output release-preview/queued-dispatch-spans.json
+          cmp release-preview/queued-dispatch-tracing.json agent/p117-evidence/after.json
+      - name: Switch a durable client away from a failed gateway
+        run: |
+          python agent/p118-evidence/probe.py --root release-preview/evidence --output release-preview/gateway-failover.json --raw-output release-preview/gateway-failover-receipt.json
+          cmp release-preview/gateway-failover.json agent/p118-evidence/failover.json
+      - name: Recover a durable event stream from a saturated gateway
+        run: |
+          python agent/p123-evidence/probe.py --root release-preview/evidence --output release-preview/gateway-stream-failover.json --require-failover
+          cmp release-preview/gateway-stream-failover.json agent/p123-evidence/after.json
+      - name: Recover a durable client after an HTTP gateway error
+        run: |
+          baseline=d612586918e5b95bd2baf24719a5d589db52c8d2
+          parent="$RUNNER_TEMP/p147-parent"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach --quiet "$parent" "$baseline"
+          python agent/p147-evidence/probe.py --root release-preview/evidence --checkout "$parent" --output release-preview/proxy-gateway-before.json
+          cmp release-preview/proxy-gateway-before.json agent/p147-evidence/before.json
+          git worktree remove "$parent"
+          python agent/p147-evidence/probe.py --root release-preview/evidence --output release-preview/proxy-gateway-failover.json --require-failover
+          cmp release-preview/proxy-gateway-failover.json agent/p147-evidence/after.json
+      - name: Recover a durable client when the gateway response stalls
+        run: |
+          baseline=9d694b31be0e75d5303cb0c210ad9607d4d0c7d2
+          parent="$RUNNER_TEMP/p148-parent"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach --quiet "$parent" "$baseline"
+          python agent/p148-evidence/probe.py --root release-preview/evidence --checkout "$parent" --output release-preview/stalled-gateway-before.json
+          cmp release-preview/stalled-gateway-before.json agent/p148-evidence/before.json
+          git worktree remove "$parent"
+          python agent/p148-evidence/probe.py --root release-preview/evidence --output release-preview/stalled-gateway-failover.json --require-failover
+          cmp release-preview/stalled-gateway-failover.json agent/p148-evidence/after.json
+      - name: Verify shared model capacity and independent evidence dispatch
+        run: |
+          python agent/p112-evidence/probe.py --root release-preview/evidence --output release-preview/shared-model-capacity.json
+          cmp release-preview/shared-model-capacity.json agent/p112-evidence/after.json
+      - name: Check persisted queue expiration timing during shared model contention
+        run: |
+          python agent/p113-evidence/probe.py --root release-preview/evidence --output release-preview/queue-expiration-timing.json --raw-output release-preview/queue-expiration-events.json
+          cmp release-preview/queue-expiration-timing.json agent/p113-evidence/after.json
+      - name: Check bilingual percentile requests against raw registered timing samples
+        run: |
+          python agent/p105-evidence/probe.py --root release-preview/evidence --output release-preview/percentile-requests.json
+          cmp release-preview/percentile-requests.json agent/p105-evidence/after.json
+      - name: Verify historical and partial compound Trace and timing receipts
+        run: |
+          git worktree add --detach --quiet "$RUNNER_TEMP/profiler-p106" 440b3a9761a31737b75e5d45fad70b39b31dae66
+          (cd "$RUNNER_TEMP/profiler-p106" && python agent/p106-evidence/probe.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --output "$GITHUB_WORKSPACE/release-preview/trace-timing.json")
+          cmp release-preview/trace-timing.json agent/p106-evidence/after.json
+          git worktree remove "$RUNNER_TEMP/profiler-p106"
+          python agent/p107-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing-partial.json
+          python -c "import json; from pathlib import Path; historical = json.loads(Path('agent/p107-evidence/after.json').read_bytes()); observed = json.loads(Path('release-preview/trace-timing-partial.json').read_bytes()); assert observed == (historical | {'tool_timeout_control': 'tool_timeout'})"
+      - name: Compare the released portable task and failure summaries
+        run: |
+          cmp release-preview/task-evidence-export.json agent/p108-evidence/offline-verification.json
+          cmp release-preview/task-failure-export.json agent/p109-evidence/after.json
+      - name: Reconcile public diagnostics with saved terminal task receipts
+        run: |
+          python agent/p136-evidence/probe.py --compact release-preview/portable-tasks --output release-preview/public-terminal-replay.json
+          cmp release-preview/public-terminal-replay.json agent/p136-evidence/after-wsl.json
+      - name: Verify execution deadlines through HTTP, the durable client and offline receipts
+        run: python agent/p131-evidence/probe.py --root release-preview/evidence --legacy agent/p131-evidence/before-windows.json --output release-preview/execution-deadline-receipts.json
+      - name: Verify unresolved tool failures and recovered queries
+        run: python agent/p132-evidence/probe.py --root release-preview/evidence --legacy agent/p132-evidence/before-windows.json --output release-preview/operational-tool-receipts.json
+      - name: Replay citation repair on registered document evidence
+        run: python agent/p133-evidence/probe.py --root release-preview/evidence --service --output release-preview/document-citation-repair.json
+      - name: Verify validation feedback and correction across HTTP and MCP
+        run: python agent/p134-evidence/probe.py --root release-preview/evidence --output release-preview/tool-argument-feedback.json
+      - name: Verify prose-only source scope and replay the paired public model study
+        run: |
+          python agent/p137-evidence/probe.py --root release-preview/evidence --output release-preview/question-scope-http.json
+          cmp release-preview/question-scope-http.json agent/p137-evidence/http-wsl.json
+          python agent/p137-evidence/audit_live.py --root release-preview/evidence --output release-preview/question-scope-live.json
+          cmp release-preview/question-scope-live.json agent/p137-evidence/live-audit.json
+      - name: Verify fixed-workflow parity for separate protocol comparisons
+        run: |
+          python agent/p138-evidence/probe.py --root release-preview/evidence --output release-preview/fixed-protocol-parity.json
+          cmp release-preview/fixed-protocol-parity.json agent/p138-evidence/parity-wsl.json
+          python agent/p138-evidence/audit_live.py --root release-preview/evidence --output release-preview/fixed-protocol-live.json
+          cmp release-preview/fixed-protocol-live.json agent/p138-evidence/live-audit.json
+      - name: Replay the full public development sweep and recovered evidence
+        run: |
+          historical="$RUNNER_TEMP/p139-prepared"
+          historical_evidence="$RUNNER_TEMP/p139-evidence"
+          historical_commit=3c942dc78549bfbddec66e49e060827aefaeb3bc
+          git fetch --no-tags origin "$historical_commit"
+          git show "$historical_commit:deliveries/profiler-agent/preflight-manifest.json" > "$RUNNER_TEMP/p139-recipe.json"
+          python -c 'import json, sys; from pathlib import Path; from agent.assemble_development import assemble; recipe = json.loads(Path(sys.argv[1]).read_bytes()); assert assemble([(Path(q), Path(l)) for q, l in recipe["development_members"]], Path(sys.argv[2]) / "development") == recipe["development_bundle"]' "$RUNNER_TEMP/p139-recipe.json" "$historical"
+          parent="$RUNNER_TEMP/p139-parent"
+          git worktree add --detach --quiet "$parent" 987e131befbf7fae74df1980b1ab975be8060006
+          (cd "$parent" && python -m agent.prepare_demo --offline-docs --doc-cache "$GITHUB_WORKSPACE/release-preview/doc-cache" --output "$historical_evidence")
+          python agent/p139-evidence/audit_live.py audit --stage before --checkout "$parent" --root "$historical_evidence" --prepared "$historical" --output "$RUNNER_TEMP/p139-before.json"
+          git worktree remove "$parent"
+          candidate="$RUNNER_TEMP/p140-parent"
+          git worktree add --detach --quiet "$candidate" 201ba68e98220077e6450be951657cc39ff7cb54
+          python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root "$historical_evidence" --prepared "$historical" --output "$RUNNER_TEMP/p139-candidate.json"
+          python agent/p139-evidence/audit_live.py compare --before "$RUNNER_TEMP/p139-before.json" --candidate "$RUNNER_TEMP/p139-candidate.json" --output release-preview/full-development-replay.json
+          cmp release-preview/full-development-replay.json agent/p139-evidence/live-audit.json
+          (cd "$candidate" && python agent/p139-evidence/probe.py --root "$historical_evidence" --service --output "$GITHUB_WORKSPACE/release-preview/document-refocus-replay.json")
+          cmp release-preview/document-refocus-replay.json agent/p139-evidence/probe-wsl.json
+      - name: Recheck clock phrasing, clarification and the full public archive
+        run: |
+          historical="$RUNNER_TEMP/p139-prepared"
+          historical_evidence="$RUNNER_TEMP/p139-evidence"
+          parent="$RUNNER_TEMP/p140-parent"
+          python agent/p140-evidence/probe.py --root "$historical_evidence" --prepared "$historical" --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
+          cmp release-preview/clock-wording-before.json agent/p140-evidence/before-summary.json
+          git worktree remove "$parent"
+          candidate="$RUNNER_TEMP/p141-parent"
+          git worktree add --detach --quiet "$candidate" 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01
+          python agent/p140-evidence/probe.py --root "$historical_evidence" --prepared "$historical" --checkout "$candidate" --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
+          cmp release-preview/clock-wording-candidate.json agent/p140-evidence/candidate-summary.json
+          python agent/p140-evidence/audit.py --root release-preview/evidence --prepared "$historical" --output release-preview/clock-wording-controls.json
+          cmp release-preview/clock-wording-controls.json agent/p140-evidence/controls-wsl.json
+      - name: Validate portable scope clarification and real-model scope regressions
+        run: |
+          parent="$RUNNER_TEMP/p141-parent"
+          python agent/p141-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$parent" --configuration "$parent/agent/p140-evidence/evaluation-config.json" --replay agent/p141-evidence/before.zip --output release-preview/scope-clarification-before.json
+          cmp release-preview/scope-clarification-before.json agent/p141-evidence/before-summary.json
+          git worktree remove "$parent"
+          candidate="$RUNNER_TEMP/p142-parent"
+          git worktree add --detach --quiet "$candidate" 99eda533987672a8a8de5ac27af6d82b167ef9de
+          python agent/p141-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$candidate" --replay agent/p141-evidence/candidate.zip --output release-preview/scope-clarification-candidate.json
+          cmp release-preview/scope-clarification-candidate.json agent/p141-evidence/candidate-summary.json
+          python agent/p141-evidence/probe.py --root release-preview/evidence --output release-preview/scope-clarification-http.json
+          cmp release-preview/scope-clarification-http.json agent/p141-evidence/http-wsl.json
+      - name: Validate per-release document coverage after scope clarification
+        run: |
+          parent="$RUNNER_TEMP/p142-parent"
+          python agent/p142-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$parent" --configuration "$parent/agent/p141-evidence/evaluation-config.json" --replay agent/p142-evidence/before.zip --output release-preview/document-coverage-before.json
+          cmp release-preview/document-coverage-before.json agent/p142-evidence/before-summary.json
+          git worktree remove "$parent"
+          candidate="$RUNNER_TEMP/p144-parent"
+          git worktree add --detach --quiet "$candidate" 851650126544da6197cf33227783af31e759bb47
+          python agent/p142-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$candidate" --replay agent/p142-evidence/candidate.zip --output release-preview/document-coverage-candidate.json
+          cmp release-preview/document-coverage-candidate.json agent/p142-evidence/candidate-summary.json
+          git worktree remove "$candidate"
+          python agent/p142-evidence/probe.py --root release-preview/evidence --output release-preview/document-coverage-http.json
+          cmp release-preview/document-coverage-http.json agent/p142-evidence/http-wsl.json
+      - name: Rebuild and compare the pinned PyTorch Profiler documentation releases
+        run: |
+          python -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output release-preview/capture-diagnosis-evidence
+          candidate="$RUNNER_TEMP/p145-parent"
+          git worktree add --detach --quiet "$candidate" 6cdf59a9ff8307173af96ecc41ec00d2cb881057
+          (cd "$candidate" && python -m agent.prepare_demo --offline-docs --doc-cache "$GITHUB_WORKSPACE/release-preview/capture-diagnosis-evidence/doc-cache" --with-profiler-2-6 --output "$GITHUB_WORKSPACE/release-preview/versioned-evidence")
+          (cd "$candidate" && python agent/p144-evidence/probe.py --base "$RUNNER_TEMP/p139-evidence" --expanded "$GITHUB_WORKSPACE/release-preview/versioned-evidence" --output "$GITHUB_WORKSPACE/release-preview/versioned-profiler-evidence.json")
+          cmp release-preview/versioned-profiler-evidence.json agent/p144-evidence/probe-wsl.json
+          git worktree remove "$candidate"
+      - name: Verify joined Trace-window and exact-version Profiler documentation answers
+        run: |
+          python agent/p153-evidence/probe.py --root release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --http --output release-preview/trace-window-documents.json
+          cmp release-preview/trace-window-documents.json agent/p153-evidence/audit.json
+      - name: Verify bounded retry and checkpoint recovery for joined Trace window evidence
+        run: |
+          python agent/p154-evidence/probe.py --root release-preview/evidence --http --output release-preview/trace-window-recovery.json
+          cmp release-preview/trace-window-recovery.json agent/p154-evidence/audit.json
+      - name: Verify the portable Trace window retry and its checkpoint history
+        run: |
+          python agent/p155-evidence/probe.py --root release-preview/evidence --http --output release-preview/portable-window-recovery.json
+          cmp release-preview/portable-window-recovery.json agent/p155-evidence/audit.json
+      - name: Reconcile the RTX 3090 Windows capture with pinned PyTorch 2.5.1 build evidence
+        run: |
+          python agent/p145-evidence/probe.py --base release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --output release-preview/capture-diagnosis.json
+          cmp release-preview/capture-diagnosis.json agent/p145-evidence/probe-wsl.json
+      - name: Recheck Profiler step and cycle documentation against real model receipts
+        run: |
+          baseline=5b022966b65e7063d1f2299f2c9ddc81e57f6d4f
+          parent="$RUNNER_TEMP/p150-parent"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach --quiet "$parent" "$baseline"
+          (cd "$parent" && python agent/p149-evidence/audit.py --root "$RUNNER_TEMP/p139-evidence" --http --output "$GITHUB_WORKSPACE/release-preview/profiler-cycle-diagnosis.json")
+          cmp release-preview/profiler-cycle-diagnosis.json agent/p149-evidence/audit.json
+          git worktree remove "$parent"
+      - name: Replay tool and context budget failure receipts
+        run: python agent/p135-evidence/probe.py --root release-preview/evidence --legacy agent/p135-evidence/before-windows.json --output release-preview/task-budget-receipts.json
+      - name: Verify scoped Trace, timing and official documentation together
+        run: |
+          python agent/p111-evidence/probe.py --root release-preview/evidence --output release-preview/trace-timing-docs.json
+          cmp release-preview/trace-timing-docs.json agent/p111-evidence/after.json
+      - name: Verify exact field coverage and missing evidence for two requested traces
+        run: |
+          python agent/p119-evidence/probe.py --root release-preview/evidence --require-passing --service --output release-preview/paired-trace-replay.json --raw-output release-preview/paired-trace-receipts.json
+          cmp release-preview/paired-trace-replay.json agent/p119-evidence/after.json
+      - name: Replay the Windows failed capture and WSL Trace with their separate evidence
+        run: |
+          parent="$RUNNER_TEMP/p146-parent"
+          git worktree add --detach --quiet "$parent" da9df3f1a5c3fee648bfdc5fc2d943380da2597f
+          python agent/p146-evidence/probe.py --root release-preview/evidence --checkout "$parent" --legacy --output release-preview/native-capture-pair-before.json
+          cmp release-preview/native-capture-pair-before.json agent/p146-evidence/before.json
+          git worktree remove "$parent"
+          python agent/p146-evidence/probe.py --root release-preview/evidence --http --output release-preview/native-capture-pair.json
+          cmp release-preview/native-capture-pair.json agent/p146-evidence/probe-wsl.json
+      - name: Verify distinct fields and gaps for each requested trace
+        run: |
+          cmp release-preview/distinct-trace-replay.json agent/p124-evidence/after.json
+      - name: Recompute native timings for ordinary round and shape requests
+        run: |
+          cmp release-preview/native-round-phrasing.json agent/p125-evidence/after.json
+      - name: Verify timing protocol aliases and RTX 3090 batch discovery
+        run: |
+          cmp release-preview/timing-batch-discovery.json agent/p126-evidence/after.json
+      - name: Recompute separate eager and Graph comparisons within each protocol
+        run: |
+          python agent/p128-evidence/probe.py --root release-preview/evidence --service --output release-preview/separate-protocol-replay.json --raw-output release-preview/separate-protocol-receipts.json
+          cmp release-preview/separate-protocol-replay.json agent/p128-evidence/after.json
+      - name: Recheck partial protocol comparisons and evidence gaps
+        run: |
+          python agent/p129-evidence/probe.py --root release-preview/evidence --service --output release-preview/partial-protocol-replay.json --raw-output release-preview/partial-protocol-receipts.json
+          cmp release-preview/partial-protocol-replay.json agent/p129-evidence/after.json
+      - name: Rehearse reviewer detection of concentrated holdout sources
+        run: |
+          python agent/p78-evidence/rehearse.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-coverage-rehearsal.json
+          cmp release-preview/holdout-coverage-rehearsal.json agent/p78-evidence/windows-rehearsal.json
+      - name: Replay the published evidence quality comparison
+        run: |
+          python agent/p100-evidence/replay.py --output release-preview/public-evidence-quality.json
+          cmp release-preview/public-evidence-quality.json agent/p100-evidence/public-quality.json
+          python agent/p101-evidence/replay.py --output release-preview/public-numeric-audit.json
+          cmp release-preview/public-numeric-audit.json agent/p101-evidence/public-numeric.json
+      - name: Check that conflicting review assignments do not satisfy independent quorum
+        run: |
+          python agent/p114-evidence/probe.py --output release-preview/reviewer-identity-audit.json
+          cmp release-preview/reviewer-identity-audit.json agent/p114-evidence/after.json
+      - name: Replay outcome-paired consensus and matched resource costs
+        run: |
+          python agent/p115-evidence/replay.py --output release-preview/paired-task-evidence.json
+          cmp release-preview/paired-task-evidence.json agent/p115-evidence/replay.json
+      - name: Recompute sealed evaluation tool receipts against registered artifacts
+        run: |
+          python agent/p121-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/registered-receipt-replay.json
+          cmp release-preview/registered-receipt-replay.json agent/p121-evidence/after.json
+      - name: Require source replay and verified answerable results for the candidate
+        run: |
+          python agent/p122-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/candidate-release-gate.json
+          cmp release-preview/candidate-release-gate.json agent/p122-evidence/rehearsal.json
+      - name: Export independently authorable evidence
+        run: |
+          python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-authoring.zip
+          python -m agent.holdout_authoring --root release-preview/evidence --prepared release-preview/preflight --verify release-preview/holdout-authoring.zip
+          python -m agent.holdout_authoring --inspect agent/p115-evidence/holdout-authoring.zip
+          python -m agent.holdout_authoring --inspect release-preview/holdout-authoring.zip --published > release-preview/authoring-publication.json
+          packet_sha=$(python -c 'import json; print(json.load(open("release-preview/authoring-publication.json"))["archive_sha256"])')
+          python agent/p116-evidence/browser_probe.py --chrome "$(command -v google-chrome)" --packet release-preview/holdout-authoring.zip --sha256 "$packet_sha" --root release-preview/evidence --prepared release-preview/preflight --output release-preview/authoring-browser-audit.json
+          packet_path=$(python -c 'import json; print(json.load(open("deliveries/profiler-agent/preflight-manifest.json"))["holdout_authoring"]["path"])')
+          cmp release-preview/authoring-browser-audit.json "$(dirname "$packet_path")/browser-audit.json"
+          python agent/p143-evidence/probe.py --packet release-preview/holdout-authoring.zip --output release-preview/authoring-handoff.json
+          cmp release-preview/authoring-handoff.json agent/p143-evidence/handoff-wsl.json
+      - name: Save the independent authoring packet
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profiler-holdout-authoring
+          path: release-preview/holdout-authoring.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save the public review preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profiler-review-preview
+          path: |
+            release-preview/PREVIEW.html
+            release-preview/PREVIEW.md
+            release-preview/preview.json
+            release-preview/preflight/preflight.json
+            release-preview/preflight/evaluation-config.json
+            release-preview/holdout-inventory-audit.json
+            release-preview/holdout-coverage-rehearsal.json
+            release-preview/public-evidence-quality.json
+            release-preview/public-numeric-audit.json
+            release-preview/reviewer-identity-audit.json
+            release-preview/paired-task-evidence.json
+            release-preview/registered-receipt-replay.json
+            release-preview/candidate-release-gate.json
+            release-preview/authoring-browser-audit.json
+            release-preview/authoring-publication.json
+            release-preview/authoring-handoff.json
+            release-preview/receipts/*.json
+            release-preview/session-dispatch.json
+            release-preview/trace-wording.json
+            release-preview/native-timing.json
+            release-preview/attribution.json
+            release-preview/readiness.json
+            release-preview/telemetry-segments-audit.json
+            release-preview/http-metrics.json
+            release-preview/http-metrics.prom
+            release-preview/scheduler-metrics.json
+            release-preview/scheduler-expositions.json
+            release-preview/queue-upgrade.json
+            release-preview/task-drain.json
+            release-preview/compact-task-backup-audit.json
+            release-preview/lane-dispatch.json
+            release-preview/snapshot-reader.json
+            release-preview/store-read-backoff.json
+            release-preview/store-reappearance.json
+            release-preview/task-client-recovery.json
+            release-preview/model-retry.json
+            release-preview/sse-admission.json
+            release-preview/model-isolation.json
+            release-preview/laptop-native.json
+            release-preview/profiler-review-packet.zip
+            release-preview/packet-verification.json
+            release-preview/offline-review-verification.json
+            release-preview/raw-timing-verification.json
+            release-preview/durable-recovery-verification.json
+            release-preview/portable-task-verification.json
+            release-preview/scoped-diagnostic-verification.json
+            release-preview/terminal-event-recovery.json
+            release-preview/shared-store-gateway.json
+            release-preview/queued-dispatch-tracing.json
+            release-preview/queued-dispatch-spans.json
+            release-preview/gateway-failover.json
+            release-preview/gateway-failover-receipt.json
+            release-preview/gateway-stream-failover.json
+            release-preview/proxy-gateway-before.json
+            release-preview/proxy-gateway-failover.json
+            release-preview/stalled-gateway-before.json
+            release-preview/stalled-gateway-failover.json
+            release-preview/shared-model-capacity.json
+            release-preview/queue-expiration-timing.json
+            release-preview/queue-expiration-events.json
+            release-preview/percentile-requests.json
+            release-preview/trace-timing.json
+            release-preview/trace-timing-partial.json
+            release-preview/trace-timing-docs.json
+            release-preview/paired-trace-replay.json
+            release-preview/paired-trace-receipts.json
+            release-preview/distinct-trace-replay.json
+            release-preview/distinct-trace-receipts.json
+            release-preview/native-round-phrasing.json
+            release-preview/native-round-phrasing-receipts.json
+            release-preview/timing-batch-discovery.json
+            release-preview/timing-batch-discovery-receipts.json
+            release-preview/separate-protocol-replay.json
+            release-preview/separate-protocol-receipts.json
+            release-preview/partial-protocol-replay.json
+            release-preview/partial-protocol-receipts.json
+            release-preview/task-evidence-export.json
+            release-preview/task-failure-export.json
+            release-preview/execution-deadline-receipts.json
+            release-preview/operational-tool-receipts.json
+            release-preview/document-citation-repair.json
+            release-preview/tool-argument-feedback.json
+            release-preview/task-budget-receipts.json
+            release-preview/public-terminal-replay.json
+            release-preview/question-scope-http.json
+            release-preview/question-scope-live.json
+            release-preview/fixed-protocol-parity.json
+            release-preview/fixed-protocol-live.json
+            release-preview/full-development-replay.json
+            release-preview/document-refocus-replay.json
+            release-preview/clock-wording-before.json
+            release-preview/clock-wording-candidate.json
+            release-preview/clock-wording-controls.json
+            release-preview/scope-clarification-before.json
+            release-preview/scope-clarification-candidate.json
+            release-preview/scope-clarification-http.json
+            release-preview/document-coverage-before.json
+            release-preview/document-coverage-candidate.json
+            release-preview/document-coverage-http.json
+            release-preview/versioned-profiler-evidence.json
+            release-preview/capture-diagnosis.json
+            release-preview/profiler-cycle-diagnosis.json
+            release-preview/profiler-111-schedule.json
+            release-preview/raw-trace-window.json
+            release-preview/registered-trace-window.json
+            release-preview/trace-window-documents.json
+            release-preview/trace-window-recovery.json
+            release-preview/portable-window-recovery.json
+            release-preview/native-capture-pair-before.json
+            release-preview/native-capture-pair.json
+          if-no-files-found: error
+          retention-days: 14
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROFILER_MODEL_PORT: "11436"
+      PROFILER_SEPARATE_EVIDENCE_WORKER: "0"
+      PROFILER_PROMETHEUS_METRICS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Prepare local test mounts
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/compose-ci/evidence tmp/compose-ci/models/blobs tmp/compose-ci/models/manifests
+          install -m 600 /dev/null tmp/compose-ci/postgres-password
+          openssl rand -hex 32 > tmp/compose-ci/postgres-password
+          {
+            printf 'PROFILER_EVIDENCE_DIR=%s/tmp/compose-ci/evidence\n' "$GITHUB_WORKSPACE"
+            printf 'PROFILER_MODELS_DIR=%s/tmp/compose-ci/models\n' "$GITHUB_WORKSPACE"
+            printf 'PROFILER_PG_PASSWORD_FILE=%s/tmp/compose-ci/postgres-password\n' "$GITHUB_WORKSPACE"
+            printf 'COMPOSE_PROJECT_NAME=profiler-ci-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_ENV"
+      - name: Check cold start and checkpoint recovery
+        run: python -m deploy.compose_recovery_smoke --workdir tmp/compose-ci
+      - name: Save deployment receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-recovery-receipts
+          path: tmp/compose-ci/recovery-receipts.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check optional evidence worker under overload
+        run: python -m deploy.compose_evidence_dispatch_smoke --workdir tmp/compose-ci
+      - name: Save evidence worker receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-evidence-dispatch-receipts
+          path: tmp/compose-ci/evidence-dispatch-receipts.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Kill the active service and check checkpoint recovery
+        run: python -m deploy.compose_crash_recovery_smoke --workdir tmp/compose-ci
+      - name: Save active-task crash recovery receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-crash-recovery-receipts
+          path: tmp/compose-ci/crash-recovery-receipts.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Enable the per-session admission limit and check two clients
+        run: python -m deploy.compose_session_queue_smoke --workdir tmp/compose-ci
+      - name: Save session admission receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-session-queue-receipts
+          path: tmp/compose-ci/session-queue-receipts.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Audit the shared task volume from inside the container
+        run: |
+          set -euo pipefail
+          docker compose -f deploy/compose.yaml exec -T profiler python -m agent.task_health --store /state/tasks.sqlite > tmp/compose-ci/task-health.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("tmp/compose-ci/task-health.json").read_bytes())
+          assert report["queue_depth_all_tasks"] == 0
+          assert all(report["states"][status] > 0 for status in ("answered", "partial_answer", "cancelled", "failed"))
+          assert report["resumed_tasks"] > 0
+          assert report["timings"]["dispatch_to_first_start"]["count"] > 0
+          PY
+      - name: Save task volume audit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-task-health
+          path: tmp/compose-ci/task-health.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Audit HTTP rejection reasons in the container telemetry
+        run: |
+          set -euo pipefail
+          docker compose -f deploy/compose.yaml exec -T profiler python -m agent.request_health --spans /state/agent-spans.jsonl > tmp/compose-ci/request-health.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("tmp/compose-ci/request-health.json").read_bytes())
+          admission = report["routes"]["/v1/tasks/{id}/resume"]["failure_codes"]
+          assert admission["queue_full"] > 0 and admission["session_queue_full"] > 0
+          assert report["routes"]["/v1/tasks/{id}/events"]["response_start_duration"]["count"] > 0
+          assert report["undated_request_spans_seen"] == 0 and report["invalid_rows"] == 0
+          PY
+      - name: Scrape live HTTP metrics from the profiler container
+        run: |
+          docker compose -f deploy/compose.yaml exec -T profiler python -c "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8765/metrics', timeout=2).read().decode(), end='')" > tmp/compose-ci/http-metrics.prom
+          python - <<'PY'
+          from pathlib import Path
+
+          text = Path("tmp/compose-ci/http-metrics.prom").read_text()
+          prefix = 'profiler_http_failures_total{route="/v1/tasks/{id}/resume",reason="session_queue_full"} '
+          counts = [int(line.removeprefix(prefix)) for line in text.splitlines() if line.startswith(prefix)]
+          assert len(counts) == 1 and counts[0] > 0
+          assert 'profiler_http_in_flight{route="/v1/tasks/{id}/events"} 0' in text
+          assert 'profiler_scheduler_running 1' in text.splitlines()
+          assert 'profiler_scheduler_queue_snapshot_available 1' in text.splitlines()
+          assert text.count('profiler_scheduler_queue_tasks{state=') == 5
+          PY
+      - name: Save HTTP rejection audit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-request-health
+          path: |
+            tmp/compose-ci/request-health.json
+            tmp/compose-ci/http-metrics.prom
+          if-no-files-found: error
+          retention-days: 14
+      - name: Drain task admission in the profiler container
+        run: |
+          docker compose -f deploy/compose.yaml exec -T profiler python -m agent.task_admission --store /state/tasks.sqlite close --wait-seconds 5 > tmp/compose-ci/task-drain.json
+          python -c "import json; from pathlib import Path; report = json.loads(Path('tmp/compose-ci/task-drain.json').read_text()); assert report['drained'] and report['queue_depth'] == report['active_leases'] == 0"
+          docker compose -f deploy/compose.yaml exec -T profiler python -m agent.task_admission --store /state/tasks.sqlite open
+      - name: Save task admission audit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-task-drain
+          path: tmp/compose-ci/task-drain.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verify Compose rollout, failed-start rollback and process interruption recovery
+        run: python -m deploy.compose_rollout_smoke --workdir tmp/compose-ci
+      - name: Save Compose rollout audit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-rollout
+          path: tmp/compose-ci/compose-rollout.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Show service startup errors
+        if: failure()
+        run: |
+          docker compose -f deploy/compose.yaml -f deploy/compose.pgvector.yaml ps --all
+          docker compose -f deploy/compose.yaml -f deploy/compose.pgvector.yaml logs --no-color --tail 50
+      - name: Remove disposable CI containers and volumes
+        if: always()
+        run: docker compose -f deploy/compose.yaml -f deploy/compose.pgvector.yaml down --volumes

@@ -1,0 +1,298 @@
+{
+  "split": "development",
+  "verified_utc": "2026-12-03T05:27:56.344935+00:00",
+  "arms": {
+    "agent_trace_documents": {
+      "questions": 6,
+      "deterministic_gate": {
+        "passed": 6,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 6,
+        "total": 6
+      },
+      "status_decision": {
+        "passed": 6,
+        "total": 6
+      },
+      "expected_refusal": {
+        "passed": 1,
+        "total": 1
+      },
+      "numbers": {
+        "value": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "retrieval": {
+        "questions": 3,
+        "mean_recall_at_5": 1.0,
+        "mrr": 0.8333333333333334
+      },
+      "failure_categories": {
+        "answered": 5,
+        "wrong_version": 1
+      },
+      "latency_ms": {
+        "p50": 3038.7264999999998,
+        "p95_nearest_rank": 5185.126
+      },
+      "totals": {
+        "tool_calls": 17,
+        "model_calls": 9,
+        "input_tokens": 26384,
+        "output_tokens": 218
+      },
+      "independent_review_count": 0,
+      "expected_refusal_status_only": {
+        "passed": 1,
+        "total": 1
+      },
+      "refusal_terminal_failures": {}
+    },
+    "agent_trace_documents_no_code": {
+      "questions": 6,
+      "deterministic_gate": {
+        "passed": 3,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 3,
+        "total": 6
+      },
+      "status_decision": {
+        "passed": 3,
+        "total": 6
+      },
+      "expected_refusal": {
+        "passed": 1,
+        "total": 1
+      },
+      "numbers": {
+        "value": {
+          "passed": 0,
+          "total": 3
+        },
+        "unit": {
+          "passed": 0,
+          "total": 3
+        },
+        "denominator": {
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "retrieval": {
+        "questions": 3,
+        "mean_recall_at_5": 1.0,
+        "mrr": 0.8333333333333334
+      },
+      "failure_categories": {
+        "answered": 2,
+        "retrieval_miss": 2,
+        "claim_verification": 1,
+        "wrong_version": 1
+      },
+      "latency_ms": {
+        "p50": 3764.5375,
+        "p95_nearest_rank": 61795.302
+      },
+      "totals": {
+        "tool_calls": 9,
+        "model_calls": 15,
+        "input_tokens": 40429,
+        "output_tokens": 2086
+      },
+      "independent_review_count": 0,
+      "expected_refusal_status_only": {
+        "passed": 1,
+        "total": 1
+      },
+      "refusal_terminal_failures": {}
+    },
+    "agent_trace_documents_case_memory": {
+      "questions": 6,
+      "deterministic_gate": {
+        "passed": 6,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 6,
+        "total": 6
+      },
+      "status_decision": {
+        "passed": 6,
+        "total": 6
+      },
+      "expected_refusal": {
+        "passed": 1,
+        "total": 1
+      },
+      "numbers": {
+        "value": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "retrieval": {
+        "questions": 3,
+        "mean_recall_at_5": 1.0,
+        "mrr": 0.8333333333333334
+      },
+      "failure_categories": {
+        "answered": 5,
+        "wrong_version": 1
+      },
+      "latency_ms": {
+        "p50": 4028.5364999999997,
+        "p95_nearest_rank": 5769.661
+      },
+      "totals": {
+        "tool_calls": 17,
+        "model_calls": 9,
+        "input_tokens": 26622,
+        "output_tokens": 217
+      },
+      "independent_review_count": 0,
+      "expected_refusal_status_only": {
+        "passed": 1,
+        "total": 1
+      },
+      "refusal_terminal_failures": {}
+    },
+    "agent_trace_documents_rrf": {
+      "questions": 6,
+      "deterministic_gate": {
+        "passed": 6,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 6,
+        "total": 6
+      },
+      "status_decision": {
+        "passed": 6,
+        "total": 6
+      },
+      "expected_refusal": {
+        "passed": 1,
+        "total": 1
+      },
+      "numbers": {
+        "value": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "retrieval": {
+        "questions": 3,
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "failure_categories": {
+        "answered": 5,
+        "wrong_version": 1
+      },
+      "latency_ms": {
+        "p50": 7980.879499999999,
+        "p95_nearest_rank": 14182.136
+      },
+      "totals": {
+        "tool_calls": 17,
+        "model_calls": 9,
+        "input_tokens": 26327,
+        "output_tokens": 236
+      },
+      "independent_review_count": 0,
+      "expected_refusal_status_only": {
+        "passed": 1,
+        "total": 1
+      },
+      "refusal_terminal_failures": {}
+    },
+    "agent_trace_documents_rrf_rerank": {
+      "questions": 6,
+      "deterministic_gate": {
+        "passed": 6,
+        "total": 6
+      },
+      "citation_identity": {
+        "passed": 6,
+        "total": 6
+      },
+      "status_decision": {
+        "passed": 6,
+        "total": 6
+      },
+      "expected_refusal": {
+        "passed": 1,
+        "total": 1
+      },
+      "numbers": {
+        "value": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "retrieval": {
+        "questions": 3,
+        "mean_recall_at_5": 1.0,
+        "mrr": 0.8333333333333334
+      },
+      "failure_categories": {
+        "answered": 5,
+        "wrong_version": 1
+      },
+      "latency_ms": {
+        "p50": 6564.311,
+        "p95_nearest_rank": 15885.786
+      },
+      "totals": {
+        "tool_calls": 17,
+        "model_calls": 9,
+        "input_tokens": 26376,
+        "output_tokens": 218
+      },
+      "independent_review_count": 0,
+      "expected_refusal_status_only": {
+        "passed": 1,
+        "total": 1
+      },
+      "refusal_terminal_failures": {}
+    }
+  }
+}

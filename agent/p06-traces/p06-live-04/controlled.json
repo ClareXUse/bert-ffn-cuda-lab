@@ -1,0 +1,631 @@
+{
+  "question": "核对 P00 正式批（3090-p00-20261202-02）FP16 encoder B1/S128。分别读 eager 与 Graph 的运行阶段记录，再查同提交的 scripts/timing_protocol.py 中 measure。比较公共准备、模式准备和正式预热次数。说明计时前校验和计时后检查、CSV 写入的位置，并具体指出 Graph 模式准备多了什么。",
+  "started_utc": "2026-12-02T07:34:13.925154+00:00",
+  "elapsed_seconds": 31.84299999999348,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 9139,
+    "output": 647
+  },
+  "required_sources": [
+    "code",
+    "experiment"
+  ],
+  "cohort": "3090-p00-20261202-02",
+  "tool_calls": 6,
+  "stop_reason": "answered",
+  "answer": {
+    "status": "answered",
+    "answer": "在 Eager 模式下，公共准备阶段（common_prepare）有 2 次 encoder 输入捕获调用和 1 次参考调用，模式准备阶段（mode_setup）有 0 次图捕获和 1 次验证调用。正式预热（formal_warmup）进行了 100 次调用。在 Graph 模式下，公共准备阶段同样有 2 次 encoder 输入捕获调用和 1 次参考调用，但模式准备阶段有 1 次图捕获和 1 次验证调用。Graph 模式准备阶段比 Eager 模式多了 1 次图捕获。计时前校验（pre_measurement_check）和计时后检查（post_measurement_check）在两种模式下均未被记录为独立阶段，但根据 correctness_note，这些检查在计时输出前和后进行。CSV 写入（write_csv）在两种模式下均在采样阶段后进行。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "sha256": "5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3",
+        "kind": "experiment"
+      },
+      {
+        "id": "E2",
+        "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+        "title": "metadata.json",
+        "sha256": "70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e",
+        "kind": "experiment"
+      },
+      {
+        "id": "E3",
+        "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/run_round2.py:main:101",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/run_round2.py#L101-L132",
+        "title": "scripts/run_round2.py:main",
+        "sha256": "177be0833a1b7420fc11835f63c0cd2e4aac31aa951993916c3500d375f3ccb1",
+        "kind": "code"
+      },
+      {
+        "id": "E4",
+        "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/run_round2.py:main:49",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/run_round2.py#L49-L80",
+        "title": "scripts/run_round2.py:main",
+        "sha256": "2793ac296310b1a790b71b3790d39de263e5314688b17a0e261e4f39441b0148",
+        "kind": "code"
+      },
+      {
+        "id": "E5",
+        "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/round2_probe.py:controlled_timing:70",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/round2_probe.py#L70-L93",
+        "title": "scripts/round2_probe.py:controlled_timing",
+        "sha256": "5ca5b5d1899db32d4fbceb0291a716efba583cf3360df99616458d2a515e1c66",
+        "kind": "code"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1194,
+      "eval_count": 123,
+      "load_duration": 52216700,
+      "total_duration": 5313795400,
+      "prompt_eval_duration": 929186500,
+      "eval_duration": 4324711400,
+      "wall_seconds": 5.314803100001882,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_tg5mzblq",
+            "function": {
+              "index": 0,
+              "name": "list_runs",
+              "arguments": {
+                "cohort": "3090-p00-20261202-02",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "eager"
+              }
+            }
+          },
+          {
+            "id": "call_2bk42e81",
+            "function": {
+              "index": 1,
+              "name": "list_runs",
+              "arguments": {
+                "cohort": "3090-p00-20261202-02",
+                "case": "encoder-b1-s128-fp16",
+                "mode": "graph"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "mode": "eager"
+      },
+      "elapsed_seconds": 0.28099999998812564,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 3,
+          "runs": [
+            {
+              "id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "mode": "eager",
+        "limit": 12
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "mode": "graph"
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 3,
+          "runs": [
+            {
+              "id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            },
+            {
+              "id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "p00-controlled-v1"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "mode": "graph",
+        "limit": 12
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1749,
+      "eval_count": 254,
+      "load_duration": 54817500,
+      "total_duration": 9811554300,
+      "prompt_eval_duration": 588510900,
+      "eval_duration": 9156176600,
+      "wall_seconds": 9.837559300009161,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_8oyaqb9f",
+            "function": {
+              "index": 0,
+              "name": "get_run_config",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+              }
+            }
+          },
+          {
+            "id": "call_m3kqffl6",
+            "function": {
+              "index": 1,
+              "name": "get_run_config",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+              }
+            }
+          },
+          {
+            "id": "call_wqyfon6k",
+            "function": {
+              "index": 2,
+              "name": "search_code",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+                "query": "scripts/timing_protocol.py measure"
+              }
+            }
+          },
+          {
+            "id": "call_lfow1ri4",
+            "function": {
+              "index": 3,
+              "name": "search_code",
+              "arguments": {
+                "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+                "query": "scripts/timing_protocol.py measure"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "get_run_config",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0"
+      },
+      "elapsed_seconds": 0.28099999998812564,
+      "result": {
+        "status": "ok",
+        "data": {
+          "source_commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+          "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+          "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+          "correctness_note": "Pre/post measurement untimed invocations checked; timed outputs were not inspected.",
+          "protocol": "p00-controlled-v1",
+          "protocol_limit": null,
+          "args": {
+            "mode": "eager",
+            "scope": "encoder",
+            "batch": 1,
+            "sequence": 128,
+            "dtype": "float16",
+            "warmup": 100,
+            "samples": 200
+          },
+          "stages": [
+            {
+              "name": "model_and_input_setup",
+              "status": "completed",
+              "elapsed_seconds": 2.6320942260000066
+            },
+            {
+              "name": "common_prepare",
+              "encoder_input_capture_invocations": 2,
+              "reference_invocations": 1,
+              "status": "completed",
+              "elapsed_seconds": 0.22736489899999413
+            },
+            {
+              "name": "mode_setup",
+              "graph_captures": 0,
+              "validation_invocations": 1,
+              "status": "completed",
+              "elapsed_seconds": 0.0446617820000057
+            },
+            {
+              "name": "formal_warmup",
+              "invocations": 100,
+              "mode": "eager",
+              "status": "completed",
+              "elapsed_seconds": 0.2729324960000099
+            },
+            {
+              "name": "sampling",
+              "requested": 200,
+              "status": "completed",
+              "elapsed_seconds": 0.5868480590000047
+            },
+            {
+              "name": "post_measurement_check",
+              "invocations": 1,
+              "status": "completed",
+              "elapsed_seconds": 0.003185643999998433
+            },
+            {
+              "name": "write_csv",
+              "rows": 200,
+              "status": "completed",
+              "elapsed_seconds": 0.001986418000001322
+            }
+          ],
+          "evidence_ids": [
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/summary.json"
+          ]
+        },
+        "sources": [
+          {
+            "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "sha256": "5bc20df2ff59be7a6c2a351fffe119124dcfea646b4e8ca468fa3b9299a54dc3",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1"
+      ]
+    },
+    {
+      "event": "tool",
+      "name": "get_run_config",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "source_commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+          "model_commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+          "timer": "CUDA event stream interval and synchronized wall; profiler excluded",
+          "correctness_note": "Pre/post measurement untimed invocations checked; timed outputs were not inspected.",
+          "protocol": "p00-controlled-v1",
+          "protocol_limit": null,
+          "args": {
+            "mode": "graph",
+            "scope": "encoder",
+            "batch": 1,
+            "sequence": 128,
+            "dtype": "float16",
+            "warmup": 100,
+            "samples": 200
+          },
+          "stages": [
+            {
+              "name": "model_and_input_setup",
+              "status": "completed",
+              "elapsed_seconds": 2.6478397049999955
+            },
+            {
+              "name": "common_prepare",
+              "encoder_input_capture_invocations": 2,
+              "reference_invocations": 1,
+              "status": "completed",
+              "elapsed_seconds": 0.22989513199999578
+            },
+            {
+              "name": "mode_setup",
+              "graph_captures": 1,
+              "validation_invocations": 1,
+              "status": "completed",
+              "elapsed_seconds": 0.11331551199999979
+            },
+            {
+              "name": "formal_warmup",
+              "invocations": 100,
+              "mode": "graph",
+              "status": "completed",
+              "elapsed_seconds": 0.1509244869999975
+            },
+            {
+              "name": "sampling",
+              "requested": 200,
+              "status": "completed",
+              "elapsed_seconds": 0.3687407890000003
+            },
+            {
+              "name": "post_measurement_check",
+              "invocations": 1,
+              "status": "completed",
+              "elapsed_seconds": 0.0023589989999948102
+            },
+            {
+              "name": "write_csv",
+              "rows": 200,
+              "status": "completed",
+              "elapsed_seconds": 0.004637918000000241
+            }
+          ],
+          "evidence_ids": [
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/summary.json"
+          ]
+        },
+        "sources": [
+          {
+            "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/metadata.json",
+            "title": "metadata.json",
+            "sha256": "70300b278a6adb322ccc43e062e4917f4814e745f0a5f0f8fc430970415aab6e",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E2"
+      ]
+    },
+    {
+      "event": "tool",
+      "name": "search_code",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "query": "scripts/timing_protocol.py measure"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 101,
+            "line_end": 132,
+            "excerpt": "        telemetry_file=(a.out/'gpu-telemetry.csv').open('w',encoding='utf-8')\n        try:\n            telemetry=subprocess.Popen(['nvidia-smi','--query-gpu=timestamp,name,pstate,temperature.gpu,power.draw,utilization.gpu,clocks.sm,clocks.mem',\n                                        '--format=csv','--loop=1'],stdout=telemetry_file,stderr=subprocess.DEVNULL)\n        except OSError:\n            plan['telemetry_note']='nvidia-smi unavailable; environment snapshots retained'\n        for index,job in enumerate(jobs):\n            scope,batch,seq,dtype=CASES[job['case']]\n            folder=a.out/job['directory']\n            cmd=[sys.executable,str(root/'scripts/round2_probe.py'),'--model',a.model,\n                 '--require-gpu-name',a.require_gpu_name,'--mode',job['mode'],'--scope',scope,\n                 '--batch',str(batch),'--sequence',str(seq),'--dtype',dtype,\n                 '--samples',str(a.samples),'--warmup',str(job['warmup']),'--out',str(folder)]\n            if a.local_files_only:cmd.append('--local-files-only')\n            if a.controlled_timing:cmd.append('--controlled-timing')\n            job['command']=cmd\n            job['started_unix']=time.time()\n            print(f'[{index+1}/{len(jobs)}] {job[\"directory\"]}',flush=True)\n            # Preserve stderr and failed output; continue so one unsupported graph does not hide other evidence.\n            with (a.out/(job['directory']+'.log')).open('w',encoding='utf-8') as log:\n                result=subprocess.run(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT)\n            job['returncode']=result.returncode\n            job['finished_unix']=time.time()\n            if not result.returncode and job['mode'] in ['eager','graph']:\n                job['summary']=load_probe(folder)\n            save()\n        plan['status']='completed' if all(j.get('returncode')==0 for j in jobs) else 'needs_review'\n        plan['finished_unix']=time.time()\n        save()\n        print(json.dumps({'status':plan['status'],'jobs':len(jobs),'failed':sum(j.get('returncode')!=0 for j in jobs)}),flush=True)\n    finally:\n        if telemetry is not None:\n"
+          },
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 49,
+            "line_end": 80,
+            "excerpt": "    jobs=[]\n    for case in a.cases:\n        for repetition in range(a.repeats):\n            for warmup in a.warmups:\n                jobs.append(dict(case=case,mode='eager',warmup=warmup,repetition=repetition))\n            jobs.append(dict(case=case,mode='graph',warmup=max(a.warmups),repetition=repetition))\n    rng = random.Random(2026)\n    if a.controlled_timing:\n        ordered = []\n        for repetition in range(a.repeats):\n            block = [job for job in jobs if job['repetition'] == repetition]\n            rng.shuffle(block)\n            ordered.extend(block)\n        jobs = ordered\n    else:\n        rng.shuffle(jobs)\n        for case in a.cases:\n            if not a.skip_precision:jobs.append(dict(case=case,mode='precision',warmup=max(a.warmups),repetition=0))\n            if not a.skip_profile:jobs.append(dict(case=case,mode='profile',warmup=max(a.warmups),repetition=0))\n    for i,job in enumerate(jobs):job['directory']=f'{i:03d}-{job[\"case\"]}-{job[\"mode\"]}-w{job[\"warmup\"]}-p{job[\"repetition\"]}'\n    plan={'status':'running','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),\n          'gpu_requirement':a.require_gpu_name,'samples':a.samples,'repeats':a.repeats,'seed':2026,'jobs':jobs,\n          'allow_busy':a.allow_busy,'idle_threshold_percent':a.idle_threshold,\n          'started_unix':time.time(),'note':'Each job is a new process; jobs run serially. Profile/correctness are separate.'}\n    if a.controlled_timing:\n        plan['timing_protocol'] = PROTOCOL\n    def save():\n        (a.out/'plan.json').write_text(json.dumps(plan,indent=2)+'\\n',encoding='utf-8')\n    save()\n    observations=[]\n    try:\n        for _ in range(3):\n"
+          },
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 70,
+            "line_end": 93,
+            "excerpt": "\n    start = torch.cuda.Event(enable_timing=True)\n    end = torch.cuda.Event(enable_timing=True)\n\n    output = None\n\n    def sample(invoke):\n        nonlocal output\n        begin = time.perf_counter_ns()\n        start.record()\n        output = invoke()\n        end.record()\n        end.synchronize()\n        wall_ms = (time.perf_counter_ns() - begin) / 1e6\n        return start.elapsed_time(end), wall_ms\n\n    def write_rows(rows):\n        with (a.out / 'raw.csv').open('w', newline='', encoding='utf-8') as file:\n            writer = csv.writer(file)\n            writer.writerow(['trial', 'gpu_ms', 'wall_ms'])\n            writer.writerows(rows)\n\n    measure(meta, prepare_mode, torch.cuda.synchronize, sample, check, write_rows,\n            mode=a.mode, warmup=a.warmup, samples=a.samples)\n"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/run_round2.py:main:101",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/run_round2.py#L101-L132",
+            "title": "scripts/run_round2.py:main",
+            "sha256": "177be0833a1b7420fc11835f63c0cd2e4aac31aa951993916c3500d375f3ccb1",
+            "kind": "code"
+          },
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/run_round2.py:main:49",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/run_round2.py#L49-L80",
+            "title": "scripts/run_round2.py:main",
+            "sha256": "2793ac296310b1a790b71b3790d39de263e5314688b17a0e261e4f39441b0148",
+            "kind": "code"
+          },
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/round2_probe.py:controlled_timing:70",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/round2_probe.py#L70-L93",
+            "title": "scripts/round2_probe.py:controlled_timing",
+            "sha256": "5ca5b5d1899db32d4fbceb0291a716efba583cf3360df99616458d2a515e1c66",
+            "kind": "code"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "effective_arguments": {
+        "run_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "query": "scripts/timing_protocol.py measure",
+        "limit": 5
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_code",
+      "arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "query": "scripts/timing_protocol.py measure"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 101,
+            "line_end": 132,
+            "excerpt": "        telemetry_file=(a.out/'gpu-telemetry.csv').open('w',encoding='utf-8')\n        try:\n            telemetry=subprocess.Popen(['nvidia-smi','--query-gpu=timestamp,name,pstate,temperature.gpu,power.draw,utilization.gpu,clocks.sm,clocks.mem',\n                                        '--format=csv','--loop=1'],stdout=telemetry_file,stderr=subprocess.DEVNULL)\n        except OSError:\n            plan['telemetry_note']='nvidia-smi unavailable; environment snapshots retained'\n        for index,job in enumerate(jobs):\n            scope,batch,seq,dtype=CASES[job['case']]\n            folder=a.out/job['directory']\n            cmd=[sys.executable,str(root/'scripts/round2_probe.py'),'--model',a.model,\n                 '--require-gpu-name',a.require_gpu_name,'--mode',job['mode'],'--scope',scope,\n                 '--batch',str(batch),'--sequence',str(seq),'--dtype',dtype,\n                 '--samples',str(a.samples),'--warmup',str(job['warmup']),'--out',str(folder)]\n            if a.local_files_only:cmd.append('--local-files-only')\n            if a.controlled_timing:cmd.append('--controlled-timing')\n            job['command']=cmd\n            job['started_unix']=time.time()\n            print(f'[{index+1}/{len(jobs)}] {job[\"directory\"]}',flush=True)\n            # Preserve stderr and failed output; continue so one unsupported graph does not hide other evidence.\n            with (a.out/(job['directory']+'.log')).open('w',encoding='utf-8') as log:\n                result=subprocess.run(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT)\n            job['returncode']=result.returncode\n            job['finished_unix']=time.time()\n            if not result.returncode and job['mode'] in ['eager','graph']:\n                job['summary']=load_probe(folder)\n            save()\n        plan['status']='completed' if all(j.get('returncode')==0 for j in jobs) else 'needs_review'\n        plan['finished_unix']=time.time()\n        save()\n        print(json.dumps({'status':plan['status'],'jobs':len(jobs),'failed':sum(j.get('returncode')!=0 for j in jobs)}),flush=True)\n    finally:\n        if telemetry is not None:\n"
+          },
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 49,
+            "line_end": 80,
+            "excerpt": "    jobs=[]\n    for case in a.cases:\n        for repetition in range(a.repeats):\n            for warmup in a.warmups:\n                jobs.append(dict(case=case,mode='eager',warmup=warmup,repetition=repetition))\n            jobs.append(dict(case=case,mode='graph',warmup=max(a.warmups),repetition=repetition))\n    rng = random.Random(2026)\n    if a.controlled_timing:\n        ordered = []\n        for repetition in range(a.repeats):\n            block = [job for job in jobs if job['repetition'] == repetition]\n            rng.shuffle(block)\n            ordered.extend(block)\n        jobs = ordered\n    else:\n        rng.shuffle(jobs)\n        for case in a.cases:\n            if not a.skip_precision:jobs.append(dict(case=case,mode='precision',warmup=max(a.warmups),repetition=0))\n            if not a.skip_profile:jobs.append(dict(case=case,mode='profile',warmup=max(a.warmups),repetition=0))\n    for i,job in enumerate(jobs):job['directory']=f'{i:03d}-{job[\"case\"]}-{job[\"mode\"]}-w{job[\"warmup\"]}-p{job[\"repetition\"]}'\n    plan={'status':'running','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),\n          'gpu_requirement':a.require_gpu_name,'samples':a.samples,'repeats':a.repeats,'seed':2026,'jobs':jobs,\n          'allow_busy':a.allow_busy,'idle_threshold_percent':a.idle_threshold,\n          'started_unix':time.time(),'note':'Each job is a new process; jobs run serially. Profile/correctness are separate.'}\n    if a.controlled_timing:\n        plan['timing_protocol'] = PROTOCOL\n    def save():\n        (a.out/'plan.json').write_text(json.dumps(plan,indent=2)+'\\n',encoding='utf-8')\n    save()\n    observations=[]\n    try:\n        for _ in range(3):\n"
+          },
+          {
+            "commit": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb",
+            "line_start": 70,
+            "line_end": 93,
+            "excerpt": "\n    start = torch.cuda.Event(enable_timing=True)\n    end = torch.cuda.Event(enable_timing=True)\n\n    output = None\n\n    def sample(invoke):\n        nonlocal output\n        begin = time.perf_counter_ns()\n        start.record()\n        output = invoke()\n        end.record()\n        end.synchronize()\n        wall_ms = (time.perf_counter_ns() - begin) / 1e6\n        return start.elapsed_time(end), wall_ms\n\n    def write_rows(rows):\n        with (a.out / 'raw.csv').open('w', newline='', encoding='utf-8') as file:\n            writer = csv.writer(file)\n            writer.writerow(['trial', 'gpu_ms', 'wall_ms'])\n            writer.writerows(rows)\n\n    measure(meta, prepare_mode, torch.cuda.synchronize, sample, check, write_rows,\n            mode=a.mode, warmup=a.warmup, samples=a.samples)\n"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/run_round2.py:main:101",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/run_round2.py#L101-L132",
+            "title": "scripts/run_round2.py:main",
+            "sha256": "177be0833a1b7420fc11835f63c0cd2e4aac31aa951993916c3500d375f3ccb1",
+            "kind": "code"
+          },
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/run_round2.py:main:49",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/run_round2.py#L49-L80",
+            "title": "scripts/run_round2.py:main",
+            "sha256": "2793ac296310b1a790b71b3790d39de263e5314688b17a0e261e4f39441b0148",
+            "kind": "code"
+          },
+          {
+            "source_id": "8aa38030e068600895bc1a8169f1ed8adbe0f7fb:scripts/round2_probe.py:controlled_timing:70",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/8aa38030e068600895bc1a8169f1ed8adbe0f7fb/scripts/round2_probe.py#L70-L93",
+            "title": "scripts/round2_probe.py:controlled_timing",
+            "sha256": "5ca5b5d1899db32d4fbceb0291a716efba583cf3360df99616458d2a515e1c66",
+            "kind": "code"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "effective_arguments": {
+        "run_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0",
+        "query": "scripts/timing_protocol.py measure",
+        "limit": 5
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 6196,
+      "eval_count": 270,
+      "load_duration": 52178000,
+      "total_duration": 15023851400,
+      "prompt_eval_duration": 4902016500,
+      "eval_duration": 10050773600,
+      "wall_seconds": 15.050318900001002,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"在 Eager 模式下，公共准备阶段（common_prepare）有 2 次 encoder 输入捕获调用和 1 次参考调用，模式准备阶段（mode_setup）有 0 次图捕获和 1 次验证调用。正式预热（formal_warmup）进行了 100 次调用。在 Graph 模式下，公共准备阶段同样有 2 次 encoder 输入捕获调用和 1 次参考调用，但模式准备阶段有 1 次图捕获和 1 次验证调用。Graph 模式准备阶段比 Eager 模式多了 1 次图捕获。计时前校验（pre_measurement_check）和计时后检查（post_measurement_check）在两种模式下均未被记录为独立阶段，但根据 correctness_note，这些检查在计时输出前和后进行。CSV 写入（write_csv）在两种模式下均在采样阶段后进行。\",\n  \"citations\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"]\n}"
+      }
+    }
+  ],
+  "case": "controlled",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "f7c1bad224822a6e9cdeec42c6167eb87633a6ea",
+  "source_dirty": false
+}

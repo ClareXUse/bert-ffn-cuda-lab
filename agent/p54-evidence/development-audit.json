@@ -1,0 +1,242 @@
+{
+  "arm_metrics": {
+    "agent_trace_documents": {
+      "citation_identity": {
+        "passed": 4,
+        "total": 4
+      },
+      "deterministic_gate": {
+        "passed": 4,
+        "total": 4
+      },
+      "expected_refusal": {
+        "passed": 2,
+        "total": 2
+      },
+      "failure_categories": {
+        "answered": 1,
+        "insufficient_evidence": 2,
+        "partial_answer": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 600.134,
+        "p95_nearest_rank": 8698.784
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "value": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "partial_answers": {
+        "passed": 1,
+        "total": 1
+      },
+      "questions": 4,
+      "retrieval": {
+        "mean_recall_at_5": null,
+        "mrr": null,
+        "questions": 0
+      },
+      "status_decision": {
+        "passed": 4,
+        "total": 4
+      },
+      "totals": {
+        "input_tokens": 2817,
+        "model_calls": 1,
+        "output_tokens": 11,
+        "tool_calls": 7
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_refusal_evidence": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "workflow_registered_candidates": {
+      "citation_identity": {
+        "passed": 4,
+        "total": 4
+      },
+      "deterministic_gate": {
+        "passed": 4,
+        "total": 4
+      },
+      "expected_refusal": {
+        "passed": 2,
+        "total": 2
+      },
+      "failure_categories": {
+        "answered": 1,
+        "insufficient_evidence": 2,
+        "partial_answer": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 606.977,
+        "p95_nearest_rank": 2638.95
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "value": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "partial_answers": {
+        "passed": 1,
+        "total": 1
+      },
+      "questions": 4,
+      "retrieval": {
+        "mean_recall_at_5": null,
+        "mrr": null,
+        "questions": 0
+      },
+      "status_decision": {
+        "passed": 4,
+        "total": 4
+      },
+      "totals": {
+        "input_tokens": 2812,
+        "model_calls": 1,
+        "output_tokens": 11,
+        "tool_calls": 7
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_refusal_evidence": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "development_cases": 4,
+  "grounded_timing_refusals": [
+    {
+      "arm": "agent_trace_documents",
+      "case": "timing-p99-unsupported",
+      "proof": {
+        "available_metrics": {
+          "gpu_event": [
+            "p50",
+            "p95"
+          ],
+          "synchronized_wall": [
+            "p50",
+            "p95"
+          ]
+        },
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "code": "requested_comparison_metric_unavailable",
+        "requested_basis": "gpu_event",
+        "requested_percentile": "p99",
+        "tool": "compare_runs",
+        "trace_index": 1,
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      }
+    },
+    {
+      "arm": "workflow_registered_candidates",
+      "case": "timing-p99-unsupported",
+      "proof": {
+        "available_metrics": {
+          "gpu_event": [
+            "p50",
+            "p95"
+          ],
+          "synchronized_wall": [
+            "p50",
+            "p95"
+          ]
+        },
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "code": "requested_comparison_metric_unavailable",
+        "requested_basis": "gpu_event",
+        "requested_percentile": "p99",
+        "tool": "compare_runs",
+        "trace_index": 1,
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      }
+    },
+    {
+      "arm": "agent_trace_documents",
+      "case": "timing-request-p95-unsupported",
+      "proof": {
+        "available_metrics": {
+          "gpu_event": [
+            "p50",
+            "p95"
+          ],
+          "synchronized_wall": [
+            "p50",
+            "p95"
+          ]
+        },
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "code": "requested_comparison_metric_unavailable",
+        "requested_basis": "request_latency",
+        "requested_percentile": "p95",
+        "tool": "compare_runs",
+        "trace_index": 1,
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      }
+    },
+    {
+      "arm": "workflow_registered_candidates",
+      "case": "timing-request-p95-unsupported",
+      "proof": {
+        "available_metrics": {
+          "gpu_event": [
+            "p50",
+            "p95"
+          ],
+          "synchronized_wall": [
+            "p50",
+            "p95"
+          ]
+        },
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "code": "requested_comparison_metric_unavailable",
+        "requested_basis": "request_latency",
+        "requested_percentile": "p95",
+        "tool": "compare_runs",
+        "trace_index": 1,
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      }
+    }
+  ],
+  "independent_cases": 0,
+  "independent_ratings": 0,
+  "verified_cells": 8
+}

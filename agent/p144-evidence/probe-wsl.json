@@ -1,0 +1,358 @@
+{
+  "base": {
+    "activities": {
+      "claims": [
+        {
+          "fact": "profiler_activity_selection",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+      ],
+      "status": "partial_answer",
+      "tools": 2
+    },
+    "export": {
+      "claims": [
+        {
+          "fact": "profiler_export_trace",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_export_trace",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.export_chrome_trace"
+      ],
+      "status": "partial_answer",
+      "tools": 2
+    },
+    "overhead": {
+      "claims": [
+        {
+          "fact": "profiler_record_shapes_overhead",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_record_shapes_overhead",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+      ],
+      "status": "partial_answer",
+      "tools": 2
+    },
+    "schedule": {
+      "claims": [
+        {
+          "fact": "profiler_schedule_steps",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_schedule_steps",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+      ],
+      "status": "partial_answer",
+      "tools": 2
+    }
+  },
+  "expanded": {
+    "activities": {
+      "claims": [
+        {
+          "fact": "profiler_activity_selection",
+          "version": "2.6"
+        },
+        {
+          "fact": "profiler_activity_selection",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler._KinetoProfile",
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+      ],
+      "status": "answered",
+      "tools": 2
+    },
+    "export": {
+      "claims": [
+        {
+          "fact": "profiler_export_trace",
+          "version": "2.6"
+        },
+        {
+          "fact": "profiler_export_trace",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_export_trace",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler._KinetoProfile.export_chrome_trace",
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.export_chrome_trace"
+      ],
+      "status": "answered",
+      "tools": 2
+    },
+    "overhead": {
+      "claims": [
+        {
+          "fact": "profiler_record_shapes_overhead",
+          "version": "2.6"
+        },
+        {
+          "fact": "profiler_record_shapes_overhead",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_record_shapes_overhead",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler.profile",
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+      ],
+      "status": "answered",
+      "tools": 2
+    },
+    "require-all": {
+      "claims": [],
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.5"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 2,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [],
+      "status": "insufficient_evidence",
+      "tools": 3
+    },
+    "schedule": {
+      "claims": [
+        {
+          "fact": "profiler_schedule_steps",
+          "version": "2.6"
+        },
+        {
+          "fact": "profiler_schedule_steps",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_schedule_steps",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler.schedule",
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+      ],
+      "status": "answered",
+      "tools": 2
+    },
+    "single": {
+      "claims": [
+        {
+          "fact": "profiler_activity_selection",
+          "version": "2.6"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "verified",
+            "trace_index": 0,
+            "version": "2.6"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler._KinetoProfile"
+      ],
+      "status": "answered",
+      "tools": 1
+    },
+    "three-releases": {
+      "claims": [
+        {
+          "fact": "profiler_activity_selection",
+          "version": "2.6"
+        },
+        {
+          "fact": "profiler_activity_selection",
+          "version": "2.7"
+        }
+      ],
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.5"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.6"
+          },
+          {
+            "status": "verified",
+            "trace_index": 2,
+            "version": "2.7"
+          }
+        ]
+      },
+      "model_calls": 0,
+      "sources": [
+        "https://docs.pytorch.org/docs/2.6/profiler.html#torch.profiler._KinetoProfile",
+        "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+      ],
+      "status": "partial_answer",
+      "tools": 3
+    }
+  },
+  "http_sse_checks": 5,
+  "inputs": {
+    "baseline_snapshot": "0496b11a2bbcc8f30c7a37866138855663a6504376a2fd2172dfddf4f192be5c",
+    "comparison_snapshot": "7b399f5399c017c90de763a4a6f4db6a2ee60cbb4a04e77778871d810b399a69"
+  },
+  "mutations_rejected": 2,
+  "new_article_chunks": 39,
+  "new_gpu_samples": 0,
+  "new_independent_cases": 0,
+  "unscoped_equal": 10
+}

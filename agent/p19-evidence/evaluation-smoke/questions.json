@@ -1,0 +1,26 @@
+[
+  {
+    "docs_version": "2.7",
+    "id": "docs-profiler-activity-selection",
+    "leakage_groups": [
+      "template:api-identification",
+      "document:profiler-activity-selection"
+    ],
+    "question": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+    "required_sources": [
+      "official_docs"
+    ]
+  },
+  {
+    "id": "encoder-cross-protocol-comparison",
+    "leakage_groups": [
+      "template:cross-protocol-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s128-fp16",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16"
+    ],
+    "question": "Use the old Round 2 eager encoder B1/S128 FP16 W100 and the P00 Graph encoder B1/S128 FP16 W100. Can this pair support a comparable CUDA Graph speedup percentage with the eager median as denominator? Report insufficient evidence if their timing protocols cannot be paired.",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

@@ -1,0 +1,366 @@
+{
+  "corrected_reply_parity": true,
+  "http_mcp_pairs": 12,
+  "matched_tool_receipts": 1,
+  "root_validation_checked": true,
+  "task_receipt": {
+    "events": [
+      {
+        "at": 1796331058.0044672,
+        "detail": {},
+        "id": 1,
+        "kind": "created"
+      },
+      {
+        "at": 1796331058.0423744,
+        "detail": {},
+        "id": 2,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796331058.1806319,
+        "detail": {
+          "cached_tool_attempts": 0,
+          "next_node": "model"
+        },
+        "id": 3,
+        "kind": "started"
+      },
+      {
+        "at": 1796331058.2425182,
+        "detail": {
+          "next_node": "tools",
+          "tool_attempts": 0
+        },
+        "id": 4,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796331058.256699,
+        "detail": {
+          "attempt": 1,
+          "error_code": "invalid_arguments",
+          "name": "search_docs",
+          "status": "error"
+        },
+        "id": 5,
+        "kind": "tool"
+      },
+      {
+        "at": 1796331058.256699,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 1
+        },
+        "id": 6,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796331058.2952862,
+        "detail": {
+          "next_node": "tools",
+          "tool_attempts": 1
+        },
+        "id": 7,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796331058.628663,
+        "detail": {
+          "attempt": 2,
+          "error_code": null,
+          "name": "search_docs",
+          "status": "ok"
+        },
+        "id": 8,
+        "kind": "tool"
+      },
+      {
+        "at": 1796331058.628663,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 2
+        },
+        "id": 9,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796331058.6642919,
+        "detail": {
+          "next_node": "__end__",
+          "tool_attempts": 2
+        },
+        "id": 10,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796331058.7943282,
+        "detail": {
+          "reason": "answered",
+          "status": "answered"
+        },
+        "id": 11,
+        "kind": "finished"
+      }
+    ],
+    "replayed_citations": [
+      "E1"
+    ],
+    "result": {
+      "answer": {
+        "answer": "文档事实：PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。",
+        "citations": [
+          "E1"
+        ],
+        "claims": [
+          {
+            "check_status": "deterministic_checks_passed",
+            "citations": [
+              "E1"
+            ],
+            "claim": {
+              "citations": [
+                "E1"
+              ],
+              "fact": "profiler_schedule_steps",
+              "kind": "documentation",
+              "version": "2.7"
+            },
+            "semantic_review": "pending_human_review",
+            "text": "PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。"
+          }
+        ],
+        "references": [
+          {
+            "id": "E1",
+            "kind": "official_docs",
+            "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+            "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+            "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+          }
+        ],
+        "status": "answered"
+      },
+      "budget": {
+        "context_bytes": 23000,
+        "max_tools": 8,
+        "model_retries": 1,
+        "model_timeout": 40.0,
+        "tool_timeout": 10.0,
+        "total_seconds": 120.0
+      },
+      "case_hints": [],
+      "claim_verification": true,
+      "cohort": null,
+      "document_version": "2.7",
+      "elapsed_seconds": 0.4829203000117559,
+      "langgraph": "1.2.24",
+      "question": "According to PyTorch 2.7, how does torch.profiler.schedule use skip_first_wait?",
+      "required_sources": [
+        "official_docs"
+      ],
+      "started_utc": "2026-12-03T20:50:58.180632+00:00",
+      "stop_reason": "answered",
+      "tokens": {
+        "input": 3,
+        "output": 3
+      },
+      "tool_calls": 2,
+      "trace": [
+        {
+          "attempt": 1,
+          "context_bytes": 10422,
+          "done_reason": null,
+          "eval_count": 1,
+          "eval_duration": null,
+          "event": "model",
+          "load_duration": null,
+          "message": {
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": {
+                    "kind": "official_docs",
+                    "limit": 10,
+                    "query": "torch.profiler.schedule skip_first_wait",
+                    "version": "2.7"
+                  },
+                  "name": "search_docs"
+                }
+              }
+            ]
+          },
+          "prompt_eval_count": 1,
+          "prompt_eval_duration": null,
+          "total_duration": null,
+          "wall_seconds": 0.0019545000104699284
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 10,
+            "query": "torch.profiler.schedule skip_first_wait",
+            "version": "2.7"
+          },
+          "elapsed_seconds": 2.3999891709536314e-06,
+          "event": "tool",
+          "name": "search_docs",
+          "reference_ids": [],
+          "result": {
+            "data": null,
+            "error": {
+              "code": "invalid_arguments",
+              "message": "Arguments failed the schema: limit: expected an integer between 1 and 3 inclusive."
+            },
+            "sources": [],
+            "status": "error"
+          }
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 10827,
+          "done_reason": null,
+          "eval_count": 1,
+          "eval_duration": null,
+          "event": "model",
+          "load_duration": null,
+          "message": {
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": {
+                    "kind": "official_docs",
+                    "limit": 2,
+                    "query": "torch.profiler.schedule skip_first_wait",
+                    "version": "2.7"
+                  },
+                  "name": "search_docs"
+                }
+              }
+            ]
+          },
+          "prompt_eval_count": 1,
+          "prompt_eval_duration": null,
+          "total_duration": null,
+          "wall_seconds": 0.0013451999984681606
+        },
+        {
+          "arguments": {
+            "kind": "official_docs",
+            "limit": 2,
+            "query": "torch.profiler.schedule skip_first_wait",
+            "version": "2.7"
+          },
+          "elapsed_seconds": 0.3186930000083521,
+          "event": "tool",
+          "name": "search_docs",
+          "receipt": "T2",
+          "reference_ids": [
+            "E1",
+            "E2"
+          ],
+          "result": {
+            "data": [
+              {
+                "excerpt": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]\n\nReturns a callable that can be used as profiler schedule argument. The profiler will skip the first skip_first steps, then wait for wait steps, then do the warmup for the next warmup steps, then do the active recording for the next active steps and then repeat the cycle starting with wait steps. The optional number of cycles is specified with the repeat parameter, the zero value means that the cycles will continue until the profiling is finished.\n\nThe skip_first_wait parameter controls whether the first wait stage should be skipped. This can be useful if a user wants to wait longer than skip_first between cycles, but not for the first profile. For example, if skip_first is 10 and wait is 20, the first cycle will wait 10 + 20 = 30 steps before warmup if skip_first_wait is zero, but will wait only 10 steps if skip_first_wait is non-zero. All subsequent cycles will then wait 20 steps between the last active and warmup.",
+                "version": "2.7"
+              },
+              {
+                "excerpt": "# Non-default profiler schedule allows user to turn profiler on and off\n# on different iterations of the training loop;\n# trace_handler is called every time a new trace becomes available\ndef trace_handler(prof):\n    print(prof.key_averages().table(\n        sort_by=\"self_cuda_time_total\", row_limit=-1))\n    # prof.export_chrome_trace(\"/tmp/test_trace_\" + str(prof.step_num) + \".json\")\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ],\n\n    # In this example with wait=1, warmup=1, active=2, repeat=1,\n    # profiler will skip the first step/iteration,\n    # start warming up on the second, record\n    # the third and the forth iterations,\n    # after which the trace will become available\n    # and on_trace_ready (when set) is called;\n    # the cycle repeats starting with the next step\n\n    schedule=torch.profiler.schedule(\n        wait=1,\n        warmup=1,\n        active=2,\n        repeat=1),\n    on_trace_ready=trace_handler\n    # on_trace_ready=torch.profiler.tensorboard_trace_handler('./log')\n    # used when outputting for tensorboard\n    ) as p:\n        for iter in range(N):\n            code_",
+                "version": "2.7"
+              }
+            ],
+            "error": null,
+            "sources": [
+              {
+                "kind": "official_docs",
+                "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+                "title": "torch.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source][source]",
+                "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+              },
+              {
+                "kind": "official_docs",
+                "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+                "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+                "title": "Parameters",
+                "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+              }
+            ],
+            "status": "ok"
+          }
+        },
+        {
+          "attempt": 1,
+          "context_bytes": 12603,
+          "done_reason": null,
+          "eval_count": 1,
+          "eval_duration": null,
+          "event": "model",
+          "load_duration": null,
+          "message": {
+            "content": "{\"status\": \"answered\", \"claims\": [{\"kind\": \"documentation\", \"fact\": \"profiler_schedule_steps\", \"version\": \"2.7\", \"citations\": [\"E1\"]}]}",
+            "role": "assistant"
+          },
+          "prompt_eval_count": 1,
+          "prompt_eval_duration": null,
+          "total_duration": null,
+          "wall_seconds": 0.014814699999988079
+        }
+      ]
+    }
+  },
+  "validation": {
+    "artifact-id-type": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: evidence_id: expected a string."
+    },
+    "comparison-unit": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: unit: expected \"ms\"."
+    },
+    "docs-kind": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: kind: expected one of \"official_docs\", \"experiment_report\", \"review_case\" or null."
+    },
+    "docs-length": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: query: expected a string with 1 to 500 characters."
+    },
+    "docs-lower": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: limit: expected an integer between 1 and 3 inclusive."
+    },
+    "docs-type": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: limit: expected an integer between 1 and 3 inclusive."
+    },
+    "docs-upper": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: limit: expected an integer between 1 and 3 inclusive."
+    },
+    "extra-key": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: remove unsupported fields; allowed fields are run_id."
+    },
+    "native-limit": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: warmup: expected an integer between 1 and 1000 inclusive or null; limit: expected an integer between 1 and 18 inclusive."
+    },
+    "registered-shape": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: shape: expected a string matching ^(encoder|ffn)-b[1-9][0-9]*-s[1-9][0-9]*$ or null."
+    },
+    "required-code-run": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: run_id: required; expected a string."
+    },
+    "trace-id-type": {
+      "code": "invalid_arguments",
+      "message": "Arguments failed the schema: run_id: expected a string."
+    }
+  }
+}

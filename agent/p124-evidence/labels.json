@@ -1,0 +1,132 @@
+[
+  {
+    "exact_trace_fields": true,
+    "id": "scoped-trace-two-en",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check each run independently for exactly the fields requested."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      },
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      }
+    ]
+  },
+  {
+    "exact_trace_fields": true,
+    "id": "scoped-trace-two-zh",
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check each run independently for exactly the fields requested."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_duration_sum_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.164000000002
+      },
+      {
+        "field": "kernel_union_us",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0",
+        "unit": "us",
+        "value": 13515.169921875
+      },
+      {
+        "field": "gaps_within_kernel_span_us",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "us",
+        "value": 4189.9130859375
+      }
+    ]
+  },
+  {
+    "exact_trace_fields": true,
+    "id": "scoped-trace-two-field-gaps",
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Check each run independently for exactly the fields requested."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ],
+    "trace_pair_gaps": [
+      {
+        "missing_metrics": [
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      },
+      {
+        "missing_metrics": [
+          "peak_gpu_memory"
+        ],
+        "original_trace_sha256": "61e81a4609f2daf5189d43785dc2fb26c335de43eba53ca7cf639753a00b4f2b",
+        "run_id": "3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0"
+      }
+    ]
+  },
+  {
+    "exact_trace_fields": true,
+    "id": "scoped-trace-two-missing-summary",
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Check each run independently for exactly the fields requested."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ],
+    "trace_pair_gaps": [
+      {
+        "error": "evidence_unavailable",
+        "run_id": "3090-round02-20261201-01/045-encoder-b1-s512-precision-w100-p0"
+      }
+    ]
+  }
+]

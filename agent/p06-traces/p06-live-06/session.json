@@ -1,0 +1,70 @@
+{
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 640,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "release_result": {
+    "done_reason": "unload",
+    "resident_after": [],
+    "confirmed_unloaded": true,
+    "wall_seconds": 0.625
+  },
+  "resident_after": [],
+  "source_commit": "72cfe429982785c527436863178fec62efa3d964",
+  "source_dirty": false,
+  "case_file_sha256": "ccb9e42934d7acaaa6a8df32e63ddb05faed889b6e2acc20822ee24e56fea9f1",
+  "cases": [
+    {
+      "case": "legacy_joint",
+      "elapsed_seconds": 58.76499999999942,
+      "stop_reason": "answered",
+      "tool_calls": 5,
+      "tokens": {
+        "input": 25117,
+        "output": 984
+      },
+      "calls": [
+        "list_runs",
+        "compare_runs",
+        "get_run_config",
+        "search_docs",
+        "search_code"
+      ]
+    },
+    {
+      "case": "controlled",
+      "elapsed_seconds": 27.468999999997322,
+      "stop_reason": "answered",
+      "tool_calls": 6,
+      "tokens": {
+        "input": 6731,
+        "output": 587
+      },
+      "calls": [
+        "list_runs",
+        "list_runs",
+        "get_run_config",
+        "get_run_config",
+        "search_code",
+        "search_code"
+      ]
+    }
+  ]
+}

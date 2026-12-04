@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>独立留出评测命题</title>
+<style>
+:root { color-scheme: light; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; color: #17283a; background: #f0f3f7; line-height: 1.5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { max-width: 87rem; margin: auto; padding-inline: clamp(.85rem, 3vw, 2rem); }
+header { padding-top: 1.8rem; padding-bottom: 1rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; }
+h2 { font-size: 1.23rem; }
+h3 { font-size: 1rem; overflow-wrap: anywhere; }
+main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1rem; align-items: start; padding-bottom: 2rem; }
+section { background: white; border: 1px solid #d4deea; border-radius: .55rem; padding: 1rem; min-width: 0; }
+label { display: grid; gap: .22rem; font-size: .9rem; }
+input, select, textarea, button { font: inherit; color: inherit; border: 1px solid #aab9cb; border-radius: .33rem; background: #fff; min-width: 0; }
+input, select, textarea { padding: .43rem .5rem; width: 100%; }
+button { min-height: 2.25rem; padding: .42rem .7rem; cursor: pointer; }
+button:hover { background: #eaf1fb; }
+button:disabled { opacity: .52; cursor: default; }
+button.primary { background: #123f72; border-color: #123f72; color: white; }
+button.primary:hover { background: #0a315d; }
+:focus-visible { outline: 3px solid #3768a0; outline-offset: 2px; }
+textarea { resize: vertical; }
+a { color: #104c81; overflow-wrap: anywhere; }
+code, pre, .json { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: .4rem 0 0; white-space: pre-wrap; font-size: .8rem; }
+.spaced > * + * { margin-top: .65rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .45rem; align-items: end; }
+.controls label { flex: 1 1 10rem; }
+.minor { color: #485c73; font-size: .88rem; }
+.error { color: #9d2727; font-weight: 600; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.reading { padding: .65rem .75rem; background: #eef4fb; border-left: .22rem solid #3768a0; }
+.measure { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; padding: .36rem 0; border-bottom: 1px solid #e2e9f1; }
+.measure span { overflow-wrap: anywhere; }
+.measure button { font-size: .84rem; }
+.record-id { overflow-wrap: anywhere; }
+#question-text, #label-text { min-height: 9rem; font-size: .82rem; }
+#evidence-results { min-height: 7rem; }
+#status { min-height: 1.4rem; }
+@media (max-width: 760px) { main, .field-row { grid-template-columns: minmax(0, 1fr); } header { padding-top: 1rem; } }
+</style>
+</head>
+<body>
+<header class="spaced">
+    <h1>独立留出评测命题</h1>
+    <p class="minor">草稿保存在本页内存中。离开前请保存草稿，完成后导出题目和标签，在审查端运行正式预检。</p>
+</header>
+<main>
+    <section class="spaced" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">登记证据</h2>
+        <div class="controls">
+            <label>检索<input id="search" type="search" placeholder="运行 ID、批次或文档事实" autocomplete="off"></label>
+            <label>类型<select id="kind"><option value="">全部</option><option value="run">单项运行与 Trace</option><option value="comparison">计时比较</option><option value="doc">官方文档</option></select></label>
+        </div>
+        <label>检索结果<select id="evidence-results" size="6"></select></label>
+        <p class="minor" id="result-count" aria-live="polite"></p>
+        <div id="evidence-detail" class="spaced"></div>
+    </section>
+    <section class="spaced" aria-labelledby="editor-title">
+        <h2 id="editor-title">题目和标注</h2>
+        <form id="new-item" class="spaced">
+            <div class="field-row">
+                <label>题目 ID<input id="new-id" required maxlength="64" pattern="[a-z0-9][a-z0-9._\-]{0,63}" autocomplete="off"></label>
+                <label>预期结果<select id="new-outcome"><option value="answered">完整回答</option><option value="partial_answer">部分回答</option><option value="insufficient_evidence">证据不足</option></select></label>
+            </div>
+            <label>题目<textarea id="new-question" rows="2" maxlength="1500" required></textarea></label>
+            <div class="field-row">
+                <label>模板分组<input id="new-template" required pattern="template:[a-z0-9][a-z0-9._\-]{0,79}" placeholder="template:…"></label>
+                <label>证据分组<input id="new-group" required pattern="(experiment|document):[a-z0-9][a-z0-9._\-]{0,79}" placeholder="experiment:… 或 document:…"></label>
+            </div>
+            <label>人工核查项<input id="new-check" required></label>
+            <button type="submit">创建题签</button>
+        </form>
+        <label>证据加入的题目<select id="active-case"></select></label>
+        <details id="draft-editor">
+            <summary>编辑完整 JSON</summary>
+            <div class="field-row">
+                <label>题目 JSON<textarea class="json" id="question-text" spellcheck="false">[]</textarea></label>
+                <label>标签 JSON<textarea class="json" id="label-text" spellcheck="false">[]</textarea></label>
+            </div>
+        </details>
+        <div class="controls">
+            <button id="save-draft" type="button">保存草稿</button>
+            <button id="import-draft" type="button">载入草稿</button>
+            <input id="draft-file" type="file" accept=".json,application/json" hidden>
+            <button id="check" type="button">检查格式</button>
+        </div>
+        <div class="controls">
+            <button class="primary" id="download-questions" type="button">导出题目</button>
+            <button class="primary" id="download-labels" type="button">导出标签</button>
+        </div>
+        <p id="status" class="minor" role="status" aria-live="polite"></p>
+    </section>
+</main>
+<script type="application/json" id="authoring-data">{{AUTHORING_DATA}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const packet = JSON.parse($("authoring-data").textContent);
+const index = packet.evidence;
+const editors = {questions: $("question-text"), labels: $("label-text")};
+const available = [
+    ...Object.entries(index.runs).map(([id, data]) => ({id, data, type: "run", title: id})),
+    ...index.comparisons.map((data, n) => ({id: "compare-" + n, data, type: "comparison",
+        title: data.cohort + " / " + data.case + " · W" + data.warmup})),
+    ...index.documents.map(data => ({id: data.fact_id, data, type: "doc", title: data.fact_id + " · " + data.version})),
+];
+const catalog = new Map(available.map(row => [row.id, row]));
+const knownSources = new Set([...Object.keys(index.sources), ...index.documents.flatMap(item => item.proofs.map(proof => proof.id))]);
+
+function node(tag, text, cls) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (cls) element.className = cls;
+    return element;
+}
+function status(text, error = false) {
+    $("status").textContent = text;
+    $("status").classList.toggle("error", error);
+}
+function readDraft() {
+    const draft = {};
+    for (const [name, editor] of Object.entries(editors)) {
+        try { draft[name] = JSON.parse(editor.value); }
+        catch { throw new Error(name + " JSON 语法有误。"); }
+        if (!Array.isArray(draft[name])) throw new Error(name + " 必须是数组。");
+    }
+    return draft;
+}
+function writeDraft(draft, selected) {
+    for (const [name, editor] of Object.entries(editors)) editor.value = JSON.stringify(draft[name], null, 2);
+    updateCases(selected);
+}
+function updateCases(selected = $("active-case").value) {
+    let ids = [];
+    try { ids = readDraft().labels.map(label => label?.id).filter(id => typeof id === "string"); } catch {}
+    $("active-case").replaceChildren(new Option("选择题目", ""), ...[...new Set(ids)].map(id => new Option(id, id)));
+    if (ids.includes(selected)) $("active-case").value = selected;
+}
+function insertEvidence(kind, ids, target, version) {
+    try {
+        const draft = readDraft();
+        const id = $("active-case").value;
+        const label = draft.labels.find(row => row?.id === id);
+        const question = draft.questions.find(row => row?.id === id);
+        if (!label || !question) throw new Error("请先创建并选择要补充的题目。");
+        if (version && question.docs_version && question.docs_version !== version) throw new Error("题目已有不同的文档版本。请核对后选择证据。");
+        label.source_ids = [...new Set([...(label.source_ids || []), ...ids])];
+        question.required_sources = [...new Set([...(question.required_sources || []), kind])];
+        if (version) question.docs_version = version;
+        if (target) {
+            const [field, value, key] = target;
+            const rows = label[field] || [];
+            if (!rows.some(row => key(row) === key(value))) rows.push(value);
+            label[field] = rows;
+            if (field === "native_timings") label.exact_native_fields = true;
+            if (field === "trace_numbers") label.exact_trace_fields = true;
+        }
+        writeDraft(draft, id);
+        status("已加入题目 " + id + " 的标注。");
+    } catch (error) { status(error.message, true); }
+}
+function button(text, action) {
+    const element = node("button", text);
+    element.type = "button";
+    element.addEventListener("click", action);
+    return element;
+}
+function sourceList(parent, ids, urls) {
+    const details = node("details"), list = node("ul");
+    details.append(node("summary", "登记来源"), list);
+    for (const id of ids) {
+        const item = node("li");
+        try {
+            const url = new URL(urls[id]);
+            if (url.protocol !== "https:") throw new Error();
+            const link = node("a", id);
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            item.append(link);
+        } catch { item.append(node("code", id)); }
+        list.append(item);
+    }
+    parent.append(details);
+}
+function receipt(parent, caption, value) {
+    const details = node("details");
+    details.append(node("summary", caption), node("pre", JSON.stringify(value, null, 2)));
+    parent.append(details);
+}
+function metric(parent, display, handler) {
+    const row = node("div", undefined, "measure");
+    row.append(node("span", display), button("加入标注", handler));
+    parent.append(row);
+}
+function showEvidence() {
+    const parent = $("evidence-detail");
+    const record = catalog.get($("evidence-results").value);
+    parent.replaceChildren();
+    if (!record) return;
+    parent.append(node("h3", record.title));
+    const data = record.data;
+    if (record.type === "doc") {
+        parent.append(node("p", data.statement, "reading"));
+        const ids = data.proofs.map(proof => proof.id);
+        sourceList(parent, ids, Object.fromEntries(data.proofs.map(proof => [proof.id, proof.url])));
+        parent.append(button("将文档事实加入标注", () => insertEvidence("official_docs", ids,
+            ["facts", data.fact_id, value => value], data.version)));
+        return;
+    }
+    const measurement = record.type === "run" ? data.config : data.receipt;
+    const output = measurement.result.data;
+    const urls = Object.fromEntries(Object.entries(index.sources).map(([id, ref]) => [id, ref.url]));
+    const ids = record.type === "run" ? Object.values(data.run.files) : measurement.result.sources.map(source => source.source_id);
+    if (output?.protocol_limit) parent.append(node("p", output.protocol_limit, "reading"));
+    if (measurement.result.error) parent.append(node("p", measurement.result.error.code, "reading"));
+    if (record.type === "run") {
+        parent.append(node("p", "模式 " + data.run.mode + " · 预热 " + data.run.warmup, "minor"));
+        const timeIds = ["metadata.json", "raw.csv", "summary.csv"].map(key => data.run.files[key]).filter(Boolean);
+        for (const row of output.native_timing || []) {
+            for (const [basis, column, title] of [["gpu_event", "gpu", "GPU Event"], ["synchronized_wall", "wall", "同步墙钟"]]) {
+                for (const percentile of ["p50", "p95"]) {
+                    const value = row[column + "_" + percentile + "_ms"];
+                    const label = {run_id: record.id, basis, percentile, round: row.round, unit: "ms", value};
+                    metric(parent, "轮次 " + row.round + " · " + title + " " + percentile.toUpperCase() + " · " + value + " ms",
+                        () => insertEvidence("experiment", timeIds, ["native_timings", label,
+                            entry => [entry.run_id, entry.basis, entry.percentile, entry.round].join("|")]));
+                }
+            }
+        }
+        for (const row of output.excluded_timing_rounds || []) {
+            parent.append(node("p", "轮次 " + row.round + " · 已排除（" + row.samples + " 条）", "minor"));
+        }
+        for (const row of data.trace_metrics || []) {
+            const traceIds = data.trace.result.sources.map(source => source.source_id);
+            metric(parent, row.field + " · " + row.value + " " + row.unit, () => insertEvidence("experiment", traceIds,
+                ["trace_numbers", {run_id: record.id, ...row}, entry => entry.run_id + "|" + entry.field]));
+        }
+        if (data.trace) receipt(parent, "Trace 回执", data.trace);
+    }
+    if (ids.length) {
+        sourceList(parent, ids, urls);
+        parent.append(button("将登记来源加入标注", () => insertEvidence("experiment", ids)));
+    }
+    receipt(parent, "原始工具回执", measurement);
+}
+function filterEvidence() {
+    const kind = $("kind").value;
+    const words = $("search").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const rows = available.filter(item => {
+        const terms = [item.title, item.data.statement, item.data.run?.mode].filter(Boolean).join(" ").toLowerCase();
+        return (!kind || item.type === kind) && words.every(word => terms.includes(word));
+    });
+    const picker = $("evidence-results"), selected = picker.value;
+    picker.replaceChildren(...rows.map(item => new Option(item.title, item.id)));
+    picker.value = rows.some(item => item.id === selected) ? selected : rows[0]?.id || "";
+    $("result-count").textContent = rows.length + " 项符合条件";
+    showEvidence();
+}
+
+function schemaError(value, schema, root, path) {
+    if (schema.$ref) return schemaError(value, root.$defs[schema.$ref.split("/").at(-1)], root, path);
+    if (schema.anyOf) return schema.anyOf.some(option => !schemaError(value, option, root, path)) ? "" : path + " 类型或格式有误";
+    const type = value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+    const validType = schema.type === "integer" ? Number.isSafeInteger(value) : !schema.type || type === schema.type;
+    if (!validType || (schema.enum && !schema.enum.includes(value)) || ("const" in schema && value !== schema.const)) {
+        return path + " 类型或取值有误";
+    }
+    if (type === "array") {
+        if (value.length < (schema.minItems ?? 0) || value.length > (schema.maxItems ?? Infinity)) return path + " 数量有误";
+        for (const [i, item] of value.entries()) {
+            const error = schemaError(item, schema.items, root, path + "[" + (i + 1) + "]");
+            if (error) return error;
+        }
+    } else if (type === "object") {
+        for (const key of schema.required || []) {
+            if (!Object.hasOwn(value, key)) return path + "." + key + " 缺失";
+        }
+        if (Object.keys(value).length < (schema.minProperties ?? 0) || Object.keys(value).length > (schema.maxProperties ?? Infinity)) {
+            return path + " 字段数量有误";
+        }
+        for (const [key, field] of Object.entries(value)) {
+            const child = Object.hasOwn(schema.properties || {}, key) ? schema.properties[key] : schema.additionalProperties;
+            if (child === false) return path + "." + key + " 非登记字段";
+            if (child && typeof child === "object") {
+                const error = schemaError(field, child, root, path + "." + key);
+                if (error) return error;
+            }
+        }
+    } else if (type === "number") {
+        if (!Number.isFinite(value) || value < (schema.minimum ?? schema.ge ?? -Infinity) ||
+                value > (schema.maximum ?? Infinity) || value <= (schema.exclusiveMinimum ?? -Infinity) ||
+                value >= (schema.exclusiveMaximum ?? Infinity)) return path + " 数值超出允许范围";
+    } else if (type === "string") {
+        const length = [...value].length;
+        if (length < (schema.minLength ?? 0) || length > (schema.maxLength ?? Infinity) ||
+                (schema.pattern && !new RegExp(schema.pattern, "u").test(value))) return path + " 文本格式有误";
+    }
+    return "";
+}
+function checkedDraft() {
+    const draft = readDraft();
+    for (const name of ["questions", "labels"]) {
+        const schema = packet[name];
+        const error = schemaError(draft[name], schema, schema, name);
+        if (error) throw new Error(error);
+        if (!draft[name].length) throw new Error("请先创建题签。");
+        if (new Set(draft[name].map(row => row.id)).size !== draft[name].length) throw new Error(name + " 有重复题目 ID。");
+    }
+    const ids = new Set(draft.labels.map(row => row.id));
+    if (ids.size !== draft.questions.length || draft.questions.some(row => !ids.has(row.id))) throw new Error("题目与标签 ID 未逐项配对。");
+    for (const row of draft.questions) {
+        const kinds = new Set(row.leakage_groups.map(group => group.split(":")[0]));
+        if (!kinds.has("template") || !(kinds.has("experiment") || kinds.has("document"))) throw new Error(row.id + " 缺少模板分组或证据分组。");
+    }
+    for (const row of draft.labels) {
+        if (row.outcome !== "insufficient_evidence" && !row.source_ids?.length) throw new Error(row.id + " 缺少登记来源 ID。");
+    }
+    const unmapped = new Set(draft.labels.flatMap(row => [...(row.source_ids || []), ...(row.retrieval_ids || [])])
+        .filter(id => !knownSources.has(id)));
+    status("格式检查通过 · " + ids.size + " 组题签。" +
+        (unmapped.size ? " 有 " + unmapped.size + " 个来源未在本包列出。" : "") + " 请继续运行正式预检。");
+    return draft;
+}
+function download(name, value) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + "\n"], {type: "application/json"}));
+    const link = node("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+$("new-item").addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+        const draft = readDraft(), id = $("new-id").value;
+        if ([...draft.questions, ...draft.labels].some(row => row?.id === id)) throw new Error("该题目 ID 已存在。");
+        const question = $("new-question").value.trim(), check = $("new-check").value.trim();
+        if (!question || !check) throw new Error("请输入题目和人工核查项。");
+        draft.questions.push({id, question, leakage_groups: [$("new-template").value, $("new-group").value]});
+        draft.labels.push({id, outcome: $("new-outcome").value, reviewer_checks: [check]});
+        writeDraft(draft, id);
+        $("new-item").reset();
+        status("已创建题签 " + id + "。请选择证据或编辑标注。");
+    } catch (error) { status(error.message, true); }
+});
+for (const editor of Object.values(editors)) editor.addEventListener("input", () => updateCases());
+$("search").addEventListener("input", filterEvidence);
+$("kind").addEventListener("change", filterEvidence);
+$("evidence-results").addEventListener("change", showEvidence);
+$("check").addEventListener("click", () => { try { checkedDraft(); } catch (error) { status(error.message, true); } });
+for (const name of ["questions", "labels"]) {
+    $("download-" + name).addEventListener("click", () => {
+        try { download(name + ".json", checkedDraft()[name]); } catch (error) { status(error.message, true); }
+    });
+}
+$("save-draft").addEventListener("click", () => download("authoring-draft.json", {
+    format: "profiler-authoring-draft/1", configuration_sha256: index.configuration_sha256,
+    questions: editors.questions.value, labels: editors.labels.value,
+}));
+$("import-draft").addEventListener("click", () => $("draft-file").click());
+$("draft-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+        const value = JSON.parse(await file.text());
+        if (value.format !== "profiler-authoring-draft/1" || typeof value.questions !== "string" || typeof value.labels !== "string") {
+            throw new Error("请选择本页保存的草稿文件。");
+        }
+        editors.questions.value = value.questions;
+        editors.labels.value = value.labels;
+        updateCases("");
+        $("draft-editor").open = true;
+        status(value.configuration_sha256 === index.configuration_sha256 ? "已载入草稿。" : "已载入草稿，请按当前证据快照逐项复核引用。");
+    } catch (error) { status(error.message, true); }
+    finally { event.target.value = ""; }
+});
+filterEvidence();
+updateCases();
+</script>
+</body>
+</html>

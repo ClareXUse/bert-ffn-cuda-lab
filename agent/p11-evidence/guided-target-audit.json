@@ -1,0 +1,222 @@
+{
+  "label_input_sha256": "1667255b9783ca6c7105d2e7d95eeb7471a8a119bc357bf3c25a924dbd1ce45c",
+  "method": "nearest-rank process P50, median across processes",
+  "conditions": [
+    {
+      "cohort": "3090-round02-20261201-01",
+      "case": "ffn-b8-s512",
+      "warmup": 100,
+      "baseline_p50": 2.199359893798828,
+      "treatment_p50": 2.239487886428833,
+      "relative_change_percent": 1.8245305255927944,
+      "inputs": {
+        "eager": [
+          {
+            "source_id": "3090-round02-20261201-01/000-ffn-b8-s512-eager-w100-p2/raw.csv",
+            "sha256": "6648872695b49d77b0dd171208633db47ffdaa4cdb5ff02990028ceb2923d441",
+            "samples": 200,
+            "p50_ms": 2.199359893798828
+          },
+          {
+            "source_id": "3090-round02-20261201-01/012-ffn-b8-s512-eager-w100-p1/raw.csv",
+            "sha256": "f14050f59162b2af646178a24a98d99b2d50e0806bfb4002deb9d6190cd63813",
+            "samples": 200,
+            "p50_ms": 2.3203840255737305
+          },
+          {
+            "source_id": "3090-round02-20261201-01/030-ffn-b8-s512-eager-w100-p0/raw.csv",
+            "sha256": "4981ef1532f4fcb85cfcfa45f63088d5db5df102647db5e10e273fd0329d1fdb",
+            "samples": 200,
+            "p50_ms": 2.1934080123901367
+          }
+        ],
+        "graph": [
+          {
+            "source_id": "3090-round02-20261201-01/001-ffn-b8-s512-graph-w100-p1/raw.csv",
+            "sha256": "94529184dcbbfca7edbd1ef604ffd26392ddc137cb58bf7542166abdf0d32042",
+            "samples": 200,
+            "p50_ms": 2.239487886428833
+          },
+          {
+            "source_id": "3090-round02-20261201-01/036-ffn-b8-s512-graph-w100-p2/raw.csv",
+            "sha256": "ec1c31788ab4edc9c8c807a8a496cde172bdb0539c718b5bbe06d5c536268d00",
+            "samples": 200,
+            "p50_ms": 2.229248046875
+          },
+          {
+            "source_id": "3090-round02-20261201-01/043-ffn-b8-s512-graph-w100-p0/raw.csv",
+            "sha256": "29bbbc5d0612177bd5f1bc619d1ec28f9f622e59a975cf9bb8eb458c57674462",
+            "samples": 200,
+            "p50_ms": 2.249727964401245
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "3090-p00-20261202-02",
+      "case": "encoder-b1-s128-fp16",
+      "warmup": 100,
+      "baseline_p50": 2.7197439670562744,
+      "treatment_p50": 1.3096959590911865,
+      "relative_change_percent": -51.84488043892083,
+      "inputs": {
+        "eager": [
+          {
+            "source_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "sha256": "0f37518fc34148a9c026c7add0c087743a1e26c5452b4b2da730df659a1c1143",
+            "samples": 200,
+            "p50_ms": 2.4135680198669434
+          },
+          {
+            "source_id": "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "sha256": "63c9fa6887803ba6cd6bb53156c3c57709d21385ebdc90dfcc956fbe5bbc8628",
+            "samples": 200,
+            "p50_ms": 2.7197439670562744
+          },
+          {
+            "source_id": "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "sha256": "da0231948097a9d391c2ea0f1384e87256b65faf36fffd60007a9bb60b2c71c0",
+            "samples": 200,
+            "p50_ms": 2.7239038944244385
+          }
+        ],
+        "graph": [
+          {
+            "source_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "sha256": "0e515a8337ec69268d0399bbc6bbaba6fe05b48bcb190a3d4b2efd2c7d8f82d9",
+            "samples": 200,
+            "p50_ms": 1.7960959672927856
+          },
+          {
+            "source_id": "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "sha256": "5741d0e43a200951960e9d9cc7ae79720a4a5fb1988800c2f1553f61f864d789",
+            "samples": 200,
+            "p50_ms": 1.1632640361785889
+          },
+          {
+            "source_id": "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "sha256": "78dc3e75abe76cafd470931aa5e747655f2a968c60e663400c44b5bfae2893e2",
+            "samples": 200,
+            "p50_ms": 1.3096959590911865
+          }
+        ]
+      }
+    },
+    {
+      "cohort": "3090-p00-20261202-02",
+      "case": "ffn-b8-s512",
+      "warmup": 100,
+      "baseline_p50": 2.2364161014556885,
+      "treatment_p50": 2.233344078063965,
+      "relative_change_percent": -0.13736367707798408,
+      "inputs": {
+        "eager": [
+          {
+            "source_id": "3090-p00-20261202-02/000-ffn-b8-s512-eager-w100-p0/raw.csv",
+            "sha256": "782eb24090989c09b1005f848736c042aaf45191641d9b76931caef31cecec90",
+            "samples": 200,
+            "p50_ms": 2.210815906524658
+          },
+          {
+            "source_id": "3090-p00-20261202-02/006-ffn-b8-s512-eager-w100-p1/raw.csv",
+            "sha256": "44eb2ef71728ecf18cdd1bad6c1d4ab398f994a5f7888fd5c5aa3b19ee155868",
+            "samples": 200,
+            "p50_ms": 2.4627199172973633
+          },
+          {
+            "source_id": "3090-p00-20261202-02/010-ffn-b8-s512-eager-w100-p2/raw.csv",
+            "sha256": "88bda982ed16df0378d2d17e4260da54b8549d7b1df244a1f5271cfeef2883f7",
+            "samples": 200,
+            "p50_ms": 2.2364161014556885
+          }
+        ],
+        "graph": [
+          {
+            "source_id": "3090-p00-20261202-02/001-ffn-b8-s512-graph-w100-p0/raw.csv",
+            "sha256": "d7f047f41f78933ac1a5df54948c97d4c5300be23748bb08c47a84db08923d5b",
+            "samples": 200,
+            "p50_ms": 3.1682560443878174
+          },
+          {
+            "source_id": "3090-p00-20261202-02/005-ffn-b8-s512-graph-w100-p1/raw.csv",
+            "sha256": "52a08918fe6b41acc0926be4b3f65661103ed1004096ed664dbada58dcf2b631",
+            "samples": 200,
+            "p50_ms": 2.195456027984619
+          },
+          {
+            "source_id": "3090-p00-20261202-02/011-ffn-b8-s512-graph-w100-p2/raw.csv",
+            "sha256": "b79775d8e03bde767144f3ab33b0ed59003cee85928cfb5adcb61dddb31fab03",
+            "samples": 200,
+            "p50_ms": 2.233344078063965
+          }
+        ]
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "case_id": "legacy-ffn-delta",
+      "field": "baseline_p50",
+      "previous_value": "2.199455976486206",
+      "verified_value": "2.199359893798828",
+      "previous_denominator_ms": null,
+      "verified_denominator_ms": null
+    },
+    {
+      "case_id": "legacy-ffn-delta",
+      "field": "treatment_p50",
+      "previous_value": "2.242559909820557",
+      "verified_value": "2.239487886428833",
+      "previous_denominator_ms": null,
+      "verified_denominator_ms": null
+    },
+    {
+      "case_id": "legacy-ffn-delta",
+      "field": "relative_change_percent",
+      "previous_value": "1.959754311755415",
+      "verified_value": "1.824530525592794",
+      "previous_denominator_ms": "2.199455976486206",
+      "verified_denominator_ms": "2.199359893798828"
+    },
+    {
+      "case_id": "p00-encoder-delta",
+      "field": "baseline_p50",
+      "previous_value": "2.724239945411682",
+      "verified_value": "2.719743967056274",
+      "previous_denominator_ms": null,
+      "verified_denominator_ms": null
+    },
+    {
+      "case_id": "p00-encoder-delta",
+      "field": "relative_change_percent",
+      "previous_value": "-51.924353752427351",
+      "verified_value": "-51.844880438920832",
+      "previous_denominator_ms": "2.724239945411682",
+      "verified_denominator_ms": "2.719743967056274"
+    },
+    {
+      "case_id": "joint-legacy-ffn",
+      "field": "baseline_p50",
+      "previous_value": "2.199455976486206",
+      "verified_value": "2.199359893798828",
+      "previous_denominator_ms": null,
+      "verified_denominator_ms": null
+    },
+    {
+      "case_id": "joint-legacy-ffn",
+      "field": "treatment_p50",
+      "previous_value": "2.242559909820557",
+      "verified_value": "2.239487886428833",
+      "previous_denominator_ms": null,
+      "verified_denominator_ms": null
+    },
+    {
+      "case_id": "joint-legacy-ffn",
+      "field": "relative_change_percent",
+      "previous_value": "1.959754311755415",
+      "verified_value": "1.824530525592794",
+      "previous_denominator_ms": "2.199455976486206",
+      "verified_denominator_ms": "2.199359893798828"
+    }
+  ]
+}

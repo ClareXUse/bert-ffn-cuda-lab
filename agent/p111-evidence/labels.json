@@ -1,0 +1,366 @@
+[
+  {
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "triple-complete",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "3.979264020919800",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "2.165760040283203",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "3.979264020919800",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "-45.573854137414294",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ]
+  },
+  {
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace",
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "triple-named-bilingual",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "3.979264020919800",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "2.165760040283203",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "3.979264020919800",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "-45.573854137414294",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ]
+  },
+  {
+    "exact_trace_fields": true,
+    "id": "triple-document-version-missing",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "3.979264020919800",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "2.165760040283203",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "3.979264020919800",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "-45.573854137414294",
+        "warmup": 100
+      }
+    ],
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ],
+    "trace_timing_gap": {
+      "documentation": [
+        {
+          "fact": "profiler_export_trace",
+          "version": "2.5"
+        },
+        {
+          "fact": "profiler_record_shapes_overhead",
+          "version": "2.5"
+        }
+      ]
+    }
+  },
+  {
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "triple-trace-missing",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "3.979264020919800",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "2.165760040283203",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "3.979264020919800",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "-45.573854137414294",
+        "warmup": 100
+      }
+    ],
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_timing_gap": {
+      "trace": {
+        "missing_metrics": [
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      }
+    }
+  },
+  {
+    "exact_trace_fields": true,
+    "facts": [
+      "profiler_export_trace"
+    ],
+    "id": "triple-percentile-missing",
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/ffn-layers.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+      "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_numbers": [
+      {
+        "field": "kernel_events",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "unit": "count",
+        "value": 639
+      }
+    ],
+    "trace_timing_gap": {
+      "timing": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "metrics": [
+          {
+            "basis": "request_latency",
+            "percentile": "p99.9"
+          }
+        ],
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      }
+    }
+  },
+  {
+    "facts": [
+      "profiler_export_trace",
+      "profiler_record_shapes_overhead"
+    ],
+    "id": "triple-only-documents",
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "source_ids": [
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:20",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:5",
+      "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:9"
+    ],
+    "trace_timing_gap": {
+      "timing": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "metrics": [
+          {
+            "basis": "request_latency",
+            "percentile": "p99.9"
+          }
+        ],
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "trace": {
+        "missing_metrics": [
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      }
+    }
+  },
+  {
+    "id": "triple-all-missing",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "Check each requested scope using the registered tool receipts."
+    ],
+    "trace_timing_gap": {
+      "documentation": [
+        {
+          "fact": "profiler_export_trace",
+          "version": "2.5"
+        },
+        {
+          "fact": "profiler_record_shapes_overhead",
+          "version": "2.5"
+        }
+      ],
+      "timing": {
+        "baseline_id": "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0",
+        "metrics": [
+          {
+            "basis": "request_latency",
+            "percentile": "p99.9"
+          }
+        ],
+        "treatment_id": "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0"
+      },
+      "trace": {
+        "missing_metrics": [
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+      }
+    }
+  }
+]

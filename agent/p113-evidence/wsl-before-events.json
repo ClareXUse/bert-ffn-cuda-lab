@@ -1,0 +1,714 @@
+{
+  "expiry_lateness_ms": {
+    "max": 406.911,
+    "min": 28.077,
+    "p50": 216.695,
+    "p95_nearest_rank": 406.911
+  },
+  "survivor_evidence": {
+    "evidence": [
+      {
+        "at": 1796306750.8978214,
+        "detail": {},
+        "id": 59,
+        "kind": "created"
+      },
+      {
+        "at": 1796306750.8998373,
+        "detail": {},
+        "id": 60,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796306751.3793433,
+        "detail": {
+          "cached_tool_attempts": 0,
+          "next_node": "model"
+        },
+        "id": 61,
+        "kind": "started"
+      },
+      {
+        "at": 1796306751.656578,
+        "detail": {
+          "attempt": 1,
+          "error_code": null,
+          "name": "summarize_trace",
+          "status": "ok"
+        },
+        "id": 62,
+        "kind": "tool"
+      },
+      {
+        "at": 1796306751.6565952,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 1
+        },
+        "id": 63,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796306751.6599133,
+        "detail": {
+          "next_node": "__end__",
+          "tool_attempts": 1
+        },
+        "id": 64,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796306752.110916,
+        "detail": {
+          "reason": "insufficient_evidence",
+          "status": "insufficient_evidence"
+        },
+        "id": 65,
+        "kind": "finished"
+      }
+    ],
+    "held": [
+      {
+        "at": 1796306746.9685636,
+        "detail": {},
+        "id": 1,
+        "kind": "created"
+      },
+      {
+        "at": 1796306746.972262,
+        "detail": {},
+        "id": 2,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796306747.4479022,
+        "detail": {
+          "cached_tool_attempts": 0,
+          "next_node": "model"
+        },
+        "id": 3,
+        "kind": "started"
+      },
+      {
+        "at": 1796306747.7335277,
+        "detail": {
+          "attempt": 1,
+          "error_code": null,
+          "name": "summarize_trace",
+          "status": "ok"
+        },
+        "id": 4,
+        "kind": "tool"
+      },
+      {
+        "at": 1796306747.733543,
+        "detail": {
+          "next_node": "model",
+          "tool_attempts": 1
+        },
+        "id": 5,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796306752.1187692,
+        "detail": {
+          "next_node": "__end__",
+          "tool_attempts": 1
+        },
+        "id": 6,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796306752.575025,
+        "detail": {
+          "reason": "answered",
+          "status": "answered"
+        },
+        "id": 7,
+        "kind": "finished"
+      }
+    ],
+    "survivors": [
+      [
+        {
+          "at": 1796306747.7430384,
+          "detail": {},
+          "id": 1,
+          "kind": "created"
+        },
+        {
+          "at": 1796306747.7478838,
+          "detail": {},
+          "id": 2,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796306753.0829682,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 66,
+          "kind": "started"
+        },
+        {
+          "at": 1796306753.3718705,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 67,
+          "kind": "tool"
+        },
+        {
+          "at": 1796306753.3718853,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 68,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796306753.3783417,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 69,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796306753.841672,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 70,
+          "kind": "finished"
+        }
+      ],
+      [
+        {
+          "at": 1796306747.750216,
+          "detail": {},
+          "id": 3,
+          "kind": "created"
+        },
+        {
+          "at": 1796306747.7520788,
+          "detail": {},
+          "id": 4,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796306754.3097522,
+          "detail": {
+            "cached_tool_attempts": 0,
+            "next_node": "model"
+          },
+          "id": 71,
+          "kind": "started"
+        },
+        {
+          "at": 1796306754.6038823,
+          "detail": {
+            "attempt": 1,
+            "error_code": null,
+            "name": "summarize_trace",
+            "status": "ok"
+          },
+          "id": 72,
+          "kind": "tool"
+        },
+        {
+          "at": 1796306754.603898,
+          "detail": {
+            "next_node": "model",
+            "tool_attempts": 1
+          },
+          "id": 73,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796306754.6100974,
+          "detail": {
+            "next_node": "__end__",
+            "tool_attempts": 1
+          },
+          "id": 74,
+          "kind": "checkpoint"
+        },
+        {
+          "at": 1796306755.083864,
+          "detail": {
+            "reason": "answered",
+            "status": "answered"
+          },
+          "id": 75,
+          "kind": "finished"
+        }
+      ]
+    ]
+  },
+  "waves": [
+    [
+      {
+        "events": [
+          {
+            "at": 1796306747.75484,
+            "detail": {},
+            "id": 5,
+            "kind": "created"
+          },
+          {
+            "at": 1796306747.7634096,
+            "detail": {},
+            "id": 11,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306748.7848246,
+            "detail": {},
+            "id": 22,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 151.729,
+        "persisted_deadline": 1796306748.6330955,
+        "requested_queue_wait_s": 0.87
+      },
+      {
+        "events": [
+          {
+            "at": 1796306747.7561228,
+            "detail": {},
+            "id": 6,
+            "kind": "created"
+          },
+          {
+            "at": 1796306747.7658248,
+            "detail": {},
+            "id": 12,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306748.7847857,
+            "detail": {},
+            "id": 21,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 279.267,
+        "persisted_deadline": 1796306748.505519,
+        "requested_queue_wait_s": 0.74
+      },
+      {
+        "events": [
+          {
+            "at": 1796306747.7575362,
+            "detail": {},
+            "id": 7,
+            "kind": "created"
+          },
+          {
+            "at": 1796306747.76807,
+            "detail": {},
+            "id": 13,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306748.7846897,
+            "detail": {},
+            "id": 20,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 406.911,
+        "persisted_deadline": 1796306748.3777785,
+        "requested_queue_wait_s": 0.61
+      },
+      {
+        "events": [
+          {
+            "at": 1796306747.759103,
+            "detail": {},
+            "id": 8,
+            "kind": "created"
+          },
+          {
+            "at": 1796306747.7711055,
+            "detail": {},
+            "id": 14,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306748.2808576,
+            "detail": {},
+            "id": 19,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 30.041,
+        "persisted_deadline": 1796306748.250817,
+        "requested_queue_wait_s": 0.48
+      },
+      {
+        "events": [
+          {
+            "at": 1796306747.7603774,
+            "detail": {},
+            "id": 9,
+            "kind": "created"
+          },
+          {
+            "at": 1796306747.7735698,
+            "detail": {},
+            "id": 15,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306748.280814,
+            "detail": {},
+            "id": 18,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 157.629,
+        "persisted_deadline": 1796306748.1231854,
+        "requested_queue_wait_s": 0.35
+      },
+      {
+        "events": [
+          {
+            "at": 1796306747.7616203,
+            "detail": {},
+            "id": 10,
+            "kind": "created"
+          },
+          {
+            "at": 1796306747.7758853,
+            "detail": {},
+            "id": 16,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306748.2807014,
+            "detail": {},
+            "id": 17,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 285.104,
+        "persisted_deadline": 1796306747.9955971,
+        "requested_queue_wait_s": 0.22
+      }
+    ],
+    [
+      {
+        "events": [
+          {
+            "at": 1796306748.8045027,
+            "detail": {},
+            "id": 23,
+            "kind": "created"
+          },
+          {
+            "at": 1796306748.8129349,
+            "detail": {},
+            "id": 29,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306749.8309886,
+            "detail": {},
+            "id": 40,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 148.379,
+        "persisted_deadline": 1796306749.68261,
+        "requested_queue_wait_s": 0.87
+      },
+      {
+        "events": [
+          {
+            "at": 1796306748.805735,
+            "detail": {},
+            "id": 24,
+            "kind": "created"
+          },
+          {
+            "at": 1796306748.8154974,
+            "detail": {},
+            "id": 30,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306749.8309593,
+            "detail": {},
+            "id": 39,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 275.762,
+        "persisted_deadline": 1796306749.5551972,
+        "requested_queue_wait_s": 0.74
+      },
+      {
+        "events": [
+          {
+            "at": 1796306748.8071368,
+            "detail": {},
+            "id": 25,
+            "kind": "created"
+          },
+          {
+            "at": 1796306748.8177264,
+            "detail": {},
+            "id": 31,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306749.830885,
+            "detail": {},
+            "id": 38,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 403.445,
+        "persisted_deadline": 1796306749.4274404,
+        "requested_queue_wait_s": 0.61
+      },
+      {
+        "events": [
+          {
+            "at": 1796306748.808653,
+            "detail": {},
+            "id": 26,
+            "kind": "created"
+          },
+          {
+            "at": 1796306748.819857,
+            "detail": {},
+            "id": 32,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306749.3276415,
+            "detail": {},
+            "id": 37,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 28.077,
+        "persisted_deadline": 1796306749.2995644,
+        "requested_queue_wait_s": 0.48
+      },
+      {
+        "events": [
+          {
+            "at": 1796306748.8099523,
+            "detail": {},
+            "id": 27,
+            "kind": "created"
+          },
+          {
+            "at": 1796306748.8220973,
+            "detail": {},
+            "id": 33,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306749.327604,
+            "detail": {},
+            "id": 36,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 155.806,
+        "persisted_deadline": 1796306749.1717985,
+        "requested_queue_wait_s": 0.35
+      },
+      {
+        "events": [
+          {
+            "at": 1796306748.8111846,
+            "detail": {},
+            "id": 28,
+            "kind": "created"
+          },
+          {
+            "at": 1796306748.824498,
+            "detail": {},
+            "id": 34,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306749.3275042,
+            "detail": {},
+            "id": 35,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 283.342,
+        "persisted_deadline": 1796306749.044162,
+        "requested_queue_wait_s": 0.22
+      }
+    ],
+    [
+      {
+        "events": [
+          {
+            "at": 1796306749.8488345,
+            "detail": {},
+            "id": 41,
+            "kind": "created"
+          },
+          {
+            "at": 1796306749.857416,
+            "detail": {},
+            "id": 47,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306750.8763394,
+            "detail": {},
+            "id": 58,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 149.246,
+        "persisted_deadline": 1796306750.727093,
+        "requested_queue_wait_s": 0.87
+      },
+      {
+        "events": [
+          {
+            "at": 1796306749.8502643,
+            "detail": {},
+            "id": 42,
+            "kind": "created"
+          },
+          {
+            "at": 1796306749.860123,
+            "detail": {},
+            "id": 48,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306750.8763187,
+            "detail": {},
+            "id": 57,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 276.51,
+        "persisted_deadline": 1796306750.5998082,
+        "requested_queue_wait_s": 0.74
+      },
+      {
+        "events": [
+          {
+            "at": 1796306749.8515637,
+            "detail": {},
+            "id": 43,
+            "kind": "created"
+          },
+          {
+            "at": 1796306749.8625214,
+            "detail": {},
+            "id": 49,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306750.8762589,
+            "detail": {},
+            "id": 56,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 404.036,
+        "persisted_deadline": 1796306750.4722226,
+        "requested_queue_wait_s": 0.61
+      },
+      {
+        "events": [
+          {
+            "at": 1796306749.8528004,
+            "detail": {},
+            "id": 44,
+            "kind": "created"
+          },
+          {
+            "at": 1796306749.8648553,
+            "detail": {},
+            "id": 50,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306750.3742607,
+            "detail": {},
+            "id": 55,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 29.698,
+        "persisted_deadline": 1796306750.344563,
+        "requested_queue_wait_s": 0.48
+      },
+      {
+        "events": [
+          {
+            "at": 1796306749.854207,
+            "detail": {},
+            "id": 45,
+            "kind": "created"
+          },
+          {
+            "at": 1796306749.8672771,
+            "detail": {},
+            "id": 51,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306750.3742456,
+            "detail": {},
+            "id": 54,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 157.28,
+        "persisted_deadline": 1796306750.216966,
+        "requested_queue_wait_s": 0.35
+      },
+      {
+        "events": [
+          {
+            "at": 1796306749.8554566,
+            "detail": {},
+            "id": 46,
+            "kind": "created"
+          },
+          {
+            "at": 1796306749.8703902,
+            "detail": {},
+            "id": 52,
+            "kind": "dispatch_requested"
+          },
+          {
+            "at": 1796306750.3741958,
+            "detail": {},
+            "id": 53,
+            "kind": "queue_wait_timeout"
+          }
+        ],
+        "lateness_ms": 284.094,
+        "persisted_deadline": 1796306750.0901022,
+        "requested_queue_wait_s": 0.22
+      }
+    ]
+  ]
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "available-protocol-pair",
+    "leakage_groups": [
+      "template:partial-protocol-comparisons",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "For each of the legacy protocol and P00, compare eager and CUDA Graph GPU Event P50 for FP32 FFN B1/S128 at warmup 100. Report the available results if some evidence is missing.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "available-gpu-p50",
+    "leakage_groups": [
+      "template:partial-protocol-comparisons",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "For each of the legacy protocol and P00, compare eager and CUDA Graph GPU Event P50 and P99 for FP16 encoder B1/S128 at warmup 100. Report the available results if some evidence is missing.",
+    "required_sources": [
+      "experiment"
+    ]
+  },
+  {
+    "id": "available-wall-p95-zh",
+    "leakage_groups": [
+      "template:partial-protocol-comparisons",
+      "experiment:3090-legacy-p00-comparison"
+    ],
+    "question": "请分别在旧协议和 P00 批次内比较 FP16 encoder B1/S128 的 eager 和 CUDA Graph 的 GPU Event P99 和同步墙钟 P95，100 次预热。保留已核验的结果。",
+    "required_sources": [
+      "experiment"
+    ]
+  }
+]

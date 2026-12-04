@@ -1,0 +1,275 @@
+[
+  {
+    "attribution_gap": [
+      "background_gpu_activity"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "id": "attribution-background",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.719743967056274",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.309695959091187",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.719743967056274",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-51.844880438920832",
+        "warmup": 100
+      }
+    ],
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Keep the registered timing and its exact clock, percentile, mode and denominator.",
+      "Report the requested attribution as unresolved and bind it to the same comparison."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ]
+  },
+  {
+    "attribution_gap": [
+      "host_submission"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "id": "attribution-host-two-clocks",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.719743967056274",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.309695959091187",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.719743967056274",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-51.844880438920832",
+        "warmup": 100
+      },
+      {
+        "basis": "synchronized_wall",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p95",
+        "unit": "ms",
+        "value": "4.253290000000000",
+        "warmup": 100
+      },
+      {
+        "basis": "synchronized_wall",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p95",
+        "unit": "ms",
+        "value": "2.380690000000000",
+        "warmup": 100
+      },
+      {
+        "basis": "synchronized_wall",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "4.253290000000000",
+        "field": "relative_p95_change_percent",
+        "unit": "%",
+        "value": "-44.027094319926455",
+        "warmup": 100
+      }
+    ],
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Keep the registered timing and its exact clock, percentile, mode and denominator.",
+      "Report the requested attribution as unresolved and bind it to the same comparison."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ]
+  },
+  {
+    "attribution_gap": [
+      "warmup_history"
+    ],
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      ]
+    ],
+    "id": "attribution-warmup-zh",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.573280096054077",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.160192012786865",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "2.573280096054077",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-54.913885411621976",
+        "warmup": 100
+      }
+    ],
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Keep the registered timing and its exact clock, percentile, mode and denominator.",
+      "Report the requested attribution as unresolved and bind it to the same comparison."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+    ]
+  },
+  {
+    "attribution_gap": [
+      "background_gpu_activity",
+      "host_submission"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "id": "attribution-two-topics",
+    "numbers": [
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.719743967056274",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.309695959091187",
+        "warmup": 100
+      },
+      {
+        "basis": "gpu_event",
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.719743967056274",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-51.844880438920832",
+        "warmup": 100
+      }
+    ],
+    "outcome": "partial_answer",
+    "reviewer_checks": [
+      "Keep the registered timing and its exact clock, percentile, mode and denominator.",
+      "Report the requested attribution as unresolved and bind it to the same comparison."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ]
+  }
+]

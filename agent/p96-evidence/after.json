@@ -1,0 +1,49 @@
+{
+  "baseline": false,
+  "per_session_limit": 4,
+  "scenarios": {
+    "credential_pressure": {
+      "task_failure_counts": {
+        "auth_rate_limited": 4,
+        "unauthorized": 15
+      },
+      "unused_credential": {
+        "code": "auth_rate_limited",
+        "status": 429
+      },
+      "unverified_burst": {
+        "401": 15,
+        "429": 3
+      },
+      "verified_peer": {
+        "code": null,
+        "status": 200
+      }
+    },
+    "session_pressure": {
+      "noisy_session": {
+        "200": 3,
+        "429": 17
+      },
+      "peer_events_status": 200,
+      "peer_task_status": {
+        "code": null,
+        "status": 200
+      },
+      "task_failure_counts": {
+        "rate_limited": 17
+      }
+    },
+    "shared_saturation": {
+      "admitted": 16,
+      "shared_rejection": {
+        "code": "ingress_rate_limited",
+        "status": 429
+      },
+      "task_failure_counts": {
+        "ingress_rate_limited": 1,
+        "not_found": 16
+      }
+    }
+  }
+}

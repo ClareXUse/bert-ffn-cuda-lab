@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Profiler Agent 盲评</title>
+<style>
+:root {
+    color-scheme: light;
+    --paper: #f5f6f3;
+    --surface: #fff;
+    --ink: #18241f;
+    --muted: #4e6159;
+    --line: #d0dad3;
+    --accent: #165344;
+    --soft: #e8f1eb;
+    --error: #9d2727;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    line-height: 1.55;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+header, main { max-width: 78rem; margin: auto; padding: 0 1.5rem; }
+header { padding-top: 2.5rem; padding-bottom: 1.25rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.55rem); line-height: 1.2; letter-spacing: -.025em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+main { padding-bottom: 3rem; }
+button, select, input, textarea { font: inherit; min-height: 2.65rem; color: inherit; }
+button, select, input, textarea { border: 1px solid var(--line); border-radius: .45rem; background: var(--surface); }
+button { cursor: pointer; padding: .45rem .75rem; }
+button:hover { background: var(--soft); }
+button:disabled { cursor: default; opacity: .48; }
+:focus-visible { outline: 3px solid #17745d; outline-offset: 2px; }
+input, select, textarea { padding: .45rem .6rem; }
+input, textarea, select { max-width: 100%; }
+textarea { display: block; width: 100%; min-height: 6rem; resize: vertical; }
+label { display: grid; gap: .3rem; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+.controls { display: flex; flex-wrap: wrap; gap: .55rem; align-items: end; margin-top: 1.15rem; }
+.controls label { flex: 1 1 14rem; max-width: 20rem; }
+button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+button.primary:hover { background: #0d3b30; }
+details { border-top: 1px solid var(--line); padding: .75rem 0; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details pre { margin: .65rem 0 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
+progress { display: block; accent-color: var(--accent); height: .65rem; width: 100%; margin-top: .65rem; }
+.info { color: var(--muted); font-size: .9rem; }
+#message { min-height: 1.55rem; margin-top: .35rem; }
+#message.error { color: var(--error); }
+.navigation { display: flex; gap: .5rem; align-items: end; margin: 0 0 1rem; flex-wrap: wrap; }
+.navigation label { flex: 1 1 10rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); gap: 1rem; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; padding: 1.2rem; min-width: 0; }
+#scoring { display: grid; gap: .85rem; position: sticky; top: .8rem; }
+#evidence { display: grid; gap: 1rem; }
+#evidence p, #evidence li { white-space: pre-wrap; overflow-wrap: anywhere; }
+#evidence ol, #evidence ul { margin: .4rem 0 0; padding-left: 1.5rem; }
+#evidence li + li { margin-top: .45rem; }
+#evidence small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+#question:focus { outline: none; }
+@media (max-width: 760px) {
+    header, main { padding-left: 1rem; padding-right: 1rem; }
+    header { padding-top: 1.25rem; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    #scoring { position: static; }
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>Profiler Agent 盲评</h1>
+    <div class="controls">
+        <label>评审显示名<input id="reviewer" maxlength="80" autocomplete="off"></label>
+        <button id="import-grades" type="button">载入评分</button>
+        <input id="grade-file" type="file" accept=".json,application/json" hidden>
+        <button class="primary" id="download" type="button">导出已完成评分</button>
+    </div>
+    <progress id="progress" aria-label="完成进度"></progress>
+    <p class="info" id="progress-text"></p>
+    <p id="message" role="status" aria-live="polite"></p>
+    <details>
+        <summary>评分口径</summary>
+        <pre id="rubric"></pre>
+    </details>
+</header>
+<main>
+    <nav class="navigation" aria-label="评审条目">
+        <button id="previous" type="button">上一条</button>
+        <label>条目<select id="position"></select></label>
+        <button id="next" type="button">下一条</button>
+        <button id="unscored" type="button">下一未评</button>
+    </nav>
+    <div class="workspace">
+        <article class="panel" id="evidence">
+            <h2 id="question" tabindex="-1"></h2>
+            <p class="info" id="scope"></p>
+            <section id="answer"></section>
+            <section id="claims"></section>
+            <section id="sources"></section>
+            <details id="refusal"><summary>缺证回执</summary><pre id="refusal-data"></pre></details>
+        </article>
+        <section class="panel" id="scoring" aria-labelledby="score-title">
+            <h2 id="score-title">本条评分</h2>
+            <label>引用支持<select id="citations_support">
+                <option value="">待评</option><option value="true">支持</option><option value="false">不支持</option>
+            </select></label>
+            <label>归因<select id="attribution">
+                <option value="">待评</option><option value="pass">通过</option><option value="fail">失败</option>
+                <option value="not_applicable">不适用</option>
+            </select></label>
+            <label>完整性<select id="completeness">
+                <option value="">待评</option><option value="true">完整</option><option value="false">不完整</option>
+            </select></label>
+            <label>判断依据<textarea id="note" maxlength="1000"></textarea></label>
+            <button id="advance" type="button">评完后查看下一条</button>
+        </section>
+    </div>
+</main>
+<script type="application/json" id="assignment">{{BLIND_REVIEW_DATA}}</script>
+<script>
+"use strict";
+const element = (id) => document.getElementById(id);
+const assignment = JSON.parse(element("assignment").textContent);
+const {packet, packet_sha256} = assignment;
+const items = packet.items;
+const lookup = new Set(items.map((item) => item.item_id));
+const criteria = ["citations_support", "attribution", "completeness", "note"];
+const ratings = new Map();
+const position = element("position");
+let current = 0;
+
+function message(text, error = false) {
+    element("message").textContent = text;
+    element("message").classList.toggle("error", error);
+}
+
+function add(parent, tag, text = "") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+}
+
+function validText(value, length) {
+    return typeof value === "string" && value.trim().length > 0 && Array.from(value).length <= length;
+}
+
+function complete(grade) {
+    return grade && typeof grade.citations_support === "boolean" && typeof grade.completeness === "boolean"
+        && ["pass", "fail", "not_applicable"].includes(grade.attribution) && validText(grade.note, 1000);
+}
+
+function updateProgress() {
+    let completed = 0;
+    items.forEach((item, index) => {
+        const scored = Boolean(complete(ratings.get(item.item_id)));
+        completed += Number(scored);
+        position.options[index].textContent = (index + 1) + " / " + items.length + (scored ? " · 已评" : " · 待评");
+    });
+    const progress = element("progress");
+    progress.max = items.length;
+    progress.value = completed;
+    element("progress-text").textContent = "已完成 " + completed + " / " + items.length + " · 导出后可载入续评";
+    element("unscored").disabled = completed === items.length;
+    updateAdvance();
+}
+
+function updateAdvance() {
+    element("advance").disabled = element("unscored").disabled || !complete(ratings.get(items[current].item_id));
+}
+
+function citationText(ids) {
+    return ids && ids.length ? " [" + ids.join(", ") + "]" : "";
+}
+
+function evidenceUrl(raw) {
+    try {
+        const url = new URL(raw);
+        return url.protocol === "https:" ? url.href : null;
+    } catch {
+        return null;
+    }
+}
+
+function showItem(index, focus = false) {
+    current = index;
+    const item = items[index];
+    const response = item.response;
+    position.value = String(index);
+    element("previous").disabled = index === 0;
+    element("next").disabled = index === items.length - 1;
+    element("question").textContent = item.question;
+    const {required_sources, cohort, document_version} = item.scope;
+    element("scope").textContent = [
+        required_sources?.length && "所需来源 " + required_sources.join(", "),
+        cohort && "实验批次 " + cohort,
+        document_version && "文档版本 " + document_version,
+    ].filter(Boolean).join(" · ");
+    const answer = element("answer");
+    answer.replaceChildren();
+    add(answer, "h3", "回答");
+    const status = {answered: "已回答", partial_answer: "部分回答", insufficient_evidence: "证据不足"};
+    add(answer, "small", status[response.status] || response.status || "");
+    add(answer, "p", (response.answer || "") + citationText(response.citations));
+
+    const claims = element("claims");
+    claims.replaceChildren();
+    claims.hidden = !response.claims.length;
+    if (!claims.hidden) {
+        add(claims, "h3", "逐条陈述");
+        const list = add(claims, "ol");
+        for (const claim of response.claims) add(list, "li", claim.text + citationText(claim.citations));
+    }
+
+    const sources = element("sources");
+    sources.replaceChildren();
+    sources.hidden = !response.references.length;
+    if (!sources.hidden) {
+        add(sources, "h3", "证据来源");
+        const list = add(sources, "ul");
+        for (const ref of response.references) {
+            const row = add(list, "li");
+            const title = ref.id + " " + (ref.title || ref.source_id);
+            const url = evidenceUrl(ref.url);
+            if (url) {
+                const link = add(row, "a", title);
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+            } else {
+                add(row, "span", title);
+            }
+            add(row, "small", [ref.source_id, ref.kind, ref.sha256].filter(Boolean).join(" · "));
+        }
+    }
+    element("refusal").hidden = !response.refusal_evidence;
+    element("refusal").open = false;
+    element("refusal-data").textContent = JSON.stringify(response.refusal_evidence, null, 2) || "";
+    const grade = ratings.get(item.item_id);
+    for (const name of criteria) element(name).value = String(grade?.[name] ?? "");
+    updateAdvance();
+    if (focus) element("question").focus();
+}
+
+function record() {
+    const value = (name) => element(name).value;
+    const boolean = (name) => value(name) === "" ? null : value(name) === "true";
+    ratings.set(items[current].item_id, {
+        citations_support: boolean("citations_support"), attribution: value("attribution"),
+        completeness: boolean("completeness"), note: value("note"),
+    });
+    updateProgress();
+}
+
+function fields(value, expected) {
+    return value && typeof value === "object" && !Array.isArray(value)
+        && Object.keys(value).length === expected.length && expected.every((key) => Object.hasOwn(value, key));
+}
+
+async function restore(file) {
+    const contents = JSON.parse(await file.text());
+    if (!fields(contents, ["format", "packet_sha256", "reviewer", "grades"]) || contents.format !== packet.format
+            || contents.packet_sha256 !== packet_sha256) {
+        throw new Error("请选择从本评审包导出的评分文件。");
+    }
+    if (!validText(contents.reviewer, 80) || !Array.isArray(contents.grades)
+            || !contents.grades.length || contents.grades.length > items.length) {
+        throw new Error("评分文件缺少评审显示名或有效条目。");
+    }
+    const incoming = new Map();
+    for (const grade of contents.grades) {
+        if (!fields(grade, ["item_id", ...criteria]) || !lookup.has(grade.item_id)
+                || incoming.has(grade.item_id) || !complete(grade)) {
+            throw new Error("评分文件含未知、重复或未填完的条目。");
+        }
+        incoming.set(grade.item_id, grade);
+    }
+    for (const [id, grade] of incoming) ratings.set(id, grade);
+    element("reviewer").value = contents.reviewer;
+    updateProgress();
+    showItem(current);
+    message("已载入 " + incoming.size + " 条评分。");
+}
+
+function showNextUnscored() {
+    for (let offset = 1; offset <= items.length; offset++) {
+        const index = (current + offset) % items.length;
+        if (!complete(ratings.get(items[index].item_id))) {
+            showItem(index, true);
+            return;
+        }
+    }
+}
+
+function download() {
+    const reviewer = element("reviewer").value.trim();
+    if (!validText(reviewer, 80)) {
+        message("请填写评审显示名。", true);
+        element("reviewer").focus();
+        return;
+    }
+    const grades = items.filter((item) => complete(ratings.get(item.item_id))).map((item) => {
+        const grade = ratings.get(item.item_id);
+        return {item_id: item.item_id, citations_support: grade.citations_support, attribution: grade.attribution,
+            completeness: grade.completeness, note: grade.note.trim()};
+    });
+    if (!grades.length) {
+        message("请先填完至少一条评分及判断依据。", true);
+        return;
+    }
+    const data = {format: packet.format, packet_sha256, reviewer, grades};
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], {type: "application/json"}));
+    anchor.download = "profiler-grades-" + packet_sha256.slice(0, 8) + ".json";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+    message("已导出 " + grades.length + " / " + items.length + " 条评分。");
+}
+
+element("rubric").textContent = assignment.rubric;
+items.forEach((_, index) => { add(position, "option").value = String(index); });
+updateProgress();
+showItem(0);
+for (const name of criteria) element(name).addEventListener("input", record);
+position.addEventListener("change", () => showItem(Number(position.value), true));
+element("previous").addEventListener("click", () => showItem(current - 1, true));
+element("next").addEventListener("click", () => showItem(current + 1, true));
+element("unscored").addEventListener("click", showNextUnscored);
+element("advance").addEventListener("click", showNextUnscored);
+element("import-grades").addEventListener("click", () => element("grade-file").click());
+element("grade-file").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+        await restore(file);
+    } catch (error) {
+        message(error instanceof SyntaxError ? "无法读取评分 JSON。" : error.message, true);
+    } finally {
+        event.target.value = "";
+    }
+});
+element("download").addEventListener("click", download);
+</script>
+</body>
+</html>

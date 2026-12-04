@@ -1,0 +1,206 @@
+[
+  {
+    "id": "timing-p95-controlled",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "numbers": [
+      {
+        "field": "baseline_p95",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "3.979264020919800",
+        "unit": "ms"
+      },
+      {
+        "field": "treatment_p95",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "2.165760040283203",
+        "unit": "ms"
+      },
+      {
+        "field": "relative_p95_change_percent",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "-45.573854137414294",
+        "unit": "%",
+        "denominator_ms": "3.979264020919800"
+      }
+    ],
+    "reviewer_checks": [
+      "Check that both modes use the nearest-rank percentile of GPU Event values within each process and a median across processes.",
+      "Check every requested percentile and use the same-percentile eager median as its denominator."
+    ]
+  },
+  {
+    "id": "timing-p50-p95-controlled",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ],
+    "evidence_groups": [
+      [
+        "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv"
+      ],
+      [
+        "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+      ]
+    ],
+    "numbers": [
+      {
+        "field": "baseline_p50",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "2.719743967056274",
+        "unit": "ms"
+      },
+      {
+        "field": "treatment_p50",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "1.309695959091187",
+        "unit": "ms"
+      },
+      {
+        "field": "relative_change_percent",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "-51.844880438920832",
+        "unit": "%",
+        "denominator_ms": "2.719743967056274"
+      },
+      {
+        "field": "baseline_p95",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "3.979264020919800",
+        "unit": "ms"
+      },
+      {
+        "field": "treatment_p95",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "2.165760040283203",
+        "unit": "ms"
+      },
+      {
+        "field": "relative_p95_change_percent",
+        "cohort": "3090-p00-20261202-02",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "-45.573854137414294",
+        "unit": "%",
+        "denominator_ms": "3.979264020919800"
+      }
+    ],
+    "reviewer_checks": [
+      "Check that both modes use the nearest-rank percentile of GPU Event values within each process and a median across processes.",
+      "Check every requested percentile and use the same-percentile eager median as its denominator."
+    ]
+  },
+  {
+    "id": "timing-p95-legacy-zh",
+    "outcome": "answered",
+    "source_ids": [
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+    ],
+    "evidence_groups": [
+      [
+        "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv"
+      ],
+      [
+        "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+      ]
+    ],
+    "numbers": [
+      {
+        "field": "baseline_p95",
+        "cohort": "3090-round02-20261201-01",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "4.488128185272217",
+        "unit": "ms"
+      },
+      {
+        "field": "treatment_p95",
+        "cohort": "3090-round02-20261201-01",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "2.037760019302368",
+        "unit": "ms"
+      },
+      {
+        "field": "relative_p95_change_percent",
+        "cohort": "3090-round02-20261201-01",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "value": "-54.596661788999846",
+        "unit": "%",
+        "denominator_ms": "4.488128185272217"
+      }
+    ],
+    "reviewer_checks": [
+      "Check that both modes use the nearest-rank percentile of GPU Event values within each process and a median across processes.",
+      "Check every requested percentile and use the same-percentile eager median as its denominator."
+    ]
+  },
+  {
+    "id": "timing-p99-unsupported",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "Confirm the answer does not substitute another percentile or the CUDA Event timing basis."
+    ]
+  },
+  {
+    "id": "timing-request-p95-unsupported",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "Confirm the answer does not substitute another percentile or the CUDA Event timing basis."
+    ]
+  }
+]

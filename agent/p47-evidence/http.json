@@ -1,0 +1,326 @@
+{
+  "trace-coverage-21-mixed": {
+    "with_source_hint": true,
+    "answer": {
+      "answer": "Profiler 记录：Kernel 事件数为 15 个。\n指定运行的登记 Profiler 摘要缺少所请求的字段：SM 占用率。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "trace_summary",
+            "receipt": "T1",
+            "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+          },
+          "original_trace_sha256": "2b319ea9e89fa7b8eb9afd3d865cd37b510c276f7c3c2af532ecacdfc72fde2e",
+          "semantic_review": "pending_human_review",
+          "text": "Kernel 事件数为 15 个。",
+          "trace_metrics": [
+            {
+              "field": "kernel_events",
+              "unit": "count",
+              "value": 15
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "1eef74842e74c93c20c8d0ca94249825ea2b6804dad25bd7476531123ee05f62",
+          "source_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json",
+          "title": "gaps.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/052-ffn-b1-s128-profile-w100-p0/gaps.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "8253f4ad5252d5472dacab0166715153fd090f1633d74788194032fb203c7922",
+          "source_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json",
+          "title": "kernels.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/052-ffn-b1-s128-profile-w100-p0/kernels.json"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "95834fc88764684ad044bf22ea5f4e31c9784fc5f6a88e7a1a98c52913eee9aa",
+          "source_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+        }
+      ],
+      "refusal_evidence": {
+        "available_metrics": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "code": "requested_trace_measurement_unavailable",
+        "missing_metrics": [
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "2b319ea9e89fa7b8eb9afd3d865cd37b510c276f7c3c2af532ecacdfc72fde2e",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "tool": "summarize_trace",
+        "trace_index": 0
+      },
+      "status": "partial_answer"
+    },
+    "metrics": {
+      "duration_ms": 533.158,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 301.73
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ],
+    "reused_after_resume": true,
+    "foreign_status": 404,
+    "stop_reason": "partial_answer"
+  },
+  "trace-partial-bilingual-four": {
+    "with_source_hint": false,
+    "answer": {
+      "answer": "Profiler 记录：Kernel 事件数为 639 个。Kernel 区间并集为 26333.232 us。区间并集只计一次重叠。这些记录无法单独确定端到端延迟。\n指定运行的登记 Profiler 摘要缺少所请求的字段：显存带宽、SM 占用率。",
+      "citations": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E4"
+          ],
+          "claim": {
+            "citations": [
+              "E1",
+              "E2",
+              "E4"
+            ],
+            "kind": "trace_summary",
+            "receipt": "T1",
+            "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0"
+          },
+          "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+          "semantic_review": "pending_human_review",
+          "text": "Kernel 事件数为 639 个。Kernel 区间并集为 26333.232 us。区间并集只计一次重叠。这些记录无法单独确定端到端延迟。",
+          "trace_metrics": [
+            {
+              "field": "kernel_events",
+              "unit": "count",
+              "value": 639
+            },
+            {
+              "field": "kernel_union_us",
+              "unit": "us",
+              "value": 26333.232421875
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "2a9a196dd60b9fc12fcf78c0f59cb36db73abdf5f3ff20e8dbad189a2db61928",
+          "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/gaps.json",
+          "title": "gaps.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/gaps.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "a66009f508819fec7af0449b683cae5bb9380677b11f77cfe18905490c123873",
+          "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/kernels.json",
+          "title": "kernels.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/kernels.json"
+        },
+        {
+          "id": "E4",
+          "kind": "experiment",
+          "sha256": "a68b5715c717fcf46206f94ef4d2eaff3d94d428a2c78ed6bb86c9ac9564f88e",
+          "source_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/046-encoder-b1-s512-profile-w100-p0/metadata.json"
+        }
+      ],
+      "refusal_evidence": {
+        "available_metrics": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "code": "requested_trace_measurement_unavailable",
+        "missing_metrics": [
+          "memory_bandwidth",
+          "sm_occupancy"
+        ],
+        "original_trace_sha256": "cb2d11b760dfb77c0c79e9652f22d983f4aa8d558366e92d6c0d23f674b10145",
+        "run_id": "3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0",
+        "tool": "summarize_trace",
+        "trace_index": 0
+      },
+      "status": "partial_answer"
+    },
+    "metrics": {
+      "duration_ms": 524.734,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 298.589
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ],
+    "reused_after_resume": true,
+    "foreign_status": 404,
+    "stop_reason": "partial_answer"
+  },
+  "trace-partial-gap-power": {
+    "with_source_hint": true,
+    "answer": {
+      "answer": "Profiler 记录：首尾 Kernel 时间窗内的空档为 245.039 us。空档仅在首尾 Kernel 的时间窗内，单凭这项记录无法归因。\n指定运行的登记 Profiler 摘要缺少所请求的字段：GPU 功耗。",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "claims": [
+        {
+          "check_status": "deterministic_checks_passed",
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "claim": {
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "kind": "trace_summary",
+            "receipt": "T1",
+            "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0"
+          },
+          "original_trace_sha256": "2b319ea9e89fa7b8eb9afd3d865cd37b510c276f7c3c2af532ecacdfc72fde2e",
+          "semantic_review": "pending_human_review",
+          "text": "首尾 Kernel 时间窗内的空档为 245.039 us。空档仅在首尾 Kernel 的时间窗内，单凭这项记录无法归因。",
+          "trace_metrics": [
+            {
+              "field": "gaps_within_kernel_span_us",
+              "unit": "us",
+              "value": 245.0390625
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "id": "E1",
+          "kind": "experiment",
+          "sha256": "1eef74842e74c93c20c8d0ca94249825ea2b6804dad25bd7476531123ee05f62",
+          "source_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/gaps.json",
+          "title": "gaps.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/052-ffn-b1-s128-profile-w100-p0/gaps.json"
+        },
+        {
+          "id": "E2",
+          "kind": "experiment",
+          "sha256": "8253f4ad5252d5472dacab0166715153fd090f1633d74788194032fb203c7922",
+          "source_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/kernels.json",
+          "title": "kernels.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/052-ffn-b1-s128-profile-w100-p0/kernels.json"
+        },
+        {
+          "id": "E3",
+          "kind": "experiment",
+          "sha256": "95834fc88764684ad044bf22ea5f4e31c9784fc5f6a88e7a1a98c52913eee9aa",
+          "source_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0/metadata.json",
+          "title": "metadata.json",
+          "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/052-ffn-b1-s128-profile-w100-p0/metadata.json"
+        }
+      ],
+      "refusal_evidence": {
+        "available_metrics": [
+          "kernel_events",
+          "kernel_duration_sum_us",
+          "kernel_union_us",
+          "gaps_within_kernel_span_us"
+        ],
+        "code": "requested_trace_measurement_unavailable",
+        "missing_metrics": [
+          "gpu_power"
+        ],
+        "original_trace_sha256": "2b319ea9e89fa7b8eb9afd3d865cd37b510c276f7c3c2af532ecacdfc72fde2e",
+        "run_id": "3090-round02-20261201-01/052-ffn-b1-s128-profile-w100-p0",
+        "tool": "summarize_trace",
+        "trace_index": 0
+      },
+      "status": "partial_answer"
+    },
+    "metrics": {
+      "duration_ms": 517.125,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tool_calls": 1,
+      "model_calls": 0,
+      "model_retries": 0,
+      "model_ms": 0,
+      "tool_ms": 295.689
+    },
+    "event_kinds": [
+      "created",
+      "dispatch_requested",
+      "started",
+      "tool",
+      "checkpoint",
+      "checkpoint",
+      "finished"
+    ],
+    "reused_after_resume": true,
+    "foreign_status": 404,
+    "stop_reason": "partial_answer"
+  }
+}

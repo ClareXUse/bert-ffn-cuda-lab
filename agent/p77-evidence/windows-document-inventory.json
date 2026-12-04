@@ -1,0 +1,143 @@
+{
+  "checked_section_anchors": 10,
+  "checked_section_paragraphs": 25,
+  "eligible_before": 0,
+  "gate_audit": {
+    "authoring_groups": 7,
+    "blocked_run_fixtures": 94,
+    "development_cases": 120,
+    "document_proof_receipts": {
+      "benchmark_adaptive_autorange": {
+        "absent_version": "source_version_missing",
+        "changed_excerpt": "mechanism_evidence_missing",
+        "sha256": "cf87a2163ee05c58e744f6218174061f1bfd792bbad3c35a5119b29e330a8800",
+        "source_id": "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:9"
+      },
+      "benchmark_blocked_autorange": {
+        "absent_version": "source_version_missing",
+        "changed_excerpt": "mechanism_evidence_missing",
+        "sha256": "9adc6ee5a85335ccd9413aaf023475bf4e3dda49ecd9b1906cee2bede142a166",
+        "source_id": "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:12"
+      },
+      "cuda_event_timing": {
+        "absent_version": "source_version_missing",
+        "changed_excerpt": "mechanism_evidence_missing",
+        "sha256": "1eb0bda8fea24ca636ab0c81fb83a24e9d77b5d65935d0386b86cd0c18c82dca",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11"
+      },
+      "cuda_stream_tensor_lifetime": {
+        "absent_version": "source_version_missing",
+        "changed_excerpt": "mechanism_evidence_missing",
+        "sha256": "d7353ec09a7aa28e85cf35d355cb3fb8fdd4a971eed5f0b83d1f7d49f8bcc327",
+        "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:13"
+      },
+      "gemm_reduced_precision_reduction": {
+        "absent_version": "source_version_missing",
+        "changed_excerpt": "mechanism_evidence_missing",
+        "sha256": "6690ed54e84c42c4f78f39fad3622efb71f138c4f1b7802092465d7262bf8f81",
+        "source_id": "pytorch-numerical:2e545211f163829048787a0ecf4982840726f87b05bf84ac75c86ae0b171855a:7"
+      },
+      "profiler_schedule_steps": {
+        "absent_version": "source_version_missing",
+        "changed_excerpt": "mechanism_evidence_missing",
+        "sha256": "a5c7ae2835d6959f983cf5b34cdf06774fbb934f2c2eaf851c494ce28f6b3387",
+        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29"
+      }
+    },
+    "eligible_document_facts": 6,
+    "eligible_experiment_families": 50,
+    "eligible_run_fixtures": 73,
+    "new_gpu_samples": 0,
+    "real_independent_cases": 0,
+    "registered_document_facts_checked": 10,
+    "registered_runs_checked": 167
+  },
+  "prior_release": "4d8a6c941be044afa1165afd1ca292e627d3c13f",
+  "registered_before": 4,
+  "registry": {
+    "authoring_sources": [
+      {
+        "fact_id": "benchmark_adaptive_autorange",
+        "proofs": [
+          {
+            "id": "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:9",
+            "url": "https://docs.pytorch.org/docs/2.7/benchmark_utils.html#torch.utils.benchmark.Timer.adaptive_autorange"
+          }
+        ],
+        "version": "2.7"
+      },
+      {
+        "fact_id": "benchmark_blocked_autorange",
+        "proofs": [
+          {
+            "id": "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:12",
+            "url": "https://docs.pytorch.org/docs/2.7/benchmark_utils.html#torch.utils.benchmark.Timer.blocked_autorange"
+          }
+        ],
+        "version": "2.7"
+      },
+      {
+        "fact_id": "cuda_event_timing",
+        "proofs": [
+          {
+            "id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#asynchronous-execution"
+          }
+        ],
+        "version": "2.7"
+      },
+      {
+        "fact_id": "cuda_stream_tensor_lifetime",
+        "proofs": [
+          {
+            "id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:13",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cuda-streams"
+          }
+        ],
+        "version": "2.7"
+      },
+      {
+        "fact_id": "gemm_reduced_precision_reduction",
+        "proofs": [
+          {
+            "id": "pytorch-numerical:2e545211f163829048787a0ecf4982840726f87b05bf84ac75c86ae0b171855a:7",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/numerical_accuracy.html#reduced-precision-reduction-for-fp16-and-bf16-gemms"
+          }
+        ],
+        "version": "2.7"
+      },
+      {
+        "fact_id": "profiler_schedule_steps",
+        "proofs": [
+          {
+            "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+          }
+        ],
+        "version": "2.7"
+      }
+    ],
+    "blocked_by_split": 4,
+    "outside_development": [
+      "benchmark_adaptive_autorange",
+      "benchmark_blocked_autorange",
+      "cuda_event_timing",
+      "cuda_stream_tensor_lifetime",
+      "gemm_reduced_precision_reduction",
+      "profiler_schedule_steps"
+    ],
+    "total": 10,
+    "used_in_development": 4
+  },
+  "same_section_retrieval_only_reuse": {
+    "candidate_rejected": true,
+    "prior_accepted": true,
+    "stable_source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:17"
+  },
+  "verified_fact_paragraphs": 12,
+  "windows_tests": {
+    "agent/service_tests": 24,
+    "agent/tests": 173,
+    "tests": 31
+  }
+}

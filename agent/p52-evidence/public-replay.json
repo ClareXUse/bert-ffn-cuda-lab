@@ -1,0 +1,217 @@
+{
+  "arm_metrics": {
+    "agent_trace_documents": {
+      "citation_identity": {
+        "passed": 3,
+        "total": 3
+      },
+      "deterministic_gate": {
+        "passed": 3,
+        "total": 3
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "failure_categories": {
+        "answered": 2,
+        "partial_answer": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 2442.393,
+        "p95_nearest_rank": 2797.602
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 3,
+          "total": 3
+        },
+        "unit": {
+          "passed": 3,
+          "total": 3
+        },
+        "value": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "partial_answers": {
+        "passed": 1,
+        "total": 1
+      },
+      "questions": 3,
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 1
+      },
+      "status_decision": {
+        "passed": 3,
+        "total": 3
+      },
+      "totals": {
+        "input_tokens": 5166,
+        "model_calls": 2,
+        "output_tokens": 25,
+        "tool_calls": 5
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_refusal_evidence": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    "rag": {
+      "citation_identity": {
+        "passed": 0,
+        "total": 3
+      },
+      "deterministic_gate": {
+        "passed": 0,
+        "total": 3
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "failure_categories": {
+        "insufficient_evidence": 3
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 1802.404,
+        "p95_nearest_rank": 7649.008
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 0,
+          "total": 3
+        },
+        "unit": {
+          "passed": 0,
+          "total": 3
+        },
+        "value": {
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "partial_answers": {
+        "passed": 0,
+        "total": 1
+      },
+      "questions": 3,
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 1
+      },
+      "status_decision": {
+        "passed": 0,
+        "total": 3
+      },
+      "totals": {
+        "input_tokens": 5573,
+        "model_calls": 3,
+        "output_tokens": 46,
+        "tool_calls": 3
+      },
+      "trace_field_scope": {
+        "passed": 0,
+        "total": 1
+      },
+      "trace_refusal_evidence": {
+        "passed": 0,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    "workflow_registered": {
+      "citation_identity": {
+        "passed": 1,
+        "total": 3
+      },
+      "deterministic_gate": {
+        "passed": 1,
+        "total": 3
+      },
+      "expected_refusal": {
+        "passed": 0,
+        "total": 0
+      },
+      "failure_categories": {
+        "insufficient_evidence": 1,
+        "other_failure": 1,
+        "partial_answer": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 6999.702,
+        "p95_nearest_rank": 16348.95
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 0,
+          "total": 3
+        },
+        "unit": {
+          "passed": 0,
+          "total": 3
+        },
+        "value": {
+          "passed": 0,
+          "total": 3
+        }
+      },
+      "partial_answers": {
+        "passed": 1,
+        "total": 1
+      },
+      "questions": 3,
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 1
+      },
+      "status_decision": {
+        "passed": 1,
+        "total": 3
+      },
+      "totals": {
+        "input_tokens": 6829,
+        "model_calls": 3,
+        "output_tokens": 515,
+        "tool_calls": 5
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_refusal_evidence": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 3
+      }
+    }
+  },
+  "independent_cases": 0,
+  "independent_ratings": 0,
+  "public_cases": 3,
+  "replayed_cells": 9,
+  "resealed_display_rejected": true,
+  "split": "development"
+}

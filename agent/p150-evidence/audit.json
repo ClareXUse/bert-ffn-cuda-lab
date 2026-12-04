@@ -1,0 +1,50 @@
+{
+  "base_status": "insufficient_evidence",
+  "cases": {
+    "reported_schedule": {
+      "actions": [
+        "NONE",
+        "WARMUP",
+        "RECORD_AND_SAVE",
+        "NONE"
+      ],
+      "capture_cause": "unverified",
+      "next_step": 3,
+      "source_window": [
+        2,
+        2
+      ],
+      "status": "partial_answer",
+      "tool_calls": 2,
+      "verified_sources": 6
+    },
+    "varied_schedule": {
+      "actions": [
+        "NONE",
+        "NONE",
+        "WARMUP",
+        "RECORD",
+        "RECORD",
+        "RECORD_AND_SAVE",
+        "NONE"
+      ],
+      "capture_cause": "unverified",
+      "next_step": 6,
+      "source_window": [
+        3,
+        5
+      ],
+      "status": "partial_answer",
+      "tool_calls": 2,
+      "verified_sources": 6
+    }
+  },
+  "gpu_samples": 0,
+  "http_sse_verified": true,
+  "model_calls": 0,
+  "replay_mutations_rejected": 4,
+  "short_budget_preserved": true,
+  "source_hash_tampering_rejected": true,
+  "unscoped_search_unchanged": true,
+  "wrong_scope_or_invalid_parameters_rejected": 4
+}

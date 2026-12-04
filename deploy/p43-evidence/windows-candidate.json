@@ -1,0 +1,111 @@
+{
+  "baseline": false,
+  "dated_request_spans": 31,
+  "observed_responses": [
+    {
+      "failure_code": "session_queue_full",
+      "http_status": 429
+    },
+    {
+      "failure_code": "queue_full",
+      "http_status": 503
+    },
+    {
+      "failure_code": "worker_busy",
+      "http_status": 503
+    },
+    {
+      "failure_code": "rate_limited",
+      "http_status": 429
+    },
+    {
+      "failure_code": "unauthorized",
+      "http_status": 401
+    }
+  ],
+  "report": {
+    "excluded_by_window": 0,
+    "failure_codes": {
+      "not_found": 12,
+      "queue_full": 1,
+      "rate_limited": 1,
+      "session_queue_full": 1,
+      "unauthorized": 1,
+      "worker_busy": 1
+    },
+    "http_statuses": {
+      "200": 2,
+      "201": 9,
+      "202": 3,
+      "401": 1,
+      "404": 12,
+      "429": 2,
+      "503": 2
+    },
+    "incomplete_tail": false,
+    "invalid_rows": 0,
+    "request_spans": 31,
+    "routes": {
+      "/health": {
+        "failure_codes": {},
+        "request_duration": {
+          "count": 2,
+          "p50_ms": 0.501,
+          "p95_ms": 1.003
+        },
+        "request_spans": 2
+      },
+      "/v1/sessions": {
+        "failure_codes": {},
+        "request_duration": {
+          "count": 4,
+          "p50_ms": 12.169,
+          "p95_ms": 13.616
+        },
+        "request_spans": 4
+      },
+      "/v1/tasks": {
+        "failure_codes": {},
+        "request_duration": {
+          "count": 5,
+          "p50_ms": 13.317,
+          "p95_ms": 14.006
+        },
+        "request_spans": 5
+      },
+      "/v1/tasks/{id}": {
+        "failure_codes": {
+          "not_found": 12,
+          "rate_limited": 1,
+          "unauthorized": 1
+        },
+        "request_duration": {
+          "count": 14,
+          "p50_ms": 4.016,
+          "p95_ms": 4.351
+        },
+        "request_spans": 14
+      },
+      "/v1/tasks/{id}/resume": {
+        "failure_codes": {
+          "queue_full": 1,
+          "session_queue_full": 1,
+          "worker_busy": 1
+        },
+        "request_duration": {
+          "count": 6,
+          "p50_ms": 15.002,
+          "p95_ms": 16.49
+        },
+        "request_spans": 6
+      }
+    },
+    "since_utc": null,
+    "undated_request_spans_seen": 0,
+    "without_http_status": 0
+  },
+  "source_sha256": {
+    "service.py": "54cba15ba2198b93df3bdfce1a93b123cbdd19da3386fed1a2dfebbbd6e1a0f6",
+    "telemetry.py": "c55152a1aa97ae89a1c7278b46b79958410b14c6a07ed005bc1fd27ad3efdae1"
+  }
+}

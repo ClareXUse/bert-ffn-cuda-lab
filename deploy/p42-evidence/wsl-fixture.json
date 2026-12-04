@@ -1,0 +1,281 @@
+{
+  "completed": {
+    "invalid_clock_intervals": 0,
+    "queue_depth_all_tasks": 0,
+    "registered_tasks": 6,
+    "resume_attempts": 1,
+    "resumed_tasks": 1,
+    "since_utc": "2026-12-02T18:46:18.811701+00:00",
+    "snapshot_utc": "2026-12-02T19:46:18.811701+00:00",
+    "states": {
+      "answered": 2,
+      "cancelled": 1,
+      "failed": 2,
+      "registered": 1
+    },
+    "terminal_reasons": {
+      "answered": 2,
+      "cancelled": 1,
+      "model_timeout": 1,
+      "queue_wait_timeout": 1
+    },
+    "terminal_without_event": 0,
+    "timings": {
+      "created_to_terminal": {
+        "count": 5,
+        "p50_ms": 2536.672,
+        "p95_ms": 5289.962
+      },
+      "dispatch_to_first_start": {
+        "count": 3,
+        "p50_ms": 43.782,
+        "p95_ms": 5017.627
+      },
+      "dispatch_to_queue_timeout": {
+        "count": 1,
+        "p50_ms": 503.482,
+        "p95_ms": 503.482
+      },
+      "first_start_to_terminal": {
+        "count": 3,
+        "p50_ms": 2521.641,
+        "p95_ms": 5118.261
+      }
+    },
+    "worker_errors": {
+      "model_unavailable": 1
+    }
+  },
+  "congested": {
+    "invalid_clock_intervals": 0,
+    "queue_depth_all_tasks": 3,
+    "registered_tasks": 5,
+    "resume_attempts": 0,
+    "resumed_tasks": 0,
+    "since_utc": "2026-12-02T18:46:09.835828+00:00",
+    "snapshot_utc": "2026-12-02T19:46:09.835828+00:00",
+    "states": {
+      "cancelled": 1,
+      "queued": 2,
+      "registered": 1,
+      "running": 1
+    },
+    "terminal_reasons": {
+      "cancelled": 1
+    },
+    "terminal_without_event": 0,
+    "timings": {
+      "created_to_terminal": {
+        "count": 1,
+        "p50_ms": 5.632,
+        "p95_ms": 5.632
+      },
+      "dispatch_to_first_start": {
+        "count": 1,
+        "p50_ms": 43.782,
+        "p95_ms": 43.782
+      },
+      "dispatch_to_queue_timeout": {
+        "count": 0,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "first_start_to_terminal": {
+        "count": 0,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "worker_errors": {}
+  },
+  "deferred": {
+    "invalid_clock_intervals": 0,
+    "queue_depth_all_tasks": 0,
+    "registered_tasks": 6,
+    "resume_attempts": 0,
+    "resumed_tasks": 0,
+    "since_utc": "2026-12-02T18:46:17.063494+00:00",
+    "snapshot_utc": "2026-12-02T19:46:17.063494+00:00",
+    "states": {
+      "answered": 1,
+      "cancelled": 1,
+      "failed": 2,
+      "registered": 1,
+      "waiting_for_retry": 1
+    },
+    "terminal_reasons": {
+      "answered": 1,
+      "cancelled": 1,
+      "model_timeout": 1,
+      "queue_wait_timeout": 1
+    },
+    "terminal_without_event": 0,
+    "timings": {
+      "created_to_terminal": {
+        "count": 4,
+        "p50_ms": 2915.012,
+        "p95_ms": 5289.962
+      },
+      "dispatch_to_first_start": {
+        "count": 3,
+        "p50_ms": 43.782,
+        "p95_ms": 5017.627
+      },
+      "dispatch_to_queue_timeout": {
+        "count": 1,
+        "p50_ms": 503.482,
+        "p95_ms": 503.482
+      },
+      "first_start_to_terminal": {
+        "count": 2,
+        "p50_ms": 2615.961,
+        "p95_ms": 5118.261
+      }
+    },
+    "worker_errors": {
+      "model_unavailable": 1
+    }
+  },
+  "event_receipts": {
+    "cancelled": [
+      {
+        "at": 1796240769.2861369,
+        "kind": "created"
+      },
+      {
+        "at": 1796240769.2917314,
+        "kind": "cancel_requested"
+      },
+      {
+        "at": 1796240769.2917686,
+        "kind": "cancelled"
+      }
+    ],
+    "expired": [
+      {
+        "at": 1796240769.2888443,
+        "kind": "created"
+      },
+      {
+        "at": 1796240769.4471552,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796240769.950637,
+        "kind": "queue_wait_timeout"
+      }
+    ],
+    "normal": [
+      {
+        "at": 1796240769.2904806,
+        "kind": "created"
+      },
+      {
+        "at": 1796240769.4491544,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796240774.4667819,
+        "kind": "started"
+      },
+      {
+        "at": 1796240774.5586386,
+        "kind": "tool"
+      },
+      {
+        "at": 1796240774.5586522,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796240774.566612,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796240774.5804424,
+        "kind": "finished"
+      }
+    ],
+    "recovered": [
+      {
+        "at": 1796240775.5950065,
+        "kind": "created"
+      },
+      {
+        "at": 1796240775.5970254,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796240775.6100376,
+        "kind": "started"
+      },
+      {
+        "at": 1796240775.709182,
+        "kind": "tool"
+      },
+      {
+        "at": 1796240775.7091963,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796240775.7124035,
+        "kind": "worker_error"
+      },
+      {
+        "at": 1796240778.0856493,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796240778.1031911,
+        "kind": "resumed"
+      },
+      {
+        "at": 1796240778.1140127,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796240778.131678,
+        "kind": "finished"
+      }
+    ],
+    "registered": [
+      {
+        "at": 1796240769.2847137,
+        "kind": "created"
+      }
+    ],
+    "stalled": [
+      {
+        "at": 1796240769.287532,
+        "kind": "created"
+      },
+      {
+        "at": 1796240769.2937207,
+        "kind": "dispatch_requested"
+      },
+      {
+        "at": 1796240769.3375027,
+        "kind": "started"
+      },
+      {
+        "at": 1796240769.4411404,
+        "kind": "tool"
+      },
+      {
+        "at": 1796240769.4411542,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796240774.4435742,
+        "kind": "checkpoint"
+      },
+      {
+        "at": 1796240774.455764,
+        "kind": "finished"
+      }
+    ]
+  },
+  "recovery_backend": "loopback_model_fixture",
+  "recovery_cached_tools": 1,
+  "recovery_model_calls": 1,
+  "timings_recomputed_from_sse": true
+}

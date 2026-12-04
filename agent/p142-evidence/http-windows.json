@@ -1,0 +1,122 @@
+{
+  "cases": {
+    "all-absent": {
+      "claims": [],
+      "clarification": null,
+      "cli_exit": 0,
+      "coverage": {
+        "fact": "profiler_record_shapes_overhead",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.4"
+          },
+          {
+            "status": "source_version_missing",
+            "trace_index": 1,
+            "version": "2.5"
+          },
+          {
+            "status": "source_version_missing",
+            "trace_index": 2,
+            "version": "2.6"
+          }
+        ]
+      },
+      "reason": "insufficient_evidence",
+      "status": "insufficient_evidence",
+      "tools": 3
+    },
+    "budget": {
+      "budget": {
+        "limit": 2,
+        "required_calls": 3,
+        "used": 0
+      },
+      "claims": [],
+      "clarification": null,
+      "cli_exit": 4,
+      "coverage": null,
+      "reason": "tool_budget_exhausted",
+      "status": "failed",
+      "tools": 0
+    },
+    "conflict": {
+      "claims": [],
+      "clarification": {
+        "field": "docs_version",
+        "kind": "document_version",
+        "requested": [
+          "2.5",
+          "2.7"
+        ],
+        "supplied": "2.7"
+      },
+      "cli_exit": 0,
+      "coverage": null,
+      "reason": "insufficient_evidence",
+      "status": "insufficient_evidence",
+      "tools": 0
+    },
+    "corrected": {
+      "claims": [
+        "2.7"
+      ],
+      "clarification": null,
+      "cli_exit": 0,
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.5"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "mutations_rejected": 5,
+      "reason": "partial_answer",
+      "status": "partial_answer",
+      "tools": 2
+    },
+    "strict": {
+      "claims": [],
+      "clarification": null,
+      "cli_exit": 0,
+      "coverage": {
+        "fact": "profiler_activity_selection",
+        "versions": [
+          {
+            "status": "source_version_missing",
+            "trace_index": 0,
+            "version": "2.5"
+          },
+          {
+            "status": "verified",
+            "trace_index": 1,
+            "version": "2.7"
+          }
+        ]
+      },
+      "reason": "insufficient_evidence",
+      "status": "insufficient_evidence",
+      "tools": 2
+    }
+  },
+  "checkpoint_recovery": {
+    "saved_receipts": 1,
+    "status": "partial_answer",
+    "total_receipts": 2
+  },
+  "new_gpu_samples": 0,
+  "operational": {
+    "reason": "tool_timeout",
+    "tools": 2
+  }
+}

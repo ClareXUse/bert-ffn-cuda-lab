@@ -1,0 +1,56 @@
+{
+  "cases": {
+    "joint-p00": {
+      "model_calls": 1,
+      "receipt": "receipts/joint-p00.json",
+      "sha256": "981e2fd4f89d5fe440772b492a7aa3014d6fc66c6d4d5064e5773872d33cdf89",
+      "sse_end": "finished",
+      "stop_reason": "answered",
+      "tool_calls": 6
+    },
+    "partial-trace": {
+      "model_calls": 0,
+      "receipt": "receipts/partial-trace.json",
+      "sha256": "bc5acb7f44e496fd299cb8dbfa077d794f0f4a36a6200f37311d064d2ccef04e",
+      "sse_end": "finished",
+      "stop_reason": "partial_answer",
+      "tool_calls": 1
+    },
+    "unregistered-p99": {
+      "model_calls": 0,
+      "receipt": "receipts/unregistered-p99.json",
+      "sha256": "9542de1b77c542091576cf10b8f44cef682669d1836bc27060e18a2f8ce4c374",
+      "sse_end": "finished",
+      "stop_reason": "insufficient_evidence",
+      "tool_calls": 2
+    }
+  },
+  "evaluator_version": 24,
+  "format": "profiler-reviewer-preview/1",
+  "human_ratings": 0,
+  "independent_cases": 0,
+  "model_calls": 1,
+  "model_enabled": true,
+  "public_cases": 100,
+  "registered_comparison": {
+    "receipt": "receipts/registered-comparison.json",
+    "sha256": "df097965b83ce5b81fb57dbd8bb17b91feaec5e408d06dca7f850a3e7c93556f"
+  },
+  "scope": "public release preview",
+  "service": {
+    "cross_session": 404,
+    "http_mcp_comparison_parity": true,
+    "http_mcp_document_parity": true,
+    "mcp_tools": [
+      "list_runs",
+      "get_run_config",
+      "compare_runs",
+      "summarize_trace",
+      "get_evidence",
+      "search_docs",
+      "search_code"
+    ],
+    "sse_terminal_event": "cancelled"
+  },
+  "source_snapshot": "6d88dbe02a8cb500c3b9eb9629e0e8089054c6aa01e4dccd32649f80bcf8a9e7"
+}

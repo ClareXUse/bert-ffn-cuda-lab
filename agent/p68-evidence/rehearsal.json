@@ -1,0 +1,268 @@
+{
+  "baseline": {
+    "checks": [
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "valid",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "available_labeled_missing",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "different_request",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "labeled_complete",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "labeled_refusal",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "omitted_causal_gap",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "omitted_metric_group",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "omitted_percentile_gap",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "wrong_available_percentile",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "wrong_cause",
+        "ready": true
+      },
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "wrong_clock",
+        "ready": true
+      }
+    ],
+    "coherent_freeze_rejected": true,
+    "evaluation_output_created": false
+  },
+  "candidate": {
+    "arms": {
+      "agent_trace_documents": {
+        "deterministic_gate": {
+          "passed": 2,
+          "total": 2
+        },
+        "model_calls": 0
+      },
+      "rag": {
+        "deterministic_gate": {
+          "passed": 0,
+          "total": 2
+        },
+        "model_calls": 0
+      },
+      "workflow_registered_candidates": {
+        "deterministic_gate": {
+          "passed": 2,
+          "total": 2
+        },
+        "model_calls": 0
+      }
+    },
+    "bad_hash_only_freeze_rejected_before_output": true,
+    "checks": [
+      {
+        "blocked_cases": 0,
+        "blocked_pairs": 0,
+        "exit_code": 0,
+        "freeze": true,
+        "id": "valid",
+        "issues": [],
+        "ready": true
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "available_labeled_missing",
+        "issues": [
+          "comparison_metric_gap_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "different_request",
+        "issues": [
+          "comparison_request_unrecognized"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "labeled_complete",
+        "issues": [
+          "comparison_outcome_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "labeled_refusal",
+        "issues": [
+          "comparison_outcome_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "omitted_causal_gap",
+        "issues": [
+          "comparison_attribution_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "omitted_metric_group",
+        "issues": [
+          "comparison_numeric_scope_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "omitted_percentile_gap",
+        "issues": [
+          "comparison_metric_gap_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "wrong_available_percentile",
+        "issues": [
+          "comparison_numeric_scope_mismatch",
+          "comparison_value_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "wrong_cause",
+        "issues": [
+          "comparison_attribution_mismatch"
+        ],
+        "ready": false
+      },
+      {
+        "blocked_cases": 1,
+        "blocked_pairs": 0,
+        "exit_code": 2,
+        "freeze": false,
+        "id": "wrong_clock",
+        "issues": [
+          "comparison_metric_gap_mismatch"
+        ],
+        "ready": false
+      }
+    ],
+    "coherent_freeze_ran": true,
+    "evaluation_cells": 6,
+    "holdout_fixture_cases": 2,
+    "independent_cases": 0,
+    "new_gpu_samples": 0,
+    "release_audit_replayed_cells": 6,
+    "release_blockers": [
+      "below_planned_holdout_size",
+      "independent_consensus_pending"
+    ],
+    "release_ready": false,
+    "substituted_release_inputs_rejected_before_output": {
+      "dev-questions": true,
+      "rubric": true
+    }
+  },
+  "pinned_model_metadata_verified": true,
+  "public_development_cases": 120,
+  "public_partial_comparison_labels_reproduced": 8,
+  "public_timing_values_verified": 105,
+  "windows_tests": {
+    "agent/service_tests": 23,
+    "agent/tests": 162,
+    "tests": 31
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "base_commit": "ebc7bbc2a253d0bf9364e91b9bdfd69bd47ecff2",
+  "platforms": {
+    "Windows Python 3.10.6": {
+      "agent": 29,
+      "service": 7
+    },
+    "WSL Linux Python 3.12.16": {
+      "agent": 29,
+      "service": 7
+    }
+  },
+  "runtime": {
+    "fastapi": "0.162.5",
+    "uvicorn": "0.54.0",
+    "mcp": "1.30.0",
+    "ollama": "0.23.0",
+    "model": "qwen3:32b",
+    "model_digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840"
+  },
+  "scope": "Independent transport client on Windows with existing data and one targeted model smoke.",
+  "artifacts": {
+    "model.json": {
+      "bytes": 7581,
+      "sha256": "608b8783f4ca34c4441cce3d4179126607d77ffd0f368f4bd4adb7b164aebd96"
+    },
+    "cancel.json": {
+      "bytes": 5030,
+      "sha256": "37d6606eba8ed92aafa835cc1e4530e020537676be42fb3ad2ff2d0abd13a284"
+    }
+  }
+}

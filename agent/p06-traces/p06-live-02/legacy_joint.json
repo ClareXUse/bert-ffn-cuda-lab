@@ -1,0 +1,433 @@
+{
+  "question": "结合 PyTorch 2.7 官方 CUDA Graph 文档、旧计时源码和原始实验数据回答。RTX 3090 第二轮 FP16 encoder B1/S128 的 eager/Graph（均标记 100 次预热）P50 中位数各多少？请定位旧探针额外 Graph 预热与采样之间的操作，并解释为什么不能把差异直接归因于 CPU 提交。",
+  "started_utc": "2026-12-02T07:25:53.652240+00:00",
+  "elapsed_seconds": 18.360000000000582,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 7155,
+    "output": 407
+  },
+  "tool_calls": 3,
+  "stop_reason": "answered",
+  "answer": {
+    "status": "answered",
+    "answer": "RTX 3090 第二轮 FP16 encoder B1/S128 的 eager 模式 P50 中位数为 2.573 ms，而 Graph 模式 P50 中位数为 1.160 ms。旧探针额外 Graph 预热与采样之间的操作包括输出检查和 CSV 写入，这些操作与采样过程交错进行。因此，不能将差异直接归因于 CPU 提交，因为这些额外操作可能对性能测量产生了影响。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "sha256": "ca3d766b2fa82dced0028a755d07d3143e1b3fb326e7c2814af352f774a49b3b",
+        "kind": "experiment"
+      },
+      {
+        "id": "E2",
+        "source_id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "sha256": "981450240d98337a4d90c8c5c807aec90ee36afcb41e1f15170071d890f94ba6",
+        "kind": "experiment"
+      },
+      {
+        "id": "E3",
+        "source_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "sha256": "d800c6b9d580d151201194957865fa01e74ffc77fbb5c1e493c12dd4c093ec3f",
+        "kind": "experiment"
+      },
+      {
+        "id": "E4",
+        "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+        "title": "raw.csv",
+        "sha256": "6bb0ec6fc056c2f222bf480d6c8bcd5f323710f37c58aa61b2f4e89d0ab36381",
+        "kind": "experiment"
+      },
+      {
+        "id": "E5",
+        "source_id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+        "title": "raw.csv",
+        "sha256": "74e47fbb746e507f512202d3a90dd3d4c5198a1d0a3a4322c185ff3266baf2d7",
+        "kind": "experiment"
+      },
+      {
+        "id": "E6",
+        "source_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+        "title": "raw.csv",
+        "sha256": "64cb16328c3d290106786939e4ad397448d363e646a998d7449d323981d044fd",
+        "kind": "experiment"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1125,
+      "eval_count": 71,
+      "load_duration": 52315900,
+      "total_duration": 2800783300,
+      "prompt_eval_duration": 157432000,
+      "eval_duration": 2584065100,
+      "wall_seconds": 2.8191530000040075,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_7qvdirag",
+            "function": {
+              "index": 0,
+              "name": "list_runs",
+              "arguments": {
+                "case": "encoder-b1-s128-fp16",
+                "cohort": "3090-round02-20261201-01",
+                "mode": "eager",
+                "warmup": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "mode": "eager",
+        "warmup": 100
+      },
+      "elapsed_seconds": 0.26600000000325963,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 3,
+          "runs": [
+            {
+              "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": []
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1414,
+      "eval_count": 63,
+      "load_duration": 51090400,
+      "total_duration": 2684813900,
+      "prompt_eval_duration": 332967400,
+      "eval_duration": 2294826900,
+      "wall_seconds": 2.686478999996325,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_nalzyctb",
+            "function": {
+              "index": 0,
+              "name": "list_runs",
+              "arguments": {
+                "mode": "graph",
+                "warmup": 100,
+                "case": "encoder-b1-s128-fp16",
+                "cohort": "3090-round02-20261201-01"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "mode": "graph",
+        "warmup": 100,
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01"
+      },
+      "elapsed_seconds": 0.28100000000267755,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 3,
+          "runs": [
+            {
+              "id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": []
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1696,
+      "eval_count": 113,
+      "load_duration": 52433300,
+      "total_duration": 4646692200,
+      "prompt_eval_duration": 336980400,
+      "eval_duration": 4248621400,
+      "wall_seconds": 4.648083799998858,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3x0hq9yn",
+            "function": {
+              "index": 0,
+              "name": "compare_runs",
+              "arguments": {
+                "baseline_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                "treatment_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+                "unit": "ms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "compare_runs",
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+        "treatment_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+        "unit": "ms"
+      },
+      "elapsed_seconds": 0.29699999999138527,
+      "result": {
+        "status": "ok",
+        "data": {
+          "unit": "ms",
+          "relative_change_percent": -54.913885411621976,
+          "denominator_ms": 2.573280096054077,
+          "protocol_limit": "Round 2 Graph had additional replay warmup and the sampling loop interleaved output checks and CSV writes. Treat the comparison as exploratory.",
+          "baseline": {
+            "mode": "eager",
+            "process_p50_median": 2.573280096054077,
+            "process_p50_ms_range": [
+              2.3614718914031982,
+              3.547136068344116
+            ],
+            "processes": [
+              {
+                "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 2.3614718914031982,
+                "gpu_p95_ms": 3.5509440898895264,
+                "p95_over_p50": 1.503699494716212
+              },
+              {
+                "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 3.547136068344116,
+                "gpu_p95_ms": 4.695712089538574,
+                "p95_over_p50": 1.3238037670572473
+              },
+              {
+                "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 2.573280096054077,
+                "gpu_p95_ms": 4.488128185272217,
+                "p95_over_p50": 1.7441273463212996
+              }
+            ]
+          },
+          "treatment": {
+            "mode": "graph",
+            "process_p50_median": 1.1601920127868652,
+            "process_p50_ms_range": [
+              1.1581439971923828,
+              1.4161920547485352
+            ],
+            "processes": [
+              {
+                "id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 1.1581439971923828,
+                "gpu_p95_ms": 2.037760019302368,
+                "p95_over_p50": 1.7595048838852374
+              },
+              {
+                "id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 1.4161920547485352,
+                "gpu_p95_ms": 2.144256114959717,
+                "p95_over_p50": 1.5140998057219432
+              },
+              {
+                "id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 1.1601920127868652,
+                "gpu_p95_ms": 1.9486720561981201,
+                "p95_over_p50": 1.679611680412511
+              }
+            ]
+          }
+        },
+        "sources": [
+          {
+            "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "ca3d766b2fa82dced0028a755d07d3143e1b3fb326e7c2814af352f774a49b3b",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "981450240d98337a4d90c8c5c807aec90ee36afcb41e1f15170071d890f94ba6",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "d800c6b9d580d151201194957865fa01e74ffc77fbb5c1e493c12dd4c093ec3f",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "6bb0ec6fc056c2f222bf480d6c8bcd5f323710f37c58aa61b2f4e89d0ab36381",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "74e47fbb746e507f512202d3a90dd3d4c5198a1d0a3a4322c185ff3266baf2d7",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "64cb16328c3d290106786939e4ad397448d363e646a998d7449d323981d044fd",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 2920,
+      "eval_count": 160,
+      "load_duration": 50206600,
+      "total_duration": 7361793300,
+      "prompt_eval_duration": 1290825600,
+      "eval_duration": 6007345900,
+      "wall_seconds": 7.36279340001056,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"status\": \"answered\",\n  \"answer\": \"RTX 3090 第二轮 FP16 encoder B1/S128 的 eager 模式 P50 中位数为 2.573 ms，而 Graph 模式 P50 中位数为 1.160 ms。旧探针额外 Graph 预热与采样之间的操作包括输出检查和 CSV 写入，这些操作与采样过程交错进行。因此，不能将差异直接归因于 CPU 提交，因为这些额外操作可能对性能测量产生了影响。\",\n  \"citations\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\", \"E6\"]\n}"
+      }
+    }
+  ],
+  "case": "legacy_joint",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 420,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [
+    "qwen3:32b"
+  ],
+  "source_commit": "228b9d8172cd7f201cee76a78f31071c498ae0f0",
+  "source_dirty": false
+}

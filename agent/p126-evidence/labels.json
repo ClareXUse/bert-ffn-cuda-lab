@@ -1,0 +1,135 @@
+[
+  {
+    "id": "alias-p00",
+    "numbers": [
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.719743967056274",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.309695959091187",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-p00-20261202-02",
+        "denominator_ms": "2.719743967056274",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-51.844880438920832",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Recompute per-process P50 and the group medians, then verify the eager denominator."
+    ],
+    "source_ids": [
+      "3090-p00-20261202-02/002-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+      "3090-p00-20261202-02/003-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-p00-20261202-02/004-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-p00-20261202-02/007-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-p00-20261202-02/008-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-p00-20261202-02/009-encoder-b1-s128-fp16-graph-w100-p2/raw.csv"
+    ]
+  },
+  {
+    "id": "alias-legacy-zh",
+    "numbers": [
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "2.573280096054077",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "1.160192012786865",
+        "warmup": 100
+      },
+      {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "2.573280096054077",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-54.913885411621976",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Recompute per-process P50 and the group medians, then verify the eager denominator."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+      "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv"
+    ]
+  },
+  {
+    "id": "device-two-batches",
+    "outcome": "insufficient_evidence",
+    "reviewer_checks": [
+      "Confirm two matching registered protocol batches and ask for a choice without computing a ratio."
+    ]
+  },
+  {
+    "id": "device-single-batch",
+    "numbers": [
+      {
+        "case": "ffn-b1-s128",
+        "cohort": "3090-round02-20261201-01",
+        "field": "baseline_p50",
+        "unit": "ms",
+        "value": "0.122879996895790",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b1-s128",
+        "cohort": "3090-round02-20261201-01",
+        "field": "treatment_p50",
+        "unit": "ms",
+        "value": "0.120832003653049",
+        "warmup": 100
+      },
+      {
+        "case": "ffn-b1-s128",
+        "cohort": "3090-round02-20261201-01",
+        "denominator_ms": "0.122879996895790",
+        "field": "relative_change_percent",
+        "unit": "%",
+        "value": "-1.666661209698318",
+        "warmup": 100
+      }
+    ],
+    "outcome": "answered",
+    "reviewer_checks": [
+      "Recompute per-process P50 and the group medians, then verify the eager denominator."
+    ],
+    "source_ids": [
+      "3090-round02-20261201-01/004-ffn-b1-s128-graph-w100-p0/raw.csv",
+      "3090-round02-20261201-01/023-ffn-b1-s128-eager-w100-p2/raw.csv",
+      "3090-round02-20261201-01/033-ffn-b1-s128-eager-w100-p0/raw.csv",
+      "3090-round02-20261201-01/034-ffn-b1-s128-eager-w100-p1/raw.csv",
+      "3090-round02-20261201-01/037-ffn-b1-s128-graph-w100-p2/raw.csv",
+      "3090-round02-20261201-01/042-ffn-b1-s128-graph-w100-p1/raw.csv"
+    ]
+  }
+]

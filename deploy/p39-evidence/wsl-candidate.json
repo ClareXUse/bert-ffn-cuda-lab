@@ -1,0 +1,511 @@
+{
+  "active_events": [
+    {
+      "at": 1796238033.9092348,
+      "detail": {},
+      "id": 1,
+      "kind": "created"
+    },
+    {
+      "at": 1796238033.932678,
+      "detail": {},
+      "id": 18,
+      "kind": "dispatch_requested"
+    },
+    {
+      "at": 1796238033.9836428,
+      "detail": {
+        "cached_tool_attempts": 0,
+        "next_node": "model"
+      },
+      "id": 19,
+      "kind": "started"
+    },
+    {
+      "at": 1796238034.0835528,
+      "detail": {
+        "attempt": 1,
+        "error_code": null,
+        "name": "summarize_trace",
+        "status": "ok"
+      },
+      "id": 20,
+      "kind": "tool"
+    },
+    {
+      "at": 1796238034.0835671,
+      "detail": {
+        "next_node": "model",
+        "tool_attempts": 1
+      },
+      "id": 21,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796238036.3474789,
+      "detail": {
+        "next_node": "__end__",
+        "tool_attempts": 1
+      },
+      "id": 53,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796238036.3583608,
+      "detail": {
+        "reason": "answered",
+        "status": "answered"
+      },
+      "id": 54,
+      "kind": "finished"
+    }
+  ],
+  "admission_after_deadline": {
+    "error": null,
+    "http_status": 202,
+    "retry_after": null,
+    "scheduled": true
+  },
+  "admission_when_full": {
+    "error": "queue_full",
+    "http_status": 503,
+    "retry_after": "1",
+    "scheduled": null
+  },
+  "baseline": false,
+  "batch": [
+    {
+      "events": [
+        {
+          "at": 1796238033.9120684,
+          "detail": {},
+          "id": 3,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.0911775,
+          "detail": {},
+          "id": 22,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6216495,
+          "detail": {},
+          "id": 37,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9133234,
+          "detail": {},
+          "id": 4,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.0931273,
+          "detail": {},
+          "id": 23,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.621695,
+          "detail": {},
+          "id": 38,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9145882,
+          "detail": {},
+          "id": 5,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.0950375,
+          "detail": {},
+          "id": 24,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217108,
+          "detail": {},
+          "id": 39,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9157963,
+          "detail": {},
+          "id": 6,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.096724,
+          "detail": {},
+          "id": 25,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217225,
+          "detail": {},
+          "id": 40,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9170337,
+          "detail": {},
+          "id": 7,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.0982907,
+          "detail": {},
+          "id": 26,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217322,
+          "detail": {},
+          "id": 41,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9184732,
+          "detail": {},
+          "id": 8,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.0998812,
+          "detail": {},
+          "id": 27,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217422,
+          "detail": {},
+          "id": 42,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9198356,
+          "detail": {},
+          "id": 9,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.101671,
+          "detail": {},
+          "id": 28,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217518,
+          "detail": {},
+          "id": 43,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9210846,
+          "detail": {},
+          "id": 10,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1034017,
+          "detail": {},
+          "id": 29,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217618,
+          "detail": {},
+          "id": 44,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9222467,
+          "detail": {},
+          "id": 11,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1050127,
+          "detail": {},
+          "id": 30,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.621771,
+          "detail": {},
+          "id": 45,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9235134,
+          "detail": {},
+          "id": 12,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1064758,
+          "detail": {},
+          "id": 31,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217802,
+          "detail": {},
+          "id": 46,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.92476,
+          "detail": {},
+          "id": 13,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1079452,
+          "detail": {},
+          "id": 32,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217897,
+          "detail": {},
+          "id": 47,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9259593,
+          "detail": {},
+          "id": 14,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1095464,
+          "detail": {},
+          "id": 33,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6217995,
+          "detail": {},
+          "id": 48,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9281294,
+          "detail": {},
+          "id": 15,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1113372,
+          "detail": {},
+          "id": 34,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6218095,
+          "detail": {},
+          "id": 49,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.9294097,
+          "detail": {},
+          "id": 16,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1127863,
+          "detail": {},
+          "id": 35,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.6218188,
+          "detail": {},
+          "id": 50,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    },
+    {
+      "events": [
+        {
+          "at": 1796238033.930918,
+          "detail": {},
+          "id": 17,
+          "kind": "created"
+        },
+        {
+          "at": 1796238034.1141968,
+          "detail": {},
+          "id": 36,
+          "kind": "dispatch_requested"
+        },
+        {
+          "at": 1796238035.62183,
+          "detail": {},
+          "id": 51,
+          "kind": "queue_wait_timeout"
+        }
+      ],
+      "status_before_release": "failed",
+      "stop_reason_before_release": "queue_wait_timeout"
+    }
+  ],
+  "expired_before_active_completed": 15,
+  "model_chat_calls": [
+    "stalled",
+    "model-first"
+  ],
+  "queue_capacity": 16,
+  "requested_queue_wait_seconds": 1.5,
+  "source_sha256": {
+    "service.py": "ec3861e8990d074f30e09305fb0b9084c0a030e0be3181daf87fd73bb4df5369",
+    "task_store.py": "fbbef220055e9137dcfce045e89fcf12cad2dacc3fd3f164f03f821a4c25a576"
+  },
+  "survivor_events": [
+    {
+      "at": 1796238033.9106982,
+      "detail": {},
+      "id": 2,
+      "kind": "created"
+    },
+    {
+      "at": 1796238036.3458824,
+      "detail": {},
+      "id": 52,
+      "kind": "dispatch_requested"
+    },
+    {
+      "at": 1796238036.3686206,
+      "detail": {
+        "cached_tool_attempts": 0,
+        "next_node": "model"
+      },
+      "id": 55,
+      "kind": "started"
+    },
+    {
+      "at": 1796238036.464405,
+      "detail": {
+        "attempt": 1,
+        "error_code": null,
+        "name": "summarize_trace",
+        "status": "ok"
+      },
+      "id": 56,
+      "kind": "tool"
+    },
+    {
+      "at": 1796238036.4644198,
+      "detail": {
+        "next_node": "model",
+        "tool_attempts": 1
+      },
+      "id": 57,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796238036.4688087,
+      "detail": {
+        "next_node": "__end__",
+        "tool_attempts": 1
+      },
+      "id": 58,
+      "kind": "checkpoint"
+    },
+    {
+      "at": 1796238036.4795384,
+      "detail": {
+        "reason": "answered",
+        "status": "answered"
+      },
+      "id": 59,
+      "kind": "finished"
+    }
+  ],
+  "tasks_at_observation": 15
+}

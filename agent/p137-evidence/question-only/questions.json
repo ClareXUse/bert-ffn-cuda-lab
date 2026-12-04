@@ -1,0 +1,29 @@
+[
+  {
+    "id": "joint-p00-encoder-b1-s128-fp16",
+    "question": "For P00 encoder B1/S128 FP16 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-p00-20261202-02-encoder-b1-s128-fp16",
+      "document:cuda-graph-host-launch"
+    ]
+  },
+  {
+    "id": "joint-round2-ffn-b1-s128",
+    "question": "For Round 2 FFN B1/S128 at W100, compare the eager and CUDA Graph GPU Event process P50 medians in ms, including the signed percent and eager denominator. Locate the relevant preparation and sampling order in the registered code. What mechanism does PyTorch 2.7 document for Graph replay, and what limit does this impose on interpreting these measurements?",
+    "leakage_groups": [
+      "template:joint-mechanism-protocol",
+      "experiment:3090-round02-20261201-01-ffn-b1-s128",
+      "document:cuda-graph-host-launch"
+    ]
+  },
+  {
+    "id": "joint-trace-exact-doc-version-missing",
+    "question": "Use the registered profiler Trace for 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 to report the kernel event count and explain the export_chrome_trace behavior only from PyTorch 2.5 official documentation. If the exact version is unavailable, report the missing part.",
+    "leakage_groups": [
+      "template:trace-doc-version-refusal",
+      "experiment:3090-round02-20261201-01-encoder-b1-s512",
+      "document:profiler-chrome-export"
+    ]
+  }
+]

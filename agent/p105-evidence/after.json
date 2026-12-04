@@ -1,0 +1,312 @@
+{
+  "cases": {
+    "chinese-percentile": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": null,
+          "display": "4.2533",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": null,
+          "display": "2.3807",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": "4.2533",
+          "display": "-44.0271",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "tool_calls": 1
+    },
+    "control-gpu-p95": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "3.9793",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "2.1658",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": "3.9793",
+          "display": "-45.5739",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "tool_calls": 1
+    },
+    "control-gpu-p99": {
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 0,
+      "passed": true,
+      "reported_gaps": [
+        [
+          "gpu_event",
+          "p99"
+        ]
+      ],
+      "status": "insufficient_evidence",
+      "tool_calls": 1
+    },
+    "control-mixed": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": null,
+          "display": "4.2533",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": null,
+          "display": "2.3807",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": "4.2533",
+          "display": "-44.0271",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 0,
+      "passed": true,
+      "reported_gaps": [
+        [
+          "request_latency",
+          "p95"
+        ]
+      ],
+      "status": "partial_answer",
+      "tool_calls": 1
+    },
+    "english-percentile": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "3.9793",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "2.1658",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": "3.9793",
+          "display": "-45.5739",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "tool_calls": 1
+    },
+    "fractional-tail": {
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 0,
+      "passed": true,
+      "reported_gaps": [
+        [
+          "gpu_event",
+          "p99.9"
+        ]
+      ],
+      "status": "insufficient_evidence",
+      "tool_calls": 1
+    },
+    "fractional-tail-words": {
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 0,
+      "passed": true,
+      "reported_gaps": [
+        [
+          "gpu_event",
+          "p99.95"
+        ]
+      ],
+      "status": "insufficient_evidence",
+      "tool_calls": 1
+    },
+    "mixed-request-in-words": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "2.7197",
+          "field": "baseline_p50",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "1.3097",
+          "field": "treatment_p50",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": "2.7197",
+          "display": "-51.8449",
+          "field": "relative_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 0,
+      "passed": true,
+      "reported_gaps": [
+        [
+          "request_latency",
+          "p99.9"
+        ]
+      ],
+      "status": "partial_answer",
+      "tool_calls": 1
+    },
+    "named-batch-fullwidth": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "3.9793",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "2.1658",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": "3.9793",
+          "display": "-45.5739",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "tool_calls": 2
+    },
+    "request-tail-default-sources": {
+      "citations": 0,
+      "measurements": [],
+      "model_calls": 0,
+      "passed": true,
+      "reported_gaps": [
+        [
+          "request_latency",
+          "p95"
+        ]
+      ],
+      "status": "insufficient_evidence",
+      "tool_calls": 1
+    },
+    "two-clocks-in-words": {
+      "citations": 6,
+      "measurements": [
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "2.7197",
+          "field": "baseline_p50",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": null,
+          "display": "1.3097",
+          "field": "treatment_p50",
+          "unit": "ms"
+        },
+        {
+          "basis": "gpu_event",
+          "denominator_ms": "2.7197",
+          "display": "-51.8449",
+          "field": "relative_change_percent",
+          "unit": "%"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": null,
+          "display": "4.2533",
+          "field": "baseline_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": null,
+          "display": "2.3807",
+          "field": "treatment_p95",
+          "unit": "ms"
+        },
+        {
+          "basis": "synchronized_wall",
+          "denominator_ms": "4.2533",
+          "display": "-44.0271",
+          "field": "relative_p95_change_percent",
+          "unit": "%"
+        }
+      ],
+      "model_calls": 1,
+      "passed": true,
+      "reported_gaps": [],
+      "status": "answered",
+      "tool_calls": 1
+    }
+  },
+  "independent_questions": 0,
+  "model_fixture": true,
+  "new_gpu_samples": 0,
+  "passed": 11
+}

@@ -1,0 +1,209 @@
+{
+  "first_worker": [
+    {
+      "attributes": {
+        "source_count": 4,
+        "source_sha256": [
+          "9e79758a5d64c3d79a0392c1e026ecc2cf5438c28e827eb5476ec70992e796b0",
+          "96befe006006bbe71674d137ecc8b5794b56bf12861d0695742479657463ef58",
+          "c14b109820413b1f55830bfd05ec1142233cd2e6143f2e63fa42ae16664741e1",
+          "61b8861276c04c686fc3f34fa7deba5c8ca8432ec8b9ea992d296d8b8b170f2c"
+        ],
+        "tool": "summarize_trace"
+      },
+      "duration_ms": 297.5441,
+      "ended_unix_ns": 1796310575310811200,
+      "name": "tool.invoke",
+      "parent_id": "cb65a1629568f2c2",
+      "span_id": "0f9c6a1af308351d",
+      "status": "UNSET",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "error": "model_not_installed"
+      },
+      "duration_ms": 39.8113,
+      "ended_unix_ns": 1796310575367628000,
+      "name": "model.admission",
+      "parent_id": "8ce30dcb39e20c46",
+      "span_id": "60a477e185902eb2",
+      "status": "ERROR",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "attempt": 1,
+        "context_bytes": 7912
+      },
+      "duration_ms": 39.8113,
+      "ended_unix_ns": 1796310575367628000,
+      "name": "model.chat",
+      "parent_id": "cb65a1629568f2c2",
+      "span_id": "8ce30dcb39e20c46",
+      "status": "ERROR",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "error": "model_not_installed",
+        "lane": "model",
+        "stop_reason": "model_not_installed",
+        "task.id": "a9757c5e1d29dcab6278c7d64810e06d"
+      },
+      "duration_ms": 506.2753,
+      "ended_unix_ns": 1796310575379629800,
+      "name": "agent.task",
+      "parent_id": "fcbcda9ffbccc0e3",
+      "span_id": "cb65a1629568f2c2",
+      "status": "ERROR",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    }
+  ],
+  "gateway_enqueue": [
+    {
+      "attributes": {
+        "http_status": 202,
+        "method": "POST",
+        "response_start_ms": 20.4951,
+        "route": "/v1/tasks/{id}/resume"
+      },
+      "duration_ms": 21.1967,
+      "ended_unix_ns": 1796310573199555200,
+      "name": "service.request",
+      "parent_id": null,
+      "span_id": "fcbcda9ffbccc0e3",
+      "status": "UNSET",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "http_status": 202,
+        "method": "POST",
+        "response_start_ms": 6.7217,
+        "route": "/v1/tasks/{id}/resume"
+      },
+      "duration_ms": 6.0582,
+      "ended_unix_ns": 1796310573206613400,
+      "name": "service.request",
+      "parent_id": null,
+      "span_id": "2656643c9472658b",
+      "status": "UNSET",
+      "trace_id": "2c9c7ed132bc45b6593fbfea037e80d5"
+    },
+    {
+      "attributes": {
+        "http_status": 202,
+        "method": "POST",
+        "response_start_ms": 15.5613,
+        "route": "/v1/tasks/{id}/resume"
+      },
+      "duration_ms": 15.1892,
+      "ended_unix_ns": 1796310578040874100,
+      "name": "service.request",
+      "parent_id": null,
+      "span_id": "492df595888dca16",
+      "status": "UNSET",
+      "trace_id": "22c2413e95130dae098305a82f70c2b4"
+    }
+  ],
+  "restarted_worker": [
+    {
+      "attributes": {},
+      "duration_ms": 64.3219,
+      "ended_unix_ns": 1796310580033579400,
+      "name": "model.admission",
+      "parent_id": "8f2553f5b6d127a8",
+      "span_id": "a37de9f3347b3b53",
+      "status": "UNSET",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "attempt": 1,
+        "context_bytes": 7912,
+        "input_tokens": 1,
+        "output_tokens": 1
+      },
+      "duration_ms": 67.3226,
+      "ended_unix_ns": 1796310580036580100,
+      "name": "model.chat",
+      "parent_id": "c53ffd55ea5ebd09",
+      "span_id": "8f2553f5b6d127a8",
+      "status": "UNSET",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "lane": "model",
+        "stop_reason": "answered",
+        "task.id": "a9757c5e1d29dcab6278c7d64810e06d"
+      },
+      "duration_ms": 344.6176,
+      "ended_unix_ns": 1796310580178232800,
+      "name": "agent.task",
+      "parent_id": "fcbcda9ffbccc0e3",
+      "span_id": "c53ffd55ea5ebd09",
+      "status": "UNSET",
+      "trace_id": "a9c95081c6e96759a9926437cb4c2b12"
+    },
+    {
+      "attributes": {
+        "source_count": 4,
+        "source_sha256": [
+          "9e79758a5d64c3d79a0392c1e026ecc2cf5438c28e827eb5476ec70992e796b0",
+          "96befe006006bbe71674d137ecc8b5794b56bf12861d0695742479657463ef58",
+          "c14b109820413b1f55830bfd05ec1142233cd2e6143f2e63fa42ae16664741e1",
+          "61b8861276c04c686fc3f34fa7deba5c8ca8432ec8b9ea992d296d8b8b170f2c"
+        ],
+        "tool": "summarize_trace"
+      },
+      "duration_ms": 288.0278,
+      "ended_unix_ns": 1796310580599079100,
+      "name": "tool.invoke",
+      "parent_id": "d37a50d31878a281",
+      "span_id": "fa312a30e3eefb4e",
+      "status": "UNSET",
+      "trace_id": "22c2413e95130dae098305a82f70c2b4"
+    },
+    {
+      "attributes": {},
+      "duration_ms": 36.2753,
+      "ended_unix_ns": 1796310580658390700,
+      "name": "model.admission",
+      "parent_id": "e75a7b5133d1f692",
+      "span_id": "5fa9e336e3ab9810",
+      "status": "UNSET",
+      "trace_id": "22c2413e95130dae098305a82f70c2b4"
+    },
+    {
+      "attributes": {
+        "attempt": 1,
+        "context_bytes": 7912,
+        "input_tokens": 1,
+        "output_tokens": 1
+      },
+      "duration_ms": 56.3922,
+      "ended_unix_ns": 1796310580678507600,
+      "name": "model.chat",
+      "parent_id": "d37a50d31878a281",
+      "span_id": "e75a7b5133d1f692",
+      "status": "UNSET",
+      "trace_id": "22c2413e95130dae098305a82f70c2b4"
+    },
+    {
+      "attributes": {
+        "lane": "model",
+        "stop_reason": "answered",
+        "task.id": "70e1cb69dc16e7781b06c35eaf701099"
+      },
+      "duration_ms": 628.6228,
+      "ended_unix_ns": 1796310580811865200,
+      "name": "agent.task",
+      "parent_id": "492df595888dca16",
+      "span_id": "d37a50d31878a281",
+      "status": "UNSET",
+      "trace_id": "22c2413e95130dae098305a82f70c2b4"
+    }
+  ]
+}

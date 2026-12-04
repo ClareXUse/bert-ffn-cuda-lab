@@ -1,0 +1,586 @@
+{
+  "question": "请核对 RTX 3090 第二轮 FP16 encoder B1/S128，formal warmup 标记 100。给出两种模式进程 P50 中位数和有符号相对变化，引用 compare_runs 回执、两边 CSV，并核对分母。另给出 legacy_sequence 与 cuda_graph_launch 两条陈述。先找该批的运行，查 scripts/round2_probe.py 的 replay warmup 和 writer.writerow assert_close；PyTorch 2.7 用英文 why CUDA graphs cudaGraphLaunch host overhead 检索相关章节。请只输出五条结构化 claims，数字保留两位小数。",
+  "started_utc": "2026-12-02T08:29:25.899889+00:00",
+  "elapsed_seconds": 59.03050219999568,
+  "langgraph": "1.2.24",
+  "budget": {
+    "max_tools": 8,
+    "total_seconds": 300,
+    "tool_timeout": 8,
+    "model_timeout": 100,
+    "model_retries": 1,
+    "context_bytes": 23000
+  },
+  "tokens": {
+    "input": 23762,
+    "output": 1001
+  },
+  "required_sources": [
+    "code",
+    "experiment",
+    "official_docs"
+  ],
+  "cohort": "3090-round02-20261201-01",
+  "claim_verification": true,
+  "document_version": "2.7",
+  "case_hints": [
+    {
+      "case_id": "legacy-replay-warmup",
+      "revision": 1
+    }
+  ],
+  "tool_calls": 4,
+  "stop_reason": "context_budget_exhausted",
+  "answer": {
+    "status": "insufficient_evidence",
+    "answer": "本次证据不足，无法给出可核对的结论。",
+    "claims": [],
+    "citations": [],
+    "references": []
+  },
+  "trace": [
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 1596,
+      "eval_count": 64,
+      "load_duration": 4919076800,
+      "total_duration": 9248466800,
+      "prompt_eval_duration": 1771551900,
+      "eval_duration": 2529977000,
+      "wall_seconds": 9.2740119999944,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_pe341n2i",
+            "function": {
+              "index": 0,
+              "name": "list_runs",
+              "arguments": {
+                "case": "encoder-b1-s128-fp16",
+                "cohort": "3090-round02-20261201-01",
+                "warmup": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "list_runs",
+      "arguments": {
+        "case": "encoder-b1-s128-fp16",
+        "cohort": "3090-round02-20261201-01",
+        "warmup": 100
+      },
+      "elapsed_seconds": 0.27266400000371505,
+      "result": {
+        "status": "ok",
+        "data": {
+          "matches": 8,
+          "runs": [
+            {
+              "id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+              "mode": "eager",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+              "mode": "graph",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/053-encoder-b1-s128-fp16-precision-w100-p0",
+              "mode": "precision",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            },
+            {
+              "id": "3090-round02-20261201-01/054-encoder-b1-s128-fp16-profile-w100-p0",
+              "mode": "profile",
+              "warmup": 100,
+              "protocol": "round02-legacy"
+            }
+          ]
+        },
+        "sources": [],
+        "error": null
+      },
+      "reference_ids": [],
+      "effective_arguments": {
+        "cohort": "3090-round02-20261201-01",
+        "case": "encoder-b1-s128-fp16",
+        "warmup": 100,
+        "limit": 12
+      },
+      "receipt": "T1"
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 2206,
+      "eval_count": 113,
+      "load_duration": 58585200,
+      "total_duration": 5244089300,
+      "prompt_eval_duration": 674489000,
+      "eval_duration": 4504042900,
+      "wall_seconds": 5.245356100000208,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_1brgzaur",
+            "function": {
+              "index": 0,
+              "name": "compare_runs",
+              "arguments": {
+                "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+                "unit": "ms"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "compare_runs",
+      "arguments": {
+        "baseline_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "treatment_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+        "unit": "ms"
+      },
+      "elapsed_seconds": 0.2851591000071494,
+      "result": {
+        "status": "ok",
+        "data": {
+          "unit": "ms",
+          "condition": {
+            "scope": "encoder",
+            "batch": 1,
+            "sequence": 128,
+            "dtype": "float16",
+            "warmup": 100,
+            "protocol": "round02-legacy",
+            "source_commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "model": "86b5e0934494bd15c9632b12f734a8a67f723594",
+            "cohort": "3090-round02-20261201-01",
+            "case": "encoder-b1-s128-fp16"
+          },
+          "relative_change_percent": -54.913885411621976,
+          "denominator_ms": 2.573280096054077,
+          "protocol_limit": "Round 2 Graph had additional replay warmup and the sampling loop interleaved output checks and CSV writes. Treat the comparison as exploratory.",
+          "baseline": {
+            "mode": "eager",
+            "process_p50_median": 2.573280096054077,
+            "process_p50_ms_range": [
+              2.3614718914031982,
+              3.547136068344116
+            ],
+            "processes": [
+              {
+                "id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 2.3614718914031982,
+                "gpu_p95_ms": 3.5509440898895264,
+                "p95_over_p50": 1.503699494716212
+              },
+              {
+                "id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 3.547136068344116,
+                "gpu_p95_ms": 4.695712089538574,
+                "p95_over_p50": 1.3238037670572473
+              },
+              {
+                "id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 2.573280096054077,
+                "gpu_p95_ms": 4.488128185272217,
+                "p95_over_p50": 1.7441273463212996
+              }
+            ]
+          },
+          "treatment": {
+            "mode": "graph",
+            "process_p50_median": 1.1601920127868652,
+            "process_p50_ms_range": [
+              1.1581439971923828,
+              1.4161920547485352
+            ],
+            "processes": [
+              {
+                "id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2",
+                "samples": 200,
+                "gpu_p50_ms": 1.1581439971923828,
+                "gpu_p95_ms": 2.037760019302368,
+                "p95_over_p50": 1.7595048838852374
+              },
+              {
+                "id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1",
+                "samples": 200,
+                "gpu_p50_ms": 1.4161920547485352,
+                "gpu_p95_ms": 2.144256114959717,
+                "p95_over_p50": 1.5140998057219432
+              },
+              {
+                "id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0",
+                "samples": 200,
+                "gpu_p50_ms": 1.1601920127868652,
+                "gpu_p95_ms": 1.9486720561981201,
+                "p95_over_p50": 1.679611680412511
+              }
+            ]
+          }
+        },
+        "sources": [
+          {
+            "source_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/010-encoder-b1-s128-fp16-eager-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "ca3d766b2fa82dced0028a755d07d3143e1b3fb326e7c2814af352f774a49b3b",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/019-encoder-b1-s128-fp16-eager-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "981450240d98337a4d90c8c5c807aec90ee36afcb41e1f15170071d890f94ba6",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/035-encoder-b1-s128-fp16-eager-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "d800c6b9d580d151201194957865fa01e74ffc77fbb5c1e493c12dd4c093ec3f",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/002-encoder-b1-s128-fp16-graph-w100-p2/raw.csv",
+            "title": "raw.csv",
+            "sha256": "6bb0ec6fc056c2f222bf480d6c8bcd5f323710f37c58aa61b2f4e89d0ab36381",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/021-encoder-b1-s128-fp16-graph-w100-p1/raw.csv",
+            "title": "raw.csv",
+            "sha256": "74e47fbb746e507f512202d3a90dd3d4c5198a1d0a3a4322c185ff3266baf2d7",
+            "kind": "experiment"
+          },
+          {
+            "source_id": "3090-round02-20261201-01/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/038-encoder-b1-s128-fp16-graph-w100-p0/raw.csv",
+            "title": "raw.csv",
+            "sha256": "64cb16328c3d290106786939e4ad397448d363e646a998d7449d323981d044fd",
+            "kind": "experiment"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "receipt": "T2"
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 3584,
+      "eval_count": 82,
+      "load_duration": 52265500,
+      "total_duration": 4988986700,
+      "prompt_eval_duration": 1649734600,
+      "eval_duration": 3278326300,
+      "wall_seconds": 5.010954900004435,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_8usoxrc4",
+            "function": {
+              "index": 0,
+              "name": "search_code",
+              "arguments": {
+                "query": "replay warmup writer.writerow assert_close",
+                "file": "scripts/round2_probe.py",
+                "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_code",
+      "arguments": {
+        "query": "replay warmup writer.writerow assert_close",
+        "file": "scripts/round2_probe.py",
+        "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2"
+      },
+      "elapsed_seconds": 0.27093779999995604,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "line_start": 143,
+            "line_end": 174,
+            "excerpt": "                        torch.cuda.synchronize()\n                        torch.testing.assert_close(graph_output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                   atol=1e-5 if dtype==torch.float32 else 1e-3)\n                        for _ in range(a.warmup):graph.replay()\n                        torch.cuda.synchronize()\n                    start=torch.cuda.Event(enable_timing=True)\n                    end=torch.cuda.Event(enable_timing=True)\n                    checks=[]\n                    meta['measurement_started_unix']=time.time()\n                    with (a.out/'raw.csv').open('w',newline='',encoding='utf-8') as f:\n                        writer=csv.DictWriter(f,fieldnames=['trial','gpu_ms','wall_ms'])\n                        writer.writeheader()\n                        for trial in range(a.samples):\n                            begin=time.perf_counter_ns()\n                            start.record()\n                            if graph is None:output=fn()\n                            else:\n                                graph.replay()\n                                output=graph_output\n                            end.record()\n                            end.synchronize()\n                            wall=(time.perf_counter_ns()-begin)/1e6\n                            writer.writerow({'trial':trial,'gpu_ms':start.elapsed_time(end),'wall_ms':wall})\n                            if trial in {0,a.samples//2,a.samples-1}:\n                                finite=bool(torch.isfinite(output).all().item())\n                                err=(output.float()-ref.float()).abs().max().item()\n                                checks.append({'trial':trial,'finite':finite,'repeat_max_abs':err})\n                                torch.testing.assert_close(output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                           atol=1e-5 if dtype==torch.float32 else 1e-3)\n                    meta['measurement_finished_unix']=time.time()\n                    meta['checked_trials']=checks\n                    meta['correctness_note']='Three selected outputs checked outside timing; not every timed output.'\n"
+          },
+          {
+            "commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "line_start": 117,
+            "line_end": 148,
+            "excerpt": "                    model(input_ids=ids,attention_mask=mask)\n                    hook.remove()\n                    hidden=captured.pop()\n                ref=fn().clone()\n                for _ in range(a.warmup):fn()\n                torch.cuda.synchronize()\n                if a.mode=='profile':\n                    with ffn_ranges(model),torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,\n                            torch.profiler.ProfilerActivity.CUDA],record_shapes=True,profile_memory=True) as prof:\n                        for _ in range(3):\n                            with torch.profiler.record_function('round2_'+a.scope):output=fn()\n                            prof.step()\n                        torch.cuda.synchronize()\n                    trace_path=a.out/'trace.json'\n                    prof.export_chrome_trace(str(trace_path))\n                    trace=json.loads(trace_path.read_text())\n                    for name,value in [('gaps',trace_gaps(trace)),('kernels',kernel_summary(trace)),\n                                       ('operators',operator_summary(prof))]:\n                        (a.out/(name+'.json')).write_text(json.dumps(value,indent=2)+'\\n',encoding='utf-8')\n                    meta['trace_bytes']=trace_path.stat().st_size\n                    with trace_path.open('rb') as f:meta['trace_sha256']=hashlib.file_digest(f,'sha256').hexdigest()\n                else:\n                    graph=None\n                    if a.mode=='graph':\n                        with torch.cuda.graph(graph:=torch.cuda.CUDAGraph()):graph_output=fn()\n                        graph.replay()\n                        torch.cuda.synchronize()\n                        torch.testing.assert_close(graph_output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                   atol=1e-5 if dtype==torch.float32 else 1e-3)\n                        for _ in range(a.warmup):graph.replay()\n                        torch.cuda.synchronize()\n                    start=torch.cuda.Event(enable_timing=True)\n"
+          },
+          {
+            "commit": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e",
+            "line_start": 169,
+            "line_end": 186,
+            "excerpt": "                                checks.append({'trial':trial,'finite':finite,'repeat_max_abs':err})\n                                torch.testing.assert_close(output,ref,rtol=1e-4 if dtype==torch.float32 else 1e-2,\n                                                           atol=1e-5 if dtype==torch.float32 else 1e-3)\n                    meta['measurement_finished_unix']=time.time()\n                    meta['checked_trials']=checks\n                    meta['correctness_note']='Three selected outputs checked outside timing; not every timed output.'\n        meta['status']='completed'\n        meta['environment_after']=collect()\n        meta['finished_unix']=time.time()\n        save()\n        if a.mode in ['eager','graph']:\n            summary=load_probe(a.out)\n            (a.out/'summary.json').write_text(json.dumps(summary,indent=2)+'\\n',encoding='utf-8')\n        print(json.dumps({'status':meta['status'],'mode':a.mode,'scope':a.scope,'out':str(a.out)}),flush=True)\n    except Exception as exc:\n        meta.update(status='failed',error_type=type(exc).__name__,error=str(exc),finished_unix=time.time())\n        save()\n        raise\n"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L143-L174",
+            "title": "scripts/round2_probe.py:run",
+            "sha256": "68a9227c98fef705b9128be152646c71c9876bc6f47672a10df5b6df2f952d5b",
+            "kind": "code"
+          },
+          {
+            "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L117-L148",
+            "title": "scripts/round2_probe.py:run",
+            "sha256": "dbb2f114c928963ff8a12975855c6e38caa9025ac8658e182fb79f40e29ef817",
+            "kind": "code"
+          },
+          {
+            "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:169",
+            "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L169-L186",
+            "title": "scripts/round2_probe.py:run",
+            "sha256": "5c652bb535298bc7c2acc434bb00b227ad32046fdfcb5436e55003dccb79727e",
+            "kind": "code"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E7",
+        "E8",
+        "E9"
+      ],
+      "effective_arguments": {
+        "run_id": "3090-round02-20261201-01/010-encoder-b1-s128-fp16-eager-w100-p2",
+        "query": "replay warmup writer.writerow assert_close",
+        "file": "scripts/round2_probe.py",
+        "limit": 5
+      },
+      "receipt": "T3"
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 5027,
+      "eval_count": 37,
+      "load_duration": 50747800,
+      "total_duration": 3247009200,
+      "prompt_eval_duration": 1817220200,
+      "eval_duration": 1368971000,
+      "wall_seconds": 3.2658929000026546,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_289e3u8w",
+            "function": {
+              "index": 0,
+              "name": "search_docs",
+              "arguments": {
+                "version": "2.7",
+                "kind": "official_docs",
+                "query": "why CUDA graphs cudaGraphLaunch host overhead"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "tool",
+      "name": "search_docs",
+      "arguments": {
+        "version": "2.7",
+        "kind": "official_docs",
+        "query": "why CUDA graphs cudaGraphLaunch host overhead"
+      },
+      "elapsed_seconds": 0.28423630000906996,
+      "result": {
+        "status": "ok",
+        "data": [
+          {
+            "version": "2.7",
+            "excerpt_sha256": "5a030a5754c1c5385661392cb535a9a0c1328b0ec86b5afd652a6c90ccf0158e",
+            "excerpt_chars": 749
+          },
+          {
+            "version": "2.7",
+            "excerpt_sha256": "e0b4fa4ef877e21a0f1ae718518abed6edbd5b5443487efde77f17f3c48d283a",
+            "excerpt_chars": 863
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:44",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#why-cuda-graphs",
+            "title": "Why CUDA Graphs?",
+            "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+            "kind": "official_docs"
+          },
+          {
+            "source_id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:43",
+            "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cuda-graphs",
+            "title": "CUDA Graphs",
+            "sha256": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+            "kind": "official_docs"
+          }
+        ],
+        "error": null
+      },
+      "reference_ids": [
+        "E10",
+        "E11"
+      ],
+      "effective_arguments": {
+        "query": "why CUDA graphs cudaGraphLaunch host overhead",
+        "version": "2.7",
+        "kind": "official_docs",
+        "limit": 2
+      },
+      "receipt": "T4"
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 5486,
+      "eval_count": 353,
+      "load_duration": 50258800,
+      "total_duration": 15233778600,
+      "prompt_eval_duration": 607509400,
+      "eval_duration": 14553273700,
+      "wall_seconds": 15.235117599993828,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"measurement\",\"receipt\":\"T2\",\"cohort\":\"3090-round02-20261201-01\",\"case\":\"encoder-b1-s128-fp16\",\"warmup\":100,\"field\":\"baseline_p50\",\"unit\":\"ms\",\"display\":\"2.57\",\"denominator_ms\":null,\"reading\":\"observed_only\",\"citations\":[\"E1\"]},{\"kind\":\"measurement\",\"receipt\":\"T2\",\"cohort\":\"3090-round02-20261201-01\",\"case\":\"encoder-b1-s128-fp16\",\"warmup\":100,\"field\":\"treatment_p50\",\"unit\":\"ms\",\"display\":\"1.16\",\"denominator_ms\":null,\"reading\":\"observed_only\",\"citations\":[\"E2\"]},{\"kind\":\"measurement\",\"receipt\":\"T2\",\"cohort\":\"3090-round02-20261201-01\",\"case\":\"encoder-b1-s128-fp16\",\"warmup\":100,\"field\":\"relative_change_percent\",\"unit\":\"%\",\"display\":\"-54.91\",\"denominator_ms\":\"2.57\",\"reading\":\"observed_only\",\"citations\":[\"E3\"]},{\"kind\":\"protocol\",\"fact\":\"legacy_sequence\",\"cohort\":\"3090-round02-20261201-01\",\"citations\":[\"E7\",\"E8\",\"E9\"]},{\"kind\":\"documentation\",\"fact\":\"cuda_graph_launch\",\"version\":\"2.7\",\"citations\":[\"E10\"]}]}}"
+      }
+    },
+    {
+      "event": "model",
+      "attempt": 1,
+      "done_reason": "stop",
+      "prompt_eval_count": 5863,
+      "eval_count": 352,
+      "load_duration": 53310000,
+      "total_duration": 19869684000,
+      "prompt_eval_duration": 5062278400,
+      "eval_duration": 14727810200,
+      "wall_seconds": 19.870993499993347,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"measurement\",\"receipt\":\"T2\",\"cohort\":\"3090-round02-20261201-01\",\"case\":\"encoder-b1-s128-fp16\",\"warmup\":100,\"field\":\"baseline_p50\",\"unit\":\"ms\",\"display\":\"2.57\",\"denominator_ms\":null,\"reading\":\"observed_only\",\"citations\":[\"E1\"]},{\"kind\":\"measurement\",\"receipt\":\"T2\",\"cohort\":\"3090-round02-20261201-01\",\"case\":\"encoder-b1-s128-fp16\",\"warmup\":100,\"field\":\"treatment_p50\",\"unit\":\"ms\",\"display\":\"1.16\",\"denominator_ms\":null,\"reading\":\"observed_only\",\"citations\":[\"E2\"]},{\"kind\":\"measurement\",\"receipt\":\"T2\",\"cohort\":\"3090-round02-20261201-01\",\"case\":\"encoder-b1-s128-fp16\",\"warmup\":100,\"field\":\"relative_change_percent\",\"unit\":\"%\",\"display\":\"-54.91\",\"denominator_ms\":\"2.57\",\"reading\":\"observed_only\",\"citations\":[\"E3\"]},{\"kind\":\"protocol\",\"fact\":\"legacy_sequence\",\"cohort\":\"3090-round02-20261201-01\",\"citations\":[\"E7\",\"E8\",\"E9\"]},{\"kind\":\"documentation\",\"fact\":\"cuda_graph_launch\",\"version\":\"2.7\",\"citations\":[\"E10\"]}]}"
+      }
+    },
+    {
+      "event": "answer_check",
+      "code": "claim_verification_failed",
+      "issues": [
+        {
+          "claim": 2,
+          "code": "irrelevant_citation",
+          "message": "Cite CSV evidence for the stated statistic and matching condition only"
+        },
+        {
+          "claim": 3,
+          "code": "missing_comparison_citation",
+          "message": "Relative change needs baseline and treatment CSV evidence"
+        },
+        {
+          "claim": 4,
+          "code": "irrelevant_citation",
+          "message": "E9 does not support this cohort's protocol claim"
+        }
+      ]
+    }
+  ],
+  "case": "legacy_verified",
+  "injected_fault": null,
+  "model": {
+    "name": "qwen3:32b",
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "ollama_version": "0.23.0",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "sampling": {
+      "num_ctx": 8192,
+      "num_predict": 850,
+      "seed": 2026,
+      "temperature": 0
+    },
+    "think": false,
+    "keep_alive": "60s"
+  },
+  "resident_before": [],
+  "source_commit": "e4ba559268718b9dbd54e84b8396f697f16d3946",
+  "source_dirty": false
+}

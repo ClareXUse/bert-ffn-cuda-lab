@@ -1,0 +1,244 @@
+{
+  "answer": {
+    "answer": "文档事实：PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。",
+    "citations": [
+      "E3"
+    ],
+    "claims": [
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E3"
+        ],
+        "claim": {
+          "citations": [
+            "E3"
+          ],
+          "fact": "profiler_activity_selection",
+          "kind": "documentation",
+          "version": "2.7"
+        },
+        "semantic_review": "pending_human_review",
+        "text": "PyTorch 2.7 的 activities 参数选择采集的活动类别，可以显式指定 ProfilerActivity.CPU 和 ProfilerActivity.CUDA。"
+      }
+    ],
+    "references": [
+      {
+        "id": "E3",
+        "kind": "official_docs",
+        "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+        "title": "Parameters",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+      }
+    ],
+    "status": "answered"
+  },
+  "budget": {
+    "context_bytes": 23000,
+    "max_tools": 8,
+    "model_retries": 1,
+    "model_timeout": 40,
+    "tool_timeout": 12,
+    "total_seconds": 85
+  },
+  "case_hints": [],
+  "claim_verification": true,
+  "cohort": null,
+  "document_version": "2.7",
+  "elapsed_seconds": 2.4063832000101684,
+  "langgraph": "1.2.24",
+  "question": "According to the PyTorch 2.7 profiler API, which activity values request CPU activity and CUDA kernel activity?",
+  "required_sources": [
+    "official_docs"
+  ],
+  "started_utc": "2026-12-02T12:56:54.793524+00:00",
+  "stop_reason": "answered",
+  "tokens": {
+    "input": 6456,
+    "output": 103
+  },
+  "tool_calls": 2,
+  "trace": [
+    {
+      "attempt": 1,
+      "context_bytes": 8713,
+      "eval_count": 39,
+      "event": "model",
+      "message": {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": {
+                "kind": "official_docs",
+                "query": "profiler activity CPU CUDA",
+                "version": "2.7"
+              },
+              "index": 0,
+              "name": "search_docs"
+            },
+            "id": "call_j419105g"
+          }
+        ]
+      },
+      "prompt_eval_count": 1791,
+      "replayed_model_reply": true
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "query": "profiler activity CPU CUDA",
+        "version": "2.7"
+      },
+      "effective_arguments": {
+        "kind": "official_docs",
+        "limit": 2,
+        "query": "profiler activity CPU CUDA",
+        "version": "2.7"
+      },
+      "elapsed_seconds": 0.29639180000231136,
+      "event": "tool",
+      "name": "search_docs",
+      "receipt": "T1",
+      "reference_ids": [
+        "E1",
+        "E2"
+      ],
+      "result": {
+        "data": [
+          {
+            "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))",
+            "version": "2.7"
+          },
+          {
+            "excerpt": "toggle_collection_dynamic(enable, activities)[source][source]\n\nToggle collection of activities on/off at any point of collection. Currently supports toggling Torch Ops (CPU) and CUDA activity supported in Kineto",
+            "version": "2.7"
+          }
+        ],
+        "error": null,
+        "sources": [
+          {
+            "kind": "official_docs",
+            "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+            "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "title": "Parameters",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+          },
+          {
+            "kind": "official_docs",
+            "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+            "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:15",
+            "title": "toggle_collection_dynamic(enable, activities)[source][source]",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+          }
+        ],
+        "status": "ok"
+      }
+    },
+    {
+      "attempt": 1,
+      "context_bytes": 10202,
+      "eval_count": 32,
+      "event": "model",
+      "message": {
+        "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_activity_selection\",\"version\":\"2.7\",\"citations\":[\"E1\"]}]}",
+        "role": "assistant"
+      },
+      "prompt_eval_count": 2098,
+      "replayed_model_reply": true
+    },
+    {
+      "code": "claim_verification_failed",
+      "event": "answer_check",
+      "issues": [
+        {
+          "claim": 1,
+          "code": "irrelevant_citation",
+          "message": "E1 is outside the section registered for this documentation fact"
+        }
+      ]
+    },
+    {
+      "code": "document_window_expanded",
+      "event": "answer_check"
+    },
+    {
+      "arguments": {
+        "kind": "official_docs",
+        "limit": 3,
+        "query": "profiler activity CPU CUDA",
+        "version": "2.7"
+      },
+      "elapsed_seconds": 0.2913816000072984,
+      "event": "tool",
+      "name": "search_docs",
+      "origin": "documentation_recovery",
+      "receipt": "T2",
+      "reference_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "result": {
+        "data": [
+          {
+            "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA\n\nExamples:\n\nwith torch.profiler.profile(\n    activities=[\n        torch.profiler.ProfilerActivity.CPU,\n        torch.profiler.ProfilerActivity.CUDA,\n    ]\n) as p:\n    code_to_profile_0()\n    // turn off collection of all CUDA activity\n    p.toggle_collection_dynamic(False, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_1()\n    // turn on collection of all CUDA activity\n    p.toggle_collection_dynamic(True, [torch.profiler.ProfilerActivity.CUDA])\n    code_to_profile_2()\nprint(p.key_averages().table(\n    sort_by=\"self_cuda_time_total\", row_limit=-1))",
+            "version": "2.7"
+          },
+          {
+            "excerpt": "toggle_collection_dynamic(enable, activities)[source][source]\n\nToggle collection of activities on/off at any point of collection. Currently supports toggling Torch Ops (CPU) and CUDA activity supported in Kineto",
+            "version": "2.7"
+          },
+          {
+            "excerpt": "Parameters\n\nactivities (iterable) – list of activity groups (CPU, CUDA) to use in profiling, supported values: torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA, torch.profiler.ProfilerActivity.XPU. Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.\n\nrecord_shapes (bool) – save information about operator’s input shapes.\n\nprofile_memory (bool) – track tensor memory allocation/deallocation (see export_memory_timeline for more details).\n\nwith_stack (bool) – record source information (file and line number) for the ops.\n\nwith_flops (bool) – use formula to estimate the FLOPS of specific operators (matrix multiplication and 2D convolution).\n\nwith_modules (bool) – record module hierarchy (including function names) corresponding to the callstack of the op. e.g. If module A’s forward call’s module B’s forward which contains an aten::add op, then aten::add’s module hierarchy is A.B Note that this support exist, at the moment, only for TorchScript models and not eager mode models.\n\nexperimental_config (_ExperimentalConfig) – A set of experimental options used by profiler libraries like Kineto. Note, b",
+            "version": "2.7"
+          }
+        ],
+        "error": null,
+        "sources": [
+          {
+            "kind": "official_docs",
+            "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+            "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:16",
+            "title": "Parameters",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+          },
+          {
+            "kind": "official_docs",
+            "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+            "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:15",
+            "title": "toggle_collection_dynamic(enable, activities)[source][source]",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile.toggle_collection_dynamic"
+          },
+          {
+            "kind": "official_docs",
+            "sha256": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+            "source_id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:4",
+            "title": "Parameters",
+            "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler._KinetoProfile"
+          }
+        ],
+        "status": "ok"
+      }
+    },
+    {
+      "attempt": 1,
+      "context_bytes": 12407,
+      "done_reason": "stop",
+      "eval_count": 32,
+      "eval_duration": 1253497500,
+      "event": "model",
+      "load_duration": 52028900,
+      "message": {
+        "content": "{\"status\":\"answered\",\"claims\":[{\"kind\":\"documentation\",\"fact\":\"profiler_activity_selection\",\"version\":\"2.7\",\"citations\":[\"E3\"]}]}",
+        "role": "assistant"
+      },
+      "prompt_eval_count": 2567,
+      "prompt_eval_duration": 498455400,
+      "total_duration": 1809969700,
+      "wall_seconds": 1.8114525999990292
+    }
+  ]
+}

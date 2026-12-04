@@ -1,0 +1,120 @@
+{
+  "cases": {
+    "available-gpu-p50": {
+      "claims": 2,
+      "gaps": [
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-round02-20261201-01",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ]
+        },
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-p00-20261202-02",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ]
+        }
+      ],
+      "matched_tool_receipts": 4,
+      "model_calls": 0,
+      "status": "partial_answer"
+    },
+    "available-protocol-pair": {
+      "claims": 1,
+      "gaps": [
+        {
+          "code": "no_runs",
+          "cohort": "3090-p00-20261202-02"
+        }
+      ],
+      "matched_tool_receipts": 3,
+      "model_calls": 0,
+      "status": "partial_answer"
+    },
+    "available-wall-p95-zh": {
+      "claims": 2,
+      "gaps": [
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-round02-20261201-01",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ]
+        },
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-p00-20261202-02",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ]
+        }
+      ],
+      "matched_tool_receipts": 4,
+      "model_calls": 0,
+      "status": "partial_answer"
+    },
+    "complete-required": {
+      "claims": 0,
+      "gaps": [
+        {
+          "code": "no_runs",
+          "cohort": "3090-p00-20261202-02"
+        }
+      ],
+      "matched_tool_receipts": 2,
+      "model_calls": 0,
+      "status": "insufficient_evidence"
+    },
+    "no-metrics-available": {
+      "claims": 0,
+      "gaps": [
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-round02-20261201-01",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ]
+        },
+        {
+          "code": "requested_comparison_metric_unavailable",
+          "cohort": "3090-p00-20261202-02",
+          "missing_metrics": [
+            {
+              "basis": "gpu_event",
+              "percentile": "p99"
+            }
+          ]
+        }
+      ],
+      "matched_tool_receipts": 4,
+      "model_calls": 0,
+      "status": "insufficient_evidence"
+    }
+  },
+  "fault_checks": {
+    "altered_receipts_rejected": 2,
+    "incorrect_label_rejected": 1,
+    "unproven_gaps_rejected": 3
+  },
+  "http_sse_cases": 5,
+  "new_gpu_samples": 0,
+  "passed": 5
+}

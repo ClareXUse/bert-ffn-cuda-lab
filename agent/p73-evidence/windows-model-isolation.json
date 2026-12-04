@@ -1,0 +1,75 @@
+{
+  "new_gpu_samples": 0,
+  "observation": {
+    "backend_chat_calls": [
+      2,
+      2
+    ],
+    "event_kinds": {
+      "a_after_digest_restored": [
+        "dispatch_requested",
+        "resumed",
+        "checkpoint",
+        "finished"
+      ],
+      "a_first": [
+        "created",
+        "dispatch_requested",
+        "started",
+        "tool",
+        "checkpoint",
+        "checkpoint",
+        "finished"
+      ],
+      "a_wrong_digest": [
+        "created",
+        "dispatch_requested",
+        "started",
+        "tool",
+        "checkpoint",
+        "worker_error"
+      ],
+      "b_during_a_digest_failure": [
+        "created",
+        "dispatch_requested",
+        "started",
+        "tool",
+        "checkpoint",
+        "checkpoint",
+        "finished"
+      ],
+      "b_during_a_generation": [
+        "created",
+        "dispatch_requested",
+        "started",
+        "tool",
+        "checkpoint",
+        "checkpoint",
+        "finished"
+      ]
+    },
+    "evidence_tool_sha256": "c4f0dfd74b78bb40f4fe03fecc33aefbf1137e9bab0257df69f973b38418c27b",
+    "finished_tasks": 4,
+    "foreign_task_http": 404,
+    "foreign_token_http": 401,
+    "isolated_model_failure": {
+      "code": "model_version_conflict",
+      "status": "unavailable"
+    },
+    "model_fixture": true,
+    "parallel_finish_while_peer_running": true,
+    "peer_model_http": 200,
+    "recovery_reused_tool": true,
+    "trace_metric": {
+      "field": "kernel_events",
+      "unit": "count",
+      "value": 639
+    },
+    "verified_answer_sha256": "79c62859eac2221786ed117a7a7e41e228144fe6666fb34386ba64a3bb615a09"
+  },
+  "windows_tests": {
+    "agent/service_tests": 24,
+    "agent/tests": 166,
+    "tests": 31
+  }
+}

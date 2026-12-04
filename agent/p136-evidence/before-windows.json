@@ -1,0 +1,209 @@
+{
+  "cases": {
+    "answered-recovery": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "answered",
+        "citations": 1,
+        "exit": 0,
+        "reason": "answered",
+        "scope": null,
+        "status": "answered",
+        "tool_calls": 2,
+        "verified_events": false
+      },
+      "task": "answered"
+    },
+    "cancel_before_start": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "exit": 2
+      },
+      "task": "cancelled"
+    },
+    "cancel_during_retry": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "exit": 2
+      },
+      "task": "cancelled"
+    },
+    "context-budget": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "context_budget_exhausted",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "historical-budget": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "insufficient_evidence"
+    },
+    "model_http_failure": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "model_failure",
+        "citations": 0,
+        "exit": 0,
+        "reason": "model_http_error",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "registered-refusal": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "insufficient_evidence",
+        "citations": 0,
+        "exit": 0,
+        "reason": "insufficient_evidence",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "insufficient_evidence"
+    },
+    "retry_exhausted": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "exit": 2
+      },
+      "task": "failed"
+    },
+    "time-budget": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "time_budget_exhausted",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "tool-budget": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "budget_exhausted",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_budget_exhausted",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    },
+    "tool-timeout": {
+      "bundle": {
+        "exit": 2
+      },
+      "cli": {
+        "exit": 2
+      },
+      "http": {
+        "answer_status": null,
+        "category": "timeout",
+        "citations": 0,
+        "exit": 0,
+        "reason": "tool_timeout",
+        "scope": null,
+        "status": "insufficient_evidence",
+        "tool_calls": 1,
+        "verified_events": false
+      },
+      "task": "failed"
+    }
+  },
+  "controls": {
+    "historical_raw_and_current_scoring_preserved": true
+  },
+  "store": {
+    "other_session_exit": 2,
+    "owner": {
+      "exit": 2
+    }
+  }
+}

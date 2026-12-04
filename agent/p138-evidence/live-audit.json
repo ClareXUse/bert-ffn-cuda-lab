@@ -1,0 +1,570 @@
+{
+  "before": {
+    "agent_trace_documents": {
+      "attribution_gaps": {
+        "passed": 1,
+        "total": 1
+      },
+      "citation_identity": {
+        "passed": 12,
+        "total": 12
+      },
+      "deterministic_gate": {
+        "passed": 12,
+        "total": 12
+      },
+      "expected_refusal": {
+        "passed": 2,
+        "total": 2
+      },
+      "expected_refusal_status_only": {
+        "passed": 2,
+        "total": 2
+      },
+      "failure_categories": {
+        "answered": 6,
+        "insufficient_evidence": 1,
+        "partial_answer": 4,
+        "wrong_version": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 2031.5900000000001,
+        "p95_nearest_rank": 5821.9
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 33,
+          "total": 33
+        },
+        "unit": {
+          "passed": 33,
+          "total": 33
+        },
+        "value": {
+          "passed": 33,
+          "total": 33
+        }
+      },
+      "partial_answers": {
+        "passed": 4,
+        "total": 4
+      },
+      "questions": 12,
+      "refusal_evidence": {
+        "passed": 2,
+        "total": 2
+      },
+      "refusal_terminal_failures": {},
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 4
+      },
+      "status_decision": {
+        "passed": 12,
+        "total": 12
+      },
+      "totals": {
+        "input_tokens": 26037,
+        "model_calls": 6,
+        "output_tokens": 93,
+        "tool_calls": 43
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "workflow_registered_candidates": {
+      "attribution_gaps": {
+        "passed": 1,
+        "total": 1
+      },
+      "citation_identity": {
+        "passed": 10,
+        "total": 12
+      },
+      "deterministic_gate": {
+        "passed": 10,
+        "total": 12
+      },
+      "expected_refusal": {
+        "passed": 2,
+        "total": 2
+      },
+      "expected_refusal_status_only": {
+        "passed": 2,
+        "total": 2
+      },
+      "failure_categories": {
+        "answered": 6,
+        "insufficient_evidence": 2,
+        "other_failure": 1,
+        "partial_answer": 2,
+        "wrong_version": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 4937.0885,
+        "p95_nearest_rank": 12372.69
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 21,
+          "total": 33
+        },
+        "unit": {
+          "passed": 21,
+          "total": 33
+        },
+        "value": {
+          "passed": 21,
+          "total": 33
+        }
+      },
+      "partial_answers": {
+        "passed": 2,
+        "total": 4
+      },
+      "questions": 12,
+      "refusal_evidence": {
+        "passed": 2,
+        "total": 2
+      },
+      "refusal_terminal_failures": {},
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 4
+      },
+      "status_decision": {
+        "passed": 10,
+        "total": 12
+      },
+      "totals": {
+        "input_tokens": 35470,
+        "model_calls": 12,
+        "output_tokens": 604,
+        "tool_calls": 35
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "candidate": {
+    "agent_trace_documents": {
+      "attribution_gaps": {
+        "passed": 1,
+        "total": 1
+      },
+      "citation_identity": {
+        "passed": 12,
+        "total": 12
+      },
+      "deterministic_gate": {
+        "passed": 12,
+        "total": 12
+      },
+      "expected_refusal": {
+        "passed": 2,
+        "total": 2
+      },
+      "expected_refusal_status_only": {
+        "passed": 2,
+        "total": 2
+      },
+      "failure_categories": {
+        "answered": 6,
+        "insufficient_evidence": 1,
+        "partial_answer": 4,
+        "wrong_version": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 2065.2255,
+        "p95_nearest_rank": 6078.739
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 33,
+          "total": 33
+        },
+        "unit": {
+          "passed": 33,
+          "total": 33
+        },
+        "value": {
+          "passed": 33,
+          "total": 33
+        }
+      },
+      "partial_answers": {
+        "passed": 4,
+        "total": 4
+      },
+      "questions": 12,
+      "refusal_evidence": {
+        "passed": 2,
+        "total": 2
+      },
+      "refusal_terminal_failures": {},
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 4
+      },
+      "status_decision": {
+        "passed": 12,
+        "total": 12
+      },
+      "totals": {
+        "input_tokens": 26037,
+        "model_calls": 6,
+        "output_tokens": 93,
+        "tool_calls": 43
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "workflow_registered_candidates": {
+      "attribution_gaps": {
+        "passed": 1,
+        "total": 1
+      },
+      "citation_identity": {
+        "passed": 12,
+        "total": 12
+      },
+      "deterministic_gate": {
+        "passed": 12,
+        "total": 12
+      },
+      "expected_refusal": {
+        "passed": 2,
+        "total": 2
+      },
+      "expected_refusal_status_only": {
+        "passed": 2,
+        "total": 2
+      },
+      "failure_categories": {
+        "answered": 6,
+        "insufficient_evidence": 1,
+        "partial_answer": 4,
+        "wrong_version": 1
+      },
+      "independent_review_count": 0,
+      "latency_ms": {
+        "p50": 3887.056,
+        "p95_nearest_rank": 12234.353
+      },
+      "numbers": {
+        "denominator": {
+          "passed": 33,
+          "total": 33
+        },
+        "unit": {
+          "passed": 33,
+          "total": 33
+        },
+        "value": {
+          "passed": 33,
+          "total": 33
+        }
+      },
+      "partial_answers": {
+        "passed": 4,
+        "total": 4
+      },
+      "questions": 12,
+      "refusal_evidence": {
+        "passed": 2,
+        "total": 2
+      },
+      "refusal_terminal_failures": {},
+      "retrieval": {
+        "mean_recall_at_5": 1.0,
+        "mrr": 1.0,
+        "questions": 4
+      },
+      "status_decision": {
+        "passed": 12,
+        "total": 12
+      },
+      "totals": {
+        "input_tokens": 31108,
+        "model_calls": 9,
+        "output_tokens": 215,
+        "tool_calls": 43
+      },
+      "trace_field_scope": {
+        "passed": 1,
+        "total": 1
+      },
+      "trace_values_and_units": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "cases": {
+    "attribution-two-topics": {
+      "agent_trace_documents": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 2
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 2
+      }
+    },
+    "available-gpu-p50": {
+      "agent_trace_documents": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 4
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 4
+      }
+    },
+    "available-wall-p95-zh": {
+      "agent_trace_documents": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 4
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 4
+      }
+    },
+    "joint-legacy-ffn": {
+      "agent_trace_documents": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      }
+    },
+    "joint-p00-encoder-b1-s128-fp16": {
+      "agent_trace_documents": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 6
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 6
+      }
+    },
+    "joint-round2-encoder-b8-s32": {
+      "agent_trace_documents": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      }
+    },
+    "joint-round2-ffn-b1-s128": {
+      "agent_trace_documents": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      }
+    },
+    "joint-trace-exact-doc-version-missing": {
+      "agent_trace_documents": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "insufficient_evidence",
+        "tool_calls": 2
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 2,
+        "passed": true,
+        "reason": "insufficient_evidence",
+        "tool_calls": 2
+      }
+    },
+    "joint-trace-ordinary-eager-no-summary": {
+      "agent_trace_documents": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "insufficient_evidence",
+        "tool_calls": 1
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "insufficient_evidence",
+        "tool_calls": 1
+      }
+    },
+    "legacy-sequence": {
+      "agent_trace_documents": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 5
+      }
+    },
+    "scoped-trace-two-field-gaps": {
+      "agent_trace_documents": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 2
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 0,
+        "passed": true,
+        "reason": "partial_answer",
+        "tool_calls": 2
+      }
+    },
+    "timing-two-clocks-different-percentiles": {
+      "agent_trace_documents": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 2
+      },
+      "workflow_registered_candidates": {
+        "model_calls": 1,
+        "passed": true,
+        "reason": "answered",
+        "tool_calls": 2
+      }
+    }
+  },
+  "fixed_gains": [
+    "available-gpu-p50",
+    "available-wall-p95-zh"
+  ],
+  "fixed_losses": [],
+  "independent_cases": 0,
+  "new_gpu_samples": 0,
+  "public_cases": 12,
+  "quality": {
+    "critical_automated_failures": {
+      "agent_trace_documents": {},
+      "workflow_registered_candidates": {}
+    },
+    "deterministic_pairs_by_expected_outcome": {
+      "answered": [
+        {
+          "both_pass": 6,
+          "cases": 6,
+          "left_arm": "workflow_registered_candidates",
+          "left_only": 0,
+          "neither_pass": 0,
+          "right_arm": "agent_trace_documents",
+          "right_only": 0
+        }
+      ],
+      "insufficient_evidence": [
+        {
+          "both_pass": 2,
+          "cases": 2,
+          "left_arm": "workflow_registered_candidates",
+          "left_only": 0,
+          "neither_pass": 0,
+          "right_arm": "agent_trace_documents",
+          "right_only": 0
+        }
+      ],
+      "partial_answer": [
+        {
+          "both_pass": 4,
+          "cases": 4,
+          "left_arm": "workflow_registered_candidates",
+          "left_only": 0,
+          "neither_pass": 0,
+          "right_arm": "agent_trace_documents",
+          "right_only": 0
+        }
+      ]
+    },
+    "registered_receipts_by_arm": {
+      "agent_trace_documents": {
+        "matched_tool_receipts": 43,
+        "skipped_non_catalog_failures": 0
+      },
+      "workflow_registered_candidates": {
+        "matched_tool_receipts": 43,
+        "skipped_non_catalog_failures": 0
+      }
+    }
+  },
+  "recovered_pairs": [
+    {
+      "case": "available-gpu-p50",
+      "same_receipts": 4,
+      "same_verified_answer": true
+    },
+    {
+      "case": "available-wall-p95-zh",
+      "same_receipts": 4,
+      "same_verified_answer": true
+    }
+  ],
+  "split": "development",
+  "verified_cells": 24
+}

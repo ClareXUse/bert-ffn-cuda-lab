@@ -1,0 +1,83 @@
+{
+  "archive": "agent/p26-evidence/candidate",
+  "fixture_cells": 48,
+  "independent_holdout_cases": 0,
+  "new_model_generations": 0,
+  "real_independent_reviews": 0,
+  "scenarios": {
+    "agreed_failure_stays_in_denominator": {
+      "disputed_cells": 0,
+      "exit_code": 0,
+      "pairwise": [
+        {
+          "both_pass": 23,
+          "cases": 24,
+          "left_arm": "agent_trace_documents",
+          "left_only": 0,
+          "neither_pass": 0,
+          "right_arm": "workflow_registered_candidates",
+          "right_only": 1
+        }
+      ],
+      "ready_cells": 48,
+      "single_review_cells": 0,
+      "without_eligible_review": 0
+    },
+    "detached_sheet_does_not_fill_quorum": {
+      "disputed_cells": 0,
+      "exit_code": 3,
+      "pairwise": null,
+      "ready_cells": 0,
+      "single_review_cells": 0,
+      "without_eligible_review": 48
+    },
+    "disagreement_blocks_publication": {
+      "disputed_cells": 1,
+      "exit_code": 3,
+      "pairwise": null,
+      "ready_cells": 47,
+      "single_review_cells": 0,
+      "without_eligible_review": 0
+    },
+    "model_does_not_fill_quorum": {
+      "disputed_cells": 0,
+      "exit_code": 3,
+      "pairwise": null,
+      "ready_cells": 0,
+      "single_review_cells": 48,
+      "without_eligible_review": 0
+    },
+    "one_assigned_reviewer": {
+      "disputed_cells": 0,
+      "exit_code": 3,
+      "pairwise": null,
+      "ready_cells": 0,
+      "single_review_cells": 48,
+      "without_eligible_review": 0
+    },
+    "reissued_alias_rejected": {
+      "exit_code": 2
+    },
+    "relabeled_model_rejected": {
+      "exit_code": 2
+    },
+    "two_agreeing_reviewers": {
+      "disputed_cells": 0,
+      "exit_code": 0,
+      "pairwise": [
+        {
+          "both_pass": 24,
+          "cases": 24,
+          "left_arm": "agent_trace_documents",
+          "left_only": 0,
+          "neither_pass": 0,
+          "right_arm": "workflow_registered_candidates",
+          "right_only": 0
+        }
+      ],
+      "ready_cells": 48,
+      "single_review_cells": 0,
+      "without_eligible_review": 0
+    }
+  }
+}

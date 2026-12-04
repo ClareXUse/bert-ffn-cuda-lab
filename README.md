@@ -1,12 +1,20 @@
-# BERT-base 前馈网络 CUDA 优化实验
+# BERT CUDA 实验与 Profiler Agent
 
-本项目使用 RTX 3090，研究公开 BERT-base 编码器中前馈网络的推理性能，并用 PyTorch Profiler 分析 GPU 执行情况。
+本项目使用 RTX 3090 研究 BERT-base 推理性能。Profiler Agent 根据登记的实验数据、固定版本源码和 PyTorch 文档回答诊断问题，并把结论与原始证据绑定。
+
+| 入口 | 内容 |
+| --- | --- |
+| [Profiler Agent 交付](deliveries/profiler-agent/README.md) | 诊断演示、HTTP/SSE/MCP、部署和评测范围 |
+| [审查预览](deliveries/profiler-agent/REPRODUCE.md#一次运行审查预览) | 一次运行重建证据，检查实际服务并导出回执 |
+| [离线证据页示例](agent/p60-evidence/PREVIEW.html) | 下载 HTML 后查看、展开引用与工具记录 |
+
+## CUDA 实验进度
 
 目前已完成 CPU 基线，以及 RTX 4070 Laptop、RTX 3090 的 BERT 推理基线和 CUDA profiling。3090 的小配置分析显示，GEMM 占单层 FFN kernel 累计时间约 90.7%。下一阶段实现并验证融合候选，目前还没有自定义算子的性能结果。
 
 报告入口：[3090 WSL 实验与分析](reports/home-3090-wsl-20261201/REPORT.md)、[3090 Windows 基线](reports/home-3090-windows-20261201/REPORT.md)、[4070 流程验证](reports/4070-local-validation/REPORT.md)、[第一周 CPU 基线](reports/week01-cpu-8945hs-wsl/REPORT.md)。进度见 [当前状态](reports/STATUS.md)。第二轮的[验证方案](reports/round02/PLAN.md)与[4070 流程实测](reports/round02/4070-validation/REPORT.md)分别记录；[3090 正式复测](reports/round02/3090-validation/REPORT.md)已完成 55 个独立子进程、9000 条计时采样、5 组跨精度比较与 5 份 CUDA trace。
 
-12 月 2 日代码复核发现，两条计时路径的正式预热历史不一致，输出检查和 CSV 写入也穿插在采样间。第二轮 Graph/eager 差异保留为探索观察，不能据此量化执行路径的收益。下一步优先修正协议并复测关键配置，见[复核与修正方案](reports/protocol-review-20261202/REVIEW.md)。
+12 月 2 日代码复核发现，两条计时路径的正式预热历史不一致，输出检查和 CSV 写入也穿插在采样间。第二轮 Graph/eager 差异保留为探索观察。P00 已统一正式预热并将检查和写入移出计时区间，完成两批共 4,800 条采样。[复核与修正方案](reports/protocol-review-20261202/REVIEW.md) · [修正后报告与数据](https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/cc6703e5b621d5d30a3e3b7b9178a198086d5f7e/reports/protocol-retest-20261202/REPORT.md)
 
 本周提交材料：[两页实验报告（PDF）](output/pdf/week01-report.pdf)、[代码与数据说明](reports/week01-delivery/README.md)。
 

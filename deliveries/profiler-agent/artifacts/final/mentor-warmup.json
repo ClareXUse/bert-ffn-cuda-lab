@@ -1,0 +1,230 @@
+{
+  "case": "mentor-warmup",
+  "passed": true,
+  "stop_reason": "answered",
+  "injected_fault": null,
+  "tool_origins": [],
+  "raw_sha256": "50c4ac4770ece04170f9579eea7eb5466c27b8e5d58928ece04f979918c8d76e",
+  "answer": {
+    "answer": "协议事实：旧协议的 Graph 路径在公共预热后额外 replay 预热；采样间执行了输出检查和 CSV 写入。该差异只作探索性观察。",
+    "citations": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "claims": [
+      {
+        "check_status": "deterministic_checks_passed",
+        "citations": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "claim": {
+          "citations": [
+            "E1",
+            "E2",
+            "E3"
+          ],
+          "cohort": "3090-round02-20261201-01",
+          "fact": "legacy_sequence",
+          "kind": "protocol"
+        },
+        "semantic_review": "pending_human_review",
+        "text": "旧协议的 Graph 路径在公共预热后额外 replay 预热；采样间执行了输出检查和 CSV 写入。该差异只作探索性观察。"
+      }
+    ],
+    "references": [
+      {
+        "id": "E1",
+        "kind": "experiment",
+        "sha256": "4a5bff592dfaa80ee3f2fe0ae4ec4fc79c4ff43491ce941518bfebc05f521586",
+        "source_id": "3090-round02-20261201-01/002-encoder-b1-s128-fp16-graph-w100-p2/metadata.json",
+        "title": "metadata.json",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/3d949c5a4afcff12a49509d8ad3c3444a198335e/reports/round02/3090-validation/002-encoder-b1-s128-fp16-graph-w100-p2/metadata.json"
+      },
+      {
+        "id": "E2",
+        "kind": "code",
+        "sha256": "dbb2f114c928963ff8a12975855c6e38caa9025ac8658e182fb79f40e29ef817",
+        "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:117",
+        "title": "scripts/round2_probe.py:run",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L117-L148"
+      },
+      {
+        "id": "E3",
+        "kind": "code",
+        "sha256": "68a9227c98fef705b9128be152646c71c9876bc6f47672a10df5b6df2f952d5b",
+        "source_id": "abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e:scripts/round2_probe.py:run:143",
+        "title": "scripts/round2_probe.py:run",
+        "url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/abb33ed6bb5ffa594f0d9e2acd597cbbaef4818e/scripts/round2_probe.py#L143-L174"
+      }
+    ],
+    "status": "answered"
+  },
+  "sse_kinds": [
+    "created",
+    "started",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "tool",
+    "checkpoint",
+    "checkpoint",
+    "finished"
+  ],
+  "replay": {
+    "format": "profiler-agent-replay/1",
+    "origin": "saved_tool_receipts",
+    "outcome": {
+      "status": "answered",
+      "stop_reason": "answered",
+      "failure_category": "answered",
+      "citations": [
+        "E1",
+        "E2",
+        "E3"
+      ]
+    },
+    "metrics": {
+      "duration_ms": 20755.797,
+      "input_tokens": 9581,
+      "output_tokens": 254,
+      "tool_calls": 3,
+      "model_calls": 4,
+      "model_retries": 0,
+      "model_ms": 17683.174,
+      "tool_ms": 851.946
+    },
+    "steps": [
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 9242.009,
+        "input_tokens": 1789,
+        "output_tokens": 70,
+        "context_bytes": 8449
+      },
+      {
+        "step": "tool",
+        "name": "list_runs",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "a4d67cd5b85d123107be83d7a77fc87ff6869ba819a0d8fd319159d25d44c45b",
+          "safe_parameters": {
+            "limit": 12,
+            "warmup": 100,
+            "mode": "graph",
+            "cohort": {
+              "sha256": "ae1a5da66865fe35c57ca9e13c619deed1984317e342dafaf6c8f3c130e9d8d4",
+              "bytes": 24
+            },
+            "case": {
+              "sha256": "181235884d747c19670b0caf9f38a7c01892c2a7437ee84cf7b6717e3f14a1c3",
+              "bytes": 20
+            }
+          }
+        },
+        "candidates": [],
+        "elapsed_ms": 287.165,
+        "receipt_sha256": "efb58de98b19a7f5a09705d6600d041e2914a060b0deb4a580032ba9fd77a642"
+      },
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 2660.874,
+        "input_tokens": 2076,
+        "output_tokens": 62,
+        "context_bytes": 9258
+      },
+      {
+        "step": "tool",
+        "name": "get_run_config",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "a014b4427ba8c385201c926dd91020f55d0cdf2916c648e09f4cf844b2de43f3",
+          "safe_parameters": {
+            "run_id": {
+              "sha256": "cbaa1970023af74b41eb7c8ec3a0ab5307459290b609736d341a4ad2a14ebee0",
+              "bytes": 63
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E1",
+            "source_id_sha256": "b485c1d5dec99bdb690229727bcd313d9c84e81007cd2876f261eb8840ae8411",
+            "kind": "experiment"
+          }
+        ],
+        "elapsed_ms": 280.391,
+        "receipt_sha256": "180b4ed7f7ccb780bee081c537bd8d81898e973c2c99de4f2146945a13be2eb4"
+      },
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 3034.43,
+        "input_tokens": 2508,
+        "output_tokens": 69,
+        "context_bytes": 10597
+      },
+      {
+        "step": "tool",
+        "name": "search_code",
+        "status": "ok",
+        "code": null,
+        "arguments": {
+          "sha256": "b1deebec5cd7aeadbf065eeba50f5d0da24a962248275f3c70021b6b4eff2c47",
+          "safe_parameters": {
+            "limit": 5,
+            "query": {
+              "sha256": "25ca2b8aa387ff1467c93e714280c12c4dadc388460acf00ba637027c275a843",
+              "bytes": 19
+            },
+            "run_id": {
+              "sha256": "cbaa1970023af74b41eb7c8ec3a0ab5307459290b609736d341a4ad2a14ebee0",
+              "bytes": 63
+            }
+          }
+        },
+        "candidates": [
+          {
+            "id": "E2",
+            "source_id_sha256": "e58ad286140ef92f24f235909e8db2a1f7c534c7b9b4b32d23d9895d1080e16e",
+            "kind": "code"
+          },
+          {
+            "id": "E3",
+            "source_id_sha256": "35dc97d1fca648ca415c0d74077f7bd7392bf6f5273ad06aa273176356777819",
+            "kind": "code"
+          },
+          {
+            "id": "E4",
+            "source_id_sha256": "0e26907b8e6edf4afd28c5c4bc2ed75e40928de8721176931cd0f204e71b467b",
+            "kind": "code"
+          }
+        ],
+        "elapsed_ms": 284.39,
+        "receipt_sha256": "9b2db2c30b57d7cdf5b41821abb05fcef52142f139b83f66c6e3b9d6c5a81134"
+      },
+      {
+        "step": "model",
+        "attempt": 1,
+        "code": null,
+        "elapsed_ms": 2745.861,
+        "input_tokens": 3208,
+        "output_tokens": 53,
+        "context_bytes": 13314
+      }
+    ]
+  }
+}

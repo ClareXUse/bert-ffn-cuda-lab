@@ -1,0 +1,16 @@
+{
+  "compose_cli": "5.8.1",
+  "services": [
+    "database",
+    "model",
+    "profiler"
+  ],
+  "config_validation": "passed",
+  "healthchecks": [
+    "database",
+    "model",
+    "profiler"
+  ],
+  "published_ports": 0,
+  "docker_cli_on_path": false
+}

@@ -1,0 +1,119 @@
+{
+  "benchmark_adaptive_autorange": {
+    "description": "adaptive_autorange IQR/median, minimum runtime, and maximum runtime",
+    "proofs": [
+      {
+        "excerpt_sha256": "3c1b19fbe3799eaf0df233f3eb0022913be755bea0715625a2569132224dfdbb",
+        "id": "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:9",
+        "source_digest": "3d755aa1b2e4517297f58b265079f6d0fcee2122090f67b646f9054b043ae7d9",
+        "url": "https://docs.pytorch.org/docs/2.7/benchmark_utils.html#torch.utils.benchmark.Timer.adaptive_autorange"
+      }
+    ],
+    "text": "PyTorch 2.7 的 adaptive_autorange 用四分位距与中位数的比值检查波动。达到最短运行时间后才采用该阈值，达到运行上限也会结束。",
+    "version": "2.7"
+  },
+  "benchmark_blocked_autorange": {
+    "description": "blocked_autorange calibration and timer overhead",
+    "proofs": [
+      {
+        "excerpt_sha256": "af1b55e6e5f3072803368a969f99efb5678f47d467fb887c1372f6f116d9479f",
+        "id": "pytorch-benchmark:fbddceda2ac68eb411dab5b6deb8a078b951a6ebaa5bdc42005d0eece86a5dcd:12",
+        "source_digest": "3d755aa1b2e4517297f58b265079f6d0fcee2122090f67b646f9054b043ae7d9",
+        "url": "https://docs.pytorch.org/docs/2.7/benchmark_utils.html#torch.utils.benchmark.Timer.blocked_autorange"
+      }
+    ],
+    "text": "PyTorch 2.7 的 blocked_autorange 会先试运行来选定每次计时的执行次数，再用该块大小采集重复观测。较大的块能分摊计时及同步开销。",
+    "version": "2.7"
+  },
+  "cuda_event_timing": {
+    "description": "elapsed_time with recorded CUDA events and synchronization",
+    "proofs": [
+      {
+        "excerpt_sha256": "8461e4f20c726e41bb069b9ac7115fd631dfb0415313bd7a1dc0fa6e213c81b3",
+        "id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:11",
+        "source_digest": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#asynchronous-execution"
+      }
+    ],
+    "text": "PyTorch 2.7 的计时示例在操作前后记录启用计时的 CUDA Event，同步等待事件完成，再用 elapsed_time 读取两事件之间的毫秒数。",
+    "version": "2.7"
+  },
+  "cuda_stream_tensor_lifetime": {
+    "description": "wait_stream ordering and record_stream tensor lifetime",
+    "proofs": [
+      {
+        "excerpt_sha256": "588c6d36581fcc2b9013dbbfdf6be2edd65394e6ea0050fb7b7519ca1bb48395",
+        "id": "pytorch-cuda:2bd9c792ca474ec0bd710cd756436937b41b3f859b5062a89e78e5af892ed80b:13",
+        "source_digest": "273f1e9d9178763df47333d0b818f01a027a0513ae4dd1cbdcf1eae705a16fa9",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cuda-streams"
+      }
+    ],
+    "text": "PyTorch 2.7 的跨流例子用 wait_stream 建立生产者和消费者的顺序依赖，用 record_stream 让分配器了解张量在另一条流上的使用，避免其提前回收。",
+    "version": "2.7"
+  },
+  "gemm_reduced_precision_reduction": {
+    "description": "CUDA GEMM FP16 and BF16 reduced-precision reduction flags",
+    "proofs": [
+      {
+        "excerpt_sha256": "f05d71b4ff028e909bc34d4b8850013b36651ffac4023a4ff78dd894b83bb65a",
+        "id": "pytorch-numerical:2e545211f163829048787a0ecf4982840726f87b05bf84ac75c86ae0b171855a:7",
+        "source_digest": "f4dc67343134eed08e49afc498e15854bcc556156c16f8cd2879b6b148945495",
+        "url": "https://docs.pytorch.org/docs/2.7/notes/numerical_accuracy.html#reduced-precision-reduction-for-fp16-and-bf16-gemms"
+      }
+    ],
+    "text": "PyTorch 2.7 在部分 CUDA GEMM 路径允许降低中间规约精度。需要禁用时，分别将 torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction 或 allow_bf16_reduced_precision_reduction 设为 False。",
+    "version": "2.7"
+  },
+  "profiler_step_boundary": {
+    "description": "profiler step() signals the start of the next profiling step",
+    "proofs": [
+      {
+        "excerpt_sha256": "6bc529155d74ed0e9dc323369b37ccd579fbbd8c701e0775af1d8cec8d957aed",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:25",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile.step"
+      }
+    ],
+    "text": "PyTorch 2.7 的 profiler.step() 通知 Profiler 开始下一个采集步骤。",
+    "version": "2.7"
+  },
+  "profiler_trace_ready": {
+    "description": "on_trace_ready callback runs when the profiler schedule returns RECORD_AND_SAVE",
+    "proofs": [
+      {
+        "excerpt_sha256": "2dd5f1d41c8a7d66aecd6f52d7809640b617e7eb5f89d8ffcc4ee2f578f46ea8",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:18",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+      }
+    ],
+    "text": "PyTorch 2.7 中，调度函数在某一步返回 ProfilerAction.RECORD_AND_SAVE 时触发 on_trace_ready 回调。",
+    "version": "2.7"
+  },
+  "profiler_export_each_cycle": {
+    "description": "saving a trace per cycle in on_trace_ready with export_chrome_trace and a step_num filename",
+    "proofs": [
+      {
+        "excerpt_sha256": "e361c1214cb1b3b34d0679af844f79760ef50b2fd7a4b6e438fecb09196c9f32",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:21",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.profile"
+      }
+    ],
+    "text": "PyTorch 2.7 的官方示例在 on_trace_ready 回调中处理每份就绪的 Trace。可在回调内调用 export_chrome_trace，并用 step_num 生成不同文件名以保存各周期。",
+    "version": "2.7"
+  },
+  "profiler_schedule_steps": {
+    "description": "torch.profiler.schedule wait, warmup, active, repeat, and skip_first_wait",
+    "proofs": [
+      {
+        "excerpt_sha256": "b2f53befd646282c3f4b9367cd89b98d933a52db1fa23be940853e91fa4bdb2e",
+        "id": "pytorch-profiler:34c825bf29cef5f94c1765401a5d4f88f13b26966514ab5cf2804419709a8c00:29",
+        "source_digest": "14803e0c5423cbb4363b15cbcf42c2a4a75f12ac78b02b457cf137d6dbc5f1a9",
+        "url": "https://docs.pytorch.org/docs/2.7/profiler.html#torch.profiler.schedule"
+      }
+    ],
+    "text": "PyTorch 2.7 的 profiler 调度按 wait、warmup、active 循环，repeat 为 0 时持续到 profiling 结束。非零 skip_first_wait 只跳过第一次循环的 wait 阶段，skip_first 仍生效。",
+    "version": "2.7"
+  }
+}

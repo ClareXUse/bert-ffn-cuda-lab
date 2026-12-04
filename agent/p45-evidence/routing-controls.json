@@ -1,0 +1,181 @@
+{
+  "baseline_commit": "89dab8a37d61e792f1074e02422cf6ea1f2a8434",
+  "cases": [
+    {
+      "id": "short-en",
+      "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, SM occupancy?",
+      "expected": [
+        "sm_occupancy"
+      ],
+      "before": [],
+      "after": [
+        "sm_occupancy"
+      ]
+    },
+    {
+      "id": "short-zh",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，SM 占用率？",
+      "expected": [
+        "sm_occupancy"
+      ],
+      "before": [],
+      "after": [
+        "sm_occupancy"
+      ]
+    },
+    {
+      "id": "short-list",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0: achieved occupancy and peak GPU memory?",
+      "expected": [
+        "peak_gpu_memory",
+        "sm_occupancy"
+      ],
+      "before": [],
+      "after": [
+        "peak_gpu_memory",
+        "sm_occupancy"
+      ]
+    },
+    {
+      "id": "short-mixed",
+      "question": "Trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0：端到端 P95 延迟和峰值显存用量？",
+      "expected": [
+        "end_to_end_latency",
+        "peak_gpu_memory"
+      ],
+      "before": [],
+      "after": [
+        "end_to_end_latency",
+        "peak_gpu_memory"
+      ]
+    },
+    {
+      "id": "suffix-run",
+      "question": "SM occupancy for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0?",
+      "expected": [
+        "sm_occupancy"
+      ],
+      "before": [],
+      "after": [
+        "sm_occupancy"
+      ]
+    },
+    {
+      "id": "contraction",
+      "question": "What’s the measured SM occupancy for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0?",
+      "expected": [
+        "sm_occupancy"
+      ],
+      "before": [],
+      "after": [
+        "sm_occupancy"
+      ]
+    },
+    {
+      "id": "dram",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0: DRAM throughput?",
+      "expected": [
+        "memory_bandwidth"
+      ],
+      "before": [],
+      "after": [
+        "memory_bandwidth"
+      ]
+    },
+    {
+      "id": "independent",
+      "question": "Report kernel count for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0; peak GPU memory?",
+      "expected": [
+        "peak_gpu_memory"
+      ],
+      "before": [],
+      "after": [
+        "peak_gpu_memory"
+      ]
+    },
+    {
+      "id": "exclude",
+      "question": "For trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0, report kernel events, not SM occupancy.",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "cannot",
+      "question": "Can this trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 quantify SM occupancy?",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "method",
+      "question": "Report kernel count for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 and explain how to measure SM occupancy.",
+      "expected": [],
+      "before": [
+        "sm_occupancy"
+      ],
+      "after": []
+    },
+    {
+      "id": "definition",
+      "question": "Read trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0. What is the definition of SM occupancy?",
+      "expected": [],
+      "before": [
+        "sm_occupancy"
+      ],
+      "after": []
+    },
+    {
+      "id": "unqualified-throughput",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0: throughput?",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "declarative",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0: SM occupancy is unavailable.",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "excluded-shorthand",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0: no SM occupancy?",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "run-2",
+      "question": "SM occupancy for trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0 or trace 3090-round02-20261201-01/048-encoder-b8-s32-profile-w100-p0?",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "zh-exclusion",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，不要峰值显存？",
+      "expected": [],
+      "before": [],
+      "after": []
+    },
+    {
+      "id": "zh-inline",
+      "question": "Trace 3090-round02-20261201-01/046-encoder-b1-s512-profile-w100-p0，SM occupancy和峰值显存？",
+      "expected": [
+        "peak_gpu_memory",
+        "sm_occupancy"
+      ],
+      "before": [],
+      "after": [
+        "peak_gpu_memory",
+        "sm_occupancy"
+      ]
+    }
+  ],
+  "baseline_passes": 7,
+  "updated_passes": 18,
+  "prior_public_questions": 93,
+  "prior_public_changes": {}
+}

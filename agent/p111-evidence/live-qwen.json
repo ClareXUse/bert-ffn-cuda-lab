@@ -1,0 +1,75 @@
+{
+  "cases": {
+    "triple-complete": {
+      "claims": [
+        "trace_summary",
+        "timing_summary",
+        "documentation"
+      ],
+      "facts": [
+        "profiler_export_trace"
+      ],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": null,
+      "status": "answered",
+      "stop_reason": "answered",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs"
+      ]
+    },
+    "triple-document-version-missing": {
+      "claims": [
+        "trace_summary",
+        "timing_summary"
+      ],
+      "controls": {
+        "rebound_document_receipt_rejected": true,
+        "unrecognized_scope_and_short_budget_not_routed": true,
+        "wrong_document_version_label_rejected": true
+      },
+      "facts": [],
+      "fixed_workflow_matches": true,
+      "model_calls": 0,
+      "passed": true,
+      "proof": {
+        "code": "trace_timing_partial",
+        "documentation_gaps": [
+          {
+            "code": "source_version_missing",
+            "fact": "profiler_export_trace",
+            "tool": "search_docs",
+            "trace_index": 2,
+            "version": "2.5"
+          },
+          {
+            "code": "source_version_missing",
+            "fact": "profiler_record_shapes_overhead",
+            "tool": "search_docs",
+            "trace_index": 3,
+            "version": "2.5"
+          }
+        ]
+      },
+      "status": "partial_answer",
+      "stop_reason": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "compare_runs",
+        "search_docs",
+        "search_docs"
+      ]
+    }
+  },
+  "independent_questions": 0,
+  "model": {
+    "digest": "030ee887880fc378860c2dd35101da424377520441ae4bfe7be6deff8ade7840",
+    "name": "qwen3:32b"
+  },
+  "model_fixture": false,
+  "new_gpu_samples": 0,
+  "passed": 2
+}
