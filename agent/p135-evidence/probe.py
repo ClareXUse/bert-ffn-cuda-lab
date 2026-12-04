@@ -36,8 +36,8 @@ QUERIES = {
     "tool-budget-spent": (MULTI, {"budget": {"max_tools": 1}}, "tool_budget_exhausted", 1),
     "context-before-call": (DOCS, {"required_sources": ["official_docs"], "docs_version": "2.7",
                                    "budget": {"context_bytes": 4000}}, "context_budget_exhausted", 0),
-    "context-after-tool": (RERENDER, {"required_sources": ["official_docs"], "docs_version": "2.7",
-                                     "budget": {"context_bytes": 11100}}, "context_budget_exhausted", 1),
+    "context-after-tool": (RERENDER, {"required_sources": ["official_docs"], "docs_version": "2.7"},
+                          "context_budget_exhausted", 1),
     "answer-at-tool-limit": (CONTROL, {"required_sources": ["official_docs"], "docs_version": "2.7",
                                        "budget": {"max_tools": 1}}, "answered", 1),
 }
@@ -83,7 +83,7 @@ def model_fixture():
                 completion = {"tool_calls": [trace, doc]}
             elif question in {RERENDER, CONTROL} and reply_count == 0:
                 completion = {"tool_calls": [doc]}
-            elif question == CONTROL and reply_count == 1:
+            elif question in {RERENDER, CONTROL} and reply_count == 1:
                 completion = {"content": json.dumps({"status": "answered", "claims": [{
                     "kind": "documentation", "fact": "profiler_schedule_steps", "version": "2.7", "citations": ["E1"],
                 }]})}
@@ -177,9 +177,18 @@ def exercise(root, *, baseline, legacy):
         ):
             token = client.post("/v1/sessions").raise_for_status().json()["token"]
             client.headers["Authorization"] = f"Bearer {token}"
+            question, settings, _, _ = QUERIES["context-after-tool"]
+            control = capture(client, folder, port, token, "context-calibration",
+                              (question, settings, "answered", 1), baseline=baseline)
+            trace = control["bundle"]["payload"]["task"]["result"]["trace"]
+            initial, followup = [event["context_bytes"] for event in trace if event["event"] == "model"]
+            assert 4000 <= initial < followup <= 28000, (initial, followup)
             for key, case in QUERIES.items():
+                if key == "context-after-tool":
+                    _, _, reason, required_calls = case
+                    case = (question, {**settings, "budget": {"context_bytes": initial}}, reason, required_calls)
                 saved[key] = capture(client, folder, port, token, key, case, baseline=baseline)
-        assert seen == [MULTI, RERENDER, CONTROL, CONTROL], seen
+        assert seen == [RERENDER, RERENDER, MULTI, RERENDER, CONTROL, CONTROL], seen
     for key, receipt in saved.items():
         receipt["offline"] = verify_case(root, key, receipt, baseline)
     if legacy is not None:

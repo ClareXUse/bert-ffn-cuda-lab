@@ -14,6 +14,8 @@ Agent 的 `summarize_trace` 增加了 `view=window`。调用绑定已登记的�
 
 新候选的证据库包含新增的审计登记。重放历史模型答复时，CI 用旧版准备程序重建当时的证据库，再与封存配置核对。
 
+上下文预算回归测试用当前工具声明实测首次和工具回执后的请求大小。新增窗口声明后，首次请求为 11,459 字节，加入工具回执后的下次请求为 13,235 字节。将预算设为首次请求大小，可以继续验证一次工具调用后的预算耗尽。历史回执仍用当时的预算复核。
+
 ```powershell
 python agent/p152-evidence/probe.py --root <已重建的证据目录> --http --output tmp/registered-trace-window.json
 ```
