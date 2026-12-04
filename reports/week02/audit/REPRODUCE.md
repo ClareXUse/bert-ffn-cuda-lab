@@ -39,6 +39,7 @@ python coursework/week02/audit_run.py summarize reports/week02/audit/cpu
 python coursework/week02/audit_run.py summarize reports/week02/audit/gpu-isolated
 python coursework/week02/audit_run.py summarize reports/week02/audit/gpu-batch64
 python -m unittest discover -s tests -p test_week02_audit.py -v
+python coursework/week02/verify_delivery.py --git-ref HEAD
 ```
 
 原先的九次运算 Nsight 诊断协议保持不变，用本轮相同哈希的二进制在 ASCII 目录分别输出 `audit-base`、`audit-candidate`。公开的小型统计与核对结果在 `profiler/`；原 `.nsys-rep`、SQLite 的位置由私有协作记录提供，没有上传原 trace。可用 `check_profile.py <绝对SQLite路径> <base|candidate> <输出.json>` 核对；该脚本现在同时检查实际 GPU kernel 数量与名称，Python `-O` 不会禁用必要检查。
