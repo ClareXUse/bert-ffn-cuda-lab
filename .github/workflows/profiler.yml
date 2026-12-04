@@ -279,9 +279,9 @@ jobs:
       - name: Rebuild and compare the pinned PyTorch Profiler documentation releases
         run: |
           python -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output release-preview/capture-diagnosis-evidence
-          python -m agent.prepare_demo --offline-docs --doc-cache release-preview/capture-diagnosis-evidence/doc-cache --with-profiler-2-6 --output release-preview/versioned-evidence
           candidate="$RUNNER_TEMP/p145-parent"
           git worktree add --detach --quiet "$candidate" 6cdf59a9ff8307173af96ecc41ec00d2cb881057
+          (cd "$candidate" && python -m agent.prepare_demo --offline-docs --doc-cache "$GITHUB_WORKSPACE/release-preview/capture-diagnosis-evidence/doc-cache" --with-profiler-2-6 --output "$GITHUB_WORKSPACE/release-preview/versioned-evidence")
           (cd "$candidate" && python agent/p144-evidence/probe.py --base "$GITHUB_WORKSPACE/release-preview/evidence" --expanded "$GITHUB_WORKSPACE/release-preview/versioned-evidence" --output "$GITHUB_WORKSPACE/release-preview/versioned-profiler-evidence.json")
           cmp release-preview/versioned-profiler-evidence.json agent/p144-evidence/probe-wsl.json
           git worktree remove "$candidate"
