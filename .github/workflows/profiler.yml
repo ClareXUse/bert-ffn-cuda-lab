@@ -240,15 +240,16 @@ jobs:
           cmp release-preview/document-refocus-replay.json agent/p139-evidence/probe-wsl.json
       - name: Recheck clock phrasing, clarification and the full public archive
         run: |
+          historical="$RUNNER_TEMP/p139-prepared"
           parent="$RUNNER_TEMP/p140-parent"
-          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
+          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared "$historical" --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
           cmp release-preview/clock-wording-before.json agent/p140-evidence/before-summary.json
           git worktree remove "$parent"
           candidate="$RUNNER_TEMP/p141-parent"
           git worktree add --detach --quiet "$candidate" 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01
-          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared release-preview/preflight --checkout "$candidate" --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
+          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared "$historical" --checkout "$candidate" --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
           cmp release-preview/clock-wording-candidate.json agent/p140-evidence/candidate-summary.json
-          python agent/p140-evidence/audit.py --root release-preview/evidence --prepared release-preview/preflight --output release-preview/clock-wording-controls.json
+          python agent/p140-evidence/audit.py --root release-preview/evidence --prepared "$historical" --output release-preview/clock-wording-controls.json
           cmp release-preview/clock-wording-controls.json agent/p140-evidence/controls-wsl.json
       - name: Validate portable scope clarification and real-model scope regressions
         run: |
