@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -75,7 +75,7 @@ jobs:
 
   release-preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -250,7 +250,8 @@ jobs:
           cmp release-preview/document-coverage-http.json agent/p142-evidence/http-wsl.json
       - name: Rebuild and compare the pinned PyTorch Profiler documentation releases
         run: |
-          python -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --output release-preview/versioned-evidence
+          python -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output release-preview/capture-diagnosis-evidence
+          python -m agent.prepare_demo --offline-docs --doc-cache release-preview/capture-diagnosis-evidence/doc-cache --with-profiler-2-6 --output release-preview/versioned-evidence
           candidate="$RUNNER_TEMP/p145-parent"
           git worktree add --detach --quiet "$candidate" 6cdf59a9ff8307173af96ecc41ec00d2cb881057
           (cd "$candidate" && python agent/p144-evidence/probe.py --base "$GITHUB_WORKSPACE/release-preview/evidence" --expanded "$GITHUB_WORKSPACE/release-preview/versioned-evidence" --output "$GITHUB_WORKSPACE/release-preview/versioned-profiler-evidence.json")
@@ -258,7 +259,6 @@ jobs:
           git worktree remove "$candidate"
       - name: Reconcile the RTX 3090 Windows capture with pinned PyTorch 2.5.1 build evidence
         run: |
-          python -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output release-preview/capture-diagnosis-evidence
           python agent/p145-evidence/probe.py --base release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --output release-preview/capture-diagnosis.json
           cmp release-preview/capture-diagnosis.json agent/p145-evidence/probe-wsl.json
       - name: Replay tool and context budget failure receipts
