@@ -71,6 +71,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 查询已登记的 Trace 时，可向 Agent 提供完整运行 ID，并要求核对采集窗口和对应主机标记。工具 `summarize_trace` 使用 `view=window`，可通过 `annotation` 选择登记的标记。重建证据目录后，可用下列报告中的命令复跑工具、离线回放和本地 HTTP 测试。[登记窗口验证](../../agent/P152_REGISTERED_TRACE_WINDOWS.md)
 
+同一问题可再指定 PyTorch 文档版本和 Profiler API，例如独立 FFN 的采集窗口和 PyTorch 2.7 的 `export_chrome_trace`。可用默认资料库和加入 2.6 资料的目录验证完整答复、版本缺证和部分回答。[Trace 窗口与文档联合核验](../../agent/P153_TRACE_WINDOW_DOCUMENTS.md)
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

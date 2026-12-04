@@ -14,7 +14,7 @@ from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfence
 from .profile_capture_diagnosis import PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, replay_profile_diagnosis
 from .profile_schedule_diagnosis import SCHEDULE_CHECKED, SCHEDULE_ORIGIN, replay_profile_schedule
-from .profile_window_diagnosis import WINDOW_CHECKED, WINDOW_ORIGIN, replay_profile_window
+from .profile_window_diagnosis import WINDOW_CHECKED, WINDOW_ORIGIN, profile_window, replay_profile_window
 from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope, requested_scope_clarification
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
@@ -198,14 +198,18 @@ def verify_budget_receipt(result):
                             and isinstance(result.get("required_sources"), list)
                             and trace_pair(result["question"], result.get("cohort"), result["required_sources"],
                                            2, set(TOOLS)) is not None)
-        version_check = None
+        version_check = window = None
         if (len(trace) == 1 and result.get("claim_verification") is True
                 and isinstance(result.get("question"), str) and isinstance(result.get("required_sources"), list)
                 and fields["used"] == 0 < fields["limit"] < fields["required_calls"]):
             version_check = document_version_check(result["question"], result.get("document_version"),
                                                    result["required_sources"], set(TOOLS))
+            window = profile_window(result["question"], result.get("cohort"), result.get("document_version"),
+                                    result["required_sources"], set(TOOLS))
         version_preflight = version_check and len(version_check.versions) == fields["required_calls"]
-        if not (paired_preflight or version_preflight) and (fields["required_calls"], fields["used"]) != (1, fields["limit"]):
+        window_preflight = window and len(window.calls()) == fields["required_calls"]
+        if not (paired_preflight or version_preflight or window_preflight) and (
+                fields["required_calls"], fields["used"]) != (1, fields["limit"]):
             raise ReplayError("The tool budget receipt does not justify the blocked call")
     return fields
 
@@ -398,7 +402,7 @@ def replay(result, *, require_references=False):
             verified_schedule = False
         if not verified_schedule:
             raise ReplayError("Profile schedule differs from the request or exact-version source")
-    window_bound = WINDOW_CHECKED in codes or (
+    window_bound = WINDOW_CHECKED in codes or "window_coverage" in answer or (
         (answer["status"] in {"answered", PARTIAL_ANSWER} or bool(answer.get("refusal_evidence")))
         and any(row.get("origin") == WINDOW_ORIGIN for row in result["trace"])
     )

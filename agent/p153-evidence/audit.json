@@ -1,0 +1,151 @@
+{
+  "cases": {
+    "budget": {
+      "model_calls": 0,
+      "status": "tool_budget_exhausted",
+      "tool_calls": 0,
+      "verified_sources": 0
+    },
+    "causal_question": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "verified",
+          "trace_index": 1,
+          "version": "2.7"
+        }
+      ],
+      "has_original_trace_hash": true,
+      "linked_kernels": 15,
+      "model_calls": 0,
+      "status": "partial_answer",
+      "tool_calls": 2,
+      "trace_status": "verified",
+      "verified_sources": 3
+    },
+    "export": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "verified",
+          "trace_index": 1,
+          "version": "2.7"
+        }
+      ],
+      "has_original_trace_hash": true,
+      "linked_kernels": 15,
+      "model_calls": 0,
+      "status": "answered",
+      "tool_calls": 2,
+      "trace_status": "verified",
+      "verified_sources": 3
+    },
+    "missing_both": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "source_version_missing",
+          "trace_index": 1,
+          "version": "2.6"
+        }
+      ],
+      "model_calls": 0,
+      "status": "insufficient_evidence",
+      "tool_calls": 2,
+      "trace_status": "evidence_unavailable",
+      "verified_sources": 0
+    },
+    "missing_version": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "source_version_missing",
+          "trace_index": 1,
+          "version": "2.6"
+        }
+      ],
+      "has_original_trace_hash": true,
+      "linked_kernels": 15,
+      "model_calls": 0,
+      "status": "partial_answer",
+      "tool_calls": 2,
+      "trace_status": "verified",
+      "verified_sources": 2
+    },
+    "missing_window": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "verified",
+          "trace_index": 1,
+          "version": "2.7"
+        }
+      ],
+      "model_calls": 0,
+      "status": "partial_answer",
+      "tool_calls": 2,
+      "trace_status": "evidence_unavailable",
+      "verified_sources": 1
+    },
+    "strict": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "source_version_missing",
+          "trace_index": 1,
+          "version": "2.6"
+        }
+      ],
+      "model_calls": 0,
+      "status": "insufficient_evidence",
+      "tool_calls": 2,
+      "trace_status": "verified",
+      "verified_sources": 0
+    },
+    "two_facts": {
+      "documents": [
+        {
+          "fact": "profiler_export_trace",
+          "status": "verified",
+          "trace_index": 1,
+          "version": "2.7"
+        },
+        {
+          "fact": "profiler_activity_selection",
+          "status": "verified",
+          "trace_index": 2,
+          "version": "2.7"
+        }
+      ],
+      "has_original_trace_hash": true,
+      "linked_kernels": 639,
+      "model_calls": 0,
+      "status": "answered",
+      "tool_calls": 3,
+      "trace_status": "verified",
+      "verified_sources": 4
+    }
+  },
+  "http_cases": 4,
+  "independent_cases": 0,
+  "new_gpu_measurements": 0,
+  "new_model_generations": 0,
+  "offline_mutations_rejected": 5,
+  "supplemental_release": {
+    "documents": [
+      {
+        "fact": "profiler_export_trace",
+        "status": "verified",
+        "trace_index": 1,
+        "version": "2.6"
+      }
+    ],
+    "has_original_trace_hash": true,
+    "linked_kernels": 15,
+    "model_calls": 0,
+    "status": "answered",
+    "tool_calls": 2,
+    "trace_status": "verified",
+    "verified_sources": 3
+  }
+}

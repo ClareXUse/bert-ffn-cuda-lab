@@ -28,7 +28,7 @@ from .ollama_local import ModelFailure, Ollama
 from .profile_capture_diagnosis import (PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, profile_diagnosis,
                                         profile_diagnosis_answer, profile_diagnosis_calls)
 from .profile_schedule_diagnosis import SCHEDULE_CHECKED, SCHEDULE_ORIGIN, profile_schedule
-from .profile_window_diagnosis import WINDOW_CHECKED, WINDOW_ORIGIN, profile_window
+from .profile_window_diagnosis import WINDOW_CHECKED, WINDOW_ORIGIN, inferred_window_scope, profile_window
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, unresolved_tool_failure, validate_call
 from .scoped_evidence import (
@@ -279,7 +279,7 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
 
 def inferred_source_scope(question, sources):
     if not sources:
-        return inferred_joint_scope(question, sources) or inferred_trace_document_scope(question)
+        return inferred_joint_scope(question, sources) or inferred_window_scope(question) or inferred_trace_document_scope(question)
 
 
 def requested_scope_clarification(question, recorded, inferred=None):
@@ -499,6 +499,10 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             trace.append({"event": "answer_check", "code": SCHEDULE_CHECKED})
             return stop(answer["status"], trace, answer)
         if window:
+            required_calls = len(window.calls())
+            if budget.max_tools < required_calls:
+                return stop_at_budget("tool_budget_exhausted", trace, limit=budget.max_tools,
+                                      used=state["tool_calls"], required_calls=required_calls)
             answer = window.answer(trace, claims_verifier(state, trace))
             if not answer:
                 return stop("insufficient_evidence", trace)
@@ -876,13 +880,13 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                             PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN, WINDOW_ORIGIN}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
-                if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
+                if origin == SCOPED_ORIGIN and name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
                     queue = scoped.followups(result)
-                elif name == "summarize_trace" and isinstance(scoped, TraceTiming):
+                elif origin == SCOPED_ORIGIN and name == "summarize_trace" and isinstance(scoped, TraceTiming):
                     queue = [scoped.timing.start()]
                     if scoped.documentation:
                         queue.extend(scoped.documentation.lookups())
-                elif (name == "search_docs" and isinstance(scoped, ProfileDocumentation)
+                elif (origin == SCOPED_ORIGIN and name == "search_docs" and isinstance(scoped, ProfileDocumentation)
                       and result.status == "error" and result.error.code == "source_version_missing"):
                     queue = []
                 elif origin == SCHEDULE_ORIGIN and result.status == "error":
@@ -963,7 +967,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
         elif schedule:
             initial["pending"] = schedule.calls()
         elif window:
-            initial["pending"] = [window.call()]
+            if budget.max_tools >= len(window.calls()):
+                initial["pending"] = window.calls()
         elif version_check:
             if budget.max_tools >= len(version_check.versions):
                 initial["pending"] = version_check.calls()

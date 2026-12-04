@@ -301,6 +301,10 @@ jobs:
           (cd "$candidate" && python agent/p144-evidence/probe.py --base "$RUNNER_TEMP/p139-evidence" --expanded "$GITHUB_WORKSPACE/release-preview/versioned-evidence" --output "$GITHUB_WORKSPACE/release-preview/versioned-profiler-evidence.json")
           cmp release-preview/versioned-profiler-evidence.json agent/p144-evidence/probe-wsl.json
           git worktree remove "$candidate"
+      - name: Verify joined Trace-window and exact-version Profiler documentation answers
+        run: |
+          python agent/p153-evidence/probe.py --root release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --http --output release-preview/trace-window-documents.json
+          cmp release-preview/trace-window-documents.json agent/p153-evidence/audit.json
       - name: Reconcile the RTX 3090 Windows capture with pinned PyTorch 2.5.1 build evidence
         run: |
           python agent/p145-evidence/probe.py --base release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --output release-preview/capture-diagnosis.json
@@ -505,6 +509,7 @@ jobs:
             release-preview/profiler-111-schedule.json
             release-preview/raw-trace-window.json
             release-preview/registered-trace-window.json
+            release-preview/trace-window-documents.json
             release-preview/native-capture-pair-before.json
             release-preview/native-capture-pair.json
           if-no-files-found: error
