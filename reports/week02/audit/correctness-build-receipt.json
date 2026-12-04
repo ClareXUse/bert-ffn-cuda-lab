@@ -1,0 +1,27 @@
+{
+  "kind": "correctness",
+  "source_commit": "bf306aaf07bdb6b3697b99aaf6d215bb00fb8c11",
+  "source_digest": "73ae9a9bbf01a231f18095abe9210c30be414d74d693af54dbd4c75e8613f16c",
+  "sources": {
+    "coursework/week02/gpu_correctness.cu": "29a7d59d45be79375fe2e6c25287c61a58f6f432b82bedd29fd1c35f46be5c1b",
+    "coursework/week02/gpu_bench.cu": "96b373ef5cdc716a04fef4d1ca09a09b83106df51581e96c115530c545befc0a",
+    "coursework/\u5de5\u5177/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "coursework/\u5de5\u5177/kernel.cu": "d35a919d0b1a0059ca632dbc4dee8731deb614efae5efb658ef68053297d3f15"
+  },
+  "binary": "correctness.exe",
+  "binary_sha256": "699803beb2d3301e67527ed828370d51015fcd5b28c47f6ec8ea6b38c9a84440",
+  "command": [
+    "nvcc",
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_86",
+    "-Xcompiler",
+    "/utf-8",
+    "-DWEEK02_SOURCE_COMMIT=bf306aaf07bdb6b3697b99aaf6d215bb00fb8c11",
+    "-DWEEK02_SOURCE_DIGEST=73ae9a9bbf01a231f18095abe9210c30be414d74d693af54dbd4c75e8613f16c",
+    "coursework/week02/gpu_correctness.cu",
+    "-o",
+    "build\\audit2\\correctness.exe"
+  ],
+  "completed_utc": "2026-12-04T10:43:41.165351+00:00"
+}

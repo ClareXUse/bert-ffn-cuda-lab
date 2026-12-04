@@ -2,6 +2,8 @@ import hashlib
 import sys
 import tempfile
 import unittest
+import sqlite3
+import subprocess
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'coursework/week02'))
 from audit_protocol import validate_csv,validate_build,plan,validate_plan,summarize_records
@@ -49,5 +51,17 @@ class AuditTests(unittest.TestCase):
             self.assertAlmostEqual(row['paired_geomean_speedup'],.5)
             self.assertAlmostEqual(row['paired_bootstrap95_low'],.5)
             self.assertAlmostEqual(row['paired_bootstrap95_high'],.5)
+
+    def test_profile_checks_cannot_be_disabled_by_python_optimization(self):
+        script=Path(__file__).resolve().parents[1]/'coursework/week02/check_profile.py'
+        with tempfile.TemporaryDirectory() as folder:
+            database=Path(folder)/'empty.sqlite'
+            with sqlite3.connect(database) as db:
+                db.execute('CREATE TABLE StringIds(id INTEGER, value TEXT)')
+                db.execute('CREATE TABLE CUPTI_ACTIVITY_KIND_RUNTIME(start INTEGER, end INTEGER, nameId INTEGER)')
+            db.close()
+            run=subprocess.run([sys.executable,'-O',str(script),str(database),'base',str(Path(folder)/'result.json')],capture_output=True,text=True)
+            self.assertNotEqual(run.returncode,0)
+            self.assertIn('Event/copy count mismatch',run.stderr)
 
 if __name__=='__main__':unittest.main()

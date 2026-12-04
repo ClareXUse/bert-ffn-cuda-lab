@@ -16,7 +16,7 @@
 
 原任务 Bias + ReLU 保留在 `coursework/`。BERT 实验使用模型原有的 GELU 和 LayerNorm，算子实现与替换需保持这一语义。
 
-第二周已完成[Bias + ReLU 实现与实测](reports/week02/README.md)：五组导师索引测试及补充语义测试通过，CPU 四形状对照与 RTX 3090 的 24 个正式进程均完成。设备时间与 host wall 分开汇报，开发结果待评审验收；[原任务说明](coursework/week02/README.md)及导师原始任务书保留。
+第二周 Bias + ReLU 已完成实现及[补充复核](reports/week02/audit/README.md)：真实 GPU 114 组输入、memcheck/initcheck 通过，CPU 与 GPU 补充十对进程/形状复测。CPU decode 与 GPU decode 的 host 稳定收益尚未建立，设备时间和批量摊销时间分别报告。开发结果待独立评审验收；[原任务说明](coursework/week02/README.md)及[首次实测](reports/week02/README.md)保留。
 
 ## 环境
 

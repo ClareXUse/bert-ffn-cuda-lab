@@ -1,0 +1,26 @@
+{
+  "kind": "gpu",
+  "source_commit": "bf306aaf07bdb6b3697b99aaf6d215bb00fb8c11",
+  "source_digest": "537343faf31168d779a47e49e8c5eb8712a724eb8a4a126db7761b3459e009dd",
+  "sources": {
+    "coursework/week02/gpu_bench.cu": "96b373ef5cdc716a04fef4d1ca09a09b83106df51581e96c115530c545befc0a",
+    "coursework/\u5de5\u5177/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "coursework/\u5de5\u5177/kernel.cu": "d35a919d0b1a0059ca632dbc4dee8731deb614efae5efb658ef68053297d3f15"
+  },
+  "binary": "gpu.exe",
+  "binary_sha256": "c7605b5b3babe087fc9b481be243bfe6e0a2b488c10ff3dd231bce1f008f6669",
+  "command": [
+    "nvcc",
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_86",
+    "-Xcompiler",
+    "/utf-8",
+    "-DWEEK02_SOURCE_COMMIT=bf306aaf07bdb6b3697b99aaf6d215bb00fb8c11",
+    "-DWEEK02_SOURCE_DIGEST=537343faf31168d779a47e49e8c5eb8712a724eb8a4a126db7761b3459e009dd",
+    "coursework/week02/gpu_bench.cu",
+    "-o",
+    "build\\audit2\\gpu.exe"
+  ],
+  "completed_utc": "2026-12-04T10:43:37.082842+00:00"
+}

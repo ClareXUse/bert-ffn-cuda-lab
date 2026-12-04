@@ -1,26 +1,72 @@
 {
-  "run_id": "week02-3090-20261204-01",
+  "run_id": "week02-audit-20261204",
   "path_base": "repository root",
+  "note": "Supplemental numbered raw files are archived byte-for-byte; per-entry hashes are in each archive-manifest.json. Historical source hashes remain in audit/prior-artifact-manifest.json.",
   "files": [
     {
-      "path": "coursework/week02/check_profile.py",
-      "bytes": 1301,
-      "sha256": "2fc8b96dd4156fc2cc41ee548319f27ec3e59a76a62ed803b288f33a023ad4ac"
+      "path": ".gitattributes",
+      "bytes": 496,
+      "sha256": "d640d442801d2d0b83b298c9cd46aba2a429bf16d0834e4d160f8ce64d8b26a6"
     },
     {
-      "path": "coursework/week02/gpu_bench.cu",
-      "bytes": 4935,
-      "sha256": "09521910b865a2b8abec58a4caee5775a01074589c5e49f3f5d2724a4925ce76"
+      "path": ".gitignore",
+      "bytes": 439,
+      "sha256": "5a464f219e930eeb3993f504087686b874eb97f7ed6a2f5665f2eedcfba23c16"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6754,
+      "sha256": "6808bd520e1c07dc657b57fb0748cb4cf8ba4c2c9b6e7800b1bc132c29ae6236"
     },
     {
       "path": "coursework/week02/README.md",
-      "bytes": 5186,
-      "sha256": "655f85c3b7d7246dd5608f830d1fc3583269552fdad5fcc305f37e3c68cf06f8"
+      "bytes": 5485,
+      "sha256": "7525de4af3e769caa5bd1e0ee030a3491ac21bc6190069671070789d0caefdea"
+    },
+    {
+      "path": "coursework/week02/assignment-source.json",
+      "bytes": 270,
+      "sha256": "adcf5ddc4b5f266c6600e28f9674e4f69608beebc8500b8b929f14df22da728c"
+    },
+    {
+      "path": "coursework/week02/audit_protocol.py",
+      "bytes": 5155,
+      "sha256": "d83c8fd55ace620fdafd43fe92a0ef304227cfe3e9c89565256d6abf4d852350"
+    },
+    {
+      "path": "coursework/week02/audit_run.py",
+      "bytes": 8295,
+      "sha256": "b6194d5c184291d6edaa15011034692f587b67b879649bdf6e947a5d732e9046"
+    },
+    {
+      "path": "coursework/week02/build_audit.py",
+      "bytes": 3080,
+      "sha256": "76a87555b8c22d7d8bbcd55520a7baf12eec25c336eaf8df8639adc1a0608c77"
+    },
+    {
+      "path": "coursework/week02/check_profile.py",
+      "bytes": 1927,
+      "sha256": "2294f9240995a78093ebae68be13499933801e83d64eed4285c70d6760f640c8"
+    },
+    {
+      "path": "coursework/week02/gpu_bench.cu",
+      "bytes": 5877,
+      "sha256": "96b373ef5cdc716a04fef4d1ca09a09b83106df51581e96c115530c545befc0a"
+    },
+    {
+      "path": "coursework/week02/gpu_correctness.cu",
+      "bytes": 3669,
+      "sha256": "29a7d59d45be79375fe2e6c25287c61a58f6f432b82bedd29fd1c35f46be5c1b"
+    },
+    {
+      "path": "coursework/week02/package_audit.py",
+      "bytes": 3611,
+      "sha256": "13ff84328d3efa0eb0f411bc5849fc4aca829ba6023fbccde8f6ea061912edbb"
     },
     {
       "path": "coursework/week02/run_gpu.py",
-      "bytes": 2461,
-      "sha256": "4591c2e881a6d59eeecab556c83d705b96df0fdf5719511e2bfb7cd0f59b1efd"
+      "bytes": 2721,
+      "sha256": "283c0f6223762152308776ae7546089446a8592189e7e274919948202b40d688"
     },
     {
       "path": "coursework/week02/semantic_test.cpp",
@@ -29,8 +75,8 @@
     },
     {
       "path": "coursework/week02/summarize_gpu.py",
-      "bytes": 3156,
-      "sha256": "43dd0cc5204f44aadadf8d3f749d5cf374d34e3ddb69840b6c6fe55ef44899c3"
+      "bytes": 3245,
+      "sha256": "b8564c73bc49f61ccc27b94d017f240e54362879117b9e72eb9215f0e214ef81"
     },
     {
       "path": "coursework/工具/bench.cpp",
@@ -63,9 +109,364 @@
       "sha256": "20dcf0bd09c2a13c953389161f6f4e03c1fc85171a206d7249c3f231d0999d12"
     },
     {
-      "path": "README.md",
-      "bytes": 6666,
-      "sha256": "0e2d6f4bf3a2a83d21ac3e89e8ff351b0612291437166740d785746c70038cb5"
+      "path": "reports/week02/GPU.md",
+      "bytes": 4195,
+      "sha256": "f1fb233368a2161090e77ef2171d6fd7a7fbb2d3a1ba9288aff88d52cfadb0e2"
+    },
+    {
+      "path": "reports/week02/IMPLEMENTATION.md",
+      "bytes": 2319,
+      "sha256": "71f7b7ef9892cf0744c7f5ac21849dace8353c14be65e01ee1e699c2d2931109"
+    },
+    {
+      "path": "reports/week02/README.md",
+      "bytes": 4792,
+      "sha256": "239567c7efa1fbc61f63c42e874926c5f1bcce329ab8ebfc9be5bd0a71e2baa2"
+    },
+    {
+      "path": "reports/week02/REPRODUCE.md",
+      "bytes": 3920,
+      "sha256": "5b693c338f94c03159f97f3502769cf6e38ec5fa8ed9de9414d28e1bdd2f4600"
+    },
+    {
+      "path": "reports/week02/audit/README.md",
+      "bytes": 7912,
+      "sha256": "785689bb15485931dcc008a9bd32d943e8b1eb1cf9fdd647cb32fed6b0ceabad"
+    },
+    {
+      "path": "reports/week02/audit/REPRODUCE.md",
+      "bytes": 3827,
+      "sha256": "2ed11c97351a76fc47a74ea8ce26454d323e9866577f46d112c86e8a3dc24cb8"
+    },
+    {
+      "path": "reports/week02/audit/clean-replay.json",
+      "bytes": 739,
+      "sha256": "ab5afd40c490096ceb0f017994a491add20afe515c86155a8f3bb699808383eb"
+    },
+    {
+      "path": "reports/week02/audit/correctness-build-receipt.json",
+      "bytes": 1204,
+      "sha256": "f3a8dea05626dd6d14871219cbe0e3d7761592aa80e644cdbcf9b564a3f0ea85"
+    },
+    {
+      "path": "reports/week02/audit/cpu-run.log",
+      "bytes": 1797,
+      "sha256": "0928092a8f00f318e1eae9a2a431ec887020b117ea8d8dd5706924a0dcd517fe"
+    },
+    {
+      "path": "reports/week02/audit/cpu/archive-manifest.json",
+      "bytes": 39306,
+      "sha256": "b1381fa91a0bf55165a8c13ccc031fe764e0cc6342be480a8edbcb3dbd2284b7"
+    },
+    {
+      "path": "reports/week02/audit/cpu/build-receipt.json",
+      "bytes": 1030,
+      "sha256": "635023c86181a11582274aea6e3e6d826b6f795766d10d10036f52ca6dd98b51"
+    },
+    {
+      "path": "reports/week02/audit/cpu/comparison.csv",
+      "bytes": 815,
+      "sha256": "46fd58455701083fbab3a0be96e16ae7062d4a4fdbde9b32760099571c9944a8"
+    },
+    {
+      "path": "reports/week02/audit/cpu/process-summary.csv",
+      "bytes": 2878,
+      "sha256": "f4a5c58a7f53b8a5ab247fe5a70e9f276da1d4174f9ee74187f755734592ac3f"
+    },
+    {
+      "path": "reports/week02/audit/cpu/protocol.json",
+      "bytes": 7364,
+      "sha256": "f97173e18a40779b28cd0fc21269898768d1fedc5106a8978db75d1574e58042"
+    },
+    {
+      "path": "reports/week02/audit/cpu/raw-processes.zip",
+      "bytes": 57816,
+      "sha256": "397e850f7133d6344c44dc382a28ce911d96a9eec480ac5d9d2b897052344cc6"
+    },
+    {
+      "path": "reports/week02/audit/cpu/samples.csv",
+      "bytes": 112299,
+      "sha256": "0f11f6d5aa9dd83a6632849e609fd1665517962c8728043391a947185f9c3b3b"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64-run.log",
+      "bytes": 1797,
+      "sha256": "0928092a8f00f318e1eae9a2a431ec887020b117ea8d8dd5706924a0dcd517fe"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/archive-manifest.json",
+      "bytes": 53286,
+      "sha256": "ca810168e4aaaa9a8b6d7867ef4561ef5ef3465f63c9ba5a729f6ddc8e13daeb"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/build-receipt.json",
+      "bytes": 1061,
+      "sha256": "80e9532c49240d0f6d78841042d5eecfc6e619b2d4355e2e9ec0d3659b125cdc"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/comparison.csv",
+      "bytes": 2061,
+      "sha256": "cc9b6e7c844ea32d0c0e3ae6f98f4c1485c9868b1b5d820a7cce0c338b253125"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/process-summary.csv",
+      "bytes": 6205,
+      "sha256": "81b779f2657a753c14aa1729ac106333e6b83e9247c1412f187ba93322cbf9d1"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/protocol.json",
+      "bytes": 7367,
+      "sha256": "45fe0db2bf89ca8ff39c9434db3f6fd8c8f92e0b93fa5312837b40abd92f1b6b"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/raw-processes.zip",
+      "bytes": 248819,
+      "sha256": "dfcc5898e5d91624d090376bf7ac964e58557712c82a29951c9d86e2671575c1"
+    },
+    {
+      "path": "reports/week02/audit/gpu-batch64/samples.csv",
+      "bytes": 685609,
+      "sha256": "e121f8af0ededc5bc788dacbdb7d1d794ceb722fa5d4e3c8873794934b13ca71"
+    },
+    {
+      "path": "reports/week02/audit/gpu-correctness.log",
+      "bytes": 7343,
+      "sha256": "ab3a8d2e1e4e54234a28139d9aeac117315f0e52b1dd87fc7711756f816e5bc5"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated-run.log",
+      "bytes": 1797,
+      "sha256": "0928092a8f00f318e1eae9a2a431ec887020b117ea8d8dd5706924a0dcd517fe"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/archive-manifest.json",
+      "bytes": 53286,
+      "sha256": "62e431d7586ef3d2f0b1d792c0793376f4105bdd46fc5eff9609b71752d1176d"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/build-receipt.json",
+      "bytes": 1061,
+      "sha256": "80e9532c49240d0f6d78841042d5eecfc6e619b2d4355e2e9ec0d3659b125cdc"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/comparison.csv",
+      "bytes": 1734,
+      "sha256": "3b16edb27ae79376dc0e780b3cb244f4213d7f36948b1ea1d0019eb465568283"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/process-summary.csv",
+      "bytes": 4986,
+      "sha256": "994dba93cb022b1938104eec8fd20e16e5937c0dff40a73587bbd5b3faf540eb"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/protocol.json",
+      "bytes": 7366,
+      "sha256": "699136b03b4677581c677763ddc2d2b8bf49d3b76c65ad848c367a81eb094663"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/raw-processes.zip",
+      "bytes": 198941,
+      "sha256": "7fbedd6ec7e361b7f597532c1399404ae2136353492a136cde06b16c3e649956"
+    },
+    {
+      "path": "reports/week02/audit/gpu-isolated/samples.csv",
+      "bytes": 655068,
+      "sha256": "c8d1e40f30a1a1c23dc9e4013b8682a3df0f0a09cd34b92a7d8a1a23577d1b04"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/00-prefill-candidate-p0.csv",
+      "bytes": 156,
+      "sha256": "141ea6e41a565b0323bd7a70e3784b22901a18146acb6d9c63dcddbc66bd1e9f"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/00-prefill-candidate-p0.device.csv",
+      "bytes": 157,
+      "sha256": "3e6cf12b5a8019cb18647a7808dfc1932e38e08690de65181c74ba29369cfac6"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/00-prefill-candidate-p0.log",
+      "bytes": 195,
+      "sha256": "bd8c951cdfbbedae4a8f843735c3c8bce0697a86b31d4fefa18fb1f9bac7ab18"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/01-long-candidate-p0.csv",
+      "bytes": 156,
+      "sha256": "3afd002fe4e82f38c04056073b7d36c13a38e2b9fdc3a5b02978976ecfb4cd11"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/01-long-candidate-p0.device.csv",
+      "bytes": 157,
+      "sha256": "3e6cf12b5a8019cb18647a7808dfc1932e38e08690de65181c74ba29369cfac6"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/01-long-candidate-p0.log",
+      "bytes": 195,
+      "sha256": "bd8c951cdfbbedae4a8f843735c3c8bce0697a86b31d4fefa18fb1f9bac7ab18"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/02-long-base-p0.csv",
+      "bytes": 154,
+      "sha256": "e7968a73ba4d28b5214c8586e46dd458868c6c433872a06a2f194ad73c5ec8de"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/02-long-base-p0.device.csv",
+      "bytes": 157,
+      "sha256": "686ae7eea2da0edeb29417561f5cdf2640f7f3d33bee7ce068baf2ea3780fce0"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/02-long-base-p0.log",
+      "bytes": 201,
+      "sha256": "8e2fa08a6346201b38d5cc0c654be99040fbb0435016ad381effc7e3fd0777c3"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/03-decode-candidate-p0.csv",
+      "bytes": 154,
+      "sha256": "075955930810a5fd6a297fa54b472bbae8ff69172e8ed420590ec0593d48a64f"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/03-decode-candidate-p0.device.csv",
+      "bytes": 157,
+      "sha256": "686ae7eea2da0edeb29417561f5cdf2640f7f3d33bee7ce068baf2ea3780fce0"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/03-decode-candidate-p0.log",
+      "bytes": 195,
+      "sha256": "bd8c951cdfbbedae4a8f843735c3c8bce0697a86b31d4fefa18fb1f9bac7ab18"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/04-tail-base-p0.csv",
+      "bytes": 154,
+      "sha256": "ac0d1d5e8a23f851f6038e2685093e5b8409cde03654179a8858532f22d964e3"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/04-tail-base-p0.device.csv",
+      "bytes": 157,
+      "sha256": "686ae7eea2da0edeb29417561f5cdf2640f7f3d33bee7ce068baf2ea3780fce0"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/04-tail-base-p0.log",
+      "bytes": 199,
+      "sha256": "a9763a99ec4a7ce58e2d10406a6b3049032711c0fb71b3bda54e89d4f96fdf2b"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/05-prefill-base-p0.csv",
+      "bytes": 154,
+      "sha256": "530febb873273e7df59868f98af13c059fb0402943906f39ceffde50257d56ec"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/05-prefill-base-p0.device.csv",
+      "bytes": 157,
+      "sha256": "ff9b1494bcc45a674d510b3e119695ebde0e85344e280fa26f2e3e25c9532e9a"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/05-prefill-base-p0.log",
+      "bytes": 200,
+      "sha256": "265b1d766d8d0d6ee8eaccb476a0410ddfa5071511e7286fd40c8e25531fa309"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/06-decode-base-p0.csv",
+      "bytes": 156,
+      "sha256": "0fff97439e2862f698a0117737ab3ffed64976302e8ed04a72acc8a1d0e382fc"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/06-decode-base-p0.device.csv",
+      "bytes": 157,
+      "sha256": "ff9b1494bcc45a674d510b3e119695ebde0e85344e280fa26f2e3e25c9532e9a"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/06-decode-base-p0.log",
+      "bytes": 198,
+      "sha256": "7dd90b2edf9909f2a558eea7535fab6c746780dbddcc05fc5311f275c2b01ecd"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/07-tail-candidate-p0.csv",
+      "bytes": 157,
+      "sha256": "fb64bd859a83f06f62edf45fc4683912d3116be9e7fab9879de6aa36d823c8e4"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/07-tail-candidate-p0.device.csv",
+      "bytes": 157,
+      "sha256": "ff9b1494bcc45a674d510b3e119695ebde0e85344e280fa26f2e3e25c9532e9a"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/07-tail-candidate-p0.log",
+      "bytes": 195,
+      "sha256": "bd8c951cdfbbedae4a8f843735c3c8bce0697a86b31d4fefa18fb1f9bac7ab18"
+    },
+    {
+      "path": "reports/week02/audit/gpu-smoke/protocol.json",
+      "bytes": 1069,
+      "sha256": "796187da1ee08c08663873255669e41a28e7acd64b452af6564b2bc80271957f"
+    },
+    {
+      "path": "reports/week02/audit/initcheck.log",
+      "bytes": 7420,
+      "sha256": "d19cf939fcd3ddcf87fa0079ad15bb2c8fd3398fca9350e9969ace8d92b2fbbb"
+    },
+    {
+      "path": "reports/week02/audit/legacy-cpu-summary-tests.log",
+      "bytes": 274,
+      "sha256": "78afab1f35c7772a22469f4f43fc5ec7f628746c65050eadcae76a43d3d41c93"
+    },
+    {
+      "path": "reports/week02/audit/legacy-summary-tests.log",
+      "bytes": 238,
+      "sha256": "4a9ccfc8c3f66efcbe3e7648b883684c21b6e893ee941c9a01ad38333d13ddd1"
+    },
+    {
+      "path": "reports/week02/audit/memcheck.log",
+      "bytes": 7420,
+      "sha256": "d19cf939fcd3ddcf87fa0079ad15bb2c8fd3398fca9350e9969ace8d92b2fbbb"
+    },
+    {
+      "path": "reports/week02/audit/prior-artifact-manifest.json",
+      "bytes": 25116,
+      "sha256": "a184d51d7b2cd9885fb28dd499163370b0cc912c87f5ba1f780d852da1b7277d"
+    },
+    {
+      "path": "reports/week02/audit/profiler/audit-base_cuda_api_sum.csv",
+      "bytes": 1097,
+      "sha256": "582ee8a07ae44a73157139caa0b6a5fd3c34054763527961e2005b36f52ee667"
+    },
+    {
+      "path": "reports/week02/audit/profiler/audit-base_cuda_gpu_kern_sum.csv",
+      "bytes": 272,
+      "sha256": "75f04c81aaa0d597d14465bf25bfe694e29cae0b51be2b20720a46fe651fc89b"
+    },
+    {
+      "path": "reports/week02/audit/profiler/audit-candidate_cuda_api_sum.csv",
+      "bytes": 1108,
+      "sha256": "27b4194147e510510ea4bdaffcbb45a4dead13822282dba7a28490ed5cc7f466"
+    },
+    {
+      "path": "reports/week02/audit/profiler/audit-candidate_cuda_gpu_kern_sum.csv",
+      "bytes": 195,
+      "sha256": "f5352d961ae0857ac8d536b6557b20eb575435d1dfc57972dfdc981f0b9e837e"
+    },
+    {
+      "path": "reports/week02/audit/profiler/base-check.json",
+      "bytes": 261,
+      "sha256": "1757b54899f620c2ceea4a5dfa63dfd0a253fb1f4ada33064823b020cc18af43"
+    },
+    {
+      "path": "reports/week02/audit/profiler/candidate-check.json",
+      "bytes": 250,
+      "sha256": "257cbcc26c203241c0d0a8026e1af338617608d0bda0c9d9ee1767055e5681ff"
+    },
+    {
+      "path": "reports/week02/audit/profiler/trace-manifest.json",
+      "bytes": 826,
+      "sha256": "71b35db20ac84bc363d711eca1bd9d927350a79b1fb983e96821d15a326136e0"
+    },
+    {
+      "path": "reports/week02/audit/unit-tests.log",
+      "bytes": 880,
+      "sha256": "03deef64f44ead2a706ab0364b2ca6ef297058466c00d8b6bd948dad9ff96dab"
+    },
+    {
+      "path": "reports/week02/audit/verification.json",
+      "bytes": 750,
+      "sha256": "919fba0ae291e17a3f7835a221004a0b8633397deb5e5f11fc1720997ea413ae"
     },
     {
       "path": "reports/week02/cpu/base.csv",
@@ -106,6 +507,146 @@
       "path": "reports/week02/environment.json",
       "bytes": 3067,
       "sha256": "1e76f765f30548938d8aac9ba292917659bac3a6d170dcad439b04c148446572"
+    },
+    {
+      "path": "reports/week02/gpu-build.log",
+      "bytes": 134,
+      "sha256": "30a189c9ca9e3c6510a775ec68c9d12158197849a3e7b1a06f2958a5bdc56fb1"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/00-prefill-candidate-p0.csv",
+      "bytes": 146,
+      "sha256": "48049e1629d6cb1338cc625b65389f37f23e5e97425dac0b866b6bb9dd4d7999"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/00-prefill-candidate-p0.device.csv",
+      "bytes": 156,
+      "sha256": "2ffa83bf39cb141658465c0b202a3e3851617f80af16e0ef9d6b0b14542ea455"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/00-prefill-candidate-p0.log",
+      "bytes": 101,
+      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/01-long-candidate-p0.csv",
+      "bytes": 148,
+      "sha256": "dd31af1f00848292884648bf2f0cb9ad9ae56e46a6c5f6ff05a16e5ed2ef3bce"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/01-long-candidate-p0.device.csv",
+      "bytes": 156,
+      "sha256": "adea3a6e68ca4aa61dc23e9d2aa2a5f2b98104a49f28ae873751780162297230"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/01-long-candidate-p0.log",
+      "bytes": 101,
+      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/02-long-base-p0.csv",
+      "bytes": 148,
+      "sha256": "795a44c769b9d173172bc2d64f4dca4dadf4ca76289f15e48325e88db818378a"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/02-long-base-p0.device.csv",
+      "bytes": 156,
+      "sha256": "adea3a6e68ca4aa61dc23e9d2aa2a5f2b98104a49f28ae873751780162297230"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/02-long-base-p0.log",
+      "bytes": 107,
+      "sha256": "e238b89821a4da1bb03cd1fc08f4f1395462fcd181500b35225053cf01007258"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/03-decode-candidate-p0.csv",
+      "bytes": 142,
+      "sha256": "7228000e62fdfc1f949594fb3710f60118f63a1da7446b001d1a1ccf52670b8c"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/03-decode-candidate-p0.device.csv",
+      "bytes": 156,
+      "sha256": "adea3a6e68ca4aa61dc23e9d2aa2a5f2b98104a49f28ae873751780162297230"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/03-decode-candidate-p0.log",
+      "bytes": 101,
+      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/04-tail-base-p0.csv",
+      "bytes": 146,
+      "sha256": "0ed191da02377e18a550242fdb6cfc2e96799cf141eae6ade976fa2a76728dc8"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/04-tail-base-p0.device.csv",
+      "bytes": 156,
+      "sha256": "6acbf36361b588b3bca8ddbe185332f559298d2be46842a98b588672260ddd94"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/04-tail-base-p0.log",
+      "bytes": 105,
+      "sha256": "4873a107029a216f56fa5b635cb448edde172b442498211471e1c3a8c71579bd"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/05-prefill-base-p0.csv",
+      "bytes": 148,
+      "sha256": "f5e27034f497cf8e42d2292982496bd94efb8bcd40a9645870896df8647746e1"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/05-prefill-base-p0.device.csv",
+      "bytes": 156,
+      "sha256": "6acbf36361b588b3bca8ddbe185332f559298d2be46842a98b588672260ddd94"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/05-prefill-base-p0.log",
+      "bytes": 106,
+      "sha256": "24cc1fab9f62692eda85ccdb753254a8f0cf2ce1589156235edc98c0eb43d901"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/06-decode-base-p0.csv",
+      "bytes": 146,
+      "sha256": "24200e719bdbeccfc72b1471951608f664c21709ed24ae9d0eed554757c1b290"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/06-decode-base-p0.device.csv",
+      "bytes": 156,
+      "sha256": "6acbf36361b588b3bca8ddbe185332f559298d2be46842a98b588672260ddd94"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/06-decode-base-p0.log",
+      "bytes": 104,
+      "sha256": "5695140962f18142fea4e184a11b81ed41c4bc7df02db039eb519342833814f8"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/07-tail-candidate-p0.csv",
+      "bytes": 148,
+      "sha256": "59982bb5b9e08a582a514929582eca4d79b6cb53fb4c5cbc34823d0c4207288a"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/07-tail-candidate-p0.device.csv",
+      "bytes": 156,
+      "sha256": "64d84cd9965f33ebe1ba98a164894c4f2101e0f9133ec389a9e37f76e427152d"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/07-tail-candidate-p0.log",
+      "bytes": 101,
+      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/comparison.csv",
+      "bytes": 1251,
+      "sha256": "7aad7d0c46cd53bc9f329374061139eea15782918edbb27a650c738831f7ac4c"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/process-summary.csv",
+      "bytes": 551,
+      "sha256": "59431ed5987eead9228e44da58830d6af9e5fe8181d6c9ff8b62022370119a43"
+    },
+    {
+      "path": "reports/week02/gpu-smoke/protocol.json",
+      "bytes": 882,
+      "sha256": "16bd4d43ca2559dab462cbbd1e3d2528cedbdfb1ab5bb21aa39a3e3a36a99f78"
     },
     {
       "path": "reports/week02/gpu/00-tail-candidate-p1.csv",
@@ -483,156 +1024,6 @@
       "sha256": "16cc01f27084b31ed35998c2ccb20cc1005a009cec11117aada16ffa2858e6eb"
     },
     {
-      "path": "reports/week02/gpu-build.log",
-      "bytes": 134,
-      "sha256": "30a189c9ca9e3c6510a775ec68c9d12158197849a3e7b1a06f2958a5bdc56fb1"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/00-prefill-candidate-p0.csv",
-      "bytes": 146,
-      "sha256": "48049e1629d6cb1338cc625b65389f37f23e5e97425dac0b866b6bb9dd4d7999"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/00-prefill-candidate-p0.device.csv",
-      "bytes": 156,
-      "sha256": "2ffa83bf39cb141658465c0b202a3e3851617f80af16e0ef9d6b0b14542ea455"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/00-prefill-candidate-p0.log",
-      "bytes": 101,
-      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/01-long-candidate-p0.csv",
-      "bytes": 148,
-      "sha256": "dd31af1f00848292884648bf2f0cb9ad9ae56e46a6c5f6ff05a16e5ed2ef3bce"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/01-long-candidate-p0.device.csv",
-      "bytes": 156,
-      "sha256": "adea3a6e68ca4aa61dc23e9d2aa2a5f2b98104a49f28ae873751780162297230"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/01-long-candidate-p0.log",
-      "bytes": 101,
-      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/02-long-base-p0.csv",
-      "bytes": 148,
-      "sha256": "795a44c769b9d173172bc2d64f4dca4dadf4ca76289f15e48325e88db818378a"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/02-long-base-p0.device.csv",
-      "bytes": 156,
-      "sha256": "adea3a6e68ca4aa61dc23e9d2aa2a5f2b98104a49f28ae873751780162297230"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/02-long-base-p0.log",
-      "bytes": 107,
-      "sha256": "e238b89821a4da1bb03cd1fc08f4f1395462fcd181500b35225053cf01007258"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/03-decode-candidate-p0.csv",
-      "bytes": 142,
-      "sha256": "7228000e62fdfc1f949594fb3710f60118f63a1da7446b001d1a1ccf52670b8c"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/03-decode-candidate-p0.device.csv",
-      "bytes": 156,
-      "sha256": "adea3a6e68ca4aa61dc23e9d2aa2a5f2b98104a49f28ae873751780162297230"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/03-decode-candidate-p0.log",
-      "bytes": 101,
-      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/04-tail-base-p0.csv",
-      "bytes": 146,
-      "sha256": "0ed191da02377e18a550242fdb6cfc2e96799cf141eae6ade976fa2a76728dc8"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/04-tail-base-p0.device.csv",
-      "bytes": 156,
-      "sha256": "6acbf36361b588b3bca8ddbe185332f559298d2be46842a98b588672260ddd94"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/04-tail-base-p0.log",
-      "bytes": 105,
-      "sha256": "4873a107029a216f56fa5b635cb448edde172b442498211471e1c3a8c71579bd"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/05-prefill-base-p0.csv",
-      "bytes": 148,
-      "sha256": "f5e27034f497cf8e42d2292982496bd94efb8bcd40a9645870896df8647746e1"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/05-prefill-base-p0.device.csv",
-      "bytes": 156,
-      "sha256": "6acbf36361b588b3bca8ddbe185332f559298d2be46842a98b588672260ddd94"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/05-prefill-base-p0.log",
-      "bytes": 106,
-      "sha256": "24cc1fab9f62692eda85ccdb753254a8f0cf2ce1589156235edc98c0eb43d901"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/06-decode-base-p0.csv",
-      "bytes": 146,
-      "sha256": "24200e719bdbeccfc72b1471951608f664c21709ed24ae9d0eed554757c1b290"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/06-decode-base-p0.device.csv",
-      "bytes": 156,
-      "sha256": "6acbf36361b588b3bca8ddbe185332f559298d2be46842a98b588672260ddd94"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/06-decode-base-p0.log",
-      "bytes": 104,
-      "sha256": "5695140962f18142fea4e184a11b81ed41c4bc7df02db039eb519342833814f8"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/07-tail-candidate-p0.csv",
-      "bytes": 148,
-      "sha256": "59982bb5b9e08a582a514929582eca4d79b6cb53fb4c5cbc34823d0c4207288a"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/07-tail-candidate-p0.device.csv",
-      "bytes": 156,
-      "sha256": "64d84cd9965f33ebe1ba98a164894c4f2101e0f9133ec389a9e37f76e427152d"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/07-tail-candidate-p0.log",
-      "bytes": 101,
-      "sha256": "7bcc6a50ca705f94739af923a77091bd8b92bed066069ebbd0985432fa1f02f2"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/comparison.csv",
-      "bytes": 1251,
-      "sha256": "7aad7d0c46cd53bc9f329374061139eea15782918edbb27a650c738831f7ac4c"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/process-summary.csv",
-      "bytes": 551,
-      "sha256": "59431ed5987eead9228e44da58830d6af9e5fe8181d6c9ff8b62022370119a43"
-    },
-    {
-      "path": "reports/week02/gpu-smoke/protocol.json",
-      "bytes": 882,
-      "sha256": "16bd4d43ca2559dab462cbbd1e3d2528cedbdfb1ab5bb21aa39a3e3a36a99f78"
-    },
-    {
-      "path": "reports/week02/GPU.md",
-      "bytes": 3908,
-      "sha256": "cee25aec699f62dd8cd87b31dbc84294e974391e59fee1c7213b46fad402cd32"
-    },
-    {
-      "path": "reports/week02/IMPLEMENTATION.md",
-      "bytes": 2112,
-      "sha256": "6c1c0d30f702ccfb614de4388839985a78f5604067385eaaa8b2aa8f98abe136"
-    },
-    {
       "path": "reports/week02/initial/build.log",
       "bytes": 16,
       "sha256": "7151cc11c86acb82587b5c67bd30eb92244144af76252d50790d24a55e9b5dc1"
@@ -678,19 +1069,14 @@
       "sha256": "3cb3738951ed67d3c6712209696b37ecd6eee08f0656a9db70ea2f18d0398e04"
     },
     {
-      "path": "reports/week02/README.md",
-      "bytes": 4392,
-      "sha256": "5f517c7e8377cdbfe518876ec5db3901770844cb7c7d9c21f128458c8bc35e1e"
-    },
-    {
-      "path": "reports/week02/REPRODUCE.md",
-      "bytes": 3625,
-      "sha256": "8c0bb192bc4fd8c31394578e009601dadf754487a4377cdd29395ef4d4847558"
-    },
-    {
       "path": "reports/week02/verification.json",
       "bytes": 477,
       "sha256": "8f25b9ee95737255b5738c3be79a34a179165557d2acb60a7160f4a3f1589082"
+    },
+    {
+      "path": "tests/test_week02_audit.py",
+      "bytes": 3648,
+      "sha256": "3500fa2379bd360267c7a66f6cf5331a20da81e2013182afbde364e44d1fb7bd"
     }
   ]
 }

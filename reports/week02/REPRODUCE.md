@@ -1,5 +1,7 @@
 # 复现记录
 
+本文记录首次运行的固定提交与命令；需要检出下述 `db34735` 提交才能原样执行旧入口。当前代码增加了构建回执要求，新的构建、运行及无 GPU 复算命令见[复核复现](audit/REPRODUCE.md)。首次原始数据没有被新一轮结果覆盖。
+
 运行号 `week02-3090-20261204-01`。任务起点 `77a97af924a6670bf6b9a4af38f3ef7977a1439b`，实测源码 `db3473564c8786cd9cad55c1ed8f29e680542d07`，分支 `home/week02-fused-bias-relu`。CPU 测量发生在该源码提交前，所用源码字节与该提交一致；GPU smoke/正式测量在提交后。报告与后续 profiler 核对脚本不改变实测源码。未合并任何 Agent 开发分支。
 
 使用 Windows 11 专业版 10.0.26300、i9-13900KF、RTX 3090；详细环境与二进制 SHA256 见 [environment.json](environment.json)。CPU 原始 CSV 各 200 行，共 400 条；GPU 正式 CSV 共 4,800 条，smoke 40 条，互不混合。CSV 与文档的大小、SHA256 见 [artifact-manifest.json](artifact-manifest.json)。基线首次失败见 [initial/index-test.log](initial/index-test.log)，原始测试源码在起点提交中。

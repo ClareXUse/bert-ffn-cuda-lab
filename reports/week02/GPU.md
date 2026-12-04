@@ -1,5 +1,7 @@
 # RTX 3090 补充验证
 
+本文保留首次三进程/条件的测量记录。当前更充分的正确性、sanitizer、十对进程复测和 batch64 诊断见[复核报告](audit/README.md)。下列数字不与新协议混算；`max_abs` 为进程前后检查的最大值，未逐条验证计时样本输出。
+
 正式结果与 CPU 实验分开。运行号 `week02-3090-20261204-01`，Windows 11 / WDDM，RTX 3090，驱动 596.49，CUDA Toolkit 12.2.91，CUDA runtime 12020，MSVC 19.29；编译 `-O3 -std=c++17 -arch=sm_86 -Xcompiler /utf-8`。没有更改驱动、系统配置或模型环境。[CUDA 12.2 官方兼容表](https://docs.nvidia.com/cuda/archive/12.2.2/cuda-installation-guide-microsoft-windows/)支持这里使用的 VS 2019 工具链。
 
 先运行八个 smoke 进程，每进程预热 3、采样 5，结果见 [gpu-smoke](gpu-smoke/)。正式实验每条件三进程，每进程预热 100、采样 200，固定随机种子 20261204 打乱 24 个进程顺序，全部串行执行。原始顺序、开始结束时间与源码提交见 [protocol.json](gpu/protocol.json)。没有合并不同进程的采样后当成独立重复；先计算每进程 nearest-rank P50/P95，再取三个进程统计量的中位数。

@@ -6,6 +6,7 @@ import json
 import math
 import re
 import subprocess
+import zipfile
 from datetime import datetime,timezone
 from pathlib import Path
 from audit_protocol import SHAPES,plan,quantile,validate_build,validate_csv,validate_plan,summarize_records
@@ -35,14 +36,32 @@ def gpu_snapshot():
 def summarize(directory):
     config=json.loads((directory/'protocol.json').read_text(encoding='utf-8'))
     if config.get('state')!='completed':raise ValueError('run incomplete')
+    build=json.loads((directory/'build-receipt.json').read_text(encoding='utf-8'))
+    if any(config[k]!=build[k] for k in ('kind','source_commit','binary_sha256')):raise ValueError('build/protocol mismatch')
     validate_plan(config['order'],config['repeats'])
     records=[]
+    archive=directory/'raw-processes.zip'
+    if archive.exists():
+        from package_audit import verify
+        verify(directory)
+    def read_raw(name):
+        if archive.exists():
+            with zipfile.ZipFile(archive) as z:return z.read(name)
+        return (directory/name).read_bytes()
     for index,task in enumerate(config['order']):
         stem=f"{index:03}-{task['case']}-{task['mode']}-p{task['repeat']}"
-        rows=validate_csv((directory/(stem+'.csv')).read_text(encoding='utf-8'),config['kind'],config['samples'])
-        receipt=json.loads((directory/(stem+'.json')).read_text(encoding='utf-8'))
-        raw=(directory/(stem+'.csv')).read_bytes()
+        raw=read_raw(stem+'.csv')
+        rows=validate_csv(raw.decode('utf-8'),config['kind'],config['samples'])
+        receipt=json.loads(read_raw(stem+'.json').decode('utf-8'))
         if receipt['exit_code']!=0 or receipt['csv_sha256']!=hashlib.sha256(raw).hexdigest():raise ValueError('process receipt mismatch')
+        expected=[build['binary'],task['mode'],*map(str,SHAPES[task['case']])]
+        if config['kind']=='gpu':expected.extend([str(config['warmup']),str(config['samples']),str(config['batch_ops'])])
+        if receipt['command']!=expected:raise ValueError('process command does not match the planned condition')
+        if config['kind']=='gpu':
+            errors=[receipt['before_max_abs'],receipt['after_max_abs']]
+            if receipt.get('correctness_checks')!=2 or any(not math.isfinite(v) or not 0<=v<=1e-6 for v in errors):
+                raise ValueError('invalid process correctness checks')
+            if any(float(r['process_max_abs'])!=max(errors) for r in rows):raise ValueError('CSV/process correctness mismatch')
         error='max_abs' if config['kind']=='cpu' else 'process_max_abs'
         record=dict(**task,samples=len(rows),batch_ops=config['batch_ops'],max_abs=max(float(r[error]) for r in rows))
         for field in (['us'] if config['kind']=='cpu' else ['device_us','host_wall_us']):
