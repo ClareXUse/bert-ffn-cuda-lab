@@ -309,6 +309,10 @@ jobs:
         run: |
           python agent/p154-evidence/probe.py --root release-preview/evidence --http --output release-preview/trace-window-recovery.json
           cmp release-preview/trace-window-recovery.json agent/p154-evidence/audit.json
+      - name: Verify the portable Trace window retry and its checkpoint history
+        run: |
+          python agent/p155-evidence/probe.py --root release-preview/evidence --http --output release-preview/portable-window-recovery.json
+          cmp release-preview/portable-window-recovery.json agent/p155-evidence/audit.json
       - name: Reconcile the RTX 3090 Windows capture with pinned PyTorch 2.5.1 build evidence
         run: |
           python agent/p145-evidence/probe.py --base release-preview/evidence --expanded release-preview/capture-diagnosis-evidence --output release-preview/capture-diagnosis.json
@@ -515,6 +519,7 @@ jobs:
             release-preview/registered-trace-window.json
             release-preview/trace-window-documents.json
             release-preview/trace-window-recovery.json
+            release-preview/portable-window-recovery.json
             release-preview/native-capture-pair-before.json
             release-preview/native-capture-pair.json
           if-no-files-found: error

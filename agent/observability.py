@@ -315,6 +315,37 @@ def verify_document_refocus(result, sources):
         raise ReplayError("Refocused documentation receipt differs from the verified lookup")
 
 
+def window_outcome(answer, trace):
+    """Project only evidence already checked against the joint answer and its tool receipts."""
+    coverage = answer.get("window_coverage")
+    if coverage is None:
+        return {}
+    window_citations = []
+    document_citations = {}
+    for claim in answer["claims"]:
+        declared = claim["claim"]
+        if declared["kind"] == "trace_window":
+            window_citations.extend(claim["citations"])
+        elif declared["kind"] == "documentation":
+            document_citations[(declared["fact"], declared["version"])] = claim["citations"]
+    window = coverage["trace"]
+    report = {"window_coverage": {
+        "trace": {"attempt": window["trace_index"] + 1, "status": window["status"], "citations": window_citations},
+        "documents": [{"fact": item["fact"], "version": item["version"], "attempt": item["trace_index"] + 1,
+                       "status": item["status"], "citations": document_citations.get((item["fact"], item["version"]), [])}
+                      for item in coverage["documents"]],
+    }}
+    if retry := answer.get("window_retry"):
+        replacement = trace[retry["trace_index"]]
+        report["window_retry"] = {
+            "tool": replacement["name"], "original_attempt": retry["original_trace_index"] + 1,
+            "retry_attempt": retry["trace_index"] + 1, "original_error": retry["original_error"],
+            "retry_status": replacement["result"]["status"],
+            "retry_error": (replacement["result"].get("error") or {}).get("code"),
+        }
+    return report
+
+
 def replay(result, *, require_references=False):
     """Resolve historical runtime receipts without changing the answer-level evaluation contract."""
     if not isinstance(result, dict):
@@ -539,6 +570,8 @@ def replay(result, *, require_references=False):
         outcome["budget_receipt"] = budget_receipt
     if clarification_kind is not None:
         outcome["clarification_kind"] = clarification_kind
+    if window_bound:
+        outcome.update(window_outcome(answer, result["trace"]))
     return {"format": "profiler-agent-replay/1", "origin": "saved_tool_receipts", "outcome": outcome,
             "metrics": {"duration_ms": milliseconds(result.get("elapsed_seconds")), **metrics}, "steps": steps}
 
@@ -598,10 +631,13 @@ def replay_receipt(raw):
 
         if receipt.get("format") in (FORMAT, FAILURE_FORMAT):
             try:
-                payload, _ = verify_bytes(raw)
+                payload, summary = verify_bytes(raw)
             except (ValueError, KeyError, AttributeError, TypeError, OverflowError):
                 raise ReplayError("The saved portable task failed terminal evidence verification") from None
-            return {**replay_task(payload["task"]), "terminal_events_verified": True}
+            report = replay_task(payload["task"])
+            if "window_execution" in summary:
+                report["outcome"]["window_execution"] = summary["window_execution"]
+            return {**report, "terminal_events_verified": True}
         if "task" in receipt:
             return replay_task(receipt["task"])
         if "task_id" in receipt and "result" in receipt:

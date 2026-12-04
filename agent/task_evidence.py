@@ -96,6 +96,46 @@ def verify_tools(history, trace):
     return recorded, tools
 
 
+def verify_window_execution(history, retry):
+    """Check where the retry was queued and that resumes agree with saved graph checkpoints."""
+    final_attempt = retry["retry_attempt"]
+    attempts, node = 0, "model"
+    started, awaiting_checkpoint = False, False
+    resumptions = []
+    pending_retry = None
+    for event in history:
+        kind, detail = event["kind"], event["detail"]
+        if kind in {"started", "resumed"}:
+            expected = {"cached_tool_attempts": attempts, "next_node": node}
+            if (awaiting_checkpoint or (kind == "resumed") != started or detail != expected
+                    or type(detail.get("cached_tool_attempts")) is not int):
+                raise ValueError("The window diagnostic resume differs from its checkpoint")
+            started = True
+            if kind == "resumed":
+                resumptions.append({"event_id": event["id"], **expected})
+        elif kind == "tool":
+            if not started or awaiting_checkpoint or (attempts and node != "tools"):
+                raise ValueError("The window diagnostic tool started outside its checkpoint")
+            attempts += 1
+            awaiting_checkpoint = True
+        elif kind == "checkpoint":
+            if not started or (not awaiting_checkpoint and (attempts != final_attempt or node != "model")):
+                raise ValueError("The window diagnostic checkpoint is out of sequence")
+            if awaiting_checkpoint:
+                node = "tools" if attempts < final_attempt else "model"
+            else:
+                node = "__end__"
+            if (detail != {"tool_attempts": attempts, "next_node": node}
+                    or type(detail.get("tool_attempts")) is not int):
+                raise ValueError("The window diagnostic checkpoint differs from its tool attempts")
+            if attempts == final_attempt - 1 and node == "tools":
+                pending_retry = event["id"]
+            awaiting_checkpoint = False
+    if attempts != final_attempt or node != "__end__" or pending_retry is None or awaiting_checkpoint:
+        raise ValueError("The window diagnostic retry is missing its terminal checkpoints")
+    return {"retry_pending_checkpoint_event_id": pending_retry, "resumptions": resumptions}
+
+
 def verify_scope(spec, result):
     saved = (result["question"], result["cohort"], result["required_sources"], result["document_version"],
              result["budget"], result["claim_verification"])
@@ -232,6 +272,11 @@ def verify_payload(payload, *, root=None):
             raise ValueError("A budget failure cannot be verified as an answer")
         if "clarification_kind" in outcome:
             summary["clarification_kind"] = outcome["clarification_kind"]
+        if "window_coverage" in outcome:
+            summary["window_coverage"] = outcome["window_coverage"]
+        if "window_retry" in outcome:
+            summary["window_retry"] = outcome["window_retry"]
+            summary["window_execution"] = verify_window_execution(history, outcome["window_retry"])
         audit_answer(result)
         summary["references"] = len(result["answer"]["references"])
     else:

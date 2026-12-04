@@ -1,0 +1,127 @@
+{
+  "checkpoint": {
+    "coverage": {
+      "documents": [
+        {
+          "attempt": 3,
+          "citations": [
+            "E3"
+          ],
+          "fact": "profiler_export_trace",
+          "status": "verified",
+          "version": "2.7"
+        }
+      ],
+      "trace": {
+        "attempt": 1,
+        "citations": [
+          "E1",
+          "E2"
+        ],
+        "status": "verified"
+      }
+    },
+    "registered_receipts": {
+      "matched_tool_receipts": 2,
+      "skipped_non_catalog_failures": 1
+    },
+    "resumptions": [
+      {
+        "cached_tool_attempts": 2,
+        "next_node": "tools"
+      }
+    ],
+    "retry": {
+      "original_attempt": 2,
+      "original_error": "tool_timeout",
+      "retry_attempt": 3,
+      "retry_error": null,
+      "retry_status": "ok",
+      "tool": "search_docs"
+    },
+    "status": "answered"
+  },
+  "http": {
+    "once": {
+      "coverage": {
+        "documents": [
+          {
+            "attempt": 3,
+            "citations": [
+              "E3"
+            ],
+            "fact": "profiler_export_trace",
+            "status": "verified",
+            "version": "2.7"
+          }
+        ],
+        "trace": {
+          "attempt": 1,
+          "citations": [
+            "E1",
+            "E2"
+          ],
+          "status": "verified"
+        }
+      },
+      "registered_receipts": {
+        "matched_tool_receipts": 2,
+        "skipped_non_catalog_failures": 1
+      },
+      "resumptions": [],
+      "retry": {
+        "original_attempt": 2,
+        "original_error": "tool_timeout",
+        "retry_attempt": 3,
+        "retry_error": null,
+        "retry_status": "ok",
+        "tool": "search_docs"
+      },
+      "status": "answered"
+    },
+    "persistent": {
+      "coverage": {
+        "documents": [
+          {
+            "attempt": 3,
+            "citations": [],
+            "fact": "profiler_export_trace",
+            "status": "tool_timeout",
+            "version": "2.7"
+          }
+        ],
+        "trace": {
+          "attempt": 1,
+          "citations": [
+            "E1",
+            "E2"
+          ],
+          "status": "verified"
+        }
+      },
+      "registered_receipts": {
+        "matched_tool_receipts": 1,
+        "skipped_non_catalog_failures": 2
+      },
+      "resumptions": [],
+      "retry": {
+        "original_attempt": 2,
+        "original_error": "tool_timeout",
+        "retry_attempt": 3,
+        "retry_error": "tool_timeout",
+        "retry_status": "error",
+        "tool": "search_docs"
+      },
+      "status": "partial_answer"
+    }
+  },
+  "independent_cases": 0,
+  "mutations_rejected": [
+    "cached_count",
+    "resume_node",
+    "checkpoint_node",
+    "remove_pending_checkpoint",
+    "retry_identity"
+  ],
+  "new_gpu_measurements": 0
+}
