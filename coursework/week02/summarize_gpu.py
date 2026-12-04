@@ -27,10 +27,11 @@ def main():
         if not (a.directory/(stem+".log")).read_text().endswith("exit_code=0\n"):
             raise ValueError(stem+": process failed")
         record=dict(case=case,mode=mode,process=repeat,samples=len(rows))
-        for field in ("device_us","host_wall_us","max_abs"):
+        error_field="process_max_abs" if "process_max_abs" in rows[0] else "max_abs"
+        for field in ("device_us","host_wall_us",error_field):
             values=[float(r[field]) for r in rows]
             if any(not math.isfinite(x) or x<0 for x in values): raise ValueError(stem)
-            if field=="max_abs":
+            if field==error_field:
                 if max(values)>1e-6: raise ValueError(stem+": correctness failed")
                 record[field]=max(values)
             else:

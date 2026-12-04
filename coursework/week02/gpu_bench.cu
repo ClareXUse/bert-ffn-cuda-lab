@@ -10,6 +10,13 @@
 #include <vector>
 #include "../工具/kernel.cu"
 
+#ifndef WEEK02_SOURCE_COMMIT
+#define WEEK02_SOURCE_COMMIT unrecorded
+#define WEEK02_SOURCE_DIGEST unrecorded
+#endif
+#define W2_STRING_IMPL(x) #x
+#define W2_STRING(x) W2_STRING_IMPL(x)
+
 #define CUDA_OK(call) do { const cudaError_t e=(call); if(e!=cudaSuccess) { \
     std::cerr << #call << ": " << cudaGetErrorString(e) << " line=" << __LINE__ << '\n'; \
     std::exit(10); } } while(0)
@@ -24,14 +31,20 @@ __global__ void relu(const float* tmp, float* y, int n) {
 }
 
 int main(int argc, char** argv) {
-    if(argc!=6) { std::cerr << "mode tokens hidden warmup samples\n"; return 2; }
+    if(argc==2 && std::string(argv[1])=="--build-info") {
+        std::cout << "{\"source_commit\":\"" << W2_STRING(WEEK02_SOURCE_COMMIT)
+                  << "\",\"source_digest\":\"" << W2_STRING(WEEK02_SOURCE_DIGEST) << "\"}\n";
+        return 0;
+    }
+    if(argc!=6 && argc!=7) { std::cerr << "mode tokens hidden warmup samples [batch_ops]\n"; return 2; }
     const std::string mode=argv[1];
     if(mode!="base" && mode!="candidate") return 2;
-    int tokens,h,warmup,samples;
+    int tokens,h,warmup,samples,batch=1;
     try { tokens=std::stoi(argv[2]); h=std::stoi(argv[3]);
-          warmup=std::stoi(argv[4]); samples=std::stoi(argv[5]); }
+          warmup=std::stoi(argv[4]); samples=std::stoi(argv[5]);
+          if(argc==7) batch=std::stoi(argv[6]); }
     catch(...) { return 2; }
-    if(tokens<1 || h<1 || tokens>10000000/h || warmup<0 || samples<1 || samples>1000000) return 2;
+    if(tokens<1 || h<1 || tokens>10000000/h || warmup<0 || samples<1 || samples>1000000 || batch<1 || batch>1024) return 2;
     const int n=tokens*h, guard=128, block=128, blocks=(n+block-1)/block;
     cudaDeviceProp prop{}; CUDA_OK(cudaGetDeviceProperties(&prop,0));
     int runtime=0,driver=0; CUDA_OK(cudaRuntimeGetVersion(&runtime)); CUDA_OK(cudaDriverGetVersion(&driver));
@@ -79,7 +92,7 @@ int main(int argc, char** argv) {
     for(int i=0;i<samples;++i) {
         const auto t0=std::chrono::steady_clock::now();
         CUDA_OK(cudaEventRecord(start,stream));
-        launch();
+        for(int j=0;j<batch;++j) launch();
         CUDA_OK(cudaEventRecord(stop,stream)); CUDA_OK(cudaEventSynchronize(stop));
         const auto t1=std::chrono::steady_clock::now();
         float ms=0; CUDA_OK(cudaEventElapsedTime(&ms,start,stop));
@@ -87,10 +100,15 @@ int main(int argc, char** argv) {
         wall_us[i]=std::chrono::duration<double,std::micro>(t1-t0).count();
     }
     CUDA_OK(cudaGetLastError());
-    const float error=std::max(before,verify());
-    std::cout << "trial,device_us,host_wall_us,max_abs\n" << std::setprecision(10);
+    const float after=verify(), error=std::max(before,after);
+    std::cerr << "verification_before_max_abs=" << before << " verification_after_max_abs=" << after
+              << " verification_checks=2 batch_ops=" << batch << '\n';
+    // Error is a process-level pre/post check, not an independently checked trial.
+    // Times are totals for batch operations; batch=1 measures isolated latency.
+    std::cout << "trial,device_us,host_wall_us,process_max_abs\n" << std::setprecision(10);
     for(int i=0;i<samples;++i) std::cout << i << ',' << device_us[i] << ',' << wall_us[i] << ',' << error << '\n';
     CUDA_OK(cudaEventDestroy(start)); CUDA_OK(cudaEventDestroy(stop)); CUDA_OK(cudaStreamDestroy(stream));
     CUDA_OK(cudaFree(dx)); CUDA_OK(cudaFree(db)); CUDA_OK(cudaFree(dy));
     if(tmp) CUDA_OK(cudaFree(tmp));
+    return 0;
 }
