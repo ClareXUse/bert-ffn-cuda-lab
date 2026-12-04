@@ -16,7 +16,8 @@ from .evidence import EvidenceError, inside
 
 LICENSE_URL = "https://github.com/pytorch/pytorch/blob/e2d141dbde55c2a4370fac5165b0561b6af4798b/LICENSE"
 DEFAULT = Path(__file__).with_name("corpus_sources.json")
-DOC_URL = re.compile(r"https://docs\.pytorch\.org/docs/2\.7/(?:profiler|benchmark_utils|notes/(?:cuda|numerical_accuracy))\.html")
+DOC_URL = re.compile(r"https://docs\.pytorch\.org/docs/(?:2\.6/profiler|2\.7/(?:profiler|benchmark_utils|"
+                     r"notes/(?:cuda|numerical_accuracy)))\.html")
 LOCAL_SOURCES = {
     "experiment_report": "reports/round02/3090-validation/REPORT.md",
     "review_case": "reports/protocol-review-20261202/REVIEW.md",
@@ -132,9 +133,17 @@ def article_digest(sections):
     return digest(json.dumps(sections, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
+def official_doc_url(url, version):
+    return DOC_URL.fullmatch(url) and url.startswith(f"https://docs.pytorch.org/docs/{version}/")
+
+
+def profiler_26_registration():
+    return json.loads(Path(__file__).with_name("profiler-docs-26.json").read_bytes())
+
+
 def read_source(spec, root, cache, offline):
     if spec["kind"] == "official_docs":
-        if not DOC_URL.fullmatch(spec["url"]) or spec["version"] != "2.7":
+        if not official_doc_url(spec["url"], spec["version"]):
             raise EvidenceError("source_not_allowed", "Official documentation URL not in the allowlist")
         key = digest(spec["url"].encode()) + ".html"
         path = cache / key

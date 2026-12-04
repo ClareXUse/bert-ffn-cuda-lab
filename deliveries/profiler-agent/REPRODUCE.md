@@ -53,6 +53,12 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 准备命令从固定 Git 提交读取 RTX 3090 两批测量、Windows 与 WSL 原生基线和 RTX 4070 Laptop 历史诊断发布，构建 SQLite 证据索引和文档库。四份 PyTorch 2.7 页面按正文、标题与锚点核对。如果有一份由已验证在线重建产生的 `doc-cache/`，可将最后一行换为 `python -m agent.prepare_demo --doc-cache <缓存目录> --offline-docs --output tmp/release-data`。Windows 命令中的 `python` 可用已创建的 `$py`。输出目录须为新目录。Linux 可用 Python 3.12，执行 `python3.12 -m venv tmp/release-venv` 后使用 `tmp/release-venv/bin/python` 安装同一份依赖并运行命令。
 
+服务需要对照 PyTorch 2.6 与 2.7 的 Profiler 文档时，使用 `--with-profiler-2-6` 准备独立的证据目录，再把服务的 `--root`、`--db` 和 `--corpus` 指向该目录。发布预检与独立评测继续使用上一条命令准备的证据快照。[跨版本文档验证](../../agent/P144_PROFILER_DOCUMENT_RELEASES.md)
+
+```powershell
+& $py -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --output tmp/release-data-versioned
+```
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

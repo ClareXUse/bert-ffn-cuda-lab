@@ -135,7 +135,8 @@ def search_docs(path, vectors, models, request: SearchRequest):
     with phase("retrieval.resolve_version") as metrics:
         if request.version and re.fullmatch(r"[0-9]{1,4}(?:\.[0-9]{1,4}){1,2}", request.version):
             metrics["requested_version"] = request.version
-        hits = {hit["id"]: hit for hit in passages(path, request.version, request.kind)}
+        hits = {hit["id"]: hit for hit in passages(path, request.version, request.kind)
+                if request.version is not None or not hit["source"].get("explicit_version_only")}
         metrics["passages"] = len(hits)
         if not hits:
             metrics["error"] = "source_version_missing"

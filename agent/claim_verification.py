@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .corpus import profiler_26_registration
 from .evidence import (
     LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS, NATIVE_WSL,
     has_synchronized_wall,
@@ -174,23 +175,40 @@ def snapshot_digests():
     return {d["url"]: (d["version"], d["source_digest"]) for d in documents if d["active"]}
 
 
-def official_facts():
+def official_facts(version="2.7"):
     base = Path(__file__).parent
     graphs = {"description": "single cudaGraphLaunch and repeated host submissions (Why CUDA Graphs)",
               "version": "2.7", "text": GRAPH_TEXT,
               "proofs": json.loads((base / "official-claim-proofs.json").read_bytes())}
     profilers = json.loads((base / "official-profiler-facts.json").read_bytes())
     diagnostics = json.loads((base / "official-diagnostic-facts.json").read_bytes())
-    return {"cuda_graph_launch": graphs, **profilers, **diagnostics}
+    facts = {"cuda_graph_launch": graphs, **profilers, **diagnostics}
+    if version == "2.7":
+        return facts
+    if version != "2.6":
+        return {}
+    registration = profiler_26_registration()
+    restricted = {}
+    for name in registration["equivalent_facts"]:
+        fact = facts[name]
+        restricted[name] = {**fact, "version": version, "text": fact["text"].replace("PyTorch 2.7", "PyTorch 2.6", 1),
+                            "proofs": [profiler_26_proof(proof, registration["article"]) for proof in fact["proofs"]]}
+    return restricted
+
+
+def profiler_26_proof(proof, article):
+    # The other release must contain the same hashed excerpt at the registered section and ordinal.
+    return {**proof, "id": article["revision_id"] + ":" + proof["id"].rsplit(":", 1)[1],
+            "url": article["url"] + "#" + proof["url"].split("#", 1)[1], "source_digest": article["source_digest"]}
 
 
 def official_document_sections():
     return json.loads(Path(__file__).with_name("official-document-sections.json").read_bytes())
 
 
-def document_prompt():
+def document_prompt(version=None):
     return "\nRegistered documentation facts (exact ID and evidence scope):\n" + "\n".join(
-        f"- {key} ({item['version']}): {item['description']}" for key, item in official_facts().items()
+        f"- {key} ({item['version']}): {item['description']}" for key, item in official_facts(version or "2.7").items()
     )
 
 
@@ -309,6 +327,8 @@ class VerifyClaims:
         self.receipts = {}
         self.proofs = {}
         self.snapshots = snapshot_digests()
+        article = profiler_26_registration()["article"]
+        self.snapshots[article["url"]] = (article["version"], article["source_digest"])
         for event in trace:
             if event.get("event") != "tool" or event["result"]["status"] != "ok":
                 continue
@@ -545,10 +565,13 @@ class VerifyClaims:
         return {"text":"".join(text),"citations":list(refs),"native_metrics":values,"study_context":study}
 
     def documentation(self, claim, refs):
-        fact = official_facts().get(claim.fact)
-        require(fact is not None, "unsupported_document_fact", "Use a registered documentation fact ID")
-        require(claim.version == fact["version"] and (not self.docs_version or self.docs_version == claim.version),
-                "document_version_conflict", "The fact is registered for a different document version")
+        fact = official_facts(claim.version).get(claim.fact)
+        if not fact:
+            require(claim.fact not in official_facts(), "document_version_conflict",
+                    "The fact is registered for a different document version")
+            raise ClaimError("unsupported_document_fact", "Use a registered documentation fact ID")
+        require(not self.docs_version or self.docs_version == claim.version, "document_version_conflict",
+                "The fact is registered for a different document version")
         proofs = {row["id"]: row for row in fact["proofs"]}
         anchors = {row["url"] for row in fact["proofs"]}
         for label, source in refs.items():
@@ -556,7 +579,7 @@ class VerifyClaims:
                     "irrelevant_citation", f"{label} is outside the section registered for this documentation fact")
             expected = proofs.get(source["source_id"])
             excerpts = [e["result"]["data"][i]["excerpt"] for e, i in self.proofs[label]
-                        if e["name"] == "search_docs"]
+                        if e["name"] == "search_docs" and e["result"]["data"][i].get("version") == claim.version]
             require(expected and source["sha256"] == expected["source_digest"]
                     and any(hashlib.sha256(text.encode()).hexdigest() == expected["excerpt_sha256"]
                             for text in excerpts),

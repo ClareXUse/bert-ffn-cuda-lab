@@ -881,7 +881,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     graph.add_conditional_edges(START, lambda state: state.get("next_node", "model"), routes)
     graph.add_conditional_edges("model", next_node, routes)
     graph.add_conditional_edges("tools", next_node, routes)
-    system_prompt = PROMPT + "\n" + (SCHEMA + document_prompt() if verify_claims else PLAIN_ANSWER)
+    system_prompt = PROMPT + "\n" + (SCHEMA + document_prompt(docs_version if docs_version == "2.6" else None) if verify_claims else PLAIN_ANSWER)
     if complete_sources or scoped:
         system_prompt += ("\nIf the controller presents verified candidate claims, use its selection JSON "
                           "instead of constructing claim objects. Select only claims relevant to the question.")

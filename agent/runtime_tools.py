@@ -92,7 +92,7 @@ TOOLS: dict[str, tuple[type[BaseModel], str]] = {
     "compare_runs": (CompareRequest, "Recompute two comparable conditions from raw CSV. Use registered exemplar run IDs from list_runs; reports process P50s, spread and a signed change in ms."),
     "summarize_trace": (RunRequest, "Get a verified trace summary for a registered profile run, not the full trace."),
     "get_evidence": (EvidenceRequest, "Verify an exact registered evidence ID returned by a data tool, then retrieve compact content and a pinned citation."),
-    "search_docs": (DocRequest, "Search documents lexically. Use short English API/section terms for PyTorch docs. Use the exact requested version (supported official version: 2.7); do not substitute."),
+    "search_docs": (DocRequest, "Search documents lexically. Use short English API/section terms for PyTorch docs. Use the exact requested version (default official version: 2.7); do not substitute."),
     "search_code": (CodeRequest, "Find code at the source commit of a registered run ID; optional exact file and function. Search keywords or identifiers."),
 }
 

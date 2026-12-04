@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import re
 
-from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, render, unfence
+from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, official_facts, render, unfence
 from .joint_evidence import arguments, verified_options
 from .scoped_evidence import ORIGIN, ProfileTrace, planned, profile_trace
 
@@ -134,22 +134,29 @@ class DocumentVersionCheck:
             labels = {"source_version_missing": "资料库未登记该版本", "no_match": "未检索到匹配段落",
                       "fact_unverified": "已找到段落，所问事实仍缺少可核验引用"}
             problems = "。".join(f"PyTorch {row['version']} {labels[row['status']]}" for row in gaps)
-            answer["answer"] += f"\n{problems}。现有证据不足以完成版本对照。"
+            task = "版本对照" if len(self.versions) > 1 else "该版本的文档核验"
+            answer["answer"] += f"\n{problems}。现有证据不足以完成{task}。"
         return answer
 
 
 def document_version_check(question, version, sources, allowed):
-    """Plan exact lookups for a registered fact explicitly scoped to multiple releases."""
-    if (version or set(sources) - {"official_docs"} or "search_docs" not in allowed
+    """Plan exact lookups for cross-release facts or the registered supplemental release."""
+    if (set(sources) - {"official_docs"} or "search_docs" not in allowed
             or (not sources and MIXED_VERSION_SOURCES.search(question))
             or SOURCE_RESTRICTION.search(question) or FIXED_DOCUMENT_QUERY.search(question)
             or MULTI_DOC_EXCLUSION.search(question.casefold())):
         return None
     versions = requested_document_versions(question, sources)
+    if version:
+        if versions and versions != (version,):
+            return None
+        versions = (version,)
     facts = documentation_matches(question)
-    if not 2 <= len(versions) <= 4 or any(len(item) > 24 for item in versions) or len(facts) != 1:
+    if not 1 <= len(versions) <= 4 or any(len(item) > 24 for item in versions) or len(facts) != 1:
         return None
     fact, query = facts[0]
+    if len(versions) == 1 and (versions[0] != "2.6" or fact not in official_facts("2.6")):
+        return None
     return DocumentVersionCheck(versions, fact, query,
                                 bool(VERSION_ROWS.search(question) and not REQUIRE_ALL_VERSIONS.search(question)))
 

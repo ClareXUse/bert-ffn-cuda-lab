@@ -11,7 +11,7 @@ import tarfile
 
 from .claim_verification import official_document_sections, official_facts, snapshot_digests
 from .code_index import build_code_index
-from .corpus import DEFAULT, DOC_URL, digest, passages, update
+from .corpus import DEFAULT, digest, official_doc_url, passages, profiler_26_registration, update
 from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
 from .native_baseline import PUBLICATIONS as NATIVE_PUBLICATIONS, index as index_native
 
@@ -39,19 +39,29 @@ def archive_publication(repo, output, publication):
                 shutil.copyfileobj(source, target)
 
 
-def verify_documents(corpus, manifest):
+def verify_documents(corpus, manifest, include_profiler_2_6=False):
     expected = snapshot_digests()
+    if include_profiler_2_6:
+        article = profiler_26_registration()["article"]
+        expected[article["url"]] = (article["version"], article["source_digest"])
     matched = {row["url"] for row in manifest["documents"] if row["active"]
                and expected.get(row["url"]) == (row["version"], row["source_digest"])}
     if matched != set(expected):
         raise ValueError("Document content differs from the registered snapshot")
     proofs = {row["id"]: row for fact in official_facts().values() for row in fact["proofs"]}
     sections = official_document_sections()
+    if include_profiler_2_6:
+        alternatives = [proof for fact in official_facts("2.6").values() for proof in fact["proofs"]]
+        proofs.update({row["id"]: row for row in alternatives})
+        for url in {row["url"] for row in alternatives}:
+            _, anchor = url.split("#", 1)
+            original = sections[f"https://docs.pytorch.org/docs/2.7/profiler.html#{anchor}"]
+            sections[url] = [article["revision_id"] + ":" + key.rsplit(":", 1)[1] for key in original]
     if set(sections) != {row["url"] for row in proofs.values()}:
         raise ValueError("Registered documentation sections differ from the declared fact anchors")
     observed = {url: [] for url in sections}
     found = set()
-    for passage in passages(corpus, "2.7", "official_docs"):
+    for passage in passages(corpus, kind="official_docs"):
         proof = proofs.get(passage["id"])
         if passage["url"] in observed:
             observed[passage["url"]].append(passage["id"])
@@ -71,7 +81,7 @@ def download_with_curl(cache, specs):
         if spec["kind"] != "official_docs":
             continue
         url = spec["url"]
-        if not DOC_URL.fullmatch(url) or spec["version"] != "2.7":
+        if not official_doc_url(url, spec["version"]):
             raise ValueError("Unexpected official documentation URL")
         target = cache / (digest(url.encode()) + ".html")
         result = subprocess.run(
@@ -85,7 +95,7 @@ def download_with_curl(cache, specs):
             stream.write(result.stdout[:-3])
 
 
-def prepare(repo, output, cache, offline, docs_via_curl=False):
+def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profiler_2_6=False):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     archived = set()
@@ -99,6 +109,11 @@ def prepare(repo, output, cache, offline, docs_via_curl=False):
     native_counts = index_native(output, evidence)
     code = build_code_index(evidence, repo, EvidenceCatalog(output, evidence))
     spec = json.loads(DEFAULT.read_bytes())
+    pins = json.loads(ARTICLE_PINS.read_bytes())
+    if include_profiler_2_6:
+        registration = profiler_26_registration()
+        spec.append(registration["source"])
+        pins[registration["source"]["id"]] = registration["article"]
     sources = output / "corpus-input"
     for row in spec:
         if row["kind"] == "official_docs":
@@ -110,9 +125,8 @@ def prepare(repo, output, cache, offline, docs_via_curl=False):
     corpus = output / "corpus.sqlite"
     if docs_via_curl:
         download_with_curl(cache, spec)
-    pins = json.loads(ARTICLE_PINS.read_bytes())
     docs = update(corpus, sources, cache, spec, offline=offline or docs_via_curl, pinned_articles=pins)
-    documents, proofs = verify_documents(corpus, docs)
+    documents, proofs = verify_documents(corpus, docs, include_profiler_2_6)
     source_hashes = [{key: row[key] for key in
                       ("url", "version", "revision_id", "source_digest", "observed_source_digest", "article_sha256")}
                      for row in docs["documents"] if row["kind"] == "official_docs"]
@@ -133,13 +147,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--offline-docs", action="store_true")
     mode.add_argument("--docs-via-curl", action="store_true")
+    parser.add_argument("--with-profiler-2-6", action="store_true", help="Add the pinned PyTorch 2.6 Profiler comparison source")
     args = parser.parse_args()
     if args.offline_docs and args.doc_cache is None:
         parser.error("--offline-docs requires --doc-cache")
     if args.docs_via_curl and args.doc_cache is not None:
         parser.error("--docs-via-curl uses a fresh dedicated cache under --output")
     result = prepare(args.repo, args.output, args.doc_cache or args.output / "doc-cache",
-                     args.offline_docs, args.docs_via_curl)
+                     args.offline_docs, args.docs_via_curl, include_profiler_2_6=args.with_profiler_2_6)
     print(json.dumps(result))
 
 
