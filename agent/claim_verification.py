@@ -17,6 +17,7 @@ from .evidence import (
     has_synchronized_wall,
 )
 from .native_baseline import NATIVE_TRACE_ARTIFACTS, NATIVE_TRACE_METRICS, native_context
+from .trace_window_evidence import ANNOTATION_PATTERN, expected_sources, matches_projection, registry
 
 LEGACY = "3090-round02-20261201-01"
 CONTROLLED = "3090-p00-20261202-02"
@@ -60,6 +61,9 @@ For registered profiler traces use
 {"kind":"trace_summary","receipt":"T2","run_id":"exact registered run ID","citations":["E1","E2","E4"]}
 Cite kernels.json and metadata.json plus gaps.json or the native WSL trace-manifest.json from that run.
 The controller renders interval units and limits.
+For capture boundaries and host-marker linkage, use summarize_trace with view=window:
+{"kind":"trace_window","receipt":"T2","run_id":"exact registered run ID","citations":["E1","E2"]}
+Use the same annotation if selected. Cite the audited window and original manifest from this receipt.
 Do not add a protocol claim just to state the comparison limit. A protocol claim requires separate
 code and run evidence for a question about preparation or sampling order.
 {"kind":"documentation","fact":"cuda_graph_launch","version":"2.7","citations":["E1"]}
@@ -134,6 +138,13 @@ class TraceSummary(ScopedClaim):
     run_id: str = Field(min_length=1, max_length=160)
 
 
+class TraceWindow(ScopedClaim):
+    kind: Literal["trace_window"]
+    receipt: str = Field(pattern=r"^T[1-8]$")
+    run_id: str = Field(min_length=1, max_length=160)
+    annotation: str | None = Field(default=None, pattern=ANNOTATION_PATTERN)
+
+
 class ProfileCapture(ScopedClaim):
     kind: Literal["profile_capture"]
     receipt: str = Field(pattern=r"^T[1-8]$")
@@ -156,7 +167,7 @@ class NextExperiment(ScopedClaim):
     topic: Literal["matched_warmup", "capture_timing_followup"]
 
 
-Claim = Annotated[Measurement | TimingSummary | NativeTiming | TraceSummary | ProfileCapture | Official | Protocol | Hypothesis | NextExperiment,
+Claim = Annotated[Measurement | TimingSummary | NativeTiming | TraceSummary | TraceWindow | ProfileCapture | Official | Protocol | Hypothesis | NextExperiment,
                   Field(discriminator="kind")]
 
 
@@ -507,7 +518,8 @@ class VerifyClaims:
     def trace_summary(self, claim, refs):
         receipt = self.receipts.get(claim.receipt)
         require(receipt and receipt["name"] == "summarize_trace"
-                and self.args(receipt)["run_id"] == claim.run_id, "trace_receipt_mismatch",
+                and self.args(receipt)["run_id"] == claim.run_id and self.args(receipt).get("view") is None,
+                "trace_receipt_mismatch",
                 "Use a successful summarize_trace receipt from the requested run")
         expected = {f"{claim.run_id}/{filename}" for filename in trace_artifacts(claim.run_id)}
         require({ref["source_id"] for ref in refs.values()} == expected
@@ -532,6 +544,40 @@ class VerifyClaims:
             require(data.get("study_context") == study, "trace_identity_missing", "Missing pinned WSL profiler context")
             verified["study_context"] = study
         return verified
+
+    def trace_window(self, claim, refs):
+        receipt = self.receipts.get(claim.receipt)
+        expected = {"run_id": claim.run_id, "view": "window"}
+        if claim.annotation is not None:
+            expected["annotation"] = claim.annotation
+        require(receipt and receipt["name"] == "summarize_trace" and self.args(receipt) == expected,
+                "trace_receipt_mismatch", "Use the window receipt for the exact profile run and annotation")
+        pins = registry()
+        data = receipt["result"]["data"]
+        require(matches_projection(data, claim.run_id, claim.annotation, pins),
+                "trace_identity_missing", "Window data differs from the registered projection")
+        bound = {row["source_id"]: (row["sha256"], row["url"]) for row in refs.values()}
+        require(set(refs) <= set(receipt["reference_ids"]) and all(row["kind"] == "experiment" for row in refs.values())
+                and bound == expected_sources(claim.run_id, pins),
+                "trace_citation_mismatch", "Cite both the audited window and original manifest from this receipt")
+        host = data["host_range"]
+        capture = data["capture_window"]
+        events = data["recorded_events"]
+        text = [f"{claim.run_id} 的采集窗口持续 {capture['duration_us']} µs。"]
+        if not events["kernels"]:
+            text.append(f"这份失败采集记录了 {events['cpu_ops']} 个 CPU 算子事件和 0 个 GPU kernel 事件，"
+                        "没有可核对的 GPU 执行窗口。Windows 采集结果无法判定实际执行了多少 GPU kernel。")
+        else:
+            text.append(f"`{host['name']}` 的 {host['instances']} 次主机标记共关联 "
+                        f"{host['linked_kernels']} 个 kernel，其中 "
+                        f"{host['linked_kernel_intervals_overlapping_host_range']} 个与对应主机标记重叠，"
+                        f"{host['linked_kernels_starting_at_or_after_host_range_end']} 个在对应标记结束时或之后启动。")
+            if all(capture[field] == 0 for field in ("kernels_ending_at_or_before_start",
+                    "kernel_intervals_crossing_start", "kernel_intervals_crossing_end", "kernels_starting_at_or_after_end")):
+                text.append(f"该 Trace 记录的 {events['kernels']} 个 kernel 均在采集窗口内。")
+            text.append(f"最后一个已记录 kernel 在采集起点后 "
+                        f"{capture['kernel_window']['last_end_from_capture_start_us']} µs 结束。")
+        return {"text": "".join(text), "citations": list(refs), "trace_window": data}
 
     def native_timing(self, claim, refs):
         receipt = self.receipts.get(claim.receipt)
@@ -695,6 +741,8 @@ class VerifyClaims:
                     output = self.native_timing(claim, refs)
                 elif isinstance(claim, TraceSummary):
                     output = self.trace_summary(claim, refs)
+                elif isinstance(claim, TraceWindow):
+                    output = self.trace_window(claim, refs)
                 elif isinstance(claim, ProfileCapture):
                     output = self.profile_capture(claim, refs)
                 elif isinstance(claim, Official):
@@ -710,8 +758,9 @@ class VerifyClaims:
                     }[claim.topic]
                     output = {"text": text, "citations": list(refs)}
                 state = "deterministic_checks_passed" if claim.kind in {
-                    "measurement", "timing_summary", "native_timing", "trace_summary", "profile_capture", "documentation", "protocol"} else "proposal_only"
-                claim_data = claim.model_dump(exclude_none=isinstance(claim, TimingSummary),
+                    "measurement", "timing_summary", "native_timing", "trace_summary", "trace_window",
+                    "profile_capture", "documentation", "protocol"} else "proposal_only"
+                claim_data = claim.model_dump(exclude_none=isinstance(claim, (TimingSummary, TraceWindow)),
                     exclude={"basis"} if isinstance(claim, Measurement) and claim.basis is None else None)
                 claims.append({"claim": claim_data, "check_status": state, **output,
                                "semantic_review": "pending_human_review"})
@@ -729,6 +778,7 @@ def unfence(text):
 
 def render(status, claims):
     labels = {"measurement": "测量事实", "timing_summary": "测量事实", "native_timing": "基线记录", "trace_summary": "Profiler 记录",
+              "trace_window": "Profiler 采集窗口",
               "profile_capture": "采集记录", "documentation": "文档事实", "protocol": "协议事实",
               "hypothesis": "假设", "next_experiment": "建议实验"}
     text = "\n".join(f"{labels[row['claim']['kind']]}：{row['text']}" for row in claims)

@@ -1,0 +1,52 @@
+{
+  "report": {
+    "bytes": 9362,
+    "commit": "8cfb768bfc0dfa7cbf2b52b4b02665b8240b87d1",
+    "path": "agent/p151-evidence/audit.json",
+    "sha256": "e6f61dcf9068076c0968293aec909cd99300a791302b9f80218fa9c60dd602df"
+  },
+  "runs": {
+    "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0": {
+      "filename": "ffn-float32-b1-s128.trace.json",
+      "manifest_sha256": "b665f1824efe2c08f4f5b9901a6220f3bc252eeff4ef183b0093d980b5f44130",
+      "manifest_url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-windows-20261201/profile-native-failed/trace-manifest.json",
+      "projection_sha256": {
+        "bert_ffn": "8ceca893b599ba205f02b567ab51b28472924da468602ae4f7f5fd508d950dd7",
+        "default": "8ceca893b599ba205f02b567ab51b28472924da468602ae4f7f5fd508d950dd7"
+      },
+      "trace": "windows_failed_ffn"
+    },
+    "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0": {
+      "filename": "encoder-float32-b1-s128.trace.json",
+      "manifest_sha256": "ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d",
+      "manifest_url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json",
+      "projection_sha256": {
+        "bert.layer.0.ffn": "ad9bd3c852980b6c6ad2eecf4660b34f036ba84a7a026b6ad4be758264ee3585",
+        "bert.layer.1.ffn": "bd5973578bb76acb45a082e8ddd314a3581ecf546b915ef6227e92451fb2b98c",
+        "bert.layer.10.ffn": "e99a7f78ba30a88341096334fab794a58d1d3655237b4450db5ad6d764b58b6e",
+        "bert.layer.11.ffn": "e3bf12000e1dd5f99e5b8596c1f4b1f427e4fc1f96b2232cb1e22b9c4cc76e85",
+        "bert.layer.2.ffn": "31bc995740135a3294145af89aaa0fe349b60430678cf61c7662f57fa7424130",
+        "bert.layer.3.ffn": "be999a6882a1e04a752289594cc15f64ff30c6dbf1f76da3fdd1a83344ad96a2",
+        "bert.layer.4.ffn": "e51557764ec4076085ee95165747e11953c258db39d3567f113e2764f059e7a2",
+        "bert.layer.5.ffn": "65b0960b14da3bca9bd99230ec3de9c0cfa63b2bc682d6f34d488139c36434cd",
+        "bert.layer.6.ffn": "8655e54d1f21352e1268700eb2636a4c4725c7bcd25dbabea07ff27100beadf5",
+        "bert.layer.7.ffn": "c12c885ae56afe6cfa8eaaf18d4c58af1f72470ab4480587f6de32da52bea42a",
+        "bert.layer.8.ffn": "bbede5d0d309df42b60477fe16c58715e3e51d85c023c1c0ef0effb94c77abee",
+        "bert.layer.9.ffn": "136d2e84ef2dfd3d0147b2523676682bb0f56be92b3fc81ab210562a1b92fbdf",
+        "bert_encoder": "5d003e84e1445f410d0c1e2ca425596876718ea3be9a479b8535bc666b7fa440",
+        "default": "5d003e84e1445f410d0c1e2ca425596876718ea3be9a479b8535bc666b7fa440"
+      },
+      "trace": "wsl_encoder"
+    },
+    "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": {
+      "filename": "ffn-float32-b1-s128.trace.json",
+      "manifest_sha256": "ece58c69107d09125985135e92eba5e9b6992f24a4f6d4f89442fe35743f318d",
+      "manifest_url": "https://github.com/ClareXUse/bert-ffn-cuda-lab/blob/634b98ba93677284c184c7aabc25cd11716f7eb4/reports/home-3090-wsl-20261201/profile/trace-manifest.json",
+      "projection_sha256": {
+        "bert_ffn": "d65c8cc880e052300310b05980b2c218b1df6c0855224294f01c21ab7c09faa2",
+        "default": "d65c8cc880e052300310b05980b2c218b1df6c0855224294f01c21ab7c09faa2"
+      },
+      "trace": "wsl_ffn"
+    }
+  }
+}

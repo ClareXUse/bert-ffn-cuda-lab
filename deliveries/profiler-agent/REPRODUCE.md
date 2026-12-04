@@ -69,6 +69,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 已有 Kineto 原始 Trace 时，可用 `python -m agent.trace_window_audit` 核对文件哈希，区分采集窗口、主机提交和 GPU 执行。指定 `--range` 时以主机标记名称选取区间，详情见实测命令和逐项回执。[原始 Trace 窗口审计](../../agent/P151_RAW_TRACE_WINDOWS.md)
 
+查询已登记的 Trace 时，可向 Agent 提供完整运行 ID，并要求核对采集窗口和对应主机标记。工具 `summarize_trace` 使用 `view=window`，可通过 `annotation` 选择登记的标记。重建证据目录后，可用下列报告中的命令复跑工具、离线回放和本地 HTTP 测试。[登记窗口验证](../../agent/P152_REGISTERED_TRACE_WINDOWS.md)
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

@@ -14,6 +14,7 @@ from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfence
 from .profile_capture_diagnosis import PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, replay_profile_diagnosis
 from .profile_schedule_diagnosis import SCHEDULE_CHECKED, SCHEDULE_ORIGIN, replay_profile_schedule
+from .profile_window_diagnosis import WINDOW_CHECKED, WINDOW_ORIGIN, replay_profile_window
 from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope, requested_scope_clarification
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
@@ -47,7 +48,7 @@ ATTEMPT_ERRORS = {
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
-    DOCUMENT_VERSION_CHECKED, DOCUMENT_CYCLE_EXPORT_VERIFIED, PROFILE_DIAGNOSED, SCHEDULE_CHECKED,
+    DOCUMENT_VERSION_CHECKED, DOCUMENT_CYCLE_EXPORT_VERIFIED, PROFILE_DIAGNOSED, SCHEDULE_CHECKED, WINDOW_CHECKED,
     *BUDGET_RECEIPT_REASONS,
     "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
@@ -397,6 +398,30 @@ def replay(result, *, require_references=False):
             verified_schedule = False
         if not verified_schedule:
             raise ReplayError("Profile schedule differs from the request or exact-version source")
+    window_bound = WINDOW_CHECKED in codes or (
+        (answer["status"] in {"answered", PARTIAL_ANSWER} or bool(answer.get("refusal_evidence")))
+        and any(row.get("origin") == WINDOW_ORIGIN for row in result["trace"])
+    )
+    if window_bound:
+        try:
+            verified_window = replay_profile_window(result, sources)
+        except (KeyError, TypeError, ValueError, IndexError):
+            verified_window = False
+        if not verified_window:
+            raise ReplayError("Profile window differs from the request or the registered audit")
+    elif any(row.get("claim", {}).get("kind") == "trace_window" for row in answer.get("claims", ())):
+        window_claims = [row for row in answer["claims"] if row["claim"]["kind"] == "trace_window"]
+        try:
+            declaration = ProposedAnswer(status="answered", claims=[row["claim"] for row in window_claims])
+            evidence = {key: {name: value for name, value in row.items() if name != "id"}
+                        for key, row in sources.items()}
+            verifier = VerifyClaims(evidence, result["trace"], cohort=result["cohort"])
+            checked, issues = verifier.review(declaration)
+            verified_window = result.get("claim_verification") is True and not issues and checked == window_claims
+        except (ClaimError, KeyError, TypeError, ValueError):
+            verified_window = False
+        if not verified_window:
+            raise ReplayError("Trace window claim differs from its registered audit")
     version_coverage = DOCUMENT_VERSION_CHECKED in codes or "document_coverage" in answer
     if version_coverage:
         try:
@@ -489,7 +514,7 @@ def replay(result, *, require_references=False):
             verified_partial = False
         if not verified_partial:
             raise ReplayError("Partial comparison differs from the requested metrics, attribution, or saved receipt")
-    elif not (compound or paired or within_protocols or version_coverage or capture_diagnosed or schedule_bound) and (
+    elif not (compound or paired or within_protocols or version_coverage or capture_diagnosed or schedule_bound or window_bound) and (
             answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
         try:
             verified_partial = replay_trace_partial(result, sources)

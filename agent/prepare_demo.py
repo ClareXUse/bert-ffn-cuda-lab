@@ -14,6 +14,7 @@ from .code_index import build_code_index
 from .corpus import DEFAULT, digest, official_doc_download, passages, profiler_26_registration, profiler_upstream_registration, update
 from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
 from .native_baseline import PUBLICATIONS as NATIVE_PUBLICATIONS, index as index_native
+from .trace_window_evidence import index_windows, stage_window_report
 
 CONTROLLED = Publication(root="reports/protocol-retest-20261202", commit="cc6703e5b621d5d30a3e3b7b9178a198086d5f7e",
                          cohort="3090-p00-20261202-02", prefix="3090-p00-20261202-02")
@@ -116,6 +117,8 @@ def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profil
     evidence = output / "evidence.sqlite"
     counts = index(output, evidence, PUBLICATIONS)
     native_counts = index_native(output, evidence)
+    stage_window_report(output)
+    window_count = index_windows(output, evidence)
     code = build_code_index(evidence, repo, EvidenceCatalog(output, evidence))
     spec = json.loads(DEFAULT.read_bytes())
     pins = json.loads(ARTICLE_PINS.read_bytes())
@@ -147,7 +150,8 @@ def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profil
                      for row in docs["documents"] if row["kind"] == "official_docs"]
     result = {**counts, **native_counts, "registered_runs": counts["runs"] + native_counts["native_timing_cases"]
               + native_counts["native_profiles"] + native_counts["native_failed_profiles"],
-              **code, "verified_document_sources": documents, "verified_claim_paragraphs": proofs,
+              **code, "registered_trace_windows": window_count,
+              "verified_document_sources": documents, "verified_claim_paragraphs": proofs,
               "publications": [item.model_dump(exclude_none=True) for item in (*PUBLICATIONS, *NATIVE_PUBLICATIONS)],
               "fetched_live_docs": not offline, "verified_articles": source_hashes}
     (output / "prepare-summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -12,6 +12,7 @@ from .code_index import CodeRequest, search_code
 from .evidence import CompareRequest, EvidenceCatalog, EvidenceError, EvidenceRequest, RunRequest, has_synchronized_wall
 from .retrieval import SearchRequest, search_docs
 from .telemetry import collect_worker_stages, phase, ranked_fields
+from .trace_window_evidence import TraceRequest
 
 
 class ListRequest(BaseModel):
@@ -90,7 +91,9 @@ TOOLS: dict[str, tuple[type[BaseModel], str]] = {
                   "Legacy cohort: 3090-round02-20261201-01. Controlled cohort: 3090-p00-20261202-02."),
     "get_run_config": (RunRequest, "Read a run's model, source and protocol, with per-round timing for native baselines."),
     "compare_runs": (CompareRequest, "Recompute two comparable conditions from raw CSV. Use registered exemplar run IDs from list_runs; reports process P50s, spread and a signed change in ms."),
-    "summarize_trace": (RunRequest, "Get a verified trace summary for a registered profile run, not the full trace."),
+    "summarize_trace": (TraceRequest, "Get a registered profile run's summary. Set view=window to read the "
+                       "capture boundary and same-host-range kernel linkage. Use annotation for a registered "
+                       "bert.layer.N.ffn marker within an encoder trace."),
     "get_evidence": (EvidenceRequest, "Verify an exact registered evidence ID returned by a data tool, then retrieve compact content and a pinned citation."),
     "search_docs": (DocRequest, "Search documents lexically. Use short English API/section terms for PyTorch docs. Use the exact requested version (default official version: 2.7); do not substitute."),
     "search_code": (CodeRequest, "Find code at the source commit of a registered run ID; optional exact file and function. Search keywords or identifiers."),
@@ -290,6 +293,9 @@ def dispatch(catalog, corpus, name, argument):
                 data["scalars"] = {k: v for k, v in content.items()
                                    if isinstance(v, (bool, float, int)) or (isinstance(v, str) and len(v) <= 180)}
             refs = [ref]
+        elif name == "summarize_trace" and request.view == "window":
+            data = result["window_data"]
+            refs = [artifact(ref) for ref in result["sources"]]
         else:
             data = {k: result[k] for k in ("status", "unit", "original_trace_sha256")}
             gaps = result["summaries"].get("gaps.json", {})

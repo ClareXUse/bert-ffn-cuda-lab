@@ -296,6 +296,10 @@ class EvidenceCatalog:
 
     def summarize_trace(self, request: RunRequest) -> dict:
         run = self._run(request.run_id)
+        if getattr(request, "view", None) == "window":
+            from .trace_window_evidence import window_summary
+
+            return window_summary(self, run, request.annotation)
         if run.cohort in NATIVE_PROTOCOLS:
             from .native_baseline import profile_summary
 

@@ -28,6 +28,7 @@ from .ollama_local import ModelFailure, Ollama
 from .profile_capture_diagnosis import (PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, profile_diagnosis,
                                         profile_diagnosis_answer, profile_diagnosis_calls)
 from .profile_schedule_diagnosis import SCHEDULE_CHECKED, SCHEDULE_ORIGIN, profile_schedule
+from .profile_window_diagnosis import WINDOW_CHECKED, WINDOW_ORIGIN, profile_window
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, unresolved_tool_failure, validate_call
 from .scoped_evidence import (
@@ -254,6 +255,7 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
     sources, allowed = set(required_sources), set(TOOLS)
     if (profile_diagnosis(question, cohort, docs_version, sources, allowed)
             or profile_schedule(question, cohort, docs_version, sources, allowed)
+            or profile_window(question, cohort, docs_version, sources, allowed)
             or document_version_check(question, docs_version, sources, allowed)):
         return True
     if trace_pair(question, cohort, sources, budget.max_tools, allowed):
@@ -355,6 +357,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                  and profile_diagnosis(question, cohort, docs_version, required_sources, allowed))
     schedule = (profile_schedule(question, cohort, docs_version, required_sources, allowed)
                 if verify_claims and bind_trace_docs and workflow is None and not clarification else None)
+    window = (profile_window(question, cohort, docs_version, required_sources, allowed)
+              if verify_claims and bind_trace_docs and workflow is None and not clarification else None)
     if diagnosis and durability and durability.resume_state:
         diagnosis = all(row.get("origin") == PROFILE_DIAGNOSIS_ORIGIN for row in durability.resume_state["trace"])
     if version_check and durability and durability.resume_state:
@@ -364,6 +368,9 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     if schedule and durability and durability.resume_state:
         if any(row.get("origin") != SCHEDULE_ORIGIN for row in durability.resume_state["trace"]):
             schedule = None
+    if window and durability and durability.resume_state:
+        if any(row.get("origin") != WINDOW_ORIGIN for row in durability.resume_state["trace"]):
+            window = None
     if inferred_scope and not docs_version:
         docs_version = inferred_scope["document_version"]
     cohort = cohort or named_cohort
@@ -490,6 +497,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if answer is None:
                 return stop("insufficient_evidence", trace)
             trace.append({"event": "answer_check", "code": SCHEDULE_CHECKED})
+            return stop(answer["status"], trace, answer)
+        if window:
+            answer = window.answer(trace, claims_verifier(state, trace))
+            if not answer:
+                return stop("insufficient_evidence", trace)
+            trace.append({"event": "answer_check", "code": WINDOW_CHECKED})
             return stop(answer["status"], trace, answer)
         if version_check:
             required_calls = len(version_check.versions)
@@ -848,7 +861,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
             origin = pending.get("origin") if isinstance(pending, dict) else None
             if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY, VERSION_CHECK_ORIGIN,
-                          PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN}:
+                          PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN, WINDOW_ORIGIN}:
                 trace[-1]["origin"] = origin
             if canonical != arguments and not isinstance(effective, ToolResult):
                 trace[-1]["effective_arguments"] = canonical
@@ -860,7 +873,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                            json_text({"tool": name, **view})}
                 queue = workflow_call(result)
             elif origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY, VERSION_CHECK_ORIGIN,
-                            PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN}:
+                            PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN, WINDOW_ORIGIN}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
                 if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
@@ -949,6 +962,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             initial["pending"] = profile_diagnosis_calls()
         elif schedule:
             initial["pending"] = schedule.calls()
+        elif window:
+            initial["pending"] = [window.call()]
         elif version_check:
             if budget.max_tools >= len(version_check.versions):
                 initial["pending"] = version_check.calls()
