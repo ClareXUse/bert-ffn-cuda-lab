@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'coursework/week02'))
 from audit_protocol import validate_csv,validate_build,plan,validate_plan,validate_protocol,summarize_records
 from audit_run import check_table
+from verify_delivery import check_mentor_note
 
 class AuditTests(unittest.TestCase):
     def sample(self,latency='4',error='0'):
@@ -89,5 +90,15 @@ class AuditTests(unittest.TestCase):
                 save(dict(expected[0],**{key:value}));before=path.read_bytes()
                 with self.subTest(key=key),self.assertRaises(ValueError):check_table(path,expected)
                 self.assertEqual(path.read_bytes(),before)
+
+    def test_instructor_note_cannot_silently_keep_an_old_speedup(self):
+        root=Path(__file__).resolve().parents[1]
+        note=root/'reports/week02/IMPLEMENTATION.md'
+        comparison=root/'reports/week02/audit/cpu/comparison.csv'
+        check_mentor_note(note,comparison)
+        with tempfile.TemporaryDirectory() as folder:
+            changed=Path(folder)/'note.md'
+            changed.write_text(note.read_text(encoding='utf-8').replace('1.000×','1.125×'),encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'speedup differs'):check_mentor_note(changed,comparison)
 
 if __name__=='__main__':unittest.main()

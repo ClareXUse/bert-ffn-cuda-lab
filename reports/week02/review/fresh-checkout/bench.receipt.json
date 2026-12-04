@@ -1,0 +1,25 @@
+{
+  "kind": "cpu",
+  "source_commit": "f8513b9d49c547a905483b1ccd46915d235837dd",
+  "source_digest": "d3a4091612f46efc51b121f7dd207cf8c4af35030af549c821cb190795734265",
+  "sources": {
+    "coursework/\u5de5\u5177/bench.cpp": "4de7d739d93892b48c585579642f5bdd1c66257ca2a16a575503bf0d468e52d7",
+    "coursework/\u5de5\u5177/candidate.hpp": "e405ecc2698941b910e8e36796982421c5a9f49fc5bca809112a37528258fc87",
+    "coursework/\u5de5\u5177/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "coursework/\u5de5\u5177/kernel.cu": "d35a919d0b1a0059ca632dbc4dee8731deb614efae5efb658ef68053297d3f15"
+  },
+  "binary": "bench.exe",
+  "binary_sha256": "bd43b935a7b0f7d13f8899bffba3b5cfa1f9b17c6de887f290c0062878574e67",
+  "command": [
+    "cl",
+    "/nologo",
+    "/O2",
+    "/EHsc",
+    "/std:c++17",
+    "/utf-8",
+    "coursework/\u5de5\u5177/bench.cpp",
+    "/Fe:build\\review-evidence\\bench.exe",
+    "/Fo:build\\review-evidence\\bench.obj"
+  ],
+  "completed_utc": "2026-12-04T13:04:06.814677+00:00"
+}

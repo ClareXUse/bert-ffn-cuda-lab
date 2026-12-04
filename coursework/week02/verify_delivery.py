@@ -3,11 +3,35 @@ import argparse
 import hashlib
 import json
 import subprocess
+import csv
+import math
 from pathlib import Path
 from audit_run import summarize
+from audit_protocol import SHAPES
 
 ROOT=Path(__file__).resolve().parents[2]
 MANIFEST='reports/week02/artifact-manifest.json'
+
+def check_mentor_note(note,comparison):
+    """Check the human-facing CPU table against the recomputed statistics."""
+    rows=[line.strip().strip('|').split('|') for line in note.read_text(encoding='utf-8').splitlines() if line.startswith('|')]
+    if len(rows)!=6 or any(len(row)!=4 for row in rows):raise ValueError('mentor note must contain the four-shape CPU table')
+    with comparison.open(encoding='utf-8',newline='') as f:stats={r['case']:r for r in csv.DictReader(f)}
+    shapes={f'{t}×{h}':case for case,(t,h) in SHAPES.items()};seen=set()
+    for row in rows[2:]:
+        shape,base,candidate,speedup=[v.strip() for v in row]
+        if shape not in shapes or shape in seen:raise ValueError('mentor note shape mismatch')
+        seen.add(shape);record=stats[shapes[shape]]
+        for mode,cell in [('base',base),('candidate',candidate)]:
+            values=cell.split('/')
+            if len(values)!=2:raise ValueError('mentor note P50/P95 format mismatch')
+            for key,value in zip(('p50_median','p95_median'),values):
+                if not math.isclose(float(value),float(record[mode+'_'+key]),rel_tol=1e-12,abs_tol=1e-12):
+                    raise ValueError('mentor note timing differs from raw-data summary')
+        actual=float(speedup.removesuffix('×'))
+        expected=float(record['base_p50_median'])/float(record['candidate_p50_median'])
+        if not math.isfinite(actual) or abs(actual-expected)>0.0005+1e-12:
+            raise ValueError('mentor note speedup differs from raw-data summary')
 
 def main():
     p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group()
@@ -29,6 +53,8 @@ def main():
                 raise ValueError(label+' manifest mismatch: '+entry['path'])
     for name in ('cpu','gpu-isolated','gpu-batch64'):
         summarize(ROOT/'reports/week02/audit'/name,check=True)
+    check_mentor_note(ROOT/'reports/week02/IMPLEMENTATION.md',ROOT/'reports/week02/audit/cpu/comparison.csv')
     print(f"Verified {len(entries)} delivery entries against Git/worktree and recomputed every process statistic and comparison cell")
+    print('Instructor note CPU table matches the recomputed data (speedups rounded to three decimals)')
 
 if __name__=='__main__':main()
