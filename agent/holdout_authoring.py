@@ -231,6 +231,19 @@ def inspect_packet(path, *, expected_sha256=None):
     return index, files, digest
 
 
+def inspect_published_packet(path):
+    """Check a downloaded packet against the trusted candidate checkout."""
+    manifest = json.loads(MANIFEST.read_bytes())
+    config = checked_file(manifest["evaluation_config"])
+    rubric = checked_file(manifest["rubric"])
+    index, files, digest = inspect_packet(path, expected_sha256=manifest["holdout_authoring"]["sha256"])
+    if (index["configuration_sha256"] != hash_bytes(config)
+            or index["source_snapshot"] != json.loads(config)["source_snapshot"]
+            or files["rubric.md"] != rubric):
+        raise FreezeError("The authoring packet does not match the candidate's evaluation config, evidence snapshot or rubric")
+    return index, files, digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "prepared"):
@@ -240,13 +253,18 @@ def main():
     mode.add_argument("--verify", type=Path, help="Rebuild and check a published packet byte for byte")
     mode.add_argument("--inspect", type=Path, help="Check a packet and its embedded receipts without a prepared workspace")
     parser.add_argument("--sha256", help="Check an independently obtained archive SHA-256 when inspecting")
+    parser.add_argument("--published", action="store_true", help="Check the archive identity from this candidate checkout")
     args = parser.parse_args()
     if args.inspect is None and (args.root is None or args.prepared is None):
         parser.error("Use --root and --prepared to build or reproduce an authoring packet.")
     if args.sha256 is not None and args.inspect is None:
         parser.error("Use --inspect with --sha256.")
+    if args.published and (args.inspect is None or args.sha256 is not None):
+        parser.error("Use --published with --inspect in place of --sha256.")
     try:
-        if args.inspect is not None:
+        if args.published:
+            index, _, digest = inspect_published_packet(args.inspect)
+        elif args.inspect is not None:
             index, _, digest = inspect_packet(args.inspect, expected_sha256=args.sha256)
         else:
             index, rubric = collect(args.root, args.prepared)
@@ -259,8 +277,11 @@ def main():
                 raise FreezeError("The authoring packet differs from the rebuilt evidence")
     except (FreezeError, EvidenceError, OSError, ValueError, KeyError, TypeError, AttributeError, DatabaseError, BadZipFile) as exc:
         parser.exit(2, f"Authoring evidence check failed: {exc}\n")
-    print(json.dumps({"runs": len(index["runs"]), "groups": len(index["groups"]), "documents": len(index["documents"]),
-                      "archive_sha256": digest}))
+    summary = {"runs": len(index["runs"]), "groups": len(index["groups"]), "documents": len(index["documents"]),
+               "archive_sha256": digest}
+    if args.published:
+        summary.update(binding="release_manifest", configuration_sha256=index["configuration_sha256"])
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":
