@@ -24,3 +24,5 @@ CPU 三个较大形状在两种次序下都有收益，且去掉任一对后未�
 导师基础交付见[逐项验收表](../ACCEPTANCE.md)。[单页 PDF](../../../output/pdf/week02-implementation.pdf)由已有实现说明生成，嵌入中文字体并检查页数、关键文本和渲染；数据与 Markdown 使用同一来源。完整交付仍待独立评审验收。
 
 已从提交 `f8513b9` 建立新的 detached worktree。该目录起初没有二进制或散落的编号原始文件，仅凭提交中的归档即可复算。重新编译导师原索引测试、补充语义测试和 CPU benchmark；五组导师测试与九组语义测试通过。新 CPU 构建回执中的全部源文件哈希与实测构建一致，没有重新追加性能采样。见[检出记录](fresh-checkout.json)、[构建日志](fresh-checkout/build.log)、[索引测试](fresh-checkout/index-test.log)、[语义测试](fresh-checkout/semantic-test.log)。这些检查仍由同一开发执行者完成，不称作独立评审。
+
+随后在该检出目录用 `a37b6e1` 版核验工具分别运行 [Python 3.10.9](fresh-checkout/final-verification-python310.log) 和 [Python 3.12.16](fresh-checkout/final-verification-python312.log)，两者均通过全部统计复算及说明页数字核对，工作区保持干净。13 项[审计测试](fresh-checkout/final-audit-tests.log)和 4 项[既有统计测试](fresh-checkout/final-coursework-summary-tests.log)通过；另一组统计日志见[这里](fresh-checkout/final-summary-tests.log)。这些日志保留当次提交和文件数量，后续提交只添加交付记录；对收到的最新 HEAD 仍可运行总核验命令。
