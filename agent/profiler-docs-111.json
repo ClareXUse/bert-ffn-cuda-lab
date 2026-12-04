@@ -1,0 +1,155 @@
+{
+  "commit": "bc2c6edaf163b1a1330e37a6e34caf8c553e4755",
+  "documents": [
+    {
+      "source": {
+        "id": "pytorch-profiler-111",
+        "kind": "official_docs",
+        "version": "1.11.0",
+        "title": "PyTorch 1.11 Profiler schedule, step and backend",
+        "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py",
+        "explicit_version_only": true
+      },
+      "path": "torch/profiler/profiler.py",
+      "sections": [
+        {
+          "start": 80,
+          "end": 104,
+          "title": "Kineto prepare_trace and stop_trace use the autograd Profiler"
+        },
+        {
+          "start": 204,
+          "end": 225,
+          "title": "torch.profiler.schedule wait warmup active repeat skip_first"
+        },
+        {
+          "start": 431,
+          "end": 444,
+          "title": "ProfilerAction RECORD_AND_SAVE stop_trace on_trace_ready transition"
+        },
+        {
+          "start": 469,
+          "end": 487,
+          "title": "profiler step next profiling step and trace callback"
+        },
+        {
+          "start": 400,
+          "end": 410,
+          "title": "Profiler initialization zero index step_num at construction"
+        }
+      ],
+      "article": {
+        "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py",
+        "version": "1.11.0",
+        "revision_id": "pytorch-profiler-111:c4239b563909dcd4364bea918049937858572b504303bc1775d67b6cdcc77bac",
+        "source_digest": "0e6fba9ef5abb878303bf92ba8d0c8174e1d346b030ee9f1bb4ddca95c355d0f",
+        "article_sha256": "e636651696019e32fc18a642ef741bc6597e81438abc59537f37f837f082e969"
+      }
+    },
+    {
+      "source": {
+        "id": "pytorch-autograd-111",
+        "kind": "official_docs",
+        "version": "1.11.0",
+        "title": "PyTorch 1.11 Autograd Profiler shutdown synchronization",
+        "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/autograd/profiler.py",
+        "explicit_version_only": true
+      },
+      "path": "torch/autograd/profiler.py",
+      "sections": [
+        {
+          "start": 197,
+          "end": 209,
+          "title": "autograd profiler use_cuda synchronize before disable profiler GPU capture"
+        }
+      ],
+      "article": {
+        "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/autograd/profiler.py",
+        "version": "1.11.0",
+        "revision_id": "pytorch-autograd-111:95a1f82ce4452118859814d6c51a743cdc39c677d68f236fb2fe6f2dab20dcf3",
+        "source_digest": "60c7c1b2b641a55b86924e47f0793fda45b141c5d113682d5843edc69222fcf1",
+        "article_sha256": "125a794dd78d0ee6a12b66b4afc6df14756e0d619ac7b8f6a5dd180605c0815a"
+      }
+    }
+  ],
+  "facts": {
+    "profiler_autograd_handoff": {
+      "version": "1.11.0",
+      "description": "Kineto prepare_trace and stop_trace use the autograd Profiler",
+      "text": "PyTorch 1.11.0 根据活动集合中的 CUDA 项设置 Autograd Profiler 的 use_cuda。stop_trace() 调用该 Autograd Profiler 的退出方法。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-111:c4239b563909dcd4364bea918049937858572b504303bc1775d67b6cdcc77bac:0",
+          "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py#L80-L104",
+          "source_digest": "0e6fba9ef5abb878303bf92ba8d0c8174e1d346b030ee9f1bb4ddca95c355d0f",
+          "excerpt_sha256": "e7dbe5e30a7e55bb057c38587e447c2b824376e42692140670dc58d49419fdbc"
+        }
+      ]
+    },
+    "profiler_schedule_steps": {
+      "version": "1.11.0",
+      "description": "torch.profiler.schedule wait warmup active repeat skip_first",
+      "text": "PyTorch 1.11.0 先跳过 skip_first，再在每个周期依次等待、预热、记录。每个活动阶段的末步返回 RECORD_AND_SAVE。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-111:c4239b563909dcd4364bea918049937858572b504303bc1775d67b6cdcc77bac:1",
+          "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py#L204-L225",
+          "source_digest": "0e6fba9ef5abb878303bf92ba8d0c8174e1d346b030ee9f1bb4ddca95c355d0f",
+          "excerpt_sha256": "8237923a0bd54fa29486cd087c76c5e920883ab6266329411c2180598da18506"
+        }
+      ]
+    },
+    "profiler_trace_ready": {
+      "version": "1.11.0",
+      "description": "ProfilerAction RECORD_AND_SAVE stop_trace on_trace_ready transition",
+      "text": "PyTorch 1.11.0 从 RECORD_AND_SAVE 转入下一状态时，先停止当前采集，再触发就绪回调。转入新的活动状态时可以准备并启动下一次采集。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-111:c4239b563909dcd4364bea918049937858572b504303bc1775d67b6cdcc77bac:2",
+          "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py#L431-L444",
+          "source_digest": "0e6fba9ef5abb878303bf92ba8d0c8174e1d346b030ee9f1bb4ddca95c355d0f",
+          "excerpt_sha256": "fd1af3af4d510a83f561327ad5f31819a278330b9aed26894800783ed0e84122"
+        }
+      ]
+    },
+    "profiler_step_boundary": {
+      "version": "1.11.0",
+      "description": "profiler step next profiling step and trace callback",
+      "text": "PyTorch 1.11.0 的 profiler.step() 结束当前步骤标记，递增步号，计算并应用下一步的调度状态。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-111:c4239b563909dcd4364bea918049937858572b504303bc1775d67b6cdcc77bac:3",
+          "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py#L469-L487",
+          "source_digest": "0e6fba9ef5abb878303bf92ba8d0c8174e1d346b030ee9f1bb4ddca95c355d0f",
+          "excerpt_sha256": "6f449f152f4b9a39596528f4f0409cc9c66ba4eb74d2b4966c9601f1ec38427f"
+        }
+      ]
+    },
+    "profiler_autograd_cuda_synchronize": {
+      "version": "1.11.0",
+      "description": "autograd profiler use_cuda synchronize before disable profiler GPU capture",
+      "text": "PyTorch 1.11.0 的 Autograd Profiler 仅在 use_cuda 为真时先调用 torch.cuda.synchronize()，随后禁用 Profiler 并解析记录。",
+      "proofs": [
+        {
+          "id": "pytorch-autograd-111:95a1f82ce4452118859814d6c51a743cdc39c677d68f236fb2fe6f2dab20dcf3:0",
+          "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/autograd/profiler.py#L197-L209",
+          "source_digest": "60c7c1b2b641a55b86924e47f0793fda45b141c5d113682d5843edc69222fcf1",
+          "excerpt_sha256": "9b46c22838d1b4e9f7a1eda410f249d0315c317854372f345655f3ae9d8312ab"
+        }
+      ]
+    },
+    "profiler_step_initialization": {
+      "version": "1.11.0",
+      "description": "Profiler initialization zero index step_num at construction",
+      "text": "PyTorch 1.11.0 从步号 0 初始化采集调度状态。",
+      "proofs": [
+        {
+          "id": "pytorch-profiler-111:c4239b563909dcd4364bea918049937858572b504303bc1775d67b6cdcc77bac:4",
+          "url": "https://github.com/pytorch/pytorch/blob/bc2c6edaf163b1a1330e37a6e34caf8c553e4755/torch/profiler/profiler.py#L400-L410",
+          "source_digest": "0e6fba9ef5abb878303bf92ba8d0c8174e1d346b030ee9f1bb4ddca95c355d0f",
+          "excerpt_sha256": "a9621e67b896e5d8ccafd31d169848db2552a3c3b777a4008e693f416cfbd1fa"
+        }
+      ]
+    }
+  }
+}

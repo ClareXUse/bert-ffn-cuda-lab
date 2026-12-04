@@ -65,6 +65,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 & $py -m agent.prepare_demo --docs-via-curl --with-profiler-2-6 --with-profiler-2-5-1 --output tmp/release-data-profiler-diagnosis
 ```
 
+排查 PyTorch 1.11.0 的采集窗口时，可用 `--with-profiler-1-11` 加入该发布版本的调度、步进及 Autograd 退出源码。服务读取这一证据目录后，可以核对明确给出的调度参数，并指出复现实际采集原因需要的证据。[1.11.0 诊断实测](../../agent/P150_PROFILER_111_SCHEDULE.md)
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

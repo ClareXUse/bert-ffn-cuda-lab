@@ -99,6 +99,11 @@ jobs:
           cmp release-preview/portable-task-verification.json deliveries/profiler-agent/p110-evidence/offline-verification.json
           python deliveries/profiler-agent/p127-evidence/rehearse.py --packet release-preview/profiler-review-packet.zip --commit "$CANDIDATE_COMMIT" --output release-preview/scoped-diagnostic-verification.json
           cmp release-preview/scoped-diagnostic-verification.json deliveries/profiler-agent/p127-evidence/offline-verification.json
+      - name: Rebuild and audit the PyTorch 1.11.0 Profiler schedule evidence
+        run: |
+          python -m agent.prepare_demo --docs-via-curl --with-profiler-1-11 --output release-preview/legacy-profiler-evidence
+          python agent/p150-evidence/probe.py --base release-preview/evidence --expanded release-preview/legacy-profiler-evidence --http --output release-preview/profiler-111-schedule.json
+          cmp release-preview/profiler-111-schedule.json agent/p150-evidence/audit.json
       - name: Verify the holdout source inventory against the freeze gate
         run: python -m agent.audit_holdout_inventory --root release-preview/evidence --prepared release-preview/preflight --output release-preview/holdout-inventory-audit.json
       - name: Check telemetry retention across two HTTP service processes
@@ -291,8 +296,13 @@ jobs:
           cmp release-preview/capture-diagnosis.json agent/p145-evidence/probe-wsl.json
       - name: Recheck Profiler step and cycle documentation against real model receipts
         run: |
-          python agent/p149-evidence/audit.py --root release-preview/evidence --http --output release-preview/profiler-cycle-diagnosis.json
+          baseline=5b022966b65e7063d1f2299f2c9ddc81e57f6d4f
+          parent="$RUNNER_TEMP/p150-parent"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach --quiet "$parent" "$baseline"
+          (cd "$parent" && python agent/p149-evidence/audit.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --http --output "$GITHUB_WORKSPACE/release-preview/profiler-cycle-diagnosis.json")
           cmp release-preview/profiler-cycle-diagnosis.json agent/p149-evidence/audit.json
+          git worktree remove "$parent"
       - name: Replay tool and context budget failure receipts
         run: python agent/p135-evidence/probe.py --root release-preview/evidence --legacy agent/p135-evidence/before-windows.json --output release-preview/task-budget-receipts.json
       - name: Verify scoped Trace, timing and official documentation together
@@ -481,6 +491,7 @@ jobs:
             release-preview/versioned-profiler-evidence.json
             release-preview/capture-diagnosis.json
             release-preview/profiler-cycle-diagnosis.json
+            release-preview/profiler-111-schedule.json
             release-preview/native-capture-pair-before.json
             release-preview/native-capture-pair.json
           if-no-files-found: error

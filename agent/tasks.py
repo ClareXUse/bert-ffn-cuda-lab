@@ -77,7 +77,9 @@ def source_snapshot(root, catalog, corpus, *, portable=False):
         "tasks.py", "snapshot_artifacts.py", "runtime.py", "task_store.py", "runtime_tools.py", "claim_verification.py",
         "evidence.py", "code_index.py", "retrieval.py", "corpus.py", "ranking.py",
         "ollama_local.py", "model_deadline.py", "corpus-observed.json", "corpus-article-pins.json", "official-claim-proofs.json",
-        "official-profiler-facts.json", "official-diagnostic-facts.json", "official-document-sections.json", "profiler-docs-26.json", "profiler-docs-251.json", "profile_capture_diagnosis.py",
+        "official-profiler-facts.json", "official-diagnostic-facts.json", "official-document-sections.json",
+        "profiler-docs-26.json", "profiler-docs-251.json", "profiler-docs-111.json",
+        "profile_capture_diagnosis.py", "profile_schedule_diagnosis.py",
         "joint_evidence.py", "scoped_evidence.py", "comparison_refusals.py", "comparison_attribution.py", "trace_documents.py", "trace_requests.py",
         "trace_timing.py", "within_protocol_comparison.py",
         "native_baseline.py", "laptop-native-pins.json", "telemetry.py")]

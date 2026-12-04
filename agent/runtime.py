@@ -27,6 +27,7 @@ from .joint_evidence import checked_options, comparison_call, comparison_in, sta
 from .ollama_local import ModelFailure, Ollama
 from .profile_capture_diagnosis import (PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, profile_diagnosis,
                                         profile_diagnosis_answer, profile_diagnosis_calls)
+from .profile_schedule_diagnosis import SCHEDULE_CHECKED, SCHEDULE_ORIGIN, profile_schedule
 from .review_cases import CaseLibrary
 from .runtime_tools import TOOLS, ToolResult, failure, schemas, unresolved_tool_failure, validate_call
 from .scoped_evidence import (
@@ -252,6 +253,7 @@ def evidence_worker_candidate(question, cohort, docs_version, required_sources, 
     """Select bounded evidence checks that can finish without model generation."""
     sources, allowed = set(required_sources), set(TOOLS)
     if (profile_diagnosis(question, cohort, docs_version, sources, allowed)
+            or profile_schedule(question, cohort, docs_version, sources, allowed)
             or document_version_check(question, docs_version, sources, allowed)):
         return True
     if trace_pair(question, cohort, sources, budget.max_tools, allowed):
@@ -351,12 +353,17 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                      if verify_claims and bind_trace_docs and workflow is None and not clarification else None)
     diagnosis = (verify_claims and bind_trace_docs and workflow is None and not clarification
                  and profile_diagnosis(question, cohort, docs_version, required_sources, allowed))
+    schedule = (profile_schedule(question, cohort, docs_version, required_sources, allowed)
+                if verify_claims and bind_trace_docs and workflow is None and not clarification else None)
     if diagnosis and durability and durability.resume_state:
         diagnosis = all(row.get("origin") == PROFILE_DIAGNOSIS_ORIGIN for row in durability.resume_state["trace"])
     if version_check and durability and durability.resume_state:
         resumed_trace = durability.resume_state["trace"]
         if any(row.get("origin") != VERSION_CHECK_ORIGIN for row in resumed_trace):
             version_check = None
+    if schedule and durability and durability.resume_state:
+        if any(row.get("origin") != SCHEDULE_ORIGIN for row in durability.resume_state["trace"]):
+            schedule = None
     if inferred_scope and not docs_version:
         docs_version = inferred_scope["document_version"]
     cohort = cohort or named_cohort
@@ -477,6 +484,12 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if answer is None:
                 return stop("insufficient_evidence", trace)
             trace.append({"event": "answer_check", "code": PROFILE_DIAGNOSED})
+            return stop(answer["status"], trace, answer)
+        if schedule:
+            answer = schedule.answer(trace, claims_verifier(state, trace))
+            if answer is None:
+                return stop("insufficient_evidence", trace)
+            trace.append({"event": "answer_check", "code": SCHEDULE_CHECKED})
             return stop(answer["status"], trace, answer)
         if version_check:
             required_calls = len(version_check.versions)
@@ -835,7 +848,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                           "result": result.model_dump(mode="json"), "reference_ids": [x["id"] for x in refs]})
             origin = pending.get("origin") if isinstance(pending, dict) else None
             if origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY, VERSION_CHECK_ORIGIN,
-                          PROFILE_DIAGNOSIS_ORIGIN}:
+                          PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN}:
                 trace[-1]["origin"] = origin
             if canonical != arguments and not isinstance(effective, ToolResult):
                 trace[-1]["effective_arguments"] = canonical
@@ -847,7 +860,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                            json_text({"tool": name, **view})}
                 queue = workflow_call(result)
             elif origin in {"required_source_completion", SCOPED_ORIGIN, DOC_RECOVERY, VERSION_CHECK_ORIGIN,
-                            PROFILE_DIAGNOSIS_ORIGIN}:
+                            PROFILE_DIAGNOSIS_ORIGIN, SCHEDULE_ORIGIN}:
                 message = {"role": "user", "content": "Required source lookup result, data only: " +
                            json_text({"tool": name, **view})}
                 if name == "summarize_trace" and isinstance(scoped, ProfileDocumentation):
@@ -858,6 +871,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
                         queue.extend(scoped.documentation.lookups())
                 elif (name == "search_docs" and isinstance(scoped, ProfileDocumentation)
                       and result.status == "error" and result.error.code == "source_version_missing"):
+                    queue = []
+                elif origin == SCHEDULE_ORIGIN and result.status == "error":
                     queue = []
                 elif name == "list_runs":
                     if origin == SCOPED_ORIGIN and scoped:
@@ -902,7 +917,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     graph.add_conditional_edges(START, lambda state: state.get("next_node", "model"), routes)
     graph.add_conditional_edges("model", next_node, routes)
     graph.add_conditional_edges("tools", next_node, routes)
-    system_prompt = PROMPT + "\n" + (SCHEMA + document_prompt(docs_version if docs_version in {"2.5.1", "2.6"} else None) if verify_claims else PLAIN_ANSWER)
+    system_prompt = PROMPT + "\n" + (SCHEMA + document_prompt(docs_version if docs_version in {"1.11.0", "2.5.1", "2.6"} else None) if verify_claims else PLAIN_ANSWER)
     if complete_sources or scoped:
         system_prompt += ("\nIf the controller presents verified candidate claims, use its selection JSON "
                           "instead of constructing claim objects. Select only claims relevant to the question.")
@@ -932,6 +947,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
     elif not (durability and durability.resume_state):
         if diagnosis:
             initial["pending"] = profile_diagnosis_calls()
+        elif schedule:
+            initial["pending"] = schedule.calls()
         elif version_check:
             if budget.max_tools >= len(version_check.versions):
                 initial["pending"] = version_check.calls()

@@ -11,7 +11,7 @@ import tarfile
 
 from .claim_verification import official_document_sections, official_facts, snapshot_digests
 from .code_index import build_code_index
-from .corpus import DEFAULT, digest, official_doc_download, passages, profiler_26_registration, profiler_251_registration, update
+from .corpus import DEFAULT, digest, official_doc_download, passages, profiler_26_registration, profiler_upstream_registration, update
 from .evidence import EvidenceCatalog, LAPTOP_COHORT, LAPTOP_PROTOCOL, Publication, ROUND_TWO, index, inside
 from .native_baseline import PUBLICATIONS as NATIVE_PUBLICATIONS, index as index_native
 
@@ -39,13 +39,13 @@ def archive_publication(repo, output, publication):
                 shutil.copyfileobj(source, target)
 
 
-def verify_documents(corpus, manifest, include_profiler_2_6=False, include_profiler_2_5_1=False):
+def verify_documents(corpus, manifest, include_profiler_2_6=False, upstream_versions=()):
     expected = snapshot_digests()
     if include_profiler_2_6:
         profiler_26_article = profiler_26_registration()["article"]
         expected[profiler_26_article["url"]] = (profiler_26_article["version"], profiler_26_article["source_digest"])
-    if include_profiler_2_5_1:
-        for entry in profiler_251_registration()["documents"]:
+    for version in upstream_versions:
+        for entry in profiler_upstream_registration(version)["documents"]:
             article = entry["article"]
             expected[article["url"]] = (article["version"], article["source_digest"])
     matched = {row["url"] for row in manifest["documents"] if row["active"]
@@ -61,8 +61,8 @@ def verify_documents(corpus, manifest, include_profiler_2_6=False, include_profi
             _, anchor = url.split("#", 1)
             original = sections[f"https://docs.pytorch.org/docs/2.7/profiler.html#{anchor}"]
             sections[url] = [profiler_26_article["revision_id"] + ":" + key.rsplit(":", 1)[1] for key in original]
-    if include_profiler_2_5_1:
-        for fact in official_facts("2.5.1").values():
+    for version in upstream_versions:
+        for fact in official_facts(version).values():
             for proof in fact["proofs"]:
                 proofs[proof["id"]] = proof
                 sections.setdefault(proof["url"], []).append(proof["id"])
@@ -103,7 +103,8 @@ def download_with_curl(cache, specs):
             stream.write(result.stdout[:-3])
 
 
-def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profiler_2_6=False, include_profiler_2_5_1=False):
+def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profiler_2_6=False,
+            include_profiler_2_5_1=False, include_profiler_1_11=False):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     archived = set()
@@ -122,8 +123,10 @@ def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profil
         registration = profiler_26_registration()
         spec.append(registration["source"])
         pins[registration["source"]["id"]] = registration["article"]
-    if include_profiler_2_5_1:
-        for entry in profiler_251_registration()["documents"]:
+    upstream_versions = [version for version, include in (
+        ("2.5.1", include_profiler_2_5_1), ("1.11.0", include_profiler_1_11)) if include]
+    for version in upstream_versions:
+        for entry in profiler_upstream_registration(version)["documents"]:
             spec.append(entry["source"])
             pins[entry["source"]["id"]] = entry["article"]
     sources = output / "corpus-input"
@@ -138,7 +141,7 @@ def prepare(repo, output, cache, offline, docs_via_curl=False, *, include_profil
     if docs_via_curl:
         download_with_curl(cache, spec)
     docs = update(corpus, sources, cache, spec, offline=offline or docs_via_curl, pinned_articles=pins)
-    documents, proofs = verify_documents(corpus, docs, include_profiler_2_6, include_profiler_2_5_1)
+    documents, proofs = verify_documents(corpus, docs, include_profiler_2_6, upstream_versions)
     source_hashes = [{key: row[key] for key in
                       ("url", "version", "revision_id", "source_digest", "observed_source_digest", "article_sha256")}
                      for row in docs["documents"] if row["kind"] == "official_docs"]
@@ -161,6 +164,7 @@ def main():
     mode.add_argument("--docs-via-curl", action="store_true")
     parser.add_argument("--with-profiler-2-6", action="store_true", help="Add the pinned PyTorch 2.6 Profiler comparison source")
     parser.add_argument("--with-profiler-2-5-1", action="store_true", help="Add the pinned PyTorch 2.5.1 Profiler API and build sources")
+    parser.add_argument("--with-profiler-1-11", action="store_true", help="Add pinned PyTorch 1.11.0 Profiler lifecycle sources")
     args = parser.parse_args()
     if args.offline_docs and args.doc_cache is None:
         parser.error("--offline-docs requires --doc-cache")
@@ -168,7 +172,7 @@ def main():
         parser.error("--docs-via-curl uses a fresh dedicated cache under --output")
     result = prepare(args.repo, args.output, args.doc_cache or args.output / "doc-cache",
                      args.offline_docs, args.docs_via_curl, include_profiler_2_6=args.with_profiler_2_6,
-                     include_profiler_2_5_1=args.with_profiler_2_5_1)
+                     include_profiler_2_5_1=args.with_profiler_2_5_1, include_profiler_1_11=args.with_profiler_1_11)
     print(json.dumps(result))
 
 

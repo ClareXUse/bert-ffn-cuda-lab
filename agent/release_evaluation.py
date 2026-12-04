@@ -19,6 +19,7 @@ from .inspect_eval_overlap import evidence_coverage
 from .numeric_evidence_audit import NumericEvidenceAudit
 from .observability import ReplayError, replay
 from .profile_capture_diagnosis import PROFILE_DIAGNOSED
+from .profile_schedule_diagnosis import SCHEDULE_CHECKED
 from .registered_receipts import RegisteredReceiptReplay
 from .release_preflight import MANIFEST, checked_file, verify_implementation, verify_snapshot
 from .review_evaluation import ORIGINS, compare_ready_arms, report
@@ -36,7 +37,7 @@ PLANNED_CASES = 40
 def audit_answer(result):
     answer = result["answer"]
     if any(row.get("code") in {*WITHIN_PROTOCOL_MARKERS.values(), DOCUMENT_CITATIONS_REPAIRED,
-                              DOCUMENT_CYCLE_EXPORT_VERIFIED, DOCUMENT_VERSION_CHECKED, PROFILE_DIAGNOSED}
+                              DOCUMENT_CYCLE_EXPORT_VERIFIED, DOCUMENT_VERSION_CHECKED, PROFILE_DIAGNOSED, SCHEDULE_CHECKED}
            for row in result["trace"]):
         replay(result, require_references=True)
         return

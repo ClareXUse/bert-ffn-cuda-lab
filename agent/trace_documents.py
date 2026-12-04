@@ -166,7 +166,7 @@ def document_version_check(question, version, sources, allowed):
     if not 1 <= len(versions) <= 4 or any(len(item) > 24 for item in versions) or len(facts) != 1:
         return None
     fact, query = facts[0]
-    if len(versions) == 1 and (versions[0] not in {"2.5.1", "2.6"} or fact not in official_facts(versions[0])):
+    if len(versions) == 1 and (versions[0] not in {"1.11.0", "2.5.1", "2.6"} or fact not in official_facts(versions[0])):
         return None
     return DocumentVersionCheck(versions, fact, query,
                                 bool(VERSION_ROWS.search(question) and not REQUIRE_ALL_VERSIONS.search(question)))

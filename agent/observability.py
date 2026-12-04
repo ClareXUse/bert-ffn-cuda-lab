@@ -13,6 +13,7 @@ from .comparison_attribution import CODE as ATTRIBUTION_GAP, METRIC_PARTIAL, rep
 from .comparison_refusals import CODE as COMPARISON_GAP, replay_comparison_gap
 from .claim_verification import ClaimError, ProposedAnswer, VerifyClaims, unfence
 from .profile_capture_diagnosis import PROFILE_DIAGNOSED, PROFILE_DIAGNOSIS_ORIGIN, replay_profile_diagnosis
+from .profile_schedule_diagnosis import SCHEDULE_CHECKED, SCHEDULE_ORIGIN, replay_profile_schedule
 from .runtime import BUDGET_RECEIPT_REASONS, inferred_source_scope, requested_scope_clarification
 from .runtime_tools import TOOLS, TOOL_OPERATIONAL_ERRORS, ToolResult, unresolved_tool_failure
 from .scoped_evidence import (AMBIGUOUS_RTX3090_BATCH, NATIVE_CLOCK_CONFLICT, VERIFIED_RTX3090_BATCH,
@@ -46,7 +47,7 @@ ATTEMPT_ERRORS = {
     "claim_verification_failed", "source_coverage_missing", "tool_disallowed", "workflow_model_tool_request",
     "unsupported_protocol_omitted",
     "source_completion_scheduled", "document_window_expanded", DOCUMENT_CITATIONS_REPAIRED, DOCUMENT_QUERY_REFOCUSED,
-    DOCUMENT_VERSION_CHECKED, DOCUMENT_CYCLE_EXPORT_VERIFIED, PROFILE_DIAGNOSED,
+    DOCUMENT_VERSION_CHECKED, DOCUMENT_CYCLE_EXPORT_VERIFIED, PROFILE_DIAGNOSED, SCHEDULE_CHECKED,
     *BUDGET_RECEIPT_REASONS,
     "joint_candidate_selection", "scoped_candidate_selection",
     "scoped_evidence_unavailable", "cross_protocol_refusal", "explicit_comparison_refusal", "trace_document_refusal",
@@ -385,6 +386,17 @@ def replay(result, *, require_references=False):
     elif (answer["status"] in {"answered", PARTIAL_ANSWER}
           and any(row.get("origin") == PROFILE_DIAGNOSIS_ORIGIN for row in result["trace"])):
         raise ReplayError("The profile diagnosis is missing its verified record")
+    schedule_bound = SCHEDULE_CHECKED in codes or "profile_schedule" in answer or (
+        (answer["status"] in {"answered", PARTIAL_ANSWER} or bool(answer.get("refusal_evidence")))
+        and any(row.get("origin") == SCHEDULE_ORIGIN for row in result["trace"])
+    )
+    if schedule_bound:
+        try:
+            verified_schedule = replay_profile_schedule(result, sources)
+        except (KeyError, TypeError, ValueError, IndexError):
+            verified_schedule = False
+        if not verified_schedule:
+            raise ReplayError("Profile schedule differs from the request or exact-version source")
     version_coverage = DOCUMENT_VERSION_CHECKED in codes or "document_coverage" in answer
     if version_coverage:
         try:
@@ -477,7 +489,7 @@ def replay(result, *, require_references=False):
             verified_partial = False
         if not verified_partial:
             raise ReplayError("Partial comparison differs from the requested metrics, attribution, or saved receipt")
-    elif not (compound or paired or within_protocols or version_coverage or capture_diagnosed) and (
+    elif not (compound or paired or within_protocols or version_coverage or capture_diagnosed or schedule_bound) and (
             answer["status"] == PARTIAL_ANSWER or reason == PARTIAL_ANSWER):
         try:
             verified_partial = replay_trace_partial(result, sources)

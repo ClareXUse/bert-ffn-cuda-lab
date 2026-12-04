@@ -145,10 +145,18 @@ def profiler_251_registration():
     return json.loads(Path(__file__).with_name("profiler-docs-251.json").read_bytes())
 
 
+def profiler_upstream_registration(version):
+    if version == "2.5.1":
+        return profiler_251_registration()
+    if version == "1.11.0":
+        return json.loads(Path(__file__).with_name("profiler-docs-111.json").read_bytes())
+    return None
+
+
 def upstream_doc(spec):
-    if spec["version"] != "2.5.1":
+    registration = profiler_upstream_registration(spec["version"])
+    if registration is None:
         return None
-    registration = profiler_251_registration()
     for row in registration["documents"]:
         if row["source"] == spec:
             expected = f"pytorch/pytorch/{registration['commit']}/{row['path']}"

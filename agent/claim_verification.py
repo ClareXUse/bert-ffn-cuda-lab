@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .corpus import profiler_26_registration, profiler_251_registration
+from .corpus import profiler_26_registration, profiler_upstream_registration
 from .evidence import (
     LAPTOP_COHORT, LAPTOP_DEVICE, LAPTOP_LIMIT, LAPTOP_PROTOCOL, NATIVE_LAPTOP, NATIVE_PROTOCOLS, NATIVE_TRACE_COHORTS, NATIVE_WINDOWS, NATIVE_WSL,
     has_synchronized_wall,
@@ -192,8 +192,8 @@ def official_facts(version="2.7"):
     facts = {"cuda_graph_launch": graphs, **profilers, **diagnostics}
     if version == "2.7":
         return facts
-    if version == "2.5.1":
-        return profiler_251_registration()["facts"]
+    if registration := profiler_upstream_registration(version):
+        return registration["facts"]
     if version != "2.6":
         return {}
     registration = profiler_26_registration()
@@ -338,9 +338,10 @@ class VerifyClaims:
         self.snapshots = snapshot_digests()
         article = profiler_26_registration()["article"]
         self.snapshots[article["url"]] = (article["version"], article["source_digest"])
-        for entry in profiler_251_registration()["documents"]:
-            article = entry["article"]
-            self.snapshots[article["url"]] = (article["version"], article["source_digest"])
+        for version in ("2.5.1", "1.11.0"):
+            for entry in profiler_upstream_registration(version)["documents"]:
+                article = entry["article"]
+                self.snapshots[article["url"]] = (article["version"], article["source_digest"])
         for event in trace:
             if event.get("event") != "tool" or event["result"]["status"] != "ok":
                 continue
