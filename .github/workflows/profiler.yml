@@ -236,55 +236,58 @@ jobs:
       - name: Replay the full public development sweep and recovered evidence
         run: |
           historical="$RUNNER_TEMP/p139-prepared"
+          historical_evidence="$RUNNER_TEMP/p139-evidence"
           historical_commit=3c942dc78549bfbddec66e49e060827aefaeb3bc
           git fetch --no-tags origin "$historical_commit"
           git show "$historical_commit:deliveries/profiler-agent/preflight-manifest.json" > "$RUNNER_TEMP/p139-recipe.json"
           python -c 'import json, sys; from pathlib import Path; from agent.assemble_development import assemble; recipe = json.loads(Path(sys.argv[1]).read_bytes()); assert assemble([(Path(q), Path(l)) for q, l in recipe["development_members"]], Path(sys.argv[2]) / "development") == recipe["development_bundle"]' "$RUNNER_TEMP/p139-recipe.json" "$historical"
           parent="$RUNNER_TEMP/p139-parent"
           git worktree add --detach --quiet "$parent" 987e131befbf7fae74df1980b1ab975be8060006
-          python agent/p139-evidence/audit_live.py audit --stage before --checkout "$parent" --root release-preview/evidence --prepared "$historical" --output "$RUNNER_TEMP/p139-before.json"
+          (cd "$parent" && python -m agent.prepare_demo --offline-docs --doc-cache "$GITHUB_WORKSPACE/release-preview/doc-cache" --output "$historical_evidence")
+          python agent/p139-evidence/audit_live.py audit --stage before --checkout "$parent" --root "$historical_evidence" --prepared "$historical" --output "$RUNNER_TEMP/p139-before.json"
           git worktree remove "$parent"
           candidate="$RUNNER_TEMP/p140-parent"
           git worktree add --detach --quiet "$candidate" 201ba68e98220077e6450be951657cc39ff7cb54
-          python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root release-preview/evidence --prepared "$historical" --output "$RUNNER_TEMP/p139-candidate.json"
+          python agent/p139-evidence/audit_live.py audit --stage candidate --checkout "$candidate" --root "$historical_evidence" --prepared "$historical" --output "$RUNNER_TEMP/p139-candidate.json"
           python agent/p139-evidence/audit_live.py compare --before "$RUNNER_TEMP/p139-before.json" --candidate "$RUNNER_TEMP/p139-candidate.json" --output release-preview/full-development-replay.json
           cmp release-preview/full-development-replay.json agent/p139-evidence/live-audit.json
-          (cd "$candidate" && python agent/p139-evidence/probe.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --service --output "$GITHUB_WORKSPACE/release-preview/document-refocus-replay.json")
+          (cd "$candidate" && python agent/p139-evidence/probe.py --root "$historical_evidence" --service --output "$GITHUB_WORKSPACE/release-preview/document-refocus-replay.json")
           cmp release-preview/document-refocus-replay.json agent/p139-evidence/probe-wsl.json
       - name: Recheck clock phrasing, clarification and the full public archive
         run: |
           historical="$RUNNER_TEMP/p139-prepared"
+          historical_evidence="$RUNNER_TEMP/p139-evidence"
           parent="$RUNNER_TEMP/p140-parent"
-          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared "$historical" --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
+          python agent/p140-evidence/probe.py --root "$historical_evidence" --prepared "$historical" --checkout "$parent" --configuration "$parent/agent/p139-evidence/evaluation-config.json" --replay agent/p140-evidence/before.zip --output release-preview/clock-wording-before.json
           cmp release-preview/clock-wording-before.json agent/p140-evidence/before-summary.json
           git worktree remove "$parent"
           candidate="$RUNNER_TEMP/p141-parent"
           git worktree add --detach --quiet "$candidate" 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01
-          python agent/p140-evidence/probe.py --root release-preview/evidence --prepared "$historical" --checkout "$candidate" --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
+          python agent/p140-evidence/probe.py --root "$historical_evidence" --prepared "$historical" --checkout "$candidate" --replay agent/p140-evidence/candidate.zip --output release-preview/clock-wording-candidate.json
           cmp release-preview/clock-wording-candidate.json agent/p140-evidence/candidate-summary.json
           python agent/p140-evidence/audit.py --root release-preview/evidence --prepared "$historical" --output release-preview/clock-wording-controls.json
           cmp release-preview/clock-wording-controls.json agent/p140-evidence/controls-wsl.json
       - name: Validate portable scope clarification and real-model scope regressions
         run: |
           parent="$RUNNER_TEMP/p141-parent"
-          python agent/p141-evidence/live.py --root release-preview/evidence --checkout "$parent" --configuration "$parent/agent/p140-evidence/evaluation-config.json" --replay agent/p141-evidence/before.zip --output release-preview/scope-clarification-before.json
+          python agent/p141-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$parent" --configuration "$parent/agent/p140-evidence/evaluation-config.json" --replay agent/p141-evidence/before.zip --output release-preview/scope-clarification-before.json
           cmp release-preview/scope-clarification-before.json agent/p141-evidence/before-summary.json
           git worktree remove "$parent"
           candidate="$RUNNER_TEMP/p142-parent"
           git worktree add --detach --quiet "$candidate" 99eda533987672a8a8de5ac27af6d82b167ef9de
-          python agent/p141-evidence/live.py --root release-preview/evidence --checkout "$candidate" --replay agent/p141-evidence/candidate.zip --output release-preview/scope-clarification-candidate.json
+          python agent/p141-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$candidate" --replay agent/p141-evidence/candidate.zip --output release-preview/scope-clarification-candidate.json
           cmp release-preview/scope-clarification-candidate.json agent/p141-evidence/candidate-summary.json
           python agent/p141-evidence/probe.py --root release-preview/evidence --output release-preview/scope-clarification-http.json
           cmp release-preview/scope-clarification-http.json agent/p141-evidence/http-wsl.json
       - name: Validate per-release document coverage after scope clarification
         run: |
           parent="$RUNNER_TEMP/p142-parent"
-          python agent/p142-evidence/live.py --root release-preview/evidence --checkout "$parent" --configuration "$parent/agent/p141-evidence/evaluation-config.json" --replay agent/p142-evidence/before.zip --output release-preview/document-coverage-before.json
+          python agent/p142-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$parent" --configuration "$parent/agent/p141-evidence/evaluation-config.json" --replay agent/p142-evidence/before.zip --output release-preview/document-coverage-before.json
           cmp release-preview/document-coverage-before.json agent/p142-evidence/before-summary.json
           git worktree remove "$parent"
           candidate="$RUNNER_TEMP/p144-parent"
           git worktree add --detach --quiet "$candidate" 851650126544da6197cf33227783af31e759bb47
-          python agent/p142-evidence/live.py --root release-preview/evidence --checkout "$candidate" --replay agent/p142-evidence/candidate.zip --output release-preview/document-coverage-candidate.json
+          python agent/p142-evidence/live.py --root "$RUNNER_TEMP/p139-evidence" --checkout "$candidate" --replay agent/p142-evidence/candidate.zip --output release-preview/document-coverage-candidate.json
           cmp release-preview/document-coverage-candidate.json agent/p142-evidence/candidate-summary.json
           git worktree remove "$candidate"
           python agent/p142-evidence/probe.py --root release-preview/evidence --output release-preview/document-coverage-http.json
@@ -295,7 +298,7 @@ jobs:
           candidate="$RUNNER_TEMP/p145-parent"
           git worktree add --detach --quiet "$candidate" 6cdf59a9ff8307173af96ecc41ec00d2cb881057
           (cd "$candidate" && python -m agent.prepare_demo --offline-docs --doc-cache "$GITHUB_WORKSPACE/release-preview/capture-diagnosis-evidence/doc-cache" --with-profiler-2-6 --output "$GITHUB_WORKSPACE/release-preview/versioned-evidence")
-          (cd "$candidate" && python agent/p144-evidence/probe.py --base "$GITHUB_WORKSPACE/release-preview/evidence" --expanded "$GITHUB_WORKSPACE/release-preview/versioned-evidence" --output "$GITHUB_WORKSPACE/release-preview/versioned-profiler-evidence.json")
+          (cd "$candidate" && python agent/p144-evidence/probe.py --base "$RUNNER_TEMP/p139-evidence" --expanded "$GITHUB_WORKSPACE/release-preview/versioned-evidence" --output "$GITHUB_WORKSPACE/release-preview/versioned-profiler-evidence.json")
           cmp release-preview/versioned-profiler-evidence.json agent/p144-evidence/probe-wsl.json
           git worktree remove "$candidate"
       - name: Reconcile the RTX 3090 Windows capture with pinned PyTorch 2.5.1 build evidence
@@ -308,7 +311,7 @@ jobs:
           parent="$RUNNER_TEMP/p150-parent"
           git fetch --no-tags origin "$baseline"
           git worktree add --detach --quiet "$parent" "$baseline"
-          (cd "$parent" && python agent/p149-evidence/audit.py --root "$GITHUB_WORKSPACE/release-preview/evidence" --http --output "$GITHUB_WORKSPACE/release-preview/profiler-cycle-diagnosis.json")
+          (cd "$parent" && python agent/p149-evidence/audit.py --root "$RUNNER_TEMP/p139-evidence" --http --output "$GITHUB_WORKSPACE/release-preview/profiler-cycle-diagnosis.json")
           cmp release-preview/profiler-cycle-diagnosis.json agent/p149-evidence/audit.json
           git worktree remove "$parent"
       - name: Replay tool and context budget failure receipts

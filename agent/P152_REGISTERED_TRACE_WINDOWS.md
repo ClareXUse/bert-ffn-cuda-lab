@@ -12,6 +12,8 @@ Agent 的 `summarize_trace` 增加了 `view=window`。调用绑定已登记的�
 
 七项定向查询各调用一次只读工具。四项通过本地 HTTP 服务并在模型不可用时到达终态。四种答复或回执篡改均被离线回放拒绝，另验证了文件篡改、非法参数和缺失审计。定向查询使用已有 Trace 资料，独立评测尚待外部双人审阅。
 
+新候选的证据库包含新增的审计登记。重放历史模型答复时，CI 用旧版准备程序重建当时的证据库，再与封存配置核对。
+
 ```powershell
 python agent/p152-evidence/probe.py --root <已重建的证据目录> --http --output tmp/registered-trace-window.json
 ```
