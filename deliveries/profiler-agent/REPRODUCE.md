@@ -73,6 +73,8 @@ $py = "tmp\release-venv\Scripts\python.exe"
 
 同一问题可再指定 PyTorch 文档版本和 Profiler API，例如独立 FFN 的采集窗口和 PyTorch 2.7 的 `export_chrome_trace`。可用默认资料库和加入 2.6 资料的目录验证完整答复、版本缺证和部分回答。[Trace 窗口与文档联合核验](../../agent/P153_TRACE_WINDOW_DOCUMENTS.md)
 
+联合诊断的只读工具故障可以在调用预算内重试一次。下列复现记录包含真实子进程超时、持续故障下的部分答复、保存待重试状态后的恢复，以及总时限检查。[联合诊断恢复实测](../../agent/P154_TRACE_WINDOW_RECOVERY.md)
+
 只需要审查预览时，安装锁定依赖后直接运行预览命令。后续分步命令可用于复核中间产物。
 
 ## 生成并核对公开评测包

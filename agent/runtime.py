@@ -503,7 +503,7 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             if budget.max_tools < required_calls:
                 return stop_at_budget("tool_budget_exhausted", trace, limit=budget.max_tools,
                                       used=state["tool_calls"], required_calls=required_calls)
-            answer = window.answer(trace, claims_verifier(state, trace))
+            answer = window.answer(trace, claims_verifier(state, trace), budget.max_tools)
             if not answer:
                 return stop("insufficient_evidence", trace)
             trace.append({"event": "answer_check", "code": WINDOW_CHECKED})
@@ -840,7 +840,8 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             key = (name, json.dumps(canonical, sort_keys=True, ensure_ascii=False))
             count += 1
             call_start = time.perf_counter()
-            if key in seen:
+            authorized_retry = window is not None and pending == window.retry_call(trace, budget.max_tools)
+            if key in seen and not authorized_retry:
                 result = failure("duplicate_tool_call", "Identical arguments already produced no new evidence.")
                 trace.append({"event": "tool", "name": name, "arguments": arguments,
                               "elapsed_seconds": 0.0, "result": result.model_dump(mode="json")})
@@ -904,8 +905,11 @@ def run(question, adapter, transport, *, budget=None, required_sources=(), cohor
             messages.append(message)
             if name in {"search_docs", "search_code"}:
                 stale = 0 if new_count else stale + 1
-            if stale >= 3 and origin != VERSION_CHECK_ORIGIN:
+            if stale >= 3 and origin not in {VERSION_CHECK_ORIGIN, WINDOW_ORIGIN}:
                 return {**stop("no_new_evidence", trace), "tool_calls": count, "evidence": evidence}
+            if window and origin == WINDOW_ORIGIN and not queue:
+                if retry := window.retry_call(trace, budget.max_tools):
+                    queue = [retry]
         return {"messages": messages, "pending": queue, "trace": trace, "evidence": evidence,
                 "seen_calls": seen, "tool_calls": count, "no_novel_searches": stale,
                 "prefetching": prefetching and bool(queue)}

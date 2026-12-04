@@ -6,6 +6,7 @@ import re
 from .claim_verification import VerifyClaims, render
 from .evaluation_snapshot import encode
 from .joint_evidence import arguments, verified_options
+from .runtime_tools import TOOL_OPERATIONAL_ERRORS
 from .scoped_evidence import RUN_ID
 from .trace_documents import (DOC_INTENT, FIXED_DOCUMENT_QUERY, MULTI_DOC_EXCLUSION, REQUIRE_ALL_VERSIONS,
                               SOURCE_RESTRICTION, documentation_matches, requested_document_versions)
@@ -32,6 +33,13 @@ GAPS = {"evidence_unavailable": "该运行或主机标记缺少登记的 Trace �
 DOCUMENT_GAPS = {"source_version_missing": "资料库未登记该版本",
                  "no_match": "未检索到匹配段落",
                  "fact_unverified": "检索结果缺少可核验段落"}
+OPERATIONAL_GAPS = {"tool_timeout": "工具超时", "tool_busy": "工具暂时繁忙", "tool_failed": "工具执行失败"}
+
+
+def matches_call(row, call):
+    request = call["function"]
+    return (row.get("event") == "tool" and row.get("origin") == WINDOW_ORIGIN and row.get("name") == request["name"]
+            and row["arguments"] == request["arguments"] and arguments(row) == request["arguments"])
 
 
 @dataclass(frozen=True)
@@ -61,11 +69,32 @@ class ProfileWindow:
                  "annotation": self.annotation, "citations": row["reference_ids"]}
         return verified_options([claim], verifier)
 
-    def documentation_answer(self, trace, verifier, claims, trace_code):
+    def retry_index(self, trace, max_tools):
+        calls = self.calls()
+        if not self.documents or len(trace) != len(calls) or len(calls) >= max_tools:
+            return None
+        failures = []
+        for index, (row, call) in enumerate(zip(trace, calls, strict=True)):
+            if not matches_call(row, call):
+                return None
+            code = (row["result"].get("error") or {}).get("code")
+            if code in TOOL_OPERATIONAL_ERRORS:
+                failures.append(index)
+            elif code is not None and code not in (GAPS if index == 0 else DOCUMENT_GAPS):
+                return None
+        return failures[0] if failures else None
+
+    def retry_call(self, trace, max_tools):
+        index = self.retry_index(trace, max_tools)
+        return self.calls()[index] if index is not None else None
+
+    def documentation_answer(self, resolved, verifier, claims, trace_code):
         coverage, explanations = [], []
-        if trace_code != "verified":
+        if trace_code in TOOL_OPERATIONAL_ERRORS:
+            explanations.append(f"Trace 窗口核验时{OPERATIONAL_GAPS[trace_code]}。")
+        elif trace_code != "verified":
             explanations.append(GAPS[trace_code])
-        for index, ((fact, _), row) in enumerate(zip(self.documents, trace[1:], strict=True), 1):
+        for (fact, _), (index, row) in zip(self.documents, resolved[1:], strict=True):
             result = row["result"]
             if result["status"] == "ok":
                 for citation in row["reference_ids"]:
@@ -78,35 +107,43 @@ class ProfileWindow:
                     status = "fact_unverified"
             else:
                 status = result["error"]["code"]
-                if status not in DOCUMENT_GAPS:
+                if status not in DOCUMENT_GAPS and status not in TOOL_OPERATIONAL_ERRORS:
                     return None
             coverage.append({"fact": fact, "version": self.version, "status": status, "trace_index": index})
-            if status != "verified":
+            if status in TOOL_OPERATIONAL_ERRORS:
+                explanations.append(f"PyTorch {self.version} 的 {fact} 核验时{OPERATIONAL_GAPS[status]}。")
+            elif status != "verified":
                 explanations.append(f"PyTorch {self.version} 的 {fact} 核验结果为{DOCUMENT_GAPS[status]}。")
         if self.asks_cause:
             explanations.append("窗口数据与文档事实可分别核对。判断这次采集的原因仍需当次运行配置和对照证据。")
         if not claims or (explanations and self.require_all):
+            if trace_code in TOOL_OPERATIONAL_ERRORS or any(row["status"] in TOOL_OPERATIONAL_ERRORS for row in coverage):
+                return None
             answer = render("insufficient_evidence", [])
         else:
             answer = render("partial_answer" if explanations else "answered", claims)
         if explanations:
             answer["answer"] += "\n" + "\n".join(explanations)
         answer["window_coverage"] = {
-            "trace": {"status": trace_code, "trace_index": 0, **self.arguments()},
+            "trace": {"status": trace_code, "trace_index": resolved[0][0], **self.arguments()},
             "documents": coverage,
         }
         return answer
 
-    def answer(self, trace, verifier):
+    def answer(self, trace, verifier, max_tools):
         calls = self.calls()
-        if len(trace) != len(calls):
+        initial = trace[:len(calls)]
+        if len(initial) != len(calls) or any(not matches_call(row, call) for row, call in zip(initial, calls, strict=True)):
             return None
-        for row, call in zip(trace, calls, strict=True):
-            request = call["function"]
-            if (row.get("event") != "tool" or row.get("origin") != WINDOW_ORIGIN or row.get("name") != request["name"]
-                    or row["arguments"] != request["arguments"] or arguments(row) != request["arguments"]):
+        retry = self.retry_index(initial, max_tools)
+        resolved = list(enumerate(initial))
+        if retry is not None:
+            if len(trace) != len(calls) + 1 or not matches_call(trace[-1], calls[retry]):
                 return None
-        row = trace[0]
+            resolved[retry] = (len(calls), trace[-1])
+        elif len(trace) != len(calls):
+            return None
+        _, row = resolved[0]
         if row["result"]["status"] == "ok":
             claims = self.trace_claim(row, verifier)
             if not claims:
@@ -114,11 +151,15 @@ class ProfileWindow:
             code = "verified"
         else:
             code = row["result"]["error"]["code"]
-            if code not in GAPS:
+            if code not in GAPS and (not self.documents or code not in TOOL_OPERATIONAL_ERRORS):
                 return None
             claims = []
         if self.documents:
-            return self.documentation_answer(trace, verifier, claims, code)
+            answer = self.documentation_answer(resolved, verifier, claims, code)
+            if answer is not None and retry is not None:
+                answer["window_retry"] = {"original_trace_index": retry, "trace_index": len(calls),
+                                          "original_error": initial[retry]["result"]["error"]["code"]}
+            return answer
         if code != "verified":
             answer = render("insufficient_evidence", [])
             answer["answer"] = GAPS[code]
@@ -194,6 +235,6 @@ def replay_profile_window(result, sources):
         return False
     evidence = {key: {name: value for name, value in row.items() if name != "id"} for key, row in sources.items()}
     expected = plan.answer(trace[:-1], VerifyClaims(evidence, trace[:-1], cohort=result["cohort"],
-                                                  docs_version=plan.version))
+                                                  docs_version=plan.version), result["budget"]["max_tools"])
     answer = {key: value for key, value in result["answer"].items() if key != "references"}
     return expected is not None and expected["status"] == result["stop_reason"] and encode(expected) == encode(answer)

@@ -1,0 +1,216 @@
+{
+  "checkpoint_resume": {
+    "cached_attempts": 2,
+    "new_attempts": 1,
+    "result": {
+      "attempts": 3,
+      "cited_sources": 3,
+      "document_statuses": [
+        "verified"
+      ],
+      "reason": "answered",
+      "retry": {
+        "original_error": "tool_timeout",
+        "original_trace_index": 1,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_timeout"
+      ],
+      "trace_status": "verified"
+    }
+  },
+  "deadline": {
+    "attempts": 2,
+    "cited_sources": 0,
+    "document_statuses": [],
+    "per_tool_limits_seconds": [
+      2,
+      1
+    ],
+    "reason": "time_budget_exhausted",
+    "retry": null,
+    "tool_errors": [
+      "tool_timeout"
+    ],
+    "trace_status": null
+  },
+  "http": {
+    "once": {
+      "attempts": 3,
+      "cited_sources": 3,
+      "document_statuses": [
+        "verified"
+      ],
+      "reason": "answered",
+      "retry": {
+        "original_error": "tool_timeout",
+        "original_trace_index": 1,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_timeout"
+      ],
+      "trace_status": "verified"
+    },
+    "persistent": {
+      "attempts": 3,
+      "cited_sources": 2,
+      "document_statuses": [
+        "tool_timeout"
+      ],
+      "reason": "partial_answer",
+      "retry": {
+        "original_error": "tool_timeout",
+        "original_trace_index": 1,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_timeout",
+        "tool_timeout"
+      ],
+      "trace_status": "verified"
+    },
+    "ready": {
+      "attempts": 2,
+      "cited_sources": 3,
+      "document_statuses": [
+        "verified"
+      ],
+      "reason": "answered",
+      "retry": null,
+      "tool_errors": [],
+      "trace_status": "verified"
+    }
+  },
+  "independent_cases": 0,
+  "mutations_rejected": 4,
+  "new_gpu_measurements": 0,
+  "runtime": {
+    "bad_integrity": {
+      "attempts": 2,
+      "cited_sources": 0,
+      "document_statuses": [],
+      "reason": "insufficient_evidence",
+      "retry": null,
+      "tool_errors": [
+        "integrity_error"
+      ],
+      "trace_status": null
+    },
+    "doc_busy_recovered": {
+      "attempts": 3,
+      "cited_sources": 3,
+      "document_statuses": [
+        "verified"
+      ],
+      "reason": "answered",
+      "retry": {
+        "original_error": "tool_busy",
+        "original_trace_index": 1,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_busy"
+      ],
+      "trace_status": "verified"
+    },
+    "four_missing": {
+      "attempts": 5,
+      "cited_sources": 2,
+      "document_statuses": [
+        "source_version_missing",
+        "source_version_missing",
+        "source_version_missing",
+        "source_version_missing"
+      ],
+      "reason": "partial_answer",
+      "retry": null,
+      "tool_errors": [
+        "source_version_missing",
+        "source_version_missing",
+        "source_version_missing",
+        "source_version_missing"
+      ],
+      "trace_status": "verified"
+    },
+    "hard_call_limit": {
+      "attempts": 2,
+      "cited_sources": 2,
+      "document_statuses": [
+        "tool_timeout"
+      ],
+      "reason": "partial_answer",
+      "retry": null,
+      "tool_errors": [
+        "tool_timeout"
+      ],
+      "trace_status": "verified"
+    },
+    "one_retry_for_two_failures": {
+      "attempts": 3,
+      "cited_sources": 2,
+      "document_statuses": [
+        "tool_failed"
+      ],
+      "reason": "partial_answer",
+      "retry": {
+        "original_error": "tool_busy",
+        "original_trace_index": 0,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_busy",
+        "tool_failed"
+      ],
+      "trace_status": "verified"
+    },
+    "persistent_doc": {
+      "attempts": 3,
+      "cited_sources": 2,
+      "document_statuses": [
+        "tool_timeout"
+      ],
+      "reason": "partial_answer",
+      "retry": {
+        "original_error": "tool_timeout",
+        "original_trace_index": 1,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_timeout",
+        "tool_timeout"
+      ],
+      "trace_status": "verified"
+    },
+    "persistent_strict": {
+      "attempts": 3,
+      "cited_sources": 0,
+      "document_statuses": [],
+      "reason": "tool_timeout",
+      "retry": null,
+      "tool_errors": [
+        "tool_timeout",
+        "tool_timeout"
+      ],
+      "trace_status": null
+    },
+    "trace_crash_recovered": {
+      "attempts": 3,
+      "cited_sources": 3,
+      "document_statuses": [
+        "verified"
+      ],
+      "reason": "answered",
+      "retry": {
+        "original_error": "tool_failed",
+        "original_trace_index": 0,
+        "trace_index": 2
+      },
+      "tool_errors": [
+        "tool_failed"
+      ],
+      "trace_status": "verified"
+    }
+  }
+}

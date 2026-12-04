@@ -402,7 +402,7 @@ def replay(result, *, require_references=False):
             verified_schedule = False
         if not verified_schedule:
             raise ReplayError("Profile schedule differs from the request or exact-version source")
-    window_bound = WINDOW_CHECKED in codes or "window_coverage" in answer or (
+    window_bound = WINDOW_CHECKED in codes or "window_coverage" in answer or "window_retry" in answer or (
         (answer["status"] in {"answered", PARTIAL_ANSWER} or bool(answer.get("refusal_evidence")))
         and any(row.get("origin") == WINDOW_ORIGIN for row in result["trace"])
     )
