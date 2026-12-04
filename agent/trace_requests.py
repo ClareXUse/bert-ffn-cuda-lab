@@ -4,11 +4,13 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-from .claim_verification import ClaimError, TRACE_METRICS, VerifyClaims, render, trace_artifacts, trace_measurements
+from .claim_verification import (WINDOWS_PROFILE_RUN, ClaimError, TRACE_METRICS, VerifyClaims, render,
+                                 trace_artifacts, trace_measurements)
 from .evidence import NATIVE_TRACE_COHORTS
-from .joint_evidence import arguments
+from .evaluation_snapshot import encode
+from .joint_evidence import arguments, verified_options
 from .native_baseline import NATIVE_TRACE_METRICS
-from .scoped_evidence import RUN_ID, ProfileTrace, profile_trace
+from .scoped_evidence import ORIGIN, RUN_ID, ProfileTrace, planned, profile_trace
 
 
 MEASUREMENTS = {
@@ -244,23 +246,47 @@ def trace_request(question, cohort, required_sources, allowed):
 @dataclass(frozen=True)
 class TracePair:
     scopes: tuple[tuple[str, tuple[str, ...]], tuple[str, tuple[str, ...]]]
+    keep_windows_capture: bool = False
 
     def calls(self):
-        return [ProfileTrace(run).start() for run, _ in self.scopes]
+        return [planned(self.tool(run), {"run_id": run}) for run, _ in self.scopes]
+
+    def tool(self, run):
+        return "get_run_config" if self.keep_windows_capture and run == WINDOWS_PROFILE_RUN else "summarize_trace"
 
     def answer(self, trace, verifier_for):
         claims, gaps, display = [], [], []
+        capture = None
+        if self.keep_windows_capture:
+            if len(trace) < 2 or any(row.get("event") != "tool" or row.get("origin") != ORIGIN
+                                    or row.get("name") != self.tool(run) or row.get("arguments") != {"run_id": run}
+                                    or arguments(row) != {"run_id": run}
+                                    for row, (run, _) in zip(trace[:2], self.scopes, strict=True)):
+                return None
         for run, fields in self.scopes:
-            found = [(index, event) for index, event in enumerate(trace) if event.get("name") == "summarize_trace"
+            tool = self.tool(run)
+            found = [(index, event) for index, event in enumerate(trace) if event.get("name") == tool
                      and arguments(event) == {"run_id": run}]
             if len(found) != 1:
                 return None
             index, event = found[0]
-            scope = ProfileTrace(run)
             receipt = event["result"]
             missing = {}
-            if receipt["status"] == "ok":
-                verified = scope.checked_receipt(event, verifier_for((run, fields)))
+            if tool == "get_run_config":
+                if receipt["status"] != "ok":
+                    return None
+                checked = verified_options([{"kind": "profile_capture", "run_id": run, "receipt": event["receipt"],
+                                             "citations": event["reference_ids"]}], verifier_for(None))
+                if not checked:
+                    return None
+                claim, = checked
+                claims.append(claim)
+                capture = {"run_id": run, "trace_index": index, "status": claim["capture"]["status"],
+                           "recorded_cuda_kernel_events": claim["capture"]["cuda_kernel_events"]}
+                display.append(f"{run}\n失败采集记录了 {capture['recorded_cuda_kernel_events']} 个 CUDA kernel 事件。")
+                missing = {"run_id": run, "code": "evidence_unavailable", "missing_metrics": list(fields)}
+            elif receipt["status"] == "ok":
+                verified = ProfileTrace(run).checked_receipt(event, verifier_for((run, fields)))
                 if not verified:
                     return None
                 claim, = verified
@@ -279,11 +305,14 @@ class TracePair:
                     return None
                 missing = {"run_id": run, "code": code, "missing_metrics": list(fields)}
             if missing:
-                gaps.append({"trace_index": index, "tool": "summarize_trace", **missing})
+                gaps.append({"trace_index": index, "tool": tool, **missing})
                 message = PAIR_GAPS.get(missing["code"])
-                if message is None:
+                if message is None or tool == "get_run_config":
                     names = "、".join(TRACE_METRICS[key][0] if key in TRACE_METRICS else MEASUREMENTS[key][1]
                                      for key in missing["missing_metrics"])
+                    if tool == "get_run_config":
+                        display.append(f"这次采集缺少可用于对照的 GPU 摘要（{names}）。")
+                        continue
                     message = f"登记摘要缺少{names}"
                 display.append(f"{run}\n{message}。")
 
@@ -291,6 +320,9 @@ class TracePair:
         answer = render(status, claims)
         original_lines = answer["answer"].split("\n")
         display.extend(original_lines[len(claims):] if claims else [])
+        if capture is not None:
+            answer["capture_observation"] = capture
+            display.append("事件数描述各自的采集记录。比较实际 GPU 工作量需要成功采集与可比的运行条件。")
         answer["answer"] = "\n".join(display)
         if gaps:
             answer["refusal_evidence"] = {"code": PAIR_MARKERS[status], "trace_gaps": gaps}
@@ -322,22 +354,30 @@ def trace_pair(question, cohort, required_sources, max_tools, allowed):
     scopes = [(run, tuple(sorted(field for field, form in PATTERNS.items() if form.search(metrics))))
               for run, metrics in clauses]
     if all(fields for _, fields in scopes):
-        return TracePair((scopes[0], scopes[1]))
+        keep_windows_capture = "get_run_config" in allowed and any(
+            run == WINDOWS_PROFILE_RUN and "kernel_events" in fields for run, fields in scopes)
+        return TracePair((scopes[0], scopes[1]), keep_windows_capture)
 
 
 def replay_trace_pair(result, sources, marker):
     if result.get("claim_verification") is not True:
         return False
-    route = trace_pair(result["question"], result["cohort"], result["required_sources"], result["budget"]["max_tools"],
-                       {"summarize_trace"})
-    if route is None:
+    trace = result["trace"]
+    used_capture = any(row.get("event") == "tool" and row.get("name") == "get_run_config"
+                       and arguments(row) == {"run_id": WINDOWS_PROFILE_RUN} for row in trace)
+    allowed = {"summarize_trace", "get_run_config"} if used_capture else {"summarize_trace"}
+    route = trace_pair(result["question"], result["cohort"], result["required_sources"], result["budget"]["max_tools"], allowed)
+    if route is None or (used_capture and (not route.keep_windows_capture or len(trace) != 3
+                                          or trace[-1] != {"event": "answer_check", "code": marker})):
         return False
     evidence = {key: {field: value for field, value in row.items() if field != "id"} for key, row in sources.items()}
     expected = route.answer(result["trace"], lambda projection: VerifyClaims(
         evidence, result["trace"], cohort=result["cohort"], docs_version=result["document_version"],
         trace_projection=projection))
+    actual = {key: value for key, value in result["answer"].items() if key != "references"}
+    matches = encode(expected) == encode(actual) if used_capture else expected == actual
     return (expected is not None and result["stop_reason"] == expected["status"] and marker == PAIR_MARKERS[expected["status"]]
-            and expected == {key: value for key, value in result["answer"].items() if key != "references"})
+            and matches)
 
 
 def replay_trace_partial(result, sources):

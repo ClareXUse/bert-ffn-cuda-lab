@@ -36,6 +36,8 @@ Linux 可用 Python 3.12 建环境，并把解释器路径改为 tmp/profiler-se
 
 诊断已登记的 RTX 3090 Windows Profiler 失败采集时，可用 `--with-profiler-2-5-1` 准备含对应版本源码的证据目录。`result.answer.profile_diagnosis` 指向采集记录与构建依据各自的工具轨迹。报告会分别给出实测事件数和官方构建条件，并说明已安装二进制的编译选项仍需另行核实。[采集与构建对照](P145_WINDOWS_CAPTURE_BUILD_EVIDENCE.md)
 
+同时查询两个登记 Trace 的 kernel 事件数时，如果其中一个是已登记的 Windows 失败采集，`result.answer.capture_observation` 给出失败采集的计数与回执位置。可用的 Trace 指标仍绑定各自的运行，缺少的指标保留在 `refusal_evidence.trace_gaps`，此时终态为 `partial_answer`。[采集记录与 Trace 对照](P146_PAIRED_CAPTURE_OBSERVATION.md)
+
 ```powershell
 $profilerUrl = "http://127.0.0.1:8765"
 $session = Invoke-RestMethod -Method Post "$profilerUrl/v1/sessions"

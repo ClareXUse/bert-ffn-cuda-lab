@@ -84,7 +84,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch registered evidence and source history
-        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed 440b3a9761a31737b75e5d45fad70b39b31dae66 987e131befbf7fae74df1980b1ab975be8060006 201ba68e98220077e6450be951657cc39ff7cb54 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01 99eda533987672a8a8de5ac27af6d82b167ef9de 851650126544da6197cf33227783af31e759bb47 6cdf59a9ff8307173af96ecc41ec00d2cb881057
+        run: git fetch --no-tags origin main home/bootstrap experiment/p00-timing-protocol be0c423494223441a4709fa923039c000b4b3eb9 8c770959fabb04eebff97a3725d5880220dd34b5 2d559478eac787d5a6ff39c2bebbd8d48cdad7ed 440b3a9761a31737b75e5d45fad70b39b31dae66 987e131befbf7fae74df1980b1ab975be8060006 201ba68e98220077e6450be951657cc39ff7cb54 8a9916ce535287cc7ee8d00b20ee879f6ebbbb01 99eda533987672a8a8de5ac27af6d82b167ef9de 851650126544da6197cf33227783af31e759bb47 6cdf59a9ff8307173af96ecc41ec00d2cb881057 da9df3f1a5c3fee648bfdc5fc2d943380da2597f
       - run: python -m pip install --require-hashes -r agent/service-requirements.lock
       - name: Build and replay the full reviewer delivery
         env:
@@ -271,6 +271,15 @@ jobs:
         run: |
           python agent/p119-evidence/probe.py --root release-preview/evidence --require-passing --service --output release-preview/paired-trace-replay.json --raw-output release-preview/paired-trace-receipts.json
           cmp release-preview/paired-trace-replay.json agent/p119-evidence/after.json
+      - name: Replay the Windows failed capture and WSL Trace with their separate evidence
+        run: |
+          parent="$RUNNER_TEMP/p146-parent"
+          git worktree add --detach --quiet "$parent" da9df3f1a5c3fee648bfdc5fc2d943380da2597f
+          python agent/p146-evidence/probe.py --root release-preview/evidence --checkout "$parent" --legacy --output release-preview/native-capture-pair-before.json
+          cmp release-preview/native-capture-pair-before.json agent/p146-evidence/before.json
+          git worktree remove "$parent"
+          python agent/p146-evidence/probe.py --root release-preview/evidence --http --output release-preview/native-capture-pair.json
+          cmp release-preview/native-capture-pair.json agent/p146-evidence/probe-wsl.json
       - name: Verify distinct fields and gaps for each requested trace
         run: |
           cmp release-preview/distinct-trace-replay.json agent/p124-evidence/after.json
@@ -435,6 +444,8 @@ jobs:
             release-preview/document-coverage-http.json
             release-preview/versioned-profiler-evidence.json
             release-preview/capture-diagnosis.json
+            release-preview/native-capture-pair-before.json
+            release-preview/native-capture-pair.json
           if-no-files-found: error
           retention-days: 14
 

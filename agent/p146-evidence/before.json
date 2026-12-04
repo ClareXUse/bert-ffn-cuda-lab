@@ -1,0 +1,146 @@
+{
+  "legacy": {
+    "duration-only": {
+      "capture": null,
+      "display": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n缺少登记的 Profiler 摘要。\n3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0\nKernel 持续时间之和为 340.755 us。时长总和可重复累计重叠区间。这些记录无法单独确定端到端延迟。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_duration_sum_us"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 340.755
+          }
+        ]
+      },
+      "sources": [
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "summarize_trace"
+      ]
+    },
+    "encoder-control": {
+      "capture": null,
+      "display": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n缺少登记的 Profiler 摘要。\n3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0\nKernel 事件数为 639 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_events"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          }
+        ]
+      },
+      "sources": [
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "summarize_trace"
+      ]
+    },
+    "ffn-counts": {
+      "capture": null,
+      "display": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n缺少登记的 Profiler 摘要。\n3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0\nKernel 事件数为 15 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_events"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          }
+        ]
+      },
+      "sources": [
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "summarize_trace"
+      ]
+    },
+    "reverse-zh": {
+      "capture": null,
+      "display": "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0\nKernel 事件数为 15 个。Kernel 持续时间之和为 340.755 us。时长总和可重复累计重叠区间。这些记录无法单独确定端到端延迟。\n3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n缺少登记的 Profiler 摘要。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_duration_sum_us",
+            "kernel_events"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "summarize_trace",
+          "trace_index": 1
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 340.755
+          }
+        ]
+      },
+      "sources": [
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "summarize_trace"
+      ]
+    }
+  }
+}

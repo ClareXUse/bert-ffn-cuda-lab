@@ -1,0 +1,174 @@
+{
+  "capture_observation_is_not_a_gpu_metric": true,
+  "capture_timeout": "tool_timeout",
+  "current": {
+    "duration-only": {
+      "capture": null,
+      "display": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n缺少登记的 Profiler 摘要。\n3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0\nKernel 持续时间之和为 340.755 us。时长总和可重复累计重叠区间。这些记录无法单独确定端到端延迟。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_duration_sum_us"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "summarize_trace",
+          "trace_index": 0
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 340.755
+          }
+        ]
+      },
+      "sources": [
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "summarize_trace"
+      ]
+    },
+    "encoder-control": {
+      "capture": {
+        "recorded_cuda_kernel_events": 0,
+        "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+        "status": "failed",
+        "trace_index": 0
+      },
+      "display": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n失败采集记录了 0 个 CUDA kernel 事件。\n这次采集缺少可用于对照的 GPU 摘要（Kernel 事件数）。\n3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0\nKernel 事件数为 639 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。\n事件数描述各自的采集记录。比较实际 GPU 工作量需要成功采集与可比的运行条件。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_events"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "get_run_config",
+          "trace_index": 0
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 639
+          }
+        ]
+      },
+      "sources": [
+        "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/024-encoder-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "get_run_config",
+        "summarize_trace"
+      ]
+    },
+    "ffn-counts": {
+      "capture": {
+        "recorded_cuda_kernel_events": 0,
+        "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+        "status": "failed",
+        "trace_index": 0
+      },
+      "display": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n失败采集记录了 0 个 CUDA kernel 事件。\n这次采集缺少可用于对照的 GPU 摘要（Kernel 事件数）。\n3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0\nKernel 事件数为 15 个。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。\n事件数描述各自的采集记录。比较实际 GPU 工作量需要成功采集与可比的运行条件。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_events"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "get_run_config",
+          "trace_index": 0
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          }
+        ]
+      },
+      "sources": [
+        "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/kernels.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "get_run_config",
+        "summarize_trace"
+      ]
+    },
+    "reverse-zh": {
+      "capture": {
+        "recorded_cuda_kernel_events": 0,
+        "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+        "status": "failed",
+        "trace_index": 1
+      },
+      "display": "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0\nKernel 事件数为 15 个。Kernel 持续时间之和为 340.755 us。时长总和可重复累计重叠区间。这些记录无法单独确定端到端延迟。\n3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0\n失败采集记录了 0 个 CUDA kernel 事件。\n这次采集缺少可用于对照的 GPU 摘要（Kernel 持续时间之和、Kernel 事件数）。\nWSL 只公开了 Trace 摘要和原始 Trace 哈希。采集元数据记录了工作树改动。\n事件数描述各自的采集记录。比较实际 GPU 工作量需要成功采集与可比的运行条件。",
+      "gaps": [
+        {
+          "code": "evidence_unavailable",
+          "missing_metrics": [
+            "kernel_duration_sum_us",
+            "kernel_events"
+          ],
+          "run_id": "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0",
+          "tool": "get_run_config",
+          "trace_index": 1
+        }
+      ],
+      "metrics_by_run": {
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0": [
+          {
+            "field": "kernel_events",
+            "unit": "count",
+            "value": 15
+          },
+          {
+            "field": "kernel_duration_sum_us",
+            "unit": "us",
+            "value": 340.755
+          }
+        ]
+      },
+      "sources": [
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json",
+        "3090-wsl-20261201-01/025-ffn-b1-s128-fp32-profile-w10-p0/kernels.json",
+        "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0/metadata.json",
+        "3090-windows-20261201-01/024-ffn-b1-s128-fp32-profile-w10-p0/trace-manifest.json"
+      ],
+      "status": "partial_answer",
+      "tools": [
+        "summarize_trace",
+        "get_run_config"
+      ]
+    }
+  },
+  "http_sse_checks": 3,
+  "new_gpu_samples": 0,
+  "new_independent_cases": 0,
+  "replay_mutations_rejected": 5,
+  "restricted_tools_legacy_behavior": true
+}
