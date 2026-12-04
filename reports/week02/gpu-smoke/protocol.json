@@ -1,0 +1,54 @@
+{
+  "warmup": 3,
+  "samples": 5,
+  "repeats": 1,
+  "seed": 20261204,
+  "dtype": "FP32",
+  "block": 128,
+  "source_commit": "db3473564c8786cd9cad55c1ed8f29e680542d07",
+  "scope": "one operation; CUDA events on explicit stream; host wall includes event record and synchronization",
+  "order": [
+    [
+      "prefill",
+      "candidate",
+      0
+    ],
+    [
+      "long",
+      "candidate",
+      0
+    ],
+    [
+      "long",
+      "base",
+      0
+    ],
+    [
+      "decode",
+      "candidate",
+      0
+    ],
+    [
+      "tail",
+      "base",
+      0
+    ],
+    [
+      "prefill",
+      "base",
+      0
+    ],
+    [
+      "decode",
+      "base",
+      0
+    ],
+    [
+      "tail",
+      "candidate",
+      0
+    ]
+  ],
+  "started_utc": "2026-12-04T10:15:22.832186+00:00",
+  "completed_utc": "2026-12-04T10:15:24.186266+00:00"
+}

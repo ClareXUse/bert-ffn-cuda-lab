@@ -1,6 +1,6 @@
 # 第二周：实现融合算子与 CUDA 入口
 
-2026-12-04 根据导师提供的[第02周任务书](../briefs/第02周任务书.pdf)整理。当前是任务安排，尚未产生本周实现或测量结果。任务书安排 20 小时，目标是一次遍历完成 Bias + ReLU，验证逐元素语义、线程索引和融合效果。
+2026-12-04 根据导师提供的[第02周任务书](../briefs/第02周任务书.pdf)整理。本文保留任务安排和起点说明；同日开发端已完成实现及测量，见[实测报告](../../reports/week02/README.md)与[一页实现说明](../../reports/week02/IMPLEMENTATION.md)，结果待评审验收。任务书安排 20 小时，目标是一次遍历完成 Bias + ReLU，验证逐元素语义、线程索引和融合效果；安排工时不代表实际执行用时。
 
 ## 导师要求与交付
 
@@ -24,7 +24,7 @@
 
 ## 起始工具的实际边界
 
-现有 `element.cuh` 只复制输入，`kernel.cu` 的入口仍是 TODO。`candidate.hpp` 用 CPU 循环模拟线程；`index_test.cpp` 定义模拟的 blockIdx/blockDim/threadIdx 后调用入口。`bench.cpp` 使用标准 C++ 和 CPU 时钟，不能用它的结果声明 GPU 加速。开始实现前先核对执行端文件和 commit，若已有新版本，说明与本起点的差异，不覆盖已有工作。
+任务下发时的 `element.cuh` 只复制输入，`kernel.cu` 的入口仍是 TODO。`candidate.hpp` 用 CPU 循环模拟线程；`index_test.cpp` 定义模拟的 blockIdx/blockDim/threadIdx 后调用入口。`bench.cpp` 使用标准 C++ 和 CPU 时钟，不能用它的结果声明 GPU 加速。开始实现前先核对执行端文件和 commit，若已有新版本，说明与本起点的差异，不覆盖已有工作。
 
 基础实现复用同一 `__host__ __device__` 逐元素函数。线性位置 i 对应行优先布局，偏置下标为 `i % hidden`，输出为 `max(0, x[i] + bias[i % hidden])`。入口先计算全局索引，再由共享函数保护越界；尾部哨兵不应被写入。除原有五组测试外，补充非均匀偏置和跨行输入，防止恒定偏置掩盖广播错误。
 
