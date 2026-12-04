@@ -32,10 +32,14 @@ def main():
         sources[name]=sha(raw)
     digest=sha(json.dumps(sources,sort_keys=True,separators=(",",":")).encode())
     output.parent.mkdir(parents=True,exist_ok=True)
+    # NVCC 12.2's Windows linker mishandles absolute non-ASCII output paths.
+    # A repository-relative output retains the exact same destination.
+    try: output_arg=str(output.relative_to(ROOT))
+    except ValueError: output_arg=str(output)
     if a.kind=="cpu":
-        cmd=["cl","/nologo","/O2","/EHsc","/std:c++17","/utf-8",SOURCES[a.kind][0],"/Fe:"+str(output),"/Fo:"+str(output.with_suffix('.obj'))]
+        cmd=["cl","/nologo","/O2","/EHsc","/std:c++17","/utf-8",SOURCES[a.kind][0],"/Fe:"+output_arg,"/Fo:"+str(Path(output_arg).with_suffix('.obj'))]
     else:
-        cmd=["nvcc","-O3","-std=c++17","-arch=sm_86","-Xcompiler","/utf-8","-DWEEK02_SOURCE_COMMIT="+commit,"-DWEEK02_SOURCE_DIGEST="+digest,SOURCES[a.kind][0],"-o",str(output)]
+        cmd=["nvcc","-O3","-std=c++17","-arch=sm_86","-Xcompiler","/utf-8","-DWEEK02_SOURCE_COMMIT="+commit,"-DWEEK02_SOURCE_DIGEST="+digest,SOURCES[a.kind][0],"-o",output_arg]
     run=subprocess.run(cmd,cwd=ROOT,capture_output=True)
     log=run.stdout+run.stderr
     output.with_suffix('.build.log').write_bytes(log)
