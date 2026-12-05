@@ -18,7 +18,7 @@
 
 第二周 Bias + ReLU 已完成实现及[补充复核](reports/week02/audit/README.md)：真实 GPU 114 组输入、memcheck/initcheck 通过，CPU 与 GPU 补充十对进程/形状复测。CPU decode 与 GPU decode 的 host 稳定收益尚未建立，设备时间和批量摊销时间分别报告。开发结果待独立评审验收；[原任务说明](coursework/week02/README.md)及[首次实测](reports/week02/README.md)保留。
 
-导师可从[逐项验收入口](reports/week02/ACCEPTANCE.md)开始，先读[一页实现说明 PDF](output/pdf/week02-implementation.pdf)，再按证据链接核对；完整数据支持无 GPU 的一条命令只读复算。
+导师可先读沿用第一份 LaTeX 版式的[第二周两页实验报告](output/pdf/week02-report.pdf)，再从[逐项验收入口](reports/week02/ACCEPTANCE.md)核对；[一页实现说明](output/pdf/week02-implementation.pdf)保留为附件。完整数据支持无 GPU 的一条命令只读复算。
 
 ## 环境
 
