@@ -1,0 +1,81 @@
+\documentclass[UTF8,a4paper,zihao=5,fontset=windows]{ctexart}
+\usepackage[left=19mm,right=19mm,top=16mm,bottom=18mm]{geometry}
+\usepackage{booktabs,amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.08}
+\ctexset{section={format=\large\bfseries,beforeskip=8pt,afterskip=4pt}}
+\pagestyle{plain}
+\begin{document}
+\begin{center}{\Large\bfseries 第 2 周实验报告：Bias + ReLU 融合实现}\end{center}
+徐宗豪\quad 2026 年 12 月 5 日整理\quad 实验日期：12 月 4 日
+
+\section*{CPU 基础任务}
+按第二周任务书，实现了共享逐元素函数和 CUDA 入口，去掉融合路径中的完整中间张量，并与分步实现作同口径对照。计算仍为
+\[
+ y_{t,h}=\max(0,x_{t,h}+b_h),\qquad x,y\in\mathbb{R}^{T\times H},\quad b\in\mathbb{R}^{H}.
+\]
+base 先把偏置相加结果写入 $tmp$，再遍历执行 ReLU；candidate 在一次遍历中直接写输出。共享函数先检查索引边界，再用 $i\bmod H$ 取偏置。CUDA 入口使用一维全局索引，每块 128 线程，相邻线程访问相邻元素。
+
+起点索引测试在 $n=1,i=0$ 首次失败，原因是入口为空，输出没有覆盖哨兵；原逐元素函数也只复制输入。修复后，导师的五组索引与哨兵测试、补充九组语义测试通过，覆盖非均匀偏置、跨行和整块/尾块。原失败记录保留。四种任务形状的 CPU 输出最大绝对误差均为 0，满足 $10^{-6}$ 的要求。
+
+\section*{CPU 对照结果}
+两条路径均在 i9-13900KF、Windows、MSVC 19.44 下使用 \texttt{/O2 /EHsc /std:c++17} 编译。每进程预热 10 次、采样 50 次；每形状十对独立启动进程，base 先执行和 candidate 先执行各五对，共 4,000 条采样。计时只覆盖运算，分配、初始化和误差检查在计时外。本周两条路径在同一 CPU 重测，不与第一周另一台 CPU 的耗时直接相除。
+
+表 1 先按进程计算最近秩 P50/P95，再取十个进程的中位数，单位为 $\mu$s；比值为 base P50 中位数除以 candidate P50 中位数。
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrr}\toprule
+场景 & $T$ / $H$ & base P50 & base P95 & 融合 P50 & 融合 P95 & 比值 \\
+\midrule
+decode & 1 / 768 & 0.900 & 1.000 & 0.900 & 0.900 & 1.000 \\
+prefill & 64 / 768 & 60.100 & 66.250 & 53.600 & 55.600 & 1.121 \\
+long & 256 / 1024 & 325.700 & 344.750 & 285.900 & 298.000 & 1.139 \\
+tail & 7 / 769 & 6.550 & 7.300 & 5.900 & 6.000 & 1.110 \\
+\bottomrule\end{tabular}\end{center}
+三个较大形状的比值为 1.110--1.139 倍，long 的 P50 绝对差为 39.8~$\mu$s。decode 两组均为 0.9~$\mu$s，未建立稳定收益；首次单进程得到的 1.125 倍保留在历史记录，不作为当前结论。小形状的差值接近本次计时步进，不能据此判断细微优化。
+
+\section*{中间张量与交付}
+对于 $N=TH$ 个 FP32 元素，删除 $tmp$ 理论节省 $4N$ 字节工作区，少一次写入与一次读取，共 $8N$ 字节逻辑访问。四种形状省去的工作区分别为 3,072、196,608、1,048,576 和 21,532 字节。base 仍分配 $tmp$，candidate 不分配；未测进程实际峰值或 DRAM 流量，不能仅凭延迟差确定硬件瓶颈。
+
+源码、两份基础 CSV、对照表和任务书要求的一页实现说明已齐备。\href{https://github.com/ClareXUse/bert-ffn-cuda-lab/tree/97b8432c89e773f8cf440ee716ec6269d08288bd/reports/week02}{代码与数据入口}中保留首次记录和复测，逐项证据见其中的 \texttt{ACCEPTANCE.md}。
+
+\newpage
+\begin{center}{\Large\bfseries RTX 3090 补充验证}\end{center}
+
+\section*{真实 CUDA 实现与正确性}
+补充实验在 RTX 3090 上编译运行。base 依次启动 Add、ReLU 两个 kernel，candidate 启动一个 BiasReLU kernel，并复用 CPU 测试的逐元素函数。编译使用 CUDA 12.2、MSVC 19.29，参数为 \texttt{-O3 -arch=sm\_86}。本次是 Bias + ReLU，不替代 BERT 中 GELU/FFN 的等价性与性能验证。
+
+正确性测试独立于计时：19 种形状各使用六种有限 FP32 输入，按行列计算参考值；每次重置输出哨兵，并额外发射一个 block。114 组输入、两条路径共 228 份输出的最大绝对误差为 0，memcheck 和 initcheck 均为 0 错误。NaN/Inf、输入输出别名和其他设备不在本次覆盖内。
+
+\section*{单次运算的延迟}
+每形状十对进程，每进程正式预热 100 次、采样 200 次，共 16,000 条计时样本。两条路径先完成准备和一次输出核对，采样后再核对；检查和 CSV 写入均在采样外。延迟样本数不是独立输出检查数。profiling 单独运行，不使用 profiler 中的耗时作性能对照。
+
+表 2 的设备时间使用 CUDA Event，单位 $\mu$s，统计方式与表 1 相同；计时不含分配、传输和检查。Event 区间仍可能包含设备调度空隙。
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrr}\toprule
+场景 & $T$ / $H$ & base P50 & base P95 & 融合 P50 & 融合 P95 & 比值 \\
+\midrule
+decode & 1 / 768 & 6.112 & 6.144 & 4.096 & 4.144 & 1.492 \\
+prefill & 64 / 768 & 7.072 & 7.168 & 4.960 & 5.120 & 1.426 \\
+long & 256 / 1024 & 9.216 & 9.216 & 5.952 & 6.144 & 1.548 \\
+tail & 7 / 769 & 6.144 & 6.144 & 4.096 & 4.816 & 1.500 \\
+\bottomrule\end{tabular}\end{center}
+设备 P50 比值为 1.426--1.548 倍，但不等于应用端到端收益。host wall 另外覆盖提交、Event 和等待完成；表 3 给出各进程 P50 的中位数。最后一列取十对进程 P50 比值的几何均值，以进程对为单位作 10,000 次 bootstrap，不能与两组中位数相除混用。
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrr}\toprule
+场景 & base P50 / $\mu$s & 融合 P50 / $\mu$s & 配对几何均值 [95\% 区间] \\
+\midrule
+decode & 25.600 & 23.400 & 1.070 [0.995, 1.127] \\
+prefill & 27.000 & 24.100 & 1.217 [1.107, 1.378] \\
+long & 32.900 & 25.400 & 1.300 [1.291, 1.312] \\
+tail & 25.700 & 23.400 & 1.108 [1.089, 1.139] \\
+\bottomrule\end{tabular}\end{center}
+decode 的 host 区间跨过 1，稳定收益未建立。prefill 的不同估计量差距较大，慢进程均保留。十对重复仍有限，桌面 C+G 进程未隔离，区间不能外推到跨日或不同设备。本次另测了连续 64 次提交的摊销时间，单独放在附录，不作为单请求延迟。
+
+\section*{观察与后续安排}
+独立 Nsight 记录确认每次运算从两个 kernel 减至一个，分配和拷贝在采样外。融合减少了中间缓冲与逻辑读写，在本轮设备时间中有收益；launch、缓存与 DRAM 各自的贡献尚未量化。
+
+12 月 4 日的独立复核中，索引与语义测试重新编译运行通过，相关 17 项测试通过，归档及统计复算一致；这轮复核没有再次运行 RTX 3090。后续先提交导师验收，再根据反馈决定是否接入 PyTorch 或扩大形状范围。完整数据、区间、构建来源及复现方法见\href{https://github.com/ClareXUse/bert-ffn-cuda-lab/tree/97b8432c89e773f8cf440ee716ec6269d08288bd/reports/week02/audit}{复核附录}；本次整理报告没有增加性能采样。
+\end{document}

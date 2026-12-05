@@ -1,8 +1,8 @@
 # 第二周导师任务验收入口
 
-先读[单页实现说明 PDF](../../output/pdf/week02-implementation.pdf)或同内容的 [Markdown](IMPLEMENTATION.md)。核心结果是：Bias + ReLU 实现和所测输入正确性通过；较大形状的本轮 CPU 收益保留，decode 稳定收益未建立。GPU 是独立补充验证，不能代替导师 CPU 基础交付。
+先读按第一份报告版式整理的[两页实验报告 PDF](../../output/pdf/week02-report.pdf)，其[说明与源码入口](REPORT.md)单独列出。任务书要求的[单页实现说明 PDF](../../output/pdf/week02-implementation.pdf)和同内容的 [Markdown](IMPLEMENTATION.md)继续作为附件。核心结果是：Bias + ReLU 实现和所测输入正确性通过；较大形状的本轮 CPU 收益保留，decode 稳定收益未建立。GPU 是独立补充验证，不能代替导师 CPU 基础交付。
 
-下面按[原始任务书](../../coursework/briefs/第02周任务书.pdf)逐项对应已有证据。表中“已自检”表示开发端执行和核对完成，最终验收仍由导师/审查端决定。
+下面按[原始任务书](../../coursework/briefs/第02周任务书.pdf)逐项对应已有证据。表中“已自检”保留开发端当时状态；12 月 4 日[独立验收](https://github.com/ClareXUse/bert-ffn-cuda-lab/pull/70#issuecomment-7413466085)已通过基础交付及 GPU 补充证据复核，未重复运行 RTX 3090。导师本人确认另记。
 
 |原要求|交付与可核验证据|自检结果与边界|
 |---|---|---|
