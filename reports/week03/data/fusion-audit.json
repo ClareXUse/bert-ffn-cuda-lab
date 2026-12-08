@@ -1,0 +1,46 @@
+[
+  {
+    "id": "single",
+    "fusions": 1,
+    "decisions": [
+      {
+        "relu": "y",
+        "input": "t",
+        "reason": "fused"
+      }
+    ]
+  },
+  {
+    "id": "branch",
+    "fusions": 0,
+    "decisions": [
+      {
+        "relu": "y",
+        "input": "t",
+        "reason": "shared_intermediate"
+      }
+    ]
+  },
+  {
+    "id": "visible",
+    "fusions": 0,
+    "decisions": [
+      {
+        "relu": "y",
+        "input": "t",
+        "reason": "visible_intermediate"
+      }
+    ]
+  },
+  {
+    "id": "reverse",
+    "fusions": 0,
+    "decisions": [
+      {
+        "relu": "t",
+        "input": "x",
+        "reason": "producer_not_add"
+      }
+    ]
+  }
+]

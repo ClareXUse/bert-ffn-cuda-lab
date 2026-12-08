@@ -1,0 +1,80 @@
+[
+  {
+    "kind": "e4m3fn_byte_hex",
+    "input": "00",
+    "expected": "0",
+    "actual": 0.0
+  },
+  {
+    "kind": "e4m3fn_byte_hex",
+    "input": "01",
+    "expected": "0.001953125",
+    "actual": 0.001953125
+  },
+  {
+    "kind": "e4m3fn_byte_hex",
+    "input": "38",
+    "expected": "1",
+    "actual": 1.0
+  },
+  {
+    "kind": "e4m3fn_byte_hex",
+    "input": "B8",
+    "expected": "-1",
+    "actual": -1.0
+  },
+  {
+    "kind": "e4m3fn_byte_hex",
+    "input": "7E",
+    "expected": "448",
+    "actual": 448.0
+  },
+  {
+    "kind": "e4m3fn_byte_hex",
+    "input": "7F",
+    "expected": "NaN",
+    "actual": "NaN"
+  },
+  {
+    "kind": "fp8_round_even",
+    "input": "1.0625",
+    "expected": "1",
+    "actual": 1.0
+  },
+  {
+    "kind": "fp8_round_even",
+    "input": "1.1875",
+    "expected": "1.25",
+    "actual": 1.25
+  },
+  {
+    "kind": "fp8_saturate",
+    "input": "512",
+    "expected": "448",
+    "actual": 448.0
+  },
+  {
+    "kind": "graph_fusions",
+    "input": "single",
+    "expected": "1",
+    "actual": 1
+  },
+  {
+    "kind": "graph_fusions",
+    "input": "branch",
+    "expected": "0",
+    "actual": 0
+  },
+  {
+    "kind": "graph_fusions",
+    "input": "visible",
+    "expected": "0",
+    "actual": 0
+  },
+  {
+    "kind": "graph_fusions",
+    "input": "reverse",
+    "expected": "0",
+    "actual": 0
+  }
+]

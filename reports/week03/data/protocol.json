@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "输入/图样例.json": "e616a84282f3e6405830d6c23e47a794ccf25614eebe1c29cf43d5ab5f3adedc",
+    "输入/形状.csv": "dfab696dded2a00f999796188e4abf25fd0cdfc6551afaa50c24a0efaf4dfb42",
+    "核对基准/边界.csv": "0fe6d3b4de812958cd2132a36309fe0a585370c9ee2638b967812cac56f5e684",
+    "briefs/实验工作说明.pdf": "2fcfc5d179eaada5d7104983033678bc5533e24364478cc558b567117710cf13",
+    "briefs/项目介绍(1).pdf": "abfff60a42fcd0328f8bd11f5d28d5752ee6d14f3dbb8892c69247686f899d4e"
+  },
+  "inputs": {
+    "x": "((i % 97) - 48) / 32",
+    "bias": "((j % 13) - 6) / 16"
+  },
+  "arithmetic": "Python binary64 after optional transformation of x; bias unchanged",
+  "fp8": {
+    "format": "E4M3FN",
+    "scale": 1,
+    "round": "nearest_even",
+    "overflow": "saturate"
+  },
+  "zero_rule": {
+    "operator": "abs(x) <",
+    "threshold": 0.25,
+    "combined_after_decode": true
+  },
+  "denominator": "all output elements of each shape"
+}
