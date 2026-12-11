@@ -1,0 +1,94 @@
+{
+  "decode": {
+    "serial": {
+      "samples": 20,
+      "wall_p50_ns": 11929,
+      "wall_p95_ns": 17043,
+      "max_shard_kernel_p50_ns": 9125,
+      "both_workers_observed": 0
+    },
+    "two_process": {
+      "samples": 20,
+      "wall_p50_ns": 277564,
+      "wall_p95_ns": 1253322,
+      "max_shard_kernel_p50_ns": 3264,
+      "both_workers_observed": 0
+    },
+    "transport": {
+      "samples": 20,
+      "wall_p50_ns": 232059,
+      "wall_p95_ns": 1105773,
+      "max_shard_kernel_p50_ns": null,
+      "both_workers_observed": 0
+    }
+  },
+  "prefill": {
+    "serial": {
+      "samples": 20,
+      "wall_p50_ns": 76255,
+      "wall_p95_ns": 85791,
+      "max_shard_kernel_p50_ns": 56666,
+      "both_workers_observed": 0
+    },
+    "two_process": {
+      "samples": 20,
+      "wall_p50_ns": 942121,
+      "wall_p95_ns": 2910385,
+      "max_shard_kernel_p50_ns": 30009,
+      "both_workers_observed": 20
+    },
+    "transport": {
+      "samples": 20,
+      "wall_p50_ns": 703219,
+      "wall_p95_ns": 2204296,
+      "max_shard_kernel_p50_ns": null,
+      "both_workers_observed": 20
+    }
+  },
+  "long": {
+    "serial": {
+      "samples": 20,
+      "wall_p50_ns": 488677,
+      "wall_p95_ns": 551775,
+      "max_shard_kernel_p50_ns": 312197,
+      "both_workers_observed": 0
+    },
+    "two_process": {
+      "samples": 20,
+      "wall_p50_ns": 5088733,
+      "wall_p95_ns": 7045003,
+      "max_shard_kernel_p50_ns": 149830,
+      "both_workers_observed": 20
+    },
+    "transport": {
+      "samples": 20,
+      "wall_p50_ns": 3414545,
+      "wall_p95_ns": 10090108,
+      "max_shard_kernel_p50_ns": null,
+      "both_workers_observed": 20
+    }
+  },
+  "tail": {
+    "serial": {
+      "samples": 20,
+      "wall_p50_ns": 13613,
+      "wall_p95_ns": 39688,
+      "max_shard_kernel_p50_ns": 8289,
+      "both_workers_observed": 0
+    },
+    "two_process": {
+      "samples": 20,
+      "wall_p50_ns": 257519,
+      "wall_p95_ns": 1106711,
+      "max_shard_kernel_p50_ns": 5620,
+      "both_workers_observed": 20
+    },
+    "transport": {
+      "samples": 20,
+      "wall_p50_ns": 286428,
+      "wall_p95_ns": 2210561,
+      "max_shard_kernel_p50_ns": null,
+      "both_workers_observed": 20
+    }
+  }
+}

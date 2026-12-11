@@ -22,6 +22,8 @@
 
 第三周完成了 Bias+ReLU 图改写和 E4M3FN、置零及组合策略的同输入误差比较。四张图的 12 组可见输出一致，四种形状的误差可离线复算。[第三周报告与复算入口](reports/week03/README.md)
 
+第四周完成共享库及本机 CPU token 分片对照。四种形状共 240 次正式测量，按串行、双进程和纯传输分别报告。[第四周报告与迁移方案](reports/week04/README.md)
+
 ## 环境
 
 RTX 3090 实验使用 Linux 或 Windows + WSL2 Ubuntu。在独立虚拟环境安装 CUDA 版 PyTorch，具体安装命令按官方选择器及实际驱动确定，不修改原有模型环境：
