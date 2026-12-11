@@ -42,19 +42,25 @@ def zero_small(value):
     return 0.0 if abs(value) < THRESHOLD else value
 
 
-def precision_rows(case, tokens, hidden):
-    if tokens < 1 or hidden < 1:
-        raise ValueError("tokens and hidden must be positive")
-    count = tokens * hidden
+def input_patterns(hidden):
     bias = [(index % 13 - 6) / 16 for index in range(hidden)]
     # The documented x[i] repeats every 97 positions. Cache its conversions.
     source = [(index - 48) / 32 for index in range(97)]
     fp8 = [decode(encode(value)) for value in source]
     inputs = (source, fp8, [zero_small(value) for value in source],
               [zero_small(value) for value in fp8])
+    return bias, dict(zip(PATHS, inputs))
+
+
+def precision_rows(case, tokens, hidden):
+    if tokens < 1 or hidden < 1:
+        raise ValueError("tokens and hidden must be positive")
+    count = tokens * hidden
+    bias, patterns = input_patterns(hidden)
+    source = patterns["reference"]
     reference = [max(0.0, source[i % 97] + bias[i % hidden]) for i in range(count)]
 
-    for path, values in zip(PATHS, inputs):
+    for path, values in patterns.items():
         output = [max(0.0, values[i % 97] + bias[i % hidden]) for i in range(count)]
         errors = [abs(got - want) for got, want in zip(output, reference)]
         output_zeros = output.count(0.0)

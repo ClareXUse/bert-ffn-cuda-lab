@@ -40,3 +40,15 @@ python "coursework/工具/lab.py" graph results/week03/graphs.json
 python -m coursework.week03.run verify reports/week03/data
 python -m unittest discover -s tests
 ```
+
+## 第二周修订版衔接复核
+
+第三周从第二周公开 PR 的最新提交 `97b8432` 开始。2026-12-12 再次对照 PR 头和本地祖先，复算第二周 234 项交付清单、880 个归档原文件以及三套实验统计。第二周修订的口径继续适用，CPU decode 的 P50 同为 0.9 µs，GPU decode 的 host 配对区间包含 1，稳定加速尚未建立。[第二周审查记录](https://github.com/ClareXUse/bert-ffn-cuda-lab/pull/70#issuecomment-7413466085) · [第二周验收入口](../week02/ACCEPTANCE.md)
+
+在 WSL2 用 GCC 15.2 重新编译第二周的 C++ `candidate.hpp` 测试入口，对四种形状和四条精度路径执行 16 组跨周核对。原图、改写图和 C++ 候选在 **1,269,788 个输出位置**均一致，C++ 输出前后哨兵保持原值。这些是输出正确性核对，第二周的计时与 GPU 补测结论见原交付。[实际运行记录](cross-week.json)
+
+```bash
+mkdir -p results/week03-native
+c++ -O2 -std=c++17 -Wall -Wextra -Werror coursework/week03/native_probe.cpp -o results/week03-native/native-probe
+python -m coursework.week03.crosscheck results/week03-native/native-probe reports/week03/data results/week03-native/receipt.json
+```

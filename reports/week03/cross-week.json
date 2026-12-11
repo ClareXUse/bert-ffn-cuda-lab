@@ -1,0 +1,129 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "executable_sha256": "c70e21ccd5a4b4d730f1b1e0cff160d50cc2a9b878543e631ed1933f60614a37",
+  "artifact_manifest_sha256": "e68d36ff1ec8e1f88b238cb42bf70079cf32eb06c4491b225d66c02b101a4c98",
+  "source_sha256": {
+    "工具/candidate.hpp": "e405ecc2698941b910e8e36796982421c5a9f49fc5bca809112a37528258fc87",
+    "工具/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "工具/lab.py": "20dcf0bd09c2a13c953389161f6f4e03c1fc85171a206d7249c3f231d0999d12",
+    "week03/native_probe.cpp": "16cd73f20e6d6d2a97bffa8cde9897201723e90d49ece25034b49df95de94e84",
+    "week03/crosscheck.py": "d4bd43c94480ce30feb39235b09d4b6d73849b4fc95c38aa6b5d1ece3cd887a3",
+    "week03/precision.py": "7a6fa498c608898eaed4113c3504fd6a0df8bbe5b1736146026ebdda1a1c7f57"
+  },
+  "cases": [
+    {
+      "case": "decode",
+      "path": "reference",
+      "compared_elements": 768,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "decode",
+      "path": "fp8",
+      "compared_elements": 768,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "decode",
+      "path": "zero",
+      "compared_elements": 768,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "decode",
+      "path": "fp8_then_zero",
+      "compared_elements": 768,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "prefill",
+      "path": "reference",
+      "compared_elements": 49152,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "prefill",
+      "path": "fp8",
+      "compared_elements": 49152,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "prefill",
+      "path": "zero",
+      "compared_elements": 49152,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "prefill",
+      "path": "fp8_then_zero",
+      "compared_elements": 49152,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "long",
+      "path": "reference",
+      "compared_elements": 262144,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "long",
+      "path": "fp8",
+      "compared_elements": 262144,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "long",
+      "path": "zero",
+      "compared_elements": 262144,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "long",
+      "path": "fp8_then_zero",
+      "compared_elements": 262144,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "tail",
+      "path": "reference",
+      "compared_elements": 5383,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "tail",
+      "path": "fp8",
+      "compared_elements": 5383,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "tail",
+      "path": "zero",
+      "compared_elements": 5383,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    },
+    {
+      "case": "tail",
+      "path": "fp8_then_zero",
+      "compared_elements": 5383,
+      "max_abs": 0.0,
+      "sentinels_intact": true
+    }
+  ],
+  "compared_elements": 1269788
+}
