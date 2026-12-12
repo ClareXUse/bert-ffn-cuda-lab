@@ -1,0 +1,2996 @@
+[
+  {
+    "id": "ggml-org/llama.cpp#9337",
+    "category": "implementation",
+    "family": "rpc-nkvo-static-buffer",
+    "original_author_label": "Incorrect Cache Management",
+    "input_view": "initial_body_only",
+    "input_sha256": "182fd9322e81271a6227751a34c57d9058970706f6a7156bfa912441090ee424",
+    "support": [
+      {
+        "comment": 1,
+        "start": 201,
+        "end": 235,
+        "quote_sha256": "642ad3d45744b52bca40da9cc316d10bb8bfd60022036414e60009f0b470abaf"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-db235c0973a2473a",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "ggml-org/llama.cpp#9337"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/9337",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#4991",
+    "category": "implementation",
+    "family": "llama-no-kv-offload-5049",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "78b416e3ea5d66c715f5c5ef10e92275594b7459e738ee677df5f2a7765858ef",
+    "support": [
+      {
+        "comment": 5,
+        "start": 22,
+        "end": 79,
+        "quote_sha256": "8d56cf9ad524c7d1cd703a7da4947fbdb353f90c0e8975b88eb5cdf346c48859"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-5665d763267c5941",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "ggml-org/llama.cpp#4991",
+      "ggml-org/llama.cpp#5137",
+      "ggml-org/llama.cpp#5140"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/4991",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#7624",
+    "category": "compatibility",
+    "family": "vllm-bnb-model-support",
+    "original_author_label": "Incompatible Model",
+    "input_view": "initial_body_only",
+    "input_sha256": "ce5eeb71adf964fda90b6a68487943ebe2fa4f668fe036001a2c8c80727de716",
+    "support": [
+      {
+        "comment": 0,
+        "start": 204,
+        "end": 248,
+        "quote_sha256": "76422bb4940180c92a5db48d8c51008b416e8653237227de19305e287347dd80"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-a9159e4f358bd168",
+    "exposed_members": [
+      "vllm-project/vllm#7624"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "vllm-project/vllm#7624"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/7624",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#1225",
+    "category": "compatibility",
+    "family": "vllm-unsupported-sm52",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "98e2282df8a63ff63bf900565b423de7ddc444ebee2a265837fff9ea2fdebad2",
+    "support": [
+      {
+        "comment": -1,
+        "start": 155,
+        "end": 182,
+        "quote_sha256": "a854a293d82c4dc84eac81eb1a957b2c9800f99535379264f1814b3584abb68a"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-f55c7ecf89a38e43",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#1225"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/1225",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#4171",
+    "category": "implementation",
+    "family": "vllm-prefix-head80-alibi",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "8fffbf892c347e1985bb344550a7fbc0480d500bc8ef79532c95254e63e4ffc5",
+    "support": [
+      {
+        "comment": 6,
+        "start": 96,
+        "end": 158,
+        "quote_sha256": "87f3fc9b0936787a5781b4bd10a8525c763c8feba4700abed49d6bb4b3cc599a"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-43cdf1d17393b0ea",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#4171"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/4171",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#7294",
+    "category": "compatibility",
+    "family": "vllm-bnb-eager-support",
+    "original_author_label": "Incompatible Model",
+    "input_view": "initial_body_only",
+    "input_sha256": "bb0a9f59148d39edd53cca6eca500cd753492bb4240db99b60b003d1e795084d",
+    "support": [
+      {
+        "comment": -1,
+        "start": 5447,
+        "end": 5507,
+        "quote_sha256": "e34ac374a219a901c36c41391c2a31537f6cff04f6c565e751085555f5aabe43"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-0f563c5881713c70",
+    "exposed_members": [
+      "vllm-project/vllm#7294"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "vllm-project/vllm#5569",
+      "vllm-project/vllm#7294"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/7294",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#6477",
+    "category": "implementation",
+    "family": "vllm-flashinfer-copy-blocks",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "f70509a8f67bd1d829d7acd00b57f1a2cbe2f902e1933f9e6d48dec1b460f434",
+    "support": [
+      {
+        "comment": 1,
+        "start": 31,
+        "end": 98,
+        "quote_sha256": "c77cfa915fc412e0530b0c75b5c55cbfe6a2c0049a2baf3493850a1e9dff5621"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-5e94fd754bca6395",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#6477"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/6477",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "deepspeedai/deepspeed#3285",
+    "category": "implementation",
+    "family": "ds-single-device-replacement-3449",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "d3921787a4b89541cf33abb414dcdaecb11015ab7dcf5bf178529f4d89cc2931",
+    "support": [
+      {
+        "comment": 0,
+        "start": 48,
+        "end": 119,
+        "quote_sha256": "247a5828f56fc82d45dd50ee8bc8306b64fdc3dd52f4a79c8b0aeed16dbe8e3e"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-48354294b07d86f8",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "deepspeedai/deepspeed#3285"
+    ],
+    "source_url": "https://github.com/deepspeedai/DeepSpeed/issues/3285",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1070",
+    "category": "implementation",
+    "family": "trt-qwen-awq-unassigned-variable",
+    "original_author_label": "Incorrect Assignment",
+    "input_view": "initial_body_only",
+    "input_sha256": "b3f95cf0529fb50096731e2d127e2ea7d4d19c0905c15f5138f4f506d1c28249",
+    "support": [
+      {
+        "comment": 0,
+        "start": 202,
+        "end": 253,
+        "quote_sha256": "f04301b47068bcad6a06247db30f5afb21641c43c877737e677eb671e2061fb2"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-6702c29b0df4ea7b",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1070"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1070"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1070",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1069",
+    "category": "compatibility",
+    "family": "trt-pre-sm80-bf16",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "2f5d35e69d90e1434763593a7e51377d5b99dcc2ece9591c8b649f423a452803",
+    "support": [
+      {
+        "comment": -1,
+        "start": 1085,
+        "end": 1123,
+        "quote_sha256": "7a90e060ada7d8759356d4bdc07f99da7ac3b8cdb632ecb56598a76a20fbf9dd"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-5727e59103ab1407",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1069"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1069"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1069",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1845",
+    "category": "implementation",
+    "family": "trt-medusa-weight-only-scales",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "e8125fb929ea63519618da168a690b8eb3bf5e99b3adf969d6951471677d89c9",
+    "support": [
+      {
+        "comment": 4,
+        "start": 13,
+        "end": 47,
+        "quote_sha256": "438070e858311ee7c14459e41ce5083df17276abd265cd70486628643beecebd"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-da172204a2819cca",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1845"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1845"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1845",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2060",
+    "category": "compatibility",
+    "family": "trt-grace-arm-wheel",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "57c48b1b2705671b9a1eb939208d62cd47b7826bdd6023c05c751ae644909c3d",
+    "support": [
+      {
+        "comment": -1,
+        "start": 1554,
+        "end": 1613,
+        "quote_sha256": "6f39ba984421cb21195496002ac7a5ff542dee49ee1ae56425432ac240140534"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-a2fcc90dda2d4327",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#2060"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#2060"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2060",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#83",
+    "category": "compatibility",
+    "family": "trt-container-driver-compat",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "8fa8b72fe90a93ad79285f40fc62c33bd6af482716742dd1178fc0bb63a8e100",
+    "support": [
+      {
+        "comment": -1,
+        "start": 106,
+        "end": 174,
+        "quote_sha256": "83f78b909fec32d083a44e29b536826a150d99992321017260230d2faddcd4d3"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-e1ca3a3c1de563ce",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#83"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1112",
+      "nvidia/tensorrt-llm#1760",
+      "nvidia/tensorrt-llm#83"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/83",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2141",
+    "category": "compatibility",
+    "family": "trt-qwen2-architecture-map",
+    "original_author_label": "Incompatible Model",
+    "input_view": "initial_body_only",
+    "input_sha256": "fdd9dc69bcd71fbd87a9a5b09191c95fac2695de237b3910db729ec223d17241",
+    "support": [
+      {
+        "comment": -1,
+        "start": 1692,
+        "end": 1720,
+        "quote_sha256": "89333f0ea1b18f2bb56fc8e7522b1424a400359009bd299b41e3d2423124209c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-4aa4d25ec91e5ee3",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#2141"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#2141"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2141",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2222",
+    "category": "compatibility",
+    "family": "trt-cuda125-compiler",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "0570547c3b88f92045c2f0b533e7b1199521faeb00f7c3b47f5cef28e9359082",
+    "support": [
+      {
+        "comment": 2,
+        "start": 8,
+        "end": 59,
+        "quote_sha256": "c7e0e31f8d62384c6dcae241e5f0158020353ed48250d7e9375de3e4eb326a72"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-51b1ea7dbae687bb",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#2222"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#2222"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2222",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1143",
+    "category": "implementation",
+    "family": "trt-debug-quant-output-type",
+    "original_author_label": "Incorrect Type",
+    "input_view": "initial_body_only",
+    "input_sha256": "fcdb34f9c269442779dec8a27176f2df83d5ce89118a587ee4d4b83027c2b1dd",
+    "support": [
+      {
+        "comment": -1,
+        "start": 1511,
+        "end": 1560,
+        "quote_sha256": "80d4d47eb3420e09d07a87780f248e5571ed8a6d82cc1d01edb1f03e89bbe6b3"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-125c297beb88499a",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1143"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1143"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1143",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1841",
+    "category": "compatibility",
+    "family": "mlc-vulkan-shared-memory-gemma",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "9f2d6ebfa73d4e8cfd340e47b551fc82e09aa0ea14ace79458d6c61d9567ab14",
+    "support": [
+      {
+        "comment": -1,
+        "start": 311,
+        "end": 382,
+        "quote_sha256": "3244b29a002ef4b3f053b59889a0f7c55a2a6a96a5b617848875da72d3cb569c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-f63e237a7e157ec0",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1841"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1841",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#742",
+    "category": "implementation",
+    "family": "mlc-debug-dump-tvm15538",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "fe5bc28e6a31aaecca10388163bb3d67244b91fbaf50016e7b79489ece31b793",
+    "support": [
+      {
+        "comment": 1,
+        "start": 0,
+        "end": 66,
+        "quote_sha256": "bc64a212cf1dc5c6a35a9d6757c1aec8f313b900ae642ba087a690e3fba94c6c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-c6fb3f3d4035efe6",
+    "exposed_members": [
+      "mlc-ai/mlc-llm#742"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#742"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/742",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#421",
+    "category": "compatibility",
+    "family": "mlc-iphone-cross-compile-host",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "52f658f031c7347cf5140776b8da7d4489c7f5e06119e7c1fc995a7b5de80562",
+    "support": [
+      {
+        "comment": 0,
+        "start": 8,
+        "end": 58,
+        "quote_sha256": "2442e05744d989e350e12486cf3eda5f1f1d296b9896b67967607d8e9d9c0852"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/421",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#870",
+    "category": "compatibility",
+    "family": "mlc-ubuntu18-wheel",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "0996829e36c6af37b80fb3402c93a883fc2fa95255634afa7b4c3193e10257a1",
+    "support": [
+      {
+        "comment": 1,
+        "start": 14,
+        "end": 39,
+        "quote_sha256": "cf10290f09f3ac7fe2ab846c0a8dd342089eb727f03c6dcafe633fc71279269b"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-7f917f86ca63f782",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#870"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/870",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "deepspeedai/deepspeed#2248",
+    "category": "compatibility",
+    "family": "ds-transformers-opt-policy-version",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "e9818f5dc0a4bd3e34d7ff6b24c529c1cb720c018418785a6947242a2101e6bd",
+    "support": [
+      {
+        "comment": 5,
+        "start": 17,
+        "end": 80,
+        "quote_sha256": "4c503742135c7cbb21a8e1a2f663898b2079a210466df8d6f6d5337bb5c250e4"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-7a4a8cd4c5b58390",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "deepspeedai/deepspeed#2248"
+    ],
+    "source_url": "https://github.com/deepspeedai/DeepSpeed/issues/2248",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1195",
+    "category": "compatibility",
+    "family": "mlc-prefill-six-four-nightly",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "fe3667195ba9f0147a0f116cb523e26f604cbaf0f364f82cb15ab16998d63267",
+    "support": [
+      {
+        "comment": 0,
+        "start": 122,
+        "end": 177,
+        "quote_sha256": "0eb06fdb09f38d9c513ebb128c5ec837bb838faccb98381c318c0f4c660971eb"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-4b1275b0eb09bd83",
+    "exposed_members": [
+      "mlc-ai/mlc-llm#1195"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1195"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1195",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#790",
+    "category": "compatibility",
+    "family": "mlc-cutlass-sm90",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "80e071731b1a7c93e7c0c8cbc23e6fffeb33a0e05be84f265cb62fc5217adf7d",
+    "support": [
+      {
+        "comment": -1,
+        "start": 370,
+        "end": 409,
+        "quote_sha256": "93719b261655a3c8b1231995cf85eae74e945f0afad8a66341fdc01d1a794e0d"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-0ad96b4519f2185b",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#790"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/790",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1301",
+    "category": "compatibility",
+    "family": "mlc-ios-mistral-support",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "4df573197ba1a69a99108af232253ddcdcdf6b4b437679a8a273e3fa3784b1c4",
+    "support": [
+      {
+        "comment": 0,
+        "start": 34,
+        "end": 73,
+        "quote_sha256": "9364ad8098d414336cc88256a4addcbac5c72c00fb5fed1e5c5b79fe699eff1b"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-db53befd312f3a5b",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1301"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1301",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#838",
+    "category": "implementation",
+    "family": "mlc-webgpu-workgroup512",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "fa562db062fa3d753c8e39660f93438cda3589f17d14053e120826c4d2522d34",
+    "support": [
+      {
+        "comment": 0,
+        "start": 45,
+        "end": 67,
+        "quote_sha256": "359b4366bec86533cacbf7660c707e4b8ef02d87969e18552c61add1b47de1fa"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/838",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1686",
+    "category": "implementation",
+    "family": "trt-sq-per-tensor-scalar",
+    "original_author_label": "Incorrect Conditional Logic",
+    "input_view": "initial_body_only",
+    "input_sha256": "7d7a8d9073163eed38640ec320ddf8e5e80084ee99d3e819f117f4b3e338d4f5",
+    "support": [
+      {
+        "comment": 0,
+        "start": 41,
+        "end": 66,
+        "quote_sha256": "ec30dabac91d67de3284144dab803621ed885e25dec25c5fa6ed7089c7a843aa"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-f58199e3f1c43e2c",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1686"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1686"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1686",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1253",
+    "category": "compatibility",
+    "family": "trt-cpp-streaming-support",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "c9d36dc85bd3c41d7db55a363a0e53c77ad2dde3f671ae78429564186e83eabd",
+    "support": [
+      {
+        "comment": -1,
+        "start": 998,
+        "end": 1040,
+        "quote_sha256": "a695c2b38b3e4668424b7045948ba2bb33adc5a1842ac9b2098ee08d43f990a5"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-4586a061e137366b",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1253"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1253"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1253",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#905",
+    "category": "implementation",
+    "family": "vllm-context-sharedmem-1154",
+    "original_author_label": "Incorrect Conditional Logic",
+    "input_view": "initial_body_only",
+    "input_sha256": "ccf3ab01831e317bcb3228efd98cebb31211a67ce4bf62d6108e8020c6f6a567",
+    "support": [
+      {
+        "comment": 11,
+        "start": 0,
+        "end": 36,
+        "quote_sha256": "cdfedb14f9fc10334209741aa86595cefda273ce74c1bdf8e8281cb0e5d1e514"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-41add2f662f18172",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#905"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/905",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#8321",
+    "category": "implementation",
+    "family": "vllm-gguf-iq1m-kernel",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "68f2f4cf476aca3ae21ed1821b07de7298243c4e90f128358f385fc87052ddcf",
+    "support": [
+      {
+        "comment": 7,
+        "start": 64,
+        "end": 101,
+        "quote_sha256": "c54e9b1900c0accfe192f88f3c13d69aa92086bb74b113a0e82ffaba81323138"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-7181530820bc4181",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#8321"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/8321",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#4742",
+    "category": "compatibility",
+    "family": "vllm-cohere-lora-support",
+    "original_author_label": "Incompatible Model",
+    "input_view": "initial_body_only",
+    "input_sha256": "aa6fce0a78f11d0311a8798dae27f2ce36fa44d7d10fdad974e425e6bc6607d4",
+    "support": [
+      {
+        "comment": -1,
+        "start": 7283,
+        "end": 7328,
+        "quote_sha256": "cc7ce61783a2359a400b8521e7a6b669b387e8852e2ddf170478056a30d7cb63"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-6f7eba48a8bcf3df",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#4742"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/4742",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#3806",
+    "category": "implementation",
+    "family": "llama-native-windows-3906",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "bbe30322333bdd19e9e01aa51736c4831c4fe1099b29132f61a683374fd2446e",
+    "support": [
+      {
+        "comment": 8,
+        "start": 0,
+        "end": 17,
+        "quote_sha256": "aa2d30aeff1f69b254409fb8252c12008ac049782897e5a02e7032ff77b5765a"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-8a0d40ac115f0c7d",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "ggml-org/llama.cpp#3806"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/3806",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "deepspeedai/deepspeed#2233",
+    "category": "implementation",
+    "family": "ds-gptj-tensor-parallel-garbage",
+    "original_author_label": "Concurrency Issue",
+    "input_view": "initial_body_only",
+    "input_sha256": "d7ab9a17e5bdf56c7bdcfe91399ad057aa250aefaeb10c66f74b42de4c2d8425",
+    "support": [
+      {
+        "comment": 7,
+        "start": 45,
+        "end": 92,
+        "quote_sha256": "51cf9f9e95f48e1826b39a657bf242f390e0c540696068e0edc62c6bacd907c3"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-9c7ff1e68583e3e1",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "deepspeedai/deepspeed#1925",
+      "deepspeedai/deepspeed#1967",
+      "deepspeedai/deepspeed#2001",
+      "deepspeedai/deepspeed#2119",
+      "deepspeedai/deepspeed#2227",
+      "deepspeedai/deepspeed#2233",
+      "deepspeedai/deepspeed#2293",
+      "deepspeedai/deepspeed#2300",
+      "deepspeedai/deepspeed#2308",
+      "deepspeedai/deepspeed#2357",
+      "deepspeedai/deepspeed#2644",
+      "deepspeedai/deepspeed#2696",
+      "deepspeedai/deepspeed#2735",
+      "deepspeedai/deepspeed#2892",
+      "deepspeedai/deepspeed#2961",
+      "deepspeedai/deepspeed#3197"
+    ],
+    "source_url": "https://github.com/deepspeedai/DeepSpeed/issues/2233",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1194",
+    "category": "compatibility",
+    "family": "mlc-vulkan-compilation-host-unavailable",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "7784bee21c9e47a25fc60d19291f9876826b84f58db287e8426e2868773233dd",
+    "support": [
+      {
+        "comment": 0,
+        "start": 45,
+        "end": 96,
+        "quote_sha256": "619c117f680c04697bcd4fcda1a4e83081dbc1d580ebb836c0962a7f3b9280f3"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1194",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1842",
+    "category": "implementation",
+    "family": "mlc-windows-vulkan-dtype-1725",
+    "original_author_label": "Incorrect Type",
+    "input_view": "initial_body_only",
+    "input_sha256": "252db595ba4517e732fccbf3e019b9d7cc91adab5cf165a8961daed9d18ba179",
+    "support": [
+      {
+        "comment": 1,
+        "start": 43,
+        "end": 80,
+        "quote_sha256": "fb8b8fe616d20a00065663f8c7636268689ea87a3455a0e758020be9cc6a2104"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-f1d45ff04942c206",
+    "exposed_members": [
+      "mlc-ai/mlc-llm#1842"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1517",
+      "mlc-ai/mlc-llm#1842",
+      "mlc-ai/mlc-llm#1924"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1842",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#816",
+    "category": "implementation",
+    "family": "mlc-webgpu-rotary-hardcoded-f16",
+    "original_author_label": "Incorrect Type",
+    "input_view": "initial_body_only",
+    "input_sha256": "e802b52553bcda6fa2a99a73c0f8e666baba69d0f32dadfa6632e8af2906040f",
+    "support": [
+      {
+        "comment": 2,
+        "start": 41,
+        "end": 81,
+        "quote_sha256": "646d286d44e2a77dabb71b043f53b417c3fed75ae2d0681b0039f198ba0629bd"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/816",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#581",
+    "category": "compatibility",
+    "family": "mlc-pydantic-v2-optional",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "436c980d00cd38645e4f6a9678606be915a2118db42dfaa1a733c4fd0b3557dc",
+    "support": [
+      {
+        "comment": 3,
+        "start": 0,
+        "end": 36,
+        "quote_sha256": "9c58c757126a47a7fb2df7fa9546027e9fe367988b7eed9b9536ed61561e56ce"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-8267637563e30c1b",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#581",
+      "mlc-ai/mlc-llm#590"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/581",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#9060",
+    "category": "compatibility",
+    "family": "vllm-qwen2vl-flash-attn-build-sm",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "a1157dd70345129ec240e30eb3fdfeffdc989ce26963c316fb5c5c6ecbfa8bb9",
+    "support": [
+      {
+        "comment": -1,
+        "start": 8209,
+        "end": 8293,
+        "quote_sha256": "911bbf919816d0fad3a9399b706ac18666e36b12d4e3425a62a7c2ae73f59266"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-bceff4abea25e789",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#9060"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/9060",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#5351",
+    "category": "compatibility",
+    "family": "vllm-torch-sdpa-cpu-only",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "41f81989562030785209ca360090ddb0540e5156ec8a8931ddf20c6404daa749",
+    "support": [
+      {
+        "comment": 1,
+        "start": 98,
+        "end": 174,
+        "quote_sha256": "e59363a44e4c12b616a6f11ad150af27953e863c9ac82ea483277f9813f6c7d3"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-dd18404897aa1516",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "vllm-project/vllm#5351"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/5351",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#1768",
+    "category": "implementation",
+    "family": "llama-interactive-oversize-context",
+    "original_author_label": "Incorrect Request Parsing@@Incorrect Exception Handling",
+    "input_view": "initial_body_only",
+    "input_sha256": "507edcef90905f9d25975f57944838f5af1ab212c3ba8603a560b2b9b6a26f2c",
+    "support": [
+      {
+        "comment": -1,
+        "start": 360,
+        "end": 438,
+        "quote_sha256": "5821a9a784e71f7ecdeb1e06ec6fbba090e2b1f0419265199eac04c7256c02d0"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-22180318fdc0de5e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "ggml-org/llama.cpp#1768"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/1768",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2267",
+    "category": "implementation",
+    "family": "trt-unified-weight-loader-2110",
+    "original_author_label": "Incorrect Type@@Incorrect Exception Handling",
+    "input_view": "initial_body_only",
+    "input_sha256": "70b2ec6bcd3478f78ab98f0e90d785cc30ecd62328f598bdd5e7ec4d8717a623",
+    "support": [
+      {
+        "comment": 1,
+        "start": 45,
+        "end": 120,
+        "quote_sha256": "cc52c4f7608673ba0f7429cc2f01ba5563ef570eef97c87030ad56ef4b1b022a"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-3122c2a791ea03f7",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#2267"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#2267"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2267",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1571",
+    "category": "implementation",
+    "family": "trt-windows-context-fmha-010",
+    "original_author_label": "Incorrect Tokenization",
+    "input_view": "initial_body_only",
+    "input_sha256": "8ba0744069690e1ce678f3e29f761558406f2878c069c3c27cc27e944dec176d",
+    "support": [
+      {
+        "comment": 5,
+        "start": 623,
+        "end": 673,
+        "quote_sha256": "fcf11bac716ecbf7c8420a3af24a0767bcd8da4f12305df4f5f305c61b49c52a"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-38d294d30c39711e",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1571"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1571"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1571",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1447",
+    "category": "implementation",
+    "family": "trt-sampling-config-fuse-missing-values",
+    "original_author_label": "Incorrect Job Context Management",
+    "input_view": "initial_body_only",
+    "input_sha256": "4770d019885fb5c05d4179e91868298ac196debc22db7bca5559ce4baebe3041",
+    "support": [
+      {
+        "comment": 1,
+        "start": 94,
+        "end": 190,
+        "quote_sha256": "833b6a319fe7d671447d5970959f293e40aaf35ff8850e468ae487cb3b5a0ae4"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-e092f3740fb1d637",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1447"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1447"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1447",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1251",
+    "category": "implementation",
+    "family": "trt-repetition-penalty-shared-memory-length",
+    "original_author_label": "Incorrect Algorithm Implementation@@Incorrect Conditional Logic",
+    "input_view": "initial_body_only",
+    "input_sha256": "c20eb872d365c3e30a109af0b806852fe7594886146d28a8ce559ab32db93276",
+    "support": [
+      {
+        "comment": 0,
+        "start": 51,
+        "end": 130,
+        "quote_sha256": "0d0f5f7314531df6fbee52b7f11ba1c296646f0548b102aae3b3f2efbc6e11e3"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-51163696eb4ce448",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1251"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1251"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1251",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2266",
+    "category": "compatibility",
+    "family": "trt-jetson-nvml-support",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "ee0112b238447b5524296ba88dee2b9be3c28b6960688c8fdcc5a9eb0e5097f8",
+    "support": [
+      {
+        "comment": 2,
+        "start": 7,
+        "end": 96,
+        "quote_sha256": "3a06b8ff083694067e747fe1932eef15f8cfc7abac5b66da09c22494643c3e09"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-297b0c66494959af",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#2266"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#2266"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2266",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1198",
+    "category": "compatibility",
+    "family": "trt-python38-install-wheel",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "8e8ab8adb3930086bb04c3734151bdbdeb976b89162375e430fd590da30007e5",
+    "support": [
+      {
+        "comment": 2,
+        "start": 0,
+        "end": 32,
+        "quote_sha256": "aebd03d3d52b14e7c5ba5bd47ea7395ade068d42fe77f63d82c4dc88dfc46880"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-fcb4784e4ad57505",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1198"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1198"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1198",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1863",
+    "category": "compatibility",
+    "family": "mlc-cuda-prebuilt-no-binary-gpu",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "79eaa972dfc9c516918a23216e832320c1f5fbe423a4d41018cc01c689f2df36",
+    "support": [
+      {
+        "comment": -1,
+        "start": 162,
+        "end": 190,
+        "quote_sha256": "f2cb9b4cfc49ca26afdc4cf99acd5d3ca9372464b1933a7403140e7e8acef8b2"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-37f58c9cc309c034",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1863"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1863",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2463",
+    "category": "compatibility",
+    "family": "trt-deepseek-v2-lite-q-lora-support",
+    "original_author_label": "Incompatible Model",
+    "input_view": "initial_body_only",
+    "input_sha256": "67bbc28856985b4aac0182c6c07a5c9c8bb733314f94f62559d69ea02c6a11ac",
+    "support": [
+      {
+        "comment": 0,
+        "start": 14,
+        "end": 54,
+        "quote_sha256": "6a85d533b68bf8d6308e4665ace84fc87293b01133e5d50064718de14c9f5dcb"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-18678f1a386aa23d",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#2463"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#2463"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2463",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "deepspeedai/deepspeed#3932",
+    "category": "implementation",
+    "family": "ds-llama-tensor-parallel-kernel-injection",
+    "original_author_label": "Incorrect Algorithm Implementation@@Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "9d7562b0a69b008b7baa11007a605fa04bdebea5ecfd06f728a8ce46fe24b5ab",
+    "support": [
+      {
+        "comment": 1,
+        "start": 0,
+        "end": 45,
+        "quote_sha256": "e0c3ca9105bc890bdcded2da74a6e5298d5fbe5fdf289be59f62f44edaddf7fc"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-c095ee3ae39e2cea",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "deepspeedai/deepspeed#3932"
+    ],
+    "source_url": "https://github.com/deepspeedai/DeepSpeed/issues/3932",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#3821",
+    "category": "implementation",
+    "family": "vllm-custom-allreduce-p2p-extra-context-memory",
+    "original_author_label": "Incorrect Resource Allocation",
+    "input_view": "initial_body_only",
+    "input_sha256": "b70e8aefeaa4ca1811bd2de4ea23f4e17c83bfd29f4f8109ab31b13983ac7941",
+    "support": [
+      {
+        "comment": 0,
+        "start": 58,
+        "end": 120,
+        "quote_sha256": "0681f6c270ccb1aa0058f5cbef51db78dc8144f618b53400ba9f22f32d5a901c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-2b166d746a82d99e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#3821"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/3821",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#7133",
+    "category": "implementation",
+    "family": "llama-json-missing-field-7143",
+    "original_author_label": "Incorrect Request Parsing",
+    "input_view": "initial_body_only",
+    "input_sha256": "6487dba91b1a1b662a42b4c34f2319bcbc1997161d8c6d6f4ad1a0add5741e14",
+    "support": [
+      {
+        "comment": 1,
+        "start": 75,
+        "end": 113,
+        "quote_sha256": "2655a4a2d4f2b18aa7461eae02c48f156b7c28e9782ed292b854f0c5cc76f8e5"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-fd1711b37d282114",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "ggml-org/llama.cpp#7133"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/7133",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#9019",
+    "category": "implementation",
+    "family": "vllm-mistral-tool-id-format-9020",
+    "original_author_label": "Incorrect Formatting",
+    "input_view": "initial_body_only",
+    "input_sha256": "a4dd2b76b28d2a9686b6e3d8b00382f8b55cd0969a635e85bb2144cf66fb23ef",
+    "support": [
+      {
+        "comment": 1,
+        "start": 26,
+        "end": 92,
+        "quote_sha256": "74e1d68169829df574726cc0fc02c9bf57ecb6db124ca106a55183058d7257bc"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-0bb3b6e19d6f8758",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "vllm-project/vllm#9019"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/9019",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#906",
+    "category": "implementation",
+    "family": "mlc-reload-closure-867-938",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "6ef23214bdfd7496772605c49c3682e3c7aa1797199be491853c4e88650650ce",
+    "support": [
+      {
+        "comment": 0,
+        "start": 0,
+        "end": 69,
+        "quote_sha256": "98c8399bb042899c9a9eaf3badf684ef90f56e2d43c84625c117895e4c3c43a0"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/906",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1324",
+    "category": "compatibility",
+    "family": "trt-triton-engine-08-09-version",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "3f0b8ea50ce7638fa86b897f4d1d7f3c44374cfa54197f9ae855413aa0f08d6f",
+    "support": [
+      {
+        "comment": 1,
+        "start": 131,
+        "end": 187,
+        "quote_sha256": "cd33037e0b529e52fa181356168370770ee3ef1a50344e8fee7d0edfe9e50f79"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-0d0899af45e20f3d",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#1324"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1324"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1324",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1274",
+    "category": "implementation",
+    "family": "mlc-reset-window-cache-tvm16132",
+    "original_author_label": "Incorrect Algorithm Implementation@@Incorrect Cache Management",
+    "input_view": "initial_body_only",
+    "input_sha256": "4ca8471c63ecfedb7952322b22c7c487030f65ba95533e776bcfb2917322f67e",
+    "support": [
+      {
+        "comment": 0,
+        "start": 89,
+        "end": 164,
+        "quote_sha256": "56571562a3a2d4fc051311fce3e978271ed259a28010289c22a28da63ab93959"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1274",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#5067",
+    "category": "implementation",
+    "family": "vllm-prompt-logprobs-profile-memory-1532",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "037bb3a75412186fb298fe050a174c7c6fae8801ca5a9eda098455b900dd5d6c",
+    "support": [
+      {
+        "comment": 1,
+        "start": 0,
+        "end": 45,
+        "quote_sha256": "acf064b0625ac38d27508495526a65ae63e2838ebba1b9ab559892ec9fc4a777"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-14bc5ab04cd13444",
+    "exposed_members": [
+      "vllm-project/vllm#5067"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "vllm-project/vllm#5067"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/5067",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1549",
+    "category": "compatibility",
+    "family": "mlc-nightly-cublas-old-architecture-support",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "7ecfa14f89401ebb1d135e7d8d1305bf86804d2bdfd60098aeb528134c27dd56",
+    "support": [
+      {
+        "comment": 0,
+        "start": 45,
+        "end": 104,
+        "quote_sha256": "8ebdc7b814d10f58c601c866833052dcfd39e80badfdce5e068beb7abd2ce8a4"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-ed13795f24187d3a",
+    "exposed_members": [
+      "mlc-ai/mlc-llm#1549"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1549"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1549",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2488",
+    "category": "compatibility",
+    "family": "mlc-flashinfer-t4-kernel-2502",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "471dbb98e0e7ed53e7d70900d0f39ccbd1ed20d6c194039c0d15d1429d8b8be7",
+    "support": [
+      {
+        "comment": 0,
+        "start": 13,
+        "end": 40,
+        "quote_sha256": "81a61152ba4526fded5f202504540450386808bf1e73297ff754ca49a59f60e7"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/2488",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1760",
+    "category": "compatibility",
+    "family": "trt-cuda-forward-compat-driver-804",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "ca20c710fe5a2349b2c7585cd3910cf4d5aa1011256a2cd90139512d8e7c1f38",
+    "support": [
+      {
+        "comment": 0,
+        "start": 0,
+        "end": 71,
+        "quote_sha256": "bec199a16531f17b38a698eba56bdfb67d90d29cadeebb622f77a03ab4c293c8"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-e1ca3a3c1de563ce",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#83"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1112",
+      "nvidia/tensorrt-llm#1760",
+      "nvidia/tensorrt-llm#83"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1760",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1112",
+    "category": "compatibility",
+    "family": "trt-cutlass-cuda12-driver-symbol",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "1e8b0d0f2b91f56244337c521355825268edb9350d8ad197174351a2507888ce",
+    "support": [
+      {
+        "comment": 7,
+        "start": 157,
+        "end": 186,
+        "quote_sha256": "c17a04eff9ad370f06abcb7d2ec4f505e2b8fb0f6eba7110e70a64e594ea2a98"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-e1ca3a3c1de563ce",
+    "exposed_members": [
+      "nvidia/tensorrt-llm#83"
+    ],
+    "prior_splits": [
+      "cross_engine"
+    ],
+    "family_members": [
+      "nvidia/tensorrt-llm#1112",
+      "nvidia/tensorrt-llm#1760",
+      "nvidia/tensorrt-llm#83"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1112",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#4908",
+    "category": "compatibility",
+    "family": "vllm-encode-api-version-043",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "67733b6f6cab24456f1973f46cc3a21c1300a6b38ea2084c1f52251cc0c01ce8",
+    "support": [
+      {
+        "comment": 0,
+        "start": 0,
+        "end": 52,
+        "quote_sha256": "4a7191365e25b94a08c2534328c4590b4a658993176dfc2afe010844034934bc"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-3808d610224f1c22",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "vllm-project/vllm#4908"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/4908",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#4789",
+    "category": "implementation",
+    "family": "vllm-asyncio-cancel-cpython86296",
+    "original_author_label": "Concurrency Issue",
+    "input_view": "initial_body_only",
+    "input_sha256": "0d6407c46c2554ea27c838d86f9098ee8f9433d5b1e969378aace29fd43d2b9a",
+    "support": [
+      {
+        "comment": 4,
+        "start": 143,
+        "end": 199,
+        "quote_sha256": "8553f5b635030317f67bb713d2f68ce16e1d953c8fb9ab56bb3ce6dd0ed4b54d"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-48a63ead7a1194a2",
+    "exposed_members": [
+      "vllm-project/vllm#4789"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "vllm-project/vllm#4789"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/4789",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#879",
+    "category": "compatibility",
+    "family": "mlc-metal-arm-x86-library",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "cce79f777e186bd9cf2ae67344bb6224e3f0165cd50488bcd291251d1261962a",
+    "support": [
+      {
+        "comment": 0,
+        "start": 0,
+        "end": 56,
+        "quote_sha256": "84a8973e84639f94d1b6cf6828a90f3b2797693cd6d0e4ca8cdee82cee7fcc6c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-09fea38c3d115425",
+    "exposed_members": [],
+    "prior_splits": [
+      "dev"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#879"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/879",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2601",
+    "category": "compatibility",
+    "family": "mlc-tokenizers-web-threadpool-42",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "43a6c5094f0cce2a1307f02849880c4fd3e77182208d9e565677cd73f8805298",
+    "support": [
+      {
+        "comment": 9,
+        "start": 0,
+        "end": 61,
+        "quote_sha256": "b10a8dd5637f760bc5bc70507cecf784c76ca4e595a33d808dbaefd9eaf2cb5e"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-77c92313f62a9530",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#2601"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/2601",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#6240",
+    "category": "implementation",
+    "family": "vllm-fp8-ada-regression-6384",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "90a56684e5c97cd234a3284f159fea89972c5059a78e0d9bbcab59347a7efe76",
+    "support": [
+      {
+        "comment": 10,
+        "start": 0,
+        "end": 58,
+        "quote_sha256": "6bb9a7b69a292057102201ebe07640c322187c3a06545ac8b8a31b0a0272d409"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-23c6b0aa463eaaa2",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#6240"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/6240",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#9356",
+    "category": "implementation",
+    "family": "llama-penalty-zero-ring-buffer-9356",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "418bce1d30f8615c246c5e10791b9d4970fc39deebcff7ffe623301c0c6f551e",
+    "support": [
+      {
+        "comment": 3,
+        "start": 270,
+        "end": 307,
+        "quote_sha256": "ae4e6b8b8f11499fdd317de3f807c1892c6bdbf107b30a419ffe19ef2dd9844c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-8bf4e24f68ff5074",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "ggml-org/llama.cpp#9356"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/9356",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#3953",
+    "category": "implementation",
+    "family": "vllm-guided-grammar-state-4189",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "0ee66e9b77858ff2f00c2264831602c644d3372d3e4deeea87b16f2094c17fe4",
+    "support": [
+      {
+        "comment": 2,
+        "start": 0,
+        "end": 57,
+        "quote_sha256": "9c8a0dc64fac791b50da0451b8dce4456a66bef1f4ff05cf1b4b9fd2ac8af4ef"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-ad247a0b1f9bed80",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#3953"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/3953",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#507",
+    "category": "compatibility",
+    "family": "mlc-tvm-vm-version-507",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "edff3d562eabeaf83fae9fe3361af72cd3ed26698b5b3159e7ccbef10784a4be",
+    "support": [
+      {
+        "comment": 3,
+        "start": 0,
+        "end": 93,
+        "quote_sha256": "b9e6185eaf70bd5438a4839ab2c0388f0533ae2264c3a615aeab8e89976c000f"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/507",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#930",
+    "category": "compatibility",
+    "family": "mlc-tvm-submodule-processsession-930",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "76df1ab7b946e49e31deeee125ecf7763fd44e0ce69ce509a0f27085ca6f5c9b",
+    "support": [
+      {
+        "comment": 0,
+        "start": 0,
+        "end": 110,
+        "quote_sha256": "3be667afae883119325d222f99bdc5b72aadbfa51b4f9798c10f7d3d91258b38"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-9ebcf1b451db631f",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "mlc-ai/mlc-llm#930"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/930",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#7880",
+    "category": "implementation",
+    "family": "vllm-gguf-tp-logits-7954",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+    "support": [
+      {
+        "comment": 2,
+        "start": 0,
+        "end": 77,
+        "quote_sha256": "9ee2e494f9a7efad9f476ac6271011e9a78efab7d688de02ad18b94e0343ff2b"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-8b95aff02f3a6a72",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#7268",
+      "vllm-project/vllm#7880"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/7880",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#6",
+    "category": "compatibility",
+    "family": "mlc-intel-mac-host-codegen-6",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "80f8a33f481742bf374e601772ee603e308c706468066cab4925378e75b6c6b3",
+    "support": [
+      {
+        "comment": 2,
+        "start": 64,
+        "end": 199,
+        "quote_sha256": "83cf1e49e64b499279d0f4ba69f38e0149f799b5192f9fc56a08f8a9381fe168"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-d84776a7c591288e",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1780",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/6",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#3023",
+    "category": "compatibility",
+    "family": "mlc-rust-tokenizers-version-3023",
+    "original_author_label": "Incompatible Version",
+    "input_view": "initial_body_only",
+    "input_sha256": "9bc340665e03184d569bbee9ccd866e243d0b8f29102b879efa680f5ea70bdb4",
+    "support": [
+      {
+        "comment": 7,
+        "start": 13,
+        "end": 108,
+        "quote_sha256": "7d74d345549a29ad187dd384b89e00434ed94aa6c1445953b5fd0e68cf2ee6b4"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-dcf0abd9b0880202",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "mlc-ai/mlc-llm#3023"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/3023",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1449",
+    "category": "implementation",
+    "family": "trt-medusa-ifb-three-failures-1449",
+    "original_author_label": "Incorrect Algorithm Implementation@@Incorrect Resource Allocation",
+    "input_view": "initial_body_only",
+    "input_sha256": "0ceba0ee69b231c17799a833fc1d30ccd5d2bab714de7be9be88137bc58cfcac",
+    "support": [
+      {
+        "comment": 2,
+        "start": 0,
+        "end": 50,
+        "quote_sha256": "9ac4239eded494b71ab7f4117b8a1d339dc4076e877e5b88c2730463349eeab4"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-e2f8a3c31f02ae88",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "nvidia/tensorrt-llm#1449"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1449",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1628",
+    "category": "implementation",
+    "family": "trt-weight-only-scales-f430a4b",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "2b8674b7aa132761b51dd8f038a2ff02e0ace9e27e92a2f153ebe613bcfea8f5",
+    "support": [
+      {
+        "comment": 4,
+        "start": 0,
+        "end": 96,
+        "quote_sha256": "c2523031110dad32c852544c48413c058515f5899b697a2ad61dc09ebe07f49c"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-b930be909f30472d",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "nvidia/tensorrt-llm#1628",
+      "nvidia/tensorrt-llm#1634",
+      "nvidia/tensorrt-llm#1651"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1628",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1924",
+    "category": "implementation",
+    "family": "mlc-eos-multiple-1940",
+    "original_author_label": "Incorrect Type",
+    "input_view": "initial_body_only",
+    "input_sha256": "99a3c5137cef0c8fb01ae276e0599b3815435fab2f17eacf1055c6bc557fb16c",
+    "support": [
+      {
+        "comment": 12,
+        "start": 0,
+        "end": 93,
+        "quote_sha256": "d445f15fb9e26a1969f6e543134f985eb39d67994c66dc6739495cc53e8ebb07"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-f1d45ff04942c206",
+    "exposed_members": [
+      "mlc-ai/mlc-llm#1842"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1517",
+      "mlc-ai/mlc-llm#1842",
+      "mlc-ai/mlc-llm#1924"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1924",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#4296",
+    "category": "implementation",
+    "family": "llama-softmax-workspace-4307",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "4ce15793feb1032a836788995f718b8604e83bb9a3c223cefee001bd6374ef5f",
+    "support": [
+      {
+        "comment": 11,
+        "start": 215,
+        "end": 270,
+        "quote_sha256": "3f231f27459074e8dde57b3d866d9a6a3697330f2c05f006d81b4e579863c752"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-1881a7944fe04c6e",
+    "exposed_members": [
+      "ggml-org/llama.cpp#9727"
+    ],
+    "prior_splits": [],
+    "family_members": [
+      "ggml-org/llama.cpp#3780",
+      "ggml-org/llama.cpp#4296",
+      "ggml-org/llama.cpp#9727",
+      "ggml-org/llama.cpp#9978"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/4296",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#6169",
+    "category": "compatibility",
+    "family": "vllm-flashinfer-dependency-6169",
+    "original_author_label": "Incompatible Backend",
+    "input_view": "initial_body_only",
+    "input_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+    "support": [
+      {
+        "comment": 8,
+        "start": 0,
+        "end": 82,
+        "quote_sha256": "a4ceeb56f809854f5a6d51d3e77702271d0b71647eacfa11b80283f8ac780e64"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-27e83d965a5a50f0",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#6169"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/6169",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#4507",
+    "category": "implementation",
+    "family": "vllm-offline-truncate-prompt-4507",
+    "original_author_label": "Incorrect Request Parsing",
+    "input_view": "initial_body_only",
+    "input_sha256": "1dcdf3b0b08b2f8a839ee1e6a3d5f6028f052b952b667b11179c57601ee6bd75",
+    "support": [
+      {
+        "comment": 1,
+        "start": 11,
+        "end": 186,
+        "quote_sha256": "97270d1dec8068b482782dc9ea6c2a3ee78e43d580a83cb7d9a3fbc53d9fc334"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-036ac0b1fa5aaf89",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#4507"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/4507",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#5137",
+    "category": "implementation",
+    "family": "llama-noncontiguous-backend-allocation-5145",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "220996cb3ba17feea933aee7136d84f0b8c4273c46ef1493ab7c6e171ab875ec",
+    "support": [
+      {
+        "comment": 7,
+        "start": 0,
+        "end": 90,
+        "quote_sha256": "fe5350093900b1072546b012c6c4eac30eafd7f5df12ffa85bfa8bb2d251382f"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-5665d763267c5941",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "ggml-org/llama.cpp#4991",
+      "ggml-org/llama.cpp#5137",
+      "ggml-org/llama.cpp#5140"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/5137",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#795",
+    "category": "implementation",
+    "family": "vllm-mpt-attention-bias-alignment-834",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "24710521d0bbde082d36c84c5bc040a5537421982cc2e19e5b16556ac763bd90",
+    "support": [
+      {
+        "comment": 2,
+        "start": 44,
+        "end": 92,
+        "quote_sha256": "ee7267e4d827c098d59fe739dc4841d9bfde2fcabcaaf16b2796004397807fcf"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-a98f58f038ea432e",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#795"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/795",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#457",
+    "category": "compatibility",
+    "family": "mlc-gptj-model-recognition-457",
+    "original_author_label": "Incompatible Model",
+    "input_view": "initial_body_only",
+    "input_sha256": "3f922bb0ececf5c73a5648ff925a86915ac6f5a42b3ea16f85abb1782890c27b",
+    "support": [
+      {
+        "comment": 0,
+        "start": 21,
+        "end": 63,
+        "quote_sha256": "a3da38d54ca12b127f3f4e819535fd21e06ad141228c5f3996467d5a6ca560b5"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-13e311f437138162",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "mlc-ai/mlc-llm#457"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/457",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#7907",
+    "category": "implementation",
+    "family": "vllm-cudagraph-actual-capture-bound-7894",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+    "support": [
+      {
+        "comment": 0,
+        "start": 0,
+        "end": 66,
+        "quote_sha256": "8863d1a0e9c069bef36efd42e21b815eb62f7baced3c4d1e969f61f3610e93b1"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-9f1b706cb4dbf133",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "vllm-project/vllm#7907"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/7907",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "vllm-project/vllm#5569",
+    "category": "implementation",
+    "family": "vllm-bnb-gqa-cudagraph-5569",
+    "original_author_label": "Incorrect Algorithm Implementation",
+    "input_view": "initial_body_only",
+    "input_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+    "support": [
+      {
+        "comment": 1,
+        "start": 49,
+        "end": 144,
+        "quote_sha256": "a80a76cb21394eb1d7b1a5dd6d33dbd942ced0ed8abd2ad9c2bd548433b231ac"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "quarantined",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-0f563c5881713c70",
+    "exposed_members": [
+      "vllm-project/vllm#7294"
+    ],
+    "prior_splits": [
+      "test"
+    ],
+    "family_members": [
+      "vllm-project/vllm#5569",
+      "vllm-project/vllm#7294"
+    ],
+    "source_url": "https://github.com/vllm-project/vllm/issues/5569",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "ggml-org/llama.cpp#3550",
+    "category": "implementation",
+    "family": "llama-server-prompt-context-bounds-3550",
+    "original_author_label": "Incorrect Exception Handling",
+    "input_view": "initial_body_only",
+    "input_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+    "support": [
+      {
+        "comment": 8,
+        "start": 0,
+        "end": 144,
+        "quote_sha256": "265a64a31990615ea6c688cafa2f6e6b6594f4b57d6bf743c9dd386298c15a52"
+      }
+    ],
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "author_category_hypothesis_with_assistant_review_not_independent_expert_or_reproduction",
+    "review_status": "original_silver_category_pending_dedup_and_split",
+    "group": "g-c4c61d2070c677b9",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "ggml-org/llama.cpp#3550"
+    ],
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/3550",
+    "local_research_rights_covered": true
+  }
+]

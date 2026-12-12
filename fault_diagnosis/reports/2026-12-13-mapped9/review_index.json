@@ -1,0 +1,44 @@
+[
+  {
+    "id": "deepspeedai/deepspeed#2892",
+    "state": "auxiliary",
+    "finding": "BLOOM ZeRO推理50个token耗时约2768秒且主机内存接近耗尽，贡献者仅称PCIe权重流式传输条件下可能合理，建议增batch；不是原环境性能正常的验证。后续int8暂不支持与init/init_inference区别不是最初慢速根因，不能按原兼容标签或正常行为准入。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_148_152"
+  },
+  {
+    "id": "vllm-project/vllm#8212",
+    "state": "excluded",
+    "finding": "初始正文已经明确降FastAPI到0.112.2成功，包含可执行绕过，排除无答案输入。完整讨论后定位Pydantic TypeAdapter组合，升级2.9.0后成功；FastAPI版本钉住又与Ray serve 2.9依赖冲突，不能以标题当唯一根因或把后来的依赖冲突混为初始500错误。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_148_152"
+  },
+  {
+    "id": "ggml-org/llama.cpp#3550",
+    "state": "usable",
+    "finding": "服务首次请求在context/n_keep边界下越界写并abort，贡献者复现负n_discard和索引越界，报告者确认3639补丁消除给定崩溃，随后因性能回归提出3661，最终称已修复但不知具体提交。保留原实现类；异常参数不使内存破坏变成正常配置错误。初始不同prompt长度与请求顺序成功是触发条件对照，不是成功修复方案；未在本项目复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_148_152",
+    "family": "llama-server-prompt-context-bounds-3550",
+    "support_comment": 8
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2405",
+    "state": "auxiliary",
+    "finding": "初始导入阻塞在MPI初始化；随后pip编译缺MPI依赖符号，改conda-forge同时替换MPI、Python及多项库后出现共享内存错误，最终容器运行成功。多变量环境切换不足以定位初始阻塞根因，另一用户删除链接器的做法也不是原事件验证；不按原兼容类或配置拒答强行准入。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_148_152"
+  },
+  {
+    "id": "vllm-project/vllm#9417",
+    "state": "excluded",
+    "finding": "初始正文已经报告旧版本及enforce-eager可成功绕过，排除无答案输入。成员最初8B短prompt未复现不否定70B长prompt问题；后续第三方长检索文本为另一个模型示例，不能充当原始重现。末尾成员称9549修复，但不据猜测归因Marlin/MoE，也未在本项目运行。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_148_152"
+  }
+]

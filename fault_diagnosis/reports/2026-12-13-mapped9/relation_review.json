@@ -1,0 +1,276 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "d21831a9e3c92fb10c67a1dd0eb8465aa5c2d17f3fdf348af7f7dff948955446",
+  "hardware_scan_sha256": "620d9efb6a1448252f27228eb68bbc0f52f3451813e3baa68bccc928aa05f678",
+  "pairs": [
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#5885",
+      "score": 0.12398373983739837,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照Phi3视觉并发时图像batch切片索引类型错误。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#5885",
+          "start": 5218,
+          "end": 6118,
+          "body_sha256": "7c37ea537ab92c1c987578c2ed04db2246bcfe31cbfd16c95700af05686799ad",
+          "view_sha256": "aac78fa7cfd3f259e038bb2b1f70e2bf8c2cd6da31ed397058546a1784467d5c"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8538",
+      "score": 0.119358074222668,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照MI300X上的405B FP8加载后崩溃，具体traceback在未读外部gist中，不足以确认共同机制。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#8538",
+          "start": 5316,
+          "end": 6216,
+          "body_sha256": "2cf3569585b43a7b3b3cb85d320f0a50238b5cc54e490873dca4cf2a57cf7e1a",
+          "view_sha256": "1555a581102aa29172273f6700f834e623ad2be8aefeb7361fc563236ce86fd1"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8351",
+      "score": 0.1099815157116451,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照Profiler调用缺_run_workers方法。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#8351",
+          "start": 5521,
+          "end": 6421,
+          "body_sha256": "ec41c56728d7ab2e1ae502551226198869f7dcb423e3330dafe9fafe3cbd758f",
+          "view_sha256": "cb431a28f35eb3894858ecfa73c1a4e8deb029838275eb0127700eb956ce2255"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4164",
+      "score": 0.09080459770114943,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照Docker镜像和源码标签内容不一致，未见同一运行时边界崩溃。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#4164",
+          "start": 3686,
+          "end": 4022,
+          "body_sha256": "e4814981971e3d84e81b558b974d2c00e230ca21bb0e0a1fbb231de48fcafa31",
+          "view_sha256": "4b17d631e1b42df2002150951c12ed8f36a2c3b61dd36c9bfe4339fb7174acac"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "ggml-org/llama.cpp#4036",
+      "score": 0.08744588744588745,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照llama.cpp Unicode字符输出异常，所读请求完成，无首次请求堆越界证据。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "ggml-org/llama.cpp#4036",
+          "start": 0,
+          "end": 900,
+          "body_sha256": "87a7141a74b2fc6141fe3d3a7a7438e6f10df3878afcc8b7a2f5c17edd86f4be",
+          "view_sha256": "c463695b3c7c128b796c512650e7ba7d1761e96305c9fb8ddbb70c1a54a0d52b"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4614",
+      "score": 0.08615384615384615,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照FP8静态量化输出感叹号，动态量化对照成功。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#4614",
+          "start": 5227,
+          "end": 6127,
+          "body_sha256": "2b16c804937d9879c43eaf03250167a2258ae2a1f6c25c8244d2a5768b68be53",
+          "view_sha256": "930ffdaf688ec4d460310356f85805c8aefe9be4f39e09c7d19038a7a654b967"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8952",
+      "score": 0.0856873822975518,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照Llama3.2视觉模型结构化输出请求崩溃，未见与旧llama.cpp prompt截断共同根因证据。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#8952",
+          "start": 6140,
+          "end": 7040,
+          "body_sha256": "b776053984be8eea96dcb9ed6fd200eb56ff9f00b0e9c81696f6c416ef289ca3",
+          "view_sha256": "3d98eb7148a6383f9f1da7200a4c8c7c312a8e013ff6028c0a359f42b20c7807"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4742",
+      "score": 0.0845771144278607,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照Cohere架构不支持LoRA的显式ValueError。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#4742",
+          "start": 6789,
+          "end": 7645,
+          "body_sha256": "aa6fce0a78f11d0311a8798dae27f2ce36fa44d7d10fdad974e425e6bc6607d4",
+          "view_sha256": "7a2b3146c66389a42d8037f845b7273783065bb0c52be81593fb9c0e3afe88fc"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#6607",
+      "score": 0.08433734939759036,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照Ray后端加载Phi3缺transformers_modules模块。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#6607",
+          "start": 6071,
+          "end": 6971,
+          "body_sha256": "72c452db845934a38edcd776d0033d9576135b8fa8f36e96701f818a75569eff",
+          "view_sha256": "8f7cf5ae065922925c5f0b03ebc99f1fb9eb76165960b12ade840fd6c755bc90"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4019",
+      "score": 0.08236434108527131,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照ROCm双卡压测GPU indexSelect索引断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#4019",
+          "start": 4332,
+          "end": 5232,
+          "body_sha256": "0ec2755cfd4e01f3c9bac653eee4e6b50c056a64b184eee1f696b8052459909d",
+          "view_sha256": "859867ff11ed33d6a18f4d6ad7ac24cc9d8acde1c870a3ee034aa0b06506140d"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8194",
+      "score": 0.08053691275167785,
+      "decision": "no_additional_merge",
+      "finding": "3550为llama.cpp服务器prompt/context边界越界；对照FlashInfer多步模型执行时FlashAttentionMetadata类型断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3550",
+          "start": 0,
+          "end": 49656,
+          "body_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90",
+          "view_sha256": "2ac81cf0254ddbc3ae45696e016cf734e238bfbf6a042821f82d903517617b90"
+        },
+        {
+          "id": "vllm-project/vllm#8194",
+          "start": 9200,
+          "end": 10250,
+          "body_sha256": "bf6cd42d4557e6b8cd5547046938735e0839d4f498813fd77c463dae11823ecb",
+          "view_sha256": "b5841aab8b9bed8511869aaac7da6e514768dd716a34710c2844b7e6943feee9"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "semantic_duplicate_review_complete": false
+}

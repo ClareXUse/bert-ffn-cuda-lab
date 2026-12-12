@@ -1,0 +1,107 @@
+{
+  "method": "Initial revision body (HTML to text for Q&A) 5-word Jaccard; remove exact lines in >=3 unique cases; compare every nonempty current/historical question body and GitHub snapshot version. Answers excluded from this lexical scan but included in explicit relation graph.",
+  "threshold": 0.08,
+  "candidate_ids": [
+    "ggml-org/llama.cpp#3550"
+  ],
+  "unique_comparison_cases": 737,
+  "body_versions": 822,
+  "candidate_5gram_counts": {
+    "ggml-org/llama.cpp#3550": 726
+  },
+  "pairs": [
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#5885",
+      "score": 0.12398373983739837
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8538",
+      "score": 0.119358074222668
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8351",
+      "score": 0.1099815157116451
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4164",
+      "score": 0.09080459770114943
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "ggml-org/llama.cpp#4036",
+      "score": 0.08744588744588745
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4614",
+      "score": 0.08615384615384615
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8952",
+      "score": 0.0856873822975518
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4742",
+      "score": 0.0845771144278607
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#6607",
+      "score": 0.08433734939759036
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#4019",
+      "score": 0.08236434108527131
+    },
+    {
+      "a": "ggml-org/llama.cpp#3550",
+      "b": "vllm-project/vllm#8194",
+      "score": 0.08053691275167785
+    }
+  ],
+  "semantic_duplicate_completeness_claimed": false,
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-12\\inference-pool-v1\\snapshots.jsonl",
+      "bytes": 21254632,
+      "sha256": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-data-expansion\\external\\snapshots.jsonl",
+      "bytes": 645407,
+      "sha256": "d4502fc36ff0fb3b7e317b7d7255f5e645308da601cbbaf05b667c125f67baa3"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\intake-verification\\snapshots.jsonl",
+      "bytes": 910313,
+      "sha256": "7cdbde15d9cfa17dee8235768147f7e550c0341a4d1d9e67ca750654b9e55f1a"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\reconstruction\\inputs.jsonl",
+      "bytes": 186248,
+      "sha256": "7a9d03186840397c515c5aca2bec3a7fbe35b8d609277f042a4aa30d0d7eb0c7"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\candidate_proposals.json",
+      "bytes": 12771,
+      "sha256": "90801165c2c4891ba96666bddb2cf0cf37822e94ef9d31dba6161d6c6b7ec8fa"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\candidate_proposals.json",
+      "bytes": 6830,
+      "sha256": "41e6fa069f545b60ea316bc121582a8d755b28e42540da55289253983507bd1f"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-mapped9\\batch_scope.json",
+      "bytes": 407,
+      "sha256": "97e13bcf96f71eeff144794fb17e1c780cd9577894bce2a326928525250b45a7"
+    }
+  ]
+}

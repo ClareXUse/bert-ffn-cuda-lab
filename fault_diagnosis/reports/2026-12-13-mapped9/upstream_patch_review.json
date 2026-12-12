@@ -1,0 +1,36 @@
+{
+  "prs": [
+    {
+      "number": 3661,
+      "merged": false,
+      "scope": "Returned body/diff and four comments read.",
+      "finding": "提出prompt截断及历史token缓冲修复；报告者反馈无原崩溃，随后确认3696无崩溃/性能回归，但也称当时主干已不崩溃，不能隔离该补丁的因果效果。"
+    },
+    {
+      "number": 3696,
+      "merged": true,
+      "merge_commit": "d1031cf49c3b958b915fd558e23453471c29ac33",
+      "scope": "Body before generated summary and complete separately fetched examples/server/server.cpp patch read. Other 29 files and PR comments not reviewed; large combined diff not counted as read.",
+      "finding": "合并的采样重构明确纳入3661 server补丁，文件patch包含truncatePrompt、更新prompt长度并断言小于context。没有本地历史引擎复现。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "name": "pr3661_response.json",
+      "bytes": 14546,
+      "sha256": "349207dcce09a3c2e9daa97e316828a95b80b5a6060446562bace2a38b29ada2"
+    },
+    {
+      "name": "pr3696_response.json",
+      "bytes": 577411,
+      "sha256": "acf53a91fe32383af121c7b048cd9add5f656d9c3a7593599e08a5f997c8f91c"
+    },
+    {
+      "name": "pr3696_server_patch.json",
+      "bytes": 20257,
+      "sha256": "c2f76ebbda06ef1550577ea7f718e2116a6166eb51aad267325291b444b3e9c1"
+    }
+  ],
+  "reference_scan_sha256": "f4d8e649e17b3cbde29100b1682278f83951e61529392f5e6c0199e31524040f",
+  "local_engine_execution": false
+}
