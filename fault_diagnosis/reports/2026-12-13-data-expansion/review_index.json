@@ -1,0 +1,410 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#2377",
+    "state": "auxiliary",
+    "finding": "初始正文含替代量化路线；评论明确MoE不支持FP8 rowwise。作者实现类标签与支持边界不一致，不作未知真值。",
+    "cohort": "mapped_74_77",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/2377"
+  },
+  {
+    "id": "vllm-project/vllm#3953",
+    "state": "usable",
+    "finding": "两次相同guided grammar请求第二次崩溃，正文无修复；后续评论关联修复PR4189，支持粗粒度实现类候选。尚未运行复现。",
+    "cohort": "mapped_74_77",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "family": "vllm-guided-grammar-state-4189",
+    "support_comment": 2,
+    "support_quote_sha256": "9c8a0dc64fac791b50da0451b8dce4456a66bef1f4ff05cf1b4b9fd2ac8af4ef",
+    "source_url": "https://github.com/vllm-project/vllm/issues/3953"
+  },
+  {
+    "id": "vllm-project/vllm#6395",
+    "state": "auxiliary",
+    "finding": "评论定位sm86共享内存较小并承诺flashinfer修复；原模型不兼容标签与内核实现、硬件支持边界混合，不强行转未知。",
+    "cohort": "mapped_74_77",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/6395"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1327",
+    "state": "auxiliary",
+    "finding": "正文与讨论混合词表配置、16k RoPE未支持及量化问题，原tokenization标签不足以覆盖整条记录。",
+    "cohort": "mapped_74_77",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1327"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1311",
+    "state": "abstention_candidate",
+    "finding": "正文关键字段为数字占位符，图片内容不在文本输入中；评论明确请求补充问题描述。仅对initial_body_only视图标记信息不足候选。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/1311"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#369",
+    "state": "auxiliary",
+    "finding": "截图中的pipeline错误后续由引擎检查修改解决，不能作为用户配置或正常行为。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/369"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#202",
+    "state": "auxiliary",
+    "finding": "初始正文直接指出stream参数使self.stream未初始化，后续内部修复；实现问题且答案线索在输入。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/202"
+  },
+  {
+    "id": "deepspeedai/deepspeed#5535",
+    "state": "auxiliary",
+    "finding": "非JIT量化模块PyInit导出错误，初始正文含重命名修复、后续PR5577；不纳入无答案输入监督。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/deepspeedai/deepspeed/issues/5535"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2255",
+    "state": "auxiliary",
+    "finding": "Android Adreno system lib前缀处理为内部实现问题，初始正文含注释代码修复。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/2255"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2373",
+    "state": "auxiliary",
+    "finding": "os.path.exist拼写错误被维护者确认并内部修复；来源Misused API不是用户配置真值。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/2373"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1297",
+    "state": "auxiliary",
+    "finding": "quantize_by_ammo内部args未定义，正文指向源代码；无评论佐证，不是正常或使用配置。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/1297"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2119",
+    "state": "abstention_candidate",
+    "finding": "构建命令传运行时选项，维护者说明选项已移到runtime，提问者接受；配置层候选。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/2119"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2609",
+    "state": "auxiliary",
+    "finding": "pydantic版本升级建议无提问者验证，可能依赖兼容问题，不作正常或配置真值。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/deepspeedai/deepspeed/issues/2609"
+  },
+  {
+    "id": "ggml-org/llama.cpp#7492",
+    "state": "auxiliary",
+    "finding": "CUDA graph量化K cache缺陷，正文禁用graph绕过；后续CPY内核修复PR7565。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/ggml-org/llama.cpp/issues/7492"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2207",
+    "state": "auxiliary",
+    "finding": "Android Mistral乱码依赖截图，SDK升级建议未确认；缺少根因真值不自动转未知。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/2207"
+  },
+  {
+    "id": "deepspeedai/deepspeed#4959",
+    "state": "excluded",
+    "finding": "torch2.1.2+cpu、meta tensor路径不属于本轮GPU推理范围。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/deepspeedai/deepspeed/issues/4959"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2715",
+    "state": "auxiliary",
+    "finding": "nn.Paramaeter拼写及正确Parameter已写入初始正文，属于实现修复线索。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/deepspeedai/deepspeed/issues/2715"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2650",
+    "state": "auxiliary",
+    "finding": "OpenCL unroll64改8的修复已在初始正文，内部编译配置不等于用户误配置。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/2650"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#416",
+    "state": "auxiliary",
+    "finding": "ChatGLM2权重数量问题维护者能复现，world size1绕过，不是正常行为。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/416"
+  },
+  {
+    "id": "deepspeedai/deepspeed#5067",
+    "state": "auxiliary",
+    "finding": "diffusers自动编码器导入路径及版本支持修复，属于兼容与实现边界，不作配置真值。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/deepspeedai/deepspeed/issues/5067"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1050",
+    "state": "auxiliary",
+    "finding": "分片量化q4f16_0支持问题，q4f16_1可用反馈；后端支持限制不自动归为正常。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/1050"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1626",
+    "state": "auxiliary",
+    "finding": "autoparallel与int4组合明确不支持，属于兼容边界而非普通用户配置。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/1626"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#88",
+    "state": "auxiliary",
+    "finding": "较长输入触发共享内存内核错误、PR148修复，属于引擎缺陷。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/88"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#590",
+    "state": "auxiliary",
+    "finding": "finish_reason验证错误由Pydantic v2支持PR解决，反馈验证；不是正常或用户配置。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/590"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1268",
+    "state": "auxiliary",
+    "finding": "int8 KV cache版本回归与strongly_typed绕过并存，配置与实现边界未明确。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/nvidia/tensorrt-llm/issues/1268"
+  },
+  {
+    "id": "vllm-project/vllm#143",
+    "state": "auxiliary",
+    "finding": "TP显存profiling问题，初始正文含utilization0.9绕过，后续默认值修复；不作正常样本。",
+    "cohort": "original_triage",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/143"
+  },
+  {
+    "id": "vllm-project/vllm#255",
+    "state": "abstention_candidate",
+    "finding": "维护者确认watermark限制新请求而让已有请求用满KV slots，是设计行为。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/255"
+  },
+  {
+    "id": "sgl-project/sglang#4244",
+    "state": "auxiliary",
+    "finding": "吞吐量gauge空闲时数值不清零；评论对bug与指标语义有分歧，不作正常真值。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/4244"
+  },
+  {
+    "id": "vllm-project/vllm#4046",
+    "state": "abstention_candidate",
+    "finding": "SSE末条data [DONE]符合协议，评论确认；初始删除标记的提议不是被认可的修复。只判定该流式结束标记。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/4046"
+  },
+  {
+    "id": "vllm-project/vllm#4164",
+    "state": "auxiliary",
+    "finding": "Docker标签与Git release修复不一致，需cherry-pick CUDA11.8修复；作者道歉不能替代兼容判定。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/4164"
+  },
+  {
+    "id": "vllm-project/vllm#5416",
+    "state": "abstention_candidate",
+    "finding": "维护者说明长上下文激活预留较多、KV预算较少。仅判定所问的非单调KV预留关系，不声称所有OOM均正常。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/5416"
+  },
+  {
+    "id": "vllm-project/vllm#5700",
+    "state": "abstention_candidate",
+    "finding": "正文只有环境占位符与pip安装指令；标题不进入input。维护者请求实际环境及运行方式，后来其他人的解决方案不能替代该初始证据。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/5700"
+  },
+  {
+    "id": "sgl-project/sglang#12081",
+    "state": "auxiliary",
+    "finding": "流式HTTP200中上下文超限400事件是否应提前验证存在明确分歧和补丁讨论，不作正常真值。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/12081"
+  },
+  {
+    "id": "sgl-project/sglang#10836",
+    "state": "auxiliary",
+    "finding": "HiCache性能下降有预期无复用与I/O回退、小page问题之争，不作正常真值。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/10836"
+  },
+  {
+    "id": "vllm-project/vllm#5976",
+    "state": "abstention_candidate",
+    "finding": "修复图像profiling后KV预算降低，维护者解释max_num_seqs容量并获得提问者理解；配置容量候选，不把旧profiling缺陷标正常。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/vllm-project/vllm/issues/5976"
+  },
+  {
+    "id": "sgl-project/sglang#7587",
+    "state": "abstention_candidate",
+    "finding": "初始正文仅指向CI job，复现与环境N/A；文本输入未含job日志，后续模型revision修复不在初始输入。仅此视图信息不足。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/7587"
+  },
+  {
+    "id": "sgl-project/sglang#5374",
+    "state": "auxiliary",
+    "finding": "权重分片符合预期，但视频帧OOM尚未解决；不能将混合问题整体判正常。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/5374"
+  },
+  {
+    "id": "sgl-project/sglang#2912",
+    "state": "auxiliary",
+    "finding": "n=3流式choice index与demux绕过，评论未清楚确认索引语义；不能用expected关键词定正常。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/2912"
+  },
+  {
+    "id": "sgl-project/sglang#4711",
+    "state": "auxiliary",
+    "finding": "JSON约束与reasoning输出语义，评论先称预期后称处理中、关联修复；存在矛盾。",
+    "cohort": "external_enriched_search",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "source_url": "https://github.com/sgl-project/sglang/issues/4711"
+  },
+  {
+    "id": "vllm-project/vllm#6932",
+    "state": "auxiliary",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "external_enriched_search",
+    "finding": "初始正文是MiniCPM权重KeyError堆栈；评论称VLM量化当时未支持，并出现预处理器配置缺失。未支持特性不能仅因not a bug关键词标正常，初始正文也未说明具体INT4模型。",
+    "source_url": "https://github.com/vllm-project/vllm/issues/6932"
+  },
+  {
+    "id": "sgl-project/sglang#30432",
+    "state": "auxiliary",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "external_enriched_search",
+    "finding": "初始正文已解释global_num_tokens在不同布局中的语义并给出文档和重命名方案；后续对None哨兵范围尚有疑问。不符合无答案提示输入，也不能当作明确正常真值。",
+    "source_url": "https://github.com/sgl-project/sglang/issues/30432"
+  },
+  {
+    "id": "sgl-project/sglang#39599",
+    "state": "auxiliary",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "external_enriched_search",
+    "finding": "工具schema序列化字段顺序、缺省与null差异；正文含Suggested Fix，评论继续讨论真实实现修改。自动关闭不是正常行为证据。",
+    "source_url": "https://github.com/sgl-project/sglang/issues/39599"
+  },
+  {
+    "id": "vllm-project/vllm#3657",
+    "state": "auxiliary",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "external_enriched_search",
+    "finding": "ChatCompletion prompt_logprobs支持问题，评论先建议版本修复、后更正为API不支持。涉及特性支持边界和历史版本，不能自动作为正常/配置样本。",
+    "source_url": "https://github.com/vllm-project/vllm/issues/3657"
+  },
+  {
+    "id": "sgl-project/sglang#29387",
+    "state": "excluded",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "external_enriched_search",
+    "finding": "初始事件是Ascend A2 NPU两服务部署，超出本轮GPU输入范围。全文包含容量配置修复与warmup字符串对象缺陷两种问题；后续有人报告CUDA H200复现，属于其报告而非本项目复现，不能因此把整个初始事件标正常。",
+    "source_url": "https://github.com/sgl-project/sglang/issues/29387"
+  },
+  {
+    "id": "vllm-project/vllm#1595",
+    "state": "auxiliary",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "external_enriched_search",
+    "finding": "初始请求是逐请求seed特性，首条评论说明当时未支持；后续长篇综述混合多个版本和外部链接，未经逐项核验，不能用其not a bug叙述自动标正常或作为确认根因。",
+    "source_url": "https://github.com/vllm-project/vllm/issues/1595"
+  }
+]

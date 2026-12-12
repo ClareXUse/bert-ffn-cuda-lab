@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {"name":"original_inference_pool", "snapshots":"../2026-12-12/inference-pool-v1/snapshots.jsonl", "history":"../2026-12-12/pool-history-v1/github-history.jsonl"},
+    {"name":"enriched_triage_discovery", "snapshots":"external/snapshots.jsonl", "history":"external/history/github-history.jsonl"}
+  ],
+  "prior_datasets": ["../2026-12-12/frozen-binary-v1", "../2026-12-13/frozen-binary-v2"],
+  "reviews": ["../2026-12-13/reviews.json", "../2026-12-13-iteration3/additional_reviews.json", "additional_reviews.json", "external_remaining_reviews.json"],
+  "rereviews": ["rereviews.json"],
+  "adjudications": "abstention_adjudications.json",
+  "rights": ["../2026-12-13/rights-v2/reviewed_rights.json", "external/rights/reviewed_rights.json"],
+  "extra_exposed": ["ggml-org/llama.cpp#9727", "deepspeedai/deepspeed#3978", "deepspeedai/deepspeed#2549", "nvidia/tensorrt-llm#1404", "nvidia/tensorrt-llm#1231"]
+}
