@@ -1,0 +1,36 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "2fb4d2ac5c0a89d5b21e9a7c81e0f7f4b35a6177e64086288a331d45a0a8a8ba",
+  "hardware_scan_sha256": "39fe4f8f2ef91bd883fb830f619700feee5ad20ffa9d9e384f307eac7ac279fe",
+  "pairs": [
+    {
+      "a": "sgl-project/sglang#2719",
+      "b": "vllm-project/vllm#641",
+      "score": 0.0875,
+      "decision": "no_additional_merge",
+      "finding": "2719为pip安装索引选择引起Torch CUDA构建替换；641正文为Baichuan/LLaMA注意力输出NaN和采样失败，共享包列表片段不足以合并。不是独立性证明，不拆旧家族。",
+      "views": [
+        {
+          "id": "sgl-project/sglang#2719",
+          "start": 0,
+          "end": 8635,
+          "body_sha256": "4448ad72a017ac94b5f3b525c380560dc1592b639d97b137fc4a2e3410a9f30d",
+          "view_sha256": "4448ad72a017ac94b5f3b525c380560dc1592b639d97b137fc4a2e3410a9f30d"
+        },
+        {
+          "id": "vllm-project/vllm#641",
+          "start": 0,
+          "end": 1600,
+          "body_sha256": "9efc648094a64903e7a146bbb8eaaf9248b76d248fc01a022232c3b22e3f9f6f",
+          "view_sha256": "e831576cd5b56a205a775c9b455f27ac665b08d0b1086905f52b887ce23656ae"
+        }
+      ],
+      "scope": "2719 full thread;641 initial body prefix1600 characters only. An earlier attempted full output was truncated and is not counted as a full review."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "semantic_duplicate_review_complete": false
+}

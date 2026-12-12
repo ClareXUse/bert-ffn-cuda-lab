@@ -1,0 +1,138 @@
+[
+  {
+    "id": "sgl-project/sglang#5184",
+    "state": "abstention_candidate",
+    "finding": "复现输入仍为model_name/system_prompt/user_prompt占位，kwargs未给；max_tokens=0.1和temperature=128与通常参数用途明显冲突，缺实际请求、响应和服务端有效采样参数。不能据随机种子相同就确认实现缺陷、正常随机性或配置错误；限定初始正文证据不足，不把机器人关闭当解决。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2776",
+    "state": "auxiliary",
+    "finding": "nsys未捕获kernel，正文仅启动命令与未读取截图，没有实际发请求的轨迹或nsys版本。另一个用户同样失败，无维护者原因确认；图片未读，暂不把未知根因自动转为拒答真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2763",
+    "state": "excluded",
+    "finding": "初始正文已经给出移除enable-dp-attention可启动的成功绕过；后续协作者说明8×80GB需量化v2。保留为支持边界材料，不作为无答案初始诊断输入。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2769",
+    "state": "auxiliary",
+    "finding": "BitsAndBytes导入报版本要求，但初始未给实际安装bnb版本；升级建议无原作者验证，后续不同Python/平台及已安装新版仍失败的报告混杂，不确认原故障根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2817",
+    "state": "auxiliary",
+    "finding": "多节点InfiniBand利用不足，报告者归因Docker基镜像并给替代Dockerfile；回复称已合并，但未定位合并PR、隔离具体依赖或复测指标，不直接确认兼容类别。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#3318",
+    "state": "auxiliary",
+    "finding": "从3219复制的ROCm DeepSeek乱码与dtype日志猜测；贡献者称3325修复精度、协作者确认合并，但未说明dtype打印是否实际非FP8，原报告者没有修复验证。待核对补丁与原始事故边界，不将猜测当根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#4270",
+    "state": "abstention_candidate",
+    "finding": "SSH启动在加载后挂起而本机启动成功；原作者经环境变量对照后报告显式设置正确HOME可恢复。保留配置候选；具体阻塞于哪项缓存/依赖仍是作者推测，不扩张为实现根因。初始正文只有环境差异假设，没有成功修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#4785",
+    "state": "excluded",
+    "finding": "Qwen2.5VL配置注册冲突的初始正文已含自制修改及修正sed过度替换后的方案；不把带解决内容的正文作为初始诊断样本。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2739",
+    "state": "excluded",
+    "finding": "MoE融合sigmoid与grouped_topk优化需求，初始没有故障事件；后续性能讨论和功能PR不算独立诊断事故。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2778",
+    "state": "auxiliary",
+    "finding": "torch.compile启动耗时超过router固定300秒；协作者新增可配置启动超时参数，但原作者只致谢未确认复测。是可配置性功能边界，不能自动标为旧版用户配置错误或实现故障。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2755",
+    "state": "auxiliary",
+    "finding": "空状态fork触发model_worker_batch未赋值，给出非空对照；后续只有协作者询问是否修复及自动关闭，没有明确修复或支持边界证据。保留实现缺陷线索，不直接准入类别。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2762",
+    "state": "auxiliary",
+    "finding": "第二批请求detokenizer偏移越界/空输出断言；维护者建议普通并发API并称batch非优先，后推荐3754但未验证。功能优先级与OpenAI批处理语义不直接证明断言崩溃正常或具体兼容根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2721",
+    "state": "auxiliary",
+    "finding": "TorchAO 160B模型TP4加载OOM；贡献者明确当时大模型加载限制，后提3061降低加载峰值。缺本协议所需仓库关联身份的明确类别支持，且原模型/加载阶段信息不足，不把之后量化精度与GPTQ讨论混成原故障。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2795",
+    "state": "auxiliary",
+    "finding": "DeepSeek双节点输出为空且生成至长度上限；日志和环境不能区分数值、stop/template或引擎问题，只有另一用户追问。无可确认根因，不凭cannot STOP标题定配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#2719",
+    "state": "abstention_candidate",
+    "finding": "pip安装sglang替换已有cu118 Torch，协作者指出Torch与FlashInfer需要各自对应的包索引，原报告者确认加入后有效。保留安装配置候选；后续另一用户vLLM0.7.2的兼容问题是不同时间/版本，不覆盖原案例。初始无成功修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#4645",
+    "state": "auxiliary",
+    "finding": "Qwen2.5VL单图不识别；同时更改视觉模板、radix cache和chunked prefill后成功，不能分离配置与实现因素。后续多图输出异常未稳定复现，不能把整线程标为配置或固定精度缺陷。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  },
+  {
+    "id": "sgl-project/sglang#3278",
+    "state": "excluded",
+    "finding": "lm-eval/lighteval集成功能请求，初始没有诊断故障；后续性能对比与配置差异仅是背景，不作为独立事故或本项目实测结果。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_0_19"
+  }
+]
