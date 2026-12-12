@@ -1,0 +1,29 @@
+{
+  "prs": [
+    {
+      "number": 5009,
+      "merge_commit": "2ba80bed2732edf42b1014ea4e34757849fc93d0",
+      "scope": "Description before checklist and complete returned diff read; PR comment log only excerpts, no full PR-thread claim.",
+      "finding": "容器WORKDIR移至父目录避免源包遮蔽，测试路径同步。"
+    },
+    {
+      "number": 6846,
+      "merge_commit": "bb5494676f5f57f1cf7cf72598de5434a2a22865",
+      "scope": "Complete returned body/diff read; PR comments not reviewed.",
+      "finding": "为5569临时增加BitsAndBytes与非eager组合拒绝，与7294相同报错。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "name": "pr5009_response.json",
+      "bytes": 106769,
+      "sha256": "23f439770b7b9826997864de6d657da5ce25233a71e6b8ed2cd63d438f208905"
+    },
+    {
+      "name": "pr6846_response.json",
+      "bytes": 20496,
+      "sha256": "2c7dc4e8264555c181e8e63e6686f51dda969cc7d922a5ac219d3217cb9b139a"
+    }
+  ],
+  "local_engine_execution": false
+}

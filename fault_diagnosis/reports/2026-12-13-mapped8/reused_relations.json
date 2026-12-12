@@ -1,0 +1,126 @@
+[
+  {
+    "hit": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.13912231559290383
+    },
+    "decision": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.13912231559290383,
+      "decision": "no_additional_merge",
+      "finding": "Llama3 bitsandbytes量化后输出重复感叹号与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 5917,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "60d549e239280734b0e1b19ba0ea7a5ad7bd65cebcbd0aa0bda4528907d73c2a"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.10571923743500866
+    },
+    "decision": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.10571923743500866,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照BitsandBytes Llama3服务能启动但输出重复感叹号，非后端包装器缺失。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 11664,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "6235f5a13030a6eb86ac98a709e2beb38532df2f4c6eab01605306dea379ae17"
+        },
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08865435356200528
+    },
+    "decision": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08865435356200528,
+      "decision": "no_additional_merge",
+      "finding": "7907为投机解码选择未捕获批量的CUDA graph；对照BitsandBytes量化模型输出重复感叹号。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 11664,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "6235f5a13030a6eb86ac98a709e2beb38532df2f4c6eab01605306dea379ae17"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 0,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947"
+        }
+      ],
+      "scope": "Candidate full thread, two same-reporter full bodies, and bounded diagnostic excerpts; additional ranges in comparison_view_receipts.json."
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.08159392789373814
+    },
+    "decision": {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.08159392789373814,
+      "decision": "no_additional_merge",
+      "finding": "bitsandbytes量化Llama3生成重复感叹号；对照为GGUF TP2 logits计算使停止token无法生成。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 5917,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "60d549e239280734b0e1b19ba0ea7a5ad7bd65cebcbd0aa0bda4528907d73c2a"
+        },
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    }
+  }
+]

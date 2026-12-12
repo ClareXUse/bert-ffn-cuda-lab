@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ggml-org/llama.cpp#3799",
+    "state": "auxiliary",
+    "finding": "M1 Max微调CPU繁忙而GPU未工作，参与者称Metal微调尚未支持但无仓库关联角色明确支持边界；后来给出的main卸载参数属于推理，报告者指出不适用于微调。关闭机器人不能确认兼容根因，不以推理参数当微调修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_143_147"
+  },
+  {
+    "id": "ggml-org/llama.cpp#7048",
+    "state": "auxiliary",
+    "finding": "CPU正常而双V100部分卸载输出异常，原实现类存在重要反证：成员排查中指出eval-callback本身有错误，7184修复诊断工具而非原故障；后续首个张量偏差和NaN仅为成员分析，最终报告者显存测试给出多处位错误并承认硬件可能异常。未有换卡重测，不确认硬件根因，也不作为软件实现类训练样本；附件未读取。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_143_147"
+  },
+  {
+    "id": "vllm-project/vllm#4275",
+    "state": "auxiliary",
+    "finding": "CPU Docker镜像在源目录启动导致Python包遮蔽已安装扩展，报告者空挂载绕过成功，成员明确5009已修复；核对已合并PR只改变容器工作目录及对应测试路径，单列实现类修订。初始输入未包含后来修复；另一个参与者OpenShift egg路径不是原环境确认。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_143_147"
+  },
+  {
+    "id": "ggml-org/llama.cpp#3789",
+    "state": "auxiliary",
+    "finding": "Bloom微调断言期望llama架构；仅相同错误回复、机器人关闭与重开请求，无维护者支持边界或修复证据，不凭断言将原实现类改为兼容类或正常配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_143_147"
+  },
+  {
+    "id": "vllm-project/vllm#5569",
+    "state": "usable",
+    "finding": "T4上bitsandbytes量化Llama3输出重复字符，成员确认CUDA graph路径有问题，且关闭图后另有乱码问题。保留宽实现类；GQA加载缺陷5753与图路径问题分开，6846为强制eager临时绕过，不声称根因已完全修复。后续8bit、其他模型及fp8 KV参数属于不同条件；贡献者后续确认eager成功不回填初始输入。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_143_147",
+    "family": "vllm-bnb-gqa-cudagraph-5569",
+    "support_comment": 1
+  }
+]

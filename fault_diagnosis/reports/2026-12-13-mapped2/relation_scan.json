@@ -1,0 +1,83 @@
+{
+  "method": "Initial revision body (HTML to text for Q&A) 5-word Jaccard; remove exact lines in >=3 unique cases; compare every nonempty current/historical question body and GitHub snapshot version. Answers excluded from this lexical scan but included in explicit relation graph.",
+  "threshold": 0.08,
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#6322",
+      "score": 0.1520408163265306
+    },
+    {
+      "a": "vllm-project/vllm#7268",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.14693295292439373
+    },
+    {
+      "a": "vllm-project/vllm#4293",
+      "b": "vllm-project/vllm#6015",
+      "score": 0.14127659574468085
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#8397",
+      "score": 0.13765182186234817
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7373",
+      "score": 0.1345707656612529
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#6703",
+      "score": 0.12432432432432433
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#8194",
+      "score": 0.12158273381294964
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11823149528067561
+    },
+    {
+      "a": "vllm-project/vllm#5162",
+      "b": "vllm-project/vllm#6015",
+      "score": 0.11394465545306566
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#8321",
+      "score": 0.09541984732824428
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09265944645006016
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#6176",
+      "score": 0.09231722428748451
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#8351",
+      "score": 0.09040793825799338
+    },
+    {
+      "a": "vllm-project/vllm#4108",
+      "b": "vllm-project/vllm#6015",
+      "score": 0.0859106529209622
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.08159392789373814
+    }
+  ],
+  "original_scan_sha256": "3f5b46f47995dae72c89c74a0bc339fca362df7d43012cdeb86fcb81ecd090a5",
+  "scope": "Only pairs without an existing bound decision; raw threshold scan retained unchanged; one prior pair reused without increasing cumulative unique-pair count."
+}

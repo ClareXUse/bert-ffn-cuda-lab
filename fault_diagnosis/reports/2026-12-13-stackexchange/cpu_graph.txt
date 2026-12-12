@@ -1,0 +1,22 @@
+graph(%self : __torch__.DeviceFactory,
+      %value : Float(2, 4, strides=[4, 1], requires_grad=0, device=cpu)):
+  %bias : Tensor = prim::GetAttr[name="bias"](%self)
+  %5 : int = prim::Constant[value=1]() # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %6 : Float(2, 4, strides=[4, 1], requires_grad=0, device=cpu) = aten::add(%value, %bias, %5) # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %7 : int = prim::Constant[value=0]() # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %8 : int = aten::size(%value, %7) # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %9 : Long(device=cpu) = prim::NumToTensor(%8)
+  %13 : int = aten::Int(%9)
+  %10 : int = prim::Constant[value=1]() # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %11 : int = aten::size(%value, %10) # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %12 : Long(device=cpu) = prim::NumToTensor(%11)
+  %14 : int = aten::Int(%12)
+  %15 : int[] = prim::ListConstruct(%13, %14)
+  %16 : NoneType = prim::Constant()
+  %17 : NoneType = prim::Constant()
+  %18 : Device = prim::Constant[value="cpu"]() # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %19 : bool = prim::Constant[value=0]() # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %20 : Float(2, 4, strides=[4, 1], requires_grad=0, device=cpu) = aten::ones(%15, %16, %17, %18, %19) # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %21 : int = prim::Constant[value=1]() # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  %22 : Float(2, 4, strides=[4, 1], requires_grad=0, device=cpu) = aten::add(%6, %20, %21) # C:\Users\13475\.codex\worktrees\fault-diagnosis-code\bert-ffn-cuda-lab\fault_diagnosis\trace_device_probe.py:18:0
+  return (%22)

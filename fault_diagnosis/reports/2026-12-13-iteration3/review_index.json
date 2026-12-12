@@ -1,0 +1,36 @@
+[
+  {
+    "state": "auxiliary",
+    "finding": "全文及全部2条评论已读；正文已经直接解释解释器退出导致导入/模块清理顺序问题，按当前诊断时输入无答案提示的口径不进入监督。不能把它改作未知真值。",
+    "id": "vllm-project/vllm#8208",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "state": "usable",
+    "family": "vllm-fp8-ada-regression-6384",
+    "support_comment": 10,
+    "finding": "全文及全部11条评论已读；初始正文提供0.5.0/0.5.1与FP8/FP16性能对照，无修复文本；评论9反馈新版本恢复，评论10关联修复PR，支持粗粒度实现回归候选。未在本机复现，未将nvidia-smi显示的CUDA版本当构建版本事实。",
+    "id": "vllm-project/vllm#6240",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "state": "usable",
+    "family": "llama-penalty-zero-ring-buffer-9356",
+    "support_comment": 3,
+    "finding": "全文及全部6条评论已读；初始正文为提交后服务崩溃，无修复；评论调试器定位ring_buffer<int>::push_back整数除零，后续将penalty_last_n从0提高后恢复。支持边界输入处理实现类候选；必须按相关issue/commit图去重。",
+    "id": "ggml-org/llama.cpp#9356",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "state": "auxiliary",
+    "finding": "全文及全部2条评论已读；Mixtral LoRA构建NoneType异常，答复要求添加MoE模块配置，但作者追问未结。原不兼容模型标签与配置/实现边界无法确认，不能自动作未知或正常真值。",
+    "id": "nvidia/tensorrt-llm#2192",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "state": "auxiliary",
+    "finding": "全文及全部2条评论已读；原标签为版本不兼容，讨论定位共享NewGELUActivation对象重复注册hook、句柄覆盖后无法移除。与原标签不一致，且路径为训练autotuning，不纳入当前推理监督；不自动重标未知。",
+    "id": "deepspeedai/deepspeed#2046",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  }
+]

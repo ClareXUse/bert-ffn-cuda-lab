@@ -1,0 +1,16 @@
+{
+  "supported_activities_observed": [
+    "ProfilerActivity.CPU"
+  ],
+  "cuda_timeline_events": 0,
+  "device_time_source": "PyTorch legacy CUDA event timings; no CUDA kernel lane in Chrome trace",
+  "trace_categories": {
+    "cpu_op": 68411,
+    "cpu_instant_event": 36672,
+    "user_annotation": 2,
+    "Trace": 1
+  },
+  "replacement_gpu_timeline": "../nsys-base-raw-v1",
+  "documentation": "https://docs.pytorch.org/docs/stable/profiler.html",
+  "note": "Preserve original profiler run; use Nsight Systems kernel trace for CUDA timeline conclusions. Neither profiled duration is formal benchmark latency."
+}

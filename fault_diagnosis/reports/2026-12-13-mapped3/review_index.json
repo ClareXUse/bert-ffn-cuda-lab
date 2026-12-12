@@ -1,0 +1,72 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#6",
+    "state": "usable",
+    "finding": "Intel Mac与预编译ARM64 Metal库不匹配，成员明确host代码生成遗漏LLVM x86参数，更新库后原报告者确认成功；不是CLI本身架构问题。初版描述架构症状但没有具体成功修复步骤。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113",
+    "family": "mlc-intel-mac-host-codegen-6",
+    "support_comment": 2
+  },
+  {
+    "id": "vllm-project/vllm#6137",
+    "state": "auxiliary",
+    "finding": "投机解码n大于1导致采样张量shape mismatch，另一用户报告n为3也复现；无人给出已确认实现机制或修复，自动过期关闭不作为算法标签真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#3023",
+    "state": "usable",
+    "finding": "成员先猜Python tokenizers版本，原报告者版本已满足要求；最终明确内置Rust tokenizers 0.19.3仍太旧，升级0.20.3并更新MLC包后报告者确认成功。无关滑窗3026不当本例根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113",
+    "family": "mlc-rust-tokenizers-version-3023",
+    "support_comment": 7
+  },
+  {
+    "id": "vllm-project/vllm#7718",
+    "state": "auxiliary",
+    "finding": "原事件为GPU加载Phi3.5视觉模型placeholder不匹配，只建议7710且无原报告者确认；后续CPU OpenAI服务和零placeholder是另一用户事件，7916修复不能回填原始GPU标签。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113"
+  },
+  {
+    "id": "vllm-project/vllm#8406",
+    "state": "auxiliary",
+    "finding": "Qwen2VL GPTQ Int8缺bias参数有堆栈，成员仅推测量化新增bias并表示正在修复，8329也只是可能同因；不把待修复实现猜测强行映射为原模型兼容类。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1449",
+    "state": "usable",
+    "finding": "协作者确认Medusa提前结束为已知缺陷，并声明复现初始三类IFB失败，支持原实现类银标签；最新main应已解决仍是待验证声明，后续长上下文乱码是后续回归，不写成三项修复均已独立验证。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113",
+    "family": "trt-medusa-ifb-three-failures-1449",
+    "support_comment": 2
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1060",
+    "state": "auxiliary",
+    "finding": "初始2k输出截断被建议调整编译max-seq-len，报告者后称仍未解决；后续softmax维度及prefill参数数量是重新编译后的不同异常，1120和1127不能证明初始截断的模型兼容根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1309",
+    "state": "auxiliary",
+    "finding": "DiscoWorker线程错误后讨论转向A100到H100交叉编译，但报告者未彻底验证且仍怀疑线程局部变量误用；multiarch建议和1326无确定复测，不把未验证猜测当并发或兼容真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_106_113"
+  }
+]

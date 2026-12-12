@@ -1,0 +1,369 @@
+{
+  "case": "vllm-project/vllm#9060",
+  "active_cancel": {
+    "response": {
+      "status": 200,
+      "body": {
+        "request_id": "9373531830734de1acde1864dff6d325",
+        "cancellation_requested": true
+      }
+    },
+    "events": [
+      {
+        "event": "accepted",
+        "request_id": "9373531830734de1acde1864dff6d325"
+      },
+      {
+        "event": "token",
+        "request_id": "9373531830734de1acde1864dff6d325",
+        "text": "{\n",
+        "token_index": 1,
+        "elapsed_seconds": 0.5757718000022578
+      },
+      {
+        "event": "result",
+        "request_id": "9373531830734de1acde1864dff6d325",
+        "state": "cancelled",
+        "end_to_end_seconds": 0.5868900999994366,
+        "queue_seconds": 0.09657839999999851,
+        "json_valid": false,
+        "input_tokens": 2008,
+        "output_tokens": 1,
+        "preprocessing_seconds": 0.018642300005012657,
+        "model_seconds": 0.46063979999598814,
+        "ttft_seconds": 0.5757718000022578,
+        "prefill_to_first_token_seconds": 0.45086689999880036,
+        "tpot_seconds": null,
+        "peak_gpu_bytes": 6535481856,
+        "kv_logical_bytes": 74022912
+      }
+    ]
+  },
+  "timeout": {
+    "id": "e5491c100648484d8ed77299b2c5b37d",
+    "case": "vllm-project/vllm#9060",
+    "http_status": 200,
+    "client_seconds": 0.32608699999400415,
+    "client_ttft_seconds": null,
+    "streamed_tokens": 0,
+    "server": {
+      "event": "result",
+      "request_id": "e5491c100648484d8ed77299b2c5b37d",
+      "state": "timeout",
+      "end_to_end_seconds": 0.3236172000033548,
+      "queue_seconds": 0.00011919999815290794,
+      "json_valid": false,
+      "input_tokens": 2008,
+      "output_tokens": 1,
+      "preprocessing_seconds": 0.00629789999948116,
+      "model_seconds": 0.3157534999991185,
+      "ttft_seconds": 0.32172669999999925,
+      "prefill_to_first_token_seconds": 0.3151794000004884,
+      "tpot_seconds": null,
+      "peak_gpu_bytes": 6535481856,
+      "kv_logical_bytes": 74022912
+    }
+  },
+  "burst": [
+    {
+      "id": "98bab5a967014d359f2c3eab05d72416",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 3.1548022000060882,
+      "client_ttft_seconds": 2.931006700004218,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "98bab5a967014d359f2c3eab05d72416",
+        "state": "completed",
+        "end_to_end_seconds": 3.1436047999959555,
+        "queue_seconds": 2.592148299998371,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.005403899995144457,
+        "model_seconds": 0.5448245000006864,
+        "ttft_seconds": 2.9208803000001353,
+        "prefill_to_first_token_seconds": 0.32319870000355877,
+        "tpot_seconds": 0.0245130888886504,
+        "peak_gpu_bytes": 6543378944,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "35f8a20f22dc40fb9865cfb45981908c",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 4.675476100004744,
+      "client_ttft_seconds": 4.467768700000306,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "35f8a20f22dc40fb9865cfb45981908c",
+        "state": "completed",
+        "end_to_end_seconds": 4.661779300004127,
+        "queue_seconds": 4.181333900000027,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.005844300001626834,
+        "model_seconds": 0.47335020000173245,
+        "ttft_seconds": 4.455270099999325,
+        "prefill_to_first_token_seconds": 0.2679753999982495,
+        "tpot_seconds": 0.02272705555595975,
+        "peak_gpu_bytes": 6543378944,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "7efd01a6ba89451a9cc178189b2d7590",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 0.5694719000020996,
+      "client_ttft_seconds": 0.32253990000026533,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "7efd01a6ba89451a9cc178189b2d7590",
+        "state": "completed",
+        "end_to_end_seconds": 0.5617019999990589,
+        "queue_seconds": 0.0006150000044726767,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.006540299997141119,
+        "model_seconds": 0.5528970000013942,
+        "ttft_seconds": 0.31601640000008047,
+        "prefill_to_first_token_seconds": 0.3087444999982836,
+        "tpot_seconds": 0.027047711111663375,
+        "peak_gpu_bytes": 6535481856,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "c746dcaf44c549dcae0c76468082559c",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 2.108651700000337,
+      "client_ttft_seconds": 1.8982111000004807,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "c746dcaf44c549dcae0c76468082559c",
+        "state": "completed",
+        "end_to_end_seconds": 2.099729400004435,
+        "queue_seconds": 1.5866783000019495,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.005616299997200258,
+        "model_seconds": 0.5061169000036898,
+        "ttft_seconds": 1.8904973000026075,
+        "prefill_to_first_token_seconds": 0.2980829000007361,
+        "tpot_seconds": 0.023036400000112027,
+        "peak_gpu_bytes": 6535481856,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "963bac6fc7a34ed2abb4863f3c798ddf",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 1.5925832000066293,
+      "client_ttft_seconds": 1.3688707000037539,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "963bac6fc7a34ed2abb4863f3c798ddf",
+        "state": "completed",
+        "end_to_end_seconds": 1.5872691000040504,
+        "queue_seconds": 1.1103710000024876,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.0057559000051696785,
+        "model_seconds": 0.4698809999972582,
+        "ttft_seconds": 1.3653020999990986,
+        "prefill_to_first_token_seconds": 0.24904659999447176,
+        "tpot_seconds": 0.024407655556084745,
+        "peak_gpu_bytes": 6535481856,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "e5036420efbf48dfa40dff3260d0811a",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.011046999999962281
+    },
+    {
+      "id": "ec09316b08234c76b8ed938f18a756ee",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.013428699996438809
+    },
+    {
+      "id": "e1d187656cb54fea91934d19139adb41",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.013959700001578312
+    },
+    {
+      "id": "140ed7bad80346b68948357406d7e912",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 2.6006550999954925,
+      "client_ttft_seconds": 2.381179699994391,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "140ed7bad80346b68948357406d7e912",
+        "state": "completed",
+        "end_to_end_seconds": 2.5927681000030134,
+        "queue_seconds": 2.0991976000004797,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.005627099999401253,
+        "model_seconds": 0.48661709999578306,
+        "ttft_seconds": 2.374374999999418,
+        "prefill_to_first_token_seconds": 0.2694076999978279,
+        "tpot_seconds": 0.024059277778077457,
+        "peak_gpu_bytes": 6543378944,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "693827a36cd7478babeee83985e15c0c",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.013457699998980388
+    },
+    {
+      "id": "8e8c0852de6b47bc87dd1e2614a79342",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.01236100000096485
+    },
+    {
+      "id": "71bfa97c61104c1ab5151f3654a395d2",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 4.191889199995785,
+      "client_ttft_seconds": 3.975804399997287,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "71bfa97c61104c1ab5151f3654a395d2",
+        "state": "completed",
+        "end_to_end_seconds": 4.182728899999347,
+        "queue_seconds": 3.665523399999074,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.005711000005248934,
+        "model_seconds": 0.5102616000003763,
+        "ttft_seconds": 3.9677269000021624,
+        "prefill_to_first_token_seconds": 0.2963547999970615,
+        "tpot_seconds": 0.023685000000114087,
+        "peak_gpu_bytes": 6543378944,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "500861145b984148a681431f42084f6d",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.010758500000520144
+    },
+    {
+      "id": "40f1bff1731b4e578e3b8bca53351fa0",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 1.1160967000032542,
+      "client_ttft_seconds": 0.8880902000018978,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "40f1bff1731b4e578e3b8bca53351fa0",
+        "state": "completed",
+        "end_to_end_seconds": 1.1111228999943705,
+        "queue_seconds": 0.5613658000002033,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.00596600000426406,
+        "model_seconds": 0.542366999994556,
+        "ttft_seconds": 0.8845035999984248,
+        "prefill_to_first_token_seconds": 0.3170021999976598,
+        "tpot_seconds": 0.024953599999813985,
+        "peak_gpu_bytes": 6535481856,
+        "kv_logical_bytes": 74354688
+      }
+    },
+    {
+      "id": "e78db760b9504e3ca39624dc3eceedcc",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 429,
+      "error": "{\"detail\":\"queue_full\"}",
+      "client_seconds": 0.012710100003459956
+    },
+    {
+      "id": "88a1734848894d1c80bc260ad5bd5339",
+      "case": "vllm-project/vllm#9060",
+      "http_status": 200,
+      "client_seconds": 3.678589600000123,
+      "client_ttft_seconds": 3.4518809000001056,
+      "streamed_tokens": 10,
+      "server": {
+        "event": "result",
+        "request_id": "88a1734848894d1c80bc260ad5bd5339",
+        "state": "completed",
+        "end_to_end_seconds": 3.6662862000011955,
+        "queue_seconds": 3.1430584999980056,
+        "json_valid": true,
+        "input_tokens": 2008,
+        "output_tokens": 10,
+        "preprocessing_seconds": 0.00591310000163503,
+        "model_seconds": 0.5160128999996232,
+        "ttft_seconds": 3.440555499997572,
+        "prefill_to_first_token_seconds": 0.29145879999850877,
+        "tpot_seconds": 0.02485744444452899,
+        "peak_gpu_bytes": 6543378944,
+        "kv_logical_bytes": 74354688
+      }
+    }
+  ],
+  "rejected_429": 7,
+  "recovery": {
+    "id": "756e647d3aa24bdcbce0afffa3923806",
+    "case": "vllm-project/vllm#9060",
+    "http_status": 200,
+    "client_seconds": 0.544866500000353,
+    "client_ttft_seconds": 0.32756220000010217,
+    "streamed_tokens": 10,
+    "server": {
+      "event": "result",
+      "request_id": "756e647d3aa24bdcbce0afffa3923806",
+      "state": "completed",
+      "end_to_end_seconds": 0.5311303000053158,
+      "queue_seconds": 0.00012340000102994964,
+      "json_valid": true,
+      "input_tokens": 2008,
+      "output_tokens": 10,
+      "preprocessing_seconds": 0.005782799998996779,
+      "model_seconds": 0.5238047000020742,
+      "ttft_seconds": 0.3149645000012242,
+      "prefill_to_first_token_seconds": 0.3089204999996582,
+      "tpot_seconds": 0.02377586666665997,
+      "peak_gpu_bytes": 6543378944,
+      "kv_logical_bytes": 74354688
+    }
+  }
+}

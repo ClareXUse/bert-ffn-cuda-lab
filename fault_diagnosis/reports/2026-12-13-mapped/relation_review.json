@@ -1,0 +1,1438 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "a8a24a7c7589af3288ce140ea9f0480e86892aa7e8673b651ad543d530ec9a11",
+  "hardware_scan_sha256": "47af3f2b1f292b2b13ac3dc3ddffdd1f0da818ccbe4e305b81cc49db722fc503",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#5657",
+      "score": 0.3786127167630058,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为Ray不支持ModelRegistry进程外注册模型。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#5657",
+          "start": 4280,
+          "end": 4911,
+          "body_sha256": "9cef728c357899a28d274d1c5b161968b1eaf564325d7bcc85835e0bb84132b8",
+          "view_sha256": "0838e8a46ea52ff313be77223f68ae30359794218f0c98b13492a3a5cdd53eac"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2147",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.2586903799514956,
+      "decision": "no_additional_merge",
+      "finding": "Qwen2 SmoothQuant后空输出；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#2147",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "638ac01ec435d79863be2fa2fcc32eae67b73f585b5f584e56c61f2f4475fae9",
+          "view_sha256": "ca3a15acb6cb76f6d57b60f3f037c55eb9677c03b3feeeaeda41a857812fe6a5"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "mlc-ai/mlc-llm#1723",
+      "b": "mlc-ai/mlc-llm#1780",
+      "score": 0.2153846153846154,
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者、Jetson AGX Orin/Ubuntu22.04/CUDA12.2，且相邻q4f16_ft迁移工作流。一个是ceildiv类型错误，一个是模型入口缺失，不判为同一根因；为设备与工作流泄漏保守同组，非证明同一物理设备。",
+      "views": [
+        {
+          "id": "mlc-ai/mlc-llm#1723",
+          "start": 0,
+          "end": 7268,
+          "body_sha256": "5a6e4c5fb5ad0460be2a8c7508de3a809ee4a1864f29591b66f0029405689ec8",
+          "view_sha256": "5a6e4c5fb5ad0460be2a8c7508de3a809ee4a1864f29591b66f0029405689ec8"
+        },
+        {
+          "id": "mlc-ai/mlc-llm#1780",
+          "start": 0,
+          "end": 4679,
+          "body_sha256": "23d3866bfadddfe87ab057003068fd6e0e156586442825dff66a8bec479285d4",
+          "view_sha256": "23d3866bfadddfe87ab057003068fd6e0e156586442825dff66a8bec479285d4"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1543",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.19555143651529194,
+      "decision": "no_additional_merge",
+      "finding": "Llama3/Mistral构建申请过多显存并OOM；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1543",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "42b72aae7a534989386f342cb18275c26638eb52fe4293b5fff6f2120f1833d3",
+          "view_sha256": "f1f8f6fdddc82a9c8b2b8b9dec6db331616bc5666561a8d298c5698f93de07b7"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1485",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.16878980891719744,
+      "decision": "no_additional_merge",
+      "finding": "Llama float32引擎构建NoneType及architecture错误；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1485",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "7e8867a62afa1a5454157d238acea252419efc7a2982f4b69abe72cb2bb9a9c9",
+          "view_sha256": "b3bf71e2db95c182ebabd9d80348440237207f4ab7625eabda9db7802699ebe7"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2192",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.16407766990291262,
+      "decision": "no_additional_merge",
+      "finding": "Mixtral加载两个LoRA适配器构建失败；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#2192",
+          "start": 5263,
+          "end": 9563,
+          "body_sha256": "11ee4fee75da44bb24348cc50edf17bd6b333df841c244f4a50f5ad6c282a2a6",
+          "view_sha256": "57e65bec21d0c55d782d3c2ccb21f576c4fc9c21d35d0b35d90bebe13849a2e7"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#8650",
+      "score": 0.16350947158524426,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为DeepSeek入口导入OpenCV DictValue错误。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#8650",
+          "start": 8684,
+          "end": 10884,
+          "body_sha256": "6dab49cee54a092d6f87cd539acf4ec703deb77dcf1f35f54989ff08b69b5ade",
+          "view_sha256": "34eeaa1968efab708df1acb76b2b6ebb2bb5d668b991ac792e5ad59741fe6666"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#3953",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.14541120381406436,
+      "decision": "no_additional_merge",
+      "finding": "连续grammar引导请求失败；对照为Mistral TP8 LoRA CUDA错误仅外链日志。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3953",
+          "start": 4938,
+          "end": 7138,
+          "body_sha256": "0ee66e9b77858ff2f00c2264831602c644d3372d3e4deeea87b16f2094c17fe4",
+          "view_sha256": "42aa1d874a30ced2a208eb48bfd37781a7cd2c150875c93b0f5aed6aa5672c74"
+        },
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#7388",
+      "score": 0.14434330299089726,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为Chameleon30B加载k_norm.bias权重断言。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#7388",
+          "start": 9900,
+          "end": 12100,
+          "body_sha256": "7198e6a14c6423d719ca57a38a2a5335bedcd43a4af3fb2f90eb9d896826cd73",
+          "view_sha256": "0fd1d0e1a3334aa3823c88a75e2ce1b2174dd91bb34fb73de6dbd404891cc84c"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1778",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.134640522875817,
+      "decision": "no_additional_merge",
+      "finding": "Llama3输出质量疑问及embed_positions未使用信息；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1778",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "5887ef2eb71d189be02ad8777817d379b817b70dcd4e4e3ea20da74c79e868a9",
+          "view_sha256": "26ff966cd8fe6c8c5a16e6cfbb80500a20059cff851919bb76b088d63c71d413"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#5206",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.12857142857142856,
+      "decision": "no_additional_merge",
+      "finding": "Qwen detokenize升级后耗时增加；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5206",
+          "start": 6808,
+          "end": 9008,
+          "body_sha256": "b991c74156a5fae1cc47956cfe45de6a8c1e76556b4ae1dc728470c315b2292c",
+          "view_sha256": "ebbc40287c4da1bab073a0c131bacec03d331ab98cf0c75b93c522389a58c22d"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6231",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.1219195849546044,
+      "decision": "no_additional_merge",
+      "finding": "LoRA含波浪号路径未展开；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6231",
+          "start": 5357,
+          "end": 5860,
+          "body_sha256": "9283577bc7902796f174edd93ec2e2fa0ccf105b15aad61a184e8dc8597ff353",
+          "view_sha256": "64005c583fcc03e062ed1a1565ba7554fe79080bf87b5ebb2c71470c535e869d"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#3593",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.11902113459399333,
+      "decision": "no_additional_merge",
+      "finding": "Ray分布式Phi缺transformers_modules；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3593",
+          "start": 4414,
+          "end": 6614,
+          "body_sha256": "923887e7c661b001d271112c984933f74dea9c45e396f540371cbb34219daea2",
+          "view_sha256": "9e00c57c754ddbf6c916f8ed80569754de4181078d3d26a248f0abcc2367f450"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1077",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.11764705882352941,
+      "decision": "no_additional_merge",
+      "finding": "微调Mistral合并后bf16引擎构建错误；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1077",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "46d341d74032ca04ebea0f9425c1c54e65b77644ce84c19a72733424128c2169",
+          "view_sha256": "c54c9cf7be533f3b09b7f087450bdb7f147fbc8f3f97acd3531276160927a785"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#5843",
+      "score": 0.11691022964509394,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为持续连接的第二张图片加载失败。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#5843",
+          "start": 4619,
+          "end": 5718,
+          "body_sha256": "e1719ccea4d3dc2cf950b9e5fc316ae4840e51ca0f6dd18a923e6aa26f523d2e",
+          "view_sha256": "8fd9ab8ef3d221de53c9306aa064576e89e057f649806df305a702556d229fbf"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#3657",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.11522633744855967,
+      "decision": "no_additional_merge",
+      "finding": "聊天接口未返回prompt_logprobs；对照为Mistral TP8 LoRA CUDA错误仅外链日志。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3657",
+          "start": 4291,
+          "end": 5661,
+          "body_sha256": "07256834f90c1bf4ce0fafe2435b332f478b521aa07faec1dfdc72c97271fe71",
+          "view_sha256": "7f5cdf4d0f4dc9d1b9cd9e85b45a834b59ef794e666e099d45a9e567ca279112"
+        },
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#10457",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.11267605633802817,
+      "decision": "no_additional_merge",
+      "finding": "日志formatter配置报错；对照为Mistral TP8 LoRA CUDA错误仅外链日志。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#10457",
+          "start": 8148,
+          "end": 10348,
+          "body_sha256": "ec8976ea9be322c4cb5ff57366947fa72c77426fa6eb54109b3baa38eef245ce",
+          "view_sha256": "1652c77d220dc11c76b30468c83c1ab28a4abb29e3a5bbf96f20f0e12bf60655"
+        },
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#9060",
+      "score": 0.11124260355029586,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为Qwen2VL的FlashAttention编译算力不足。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#9060",
+          "start": 7808,
+          "end": 8562,
+          "body_sha256": "a1157dd70345129ec240e30eb3fdfeffdc989ce26963c316fb5c5c6ecbfa8bb9",
+          "view_sha256": "8e92cf8edb0188aa3485233a0c54f95c4e3e39b503198dfa3bf2400c796755bc"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1416",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.11104331909701037,
+      "decision": "no_additional_merge",
+      "finding": "Bloom weight-only int4量化执行问题；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1416",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "a65fa32def017564bcac58a5418ec628a2e5f23a0863980bc9bb5d153cc5a39c",
+          "view_sha256": "f13e74792a3248516f66ebb185aa1431886797814bcd0f423c5c12db7583eb5b"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6285",
+      "score": 0.10898876404494381,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为推测解码相同模型token匹配计数异常。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6285",
+          "start": 6518,
+          "end": 8718,
+          "body_sha256": "24937270fdd41d8f7f6b751961214dab3f97187d36ebb11c76dafd9d55ab0159",
+          "view_sha256": "04be4be23576196cfc982d188371153c19ccb5390f1bfab6a407bafca6ad2b4e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#5563",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.10724106324472961,
+      "decision": "no_additional_merge",
+      "finding": "Mixtral推测解码数组513与512不匹配；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5563",
+          "start": 8574,
+          "end": 10774,
+          "body_sha256": "346436b5bcfff21055c775cbf1a9040c7eb3988dbef77f206c43c41867e27ddb",
+          "view_sha256": "4078b13b741e4d328723935210f37c2668e894a2e435155d7bfebfd75005f4bf"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#5938",
+      "score": 0.1037567084078712,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为MoE大批量benchmark非法显存访问。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#5938",
+          "start": 5462,
+          "end": 7662,
+          "body_sha256": "71043822756085a968f8d3d66eb7c493e0d70c91b8c37f87c0cfb314cf12f219",
+          "view_sha256": "6fccd05a3333eda2403f172c2b248f8de43056d9d34036a8587f493ccbb3ee4b"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6767",
+      "score": 0.10313216195569137,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为Llama405B FP8 CUDA sanitizer潜在数据竞争。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6767",
+          "start": 7178,
+          "end": 9378,
+          "body_sha256": "9847c5cd38d33d21a8dd4b46294c68695a1866a6004fb91b573002e26eb29210",
+          "view_sha256": "e8c2bd6107cc6c921d9c2a92848c7b6475936a0731adf4c633bf71a353981c31"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#7516",
+      "score": 0.10307898259705489,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为导入compressed_tensors依赖链失败。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#7516",
+          "start": 6730,
+          "end": 8930,
+          "body_sha256": "ef007c7a1aa89cbe013e6d552552b106c866a386384f78cbb7bdfb997f432f62",
+          "view_sha256": "d4869cf79ada5c387f913d9e620ae4e0910be7bdefcccc495e1f9addd1c23f0a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#8361",
+      "score": 0.10303687635574837,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为InternVL2多图片prompt推理报错截图。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#8361",
+          "start": 4624,
+          "end": 6545,
+          "body_sha256": "85c4612daa36200c9d645652e18309815ba79cdda7ce930cc925c9521f648ad5",
+          "view_sha256": "52f3a67b9e4638bd30a5ddbe4bbff3f724b893272a9fa35b7e941d195e0070bc"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#7196",
+      "score": 0.10221285563751317,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为第二服务的ZMQ地址已占用。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#7196",
+          "start": 6755,
+          "end": 8472,
+          "body_sha256": "f840933cee33fa9c2fae68c825dc25d86232f93e41ea4039197ffe0e99c7282c",
+          "view_sha256": "012d86481e0d2b5d570755192c01b3966be5ff3cc571ee660729be9f46667892"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1760",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.10160427807486631,
+      "decision": "no_additional_merge",
+      "finding": "CUDA初始化时forward compatibility硬件不支持；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1760",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "ca20c710fe5a2349b2c7585cd3910cf4d5aa1011256a2cd90139512d8e7c1f38",
+          "view_sha256": "47d1584bc55be13ebdb67faf9f6cd2557470f91afb52718ec97d3a46e8910d66"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4293",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.10107197549770292,
+      "decision": "no_additional_merge",
+      "finding": "Llama3并发服务运行约十分钟后engine超时；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4293",
+          "start": 7207,
+          "end": 9407,
+          "body_sha256": "211af59389aed7bafa63356af05f9a101bd2923645fc80a660638dd17d929d76",
+          "view_sha256": "ecabb09e816ac291c9f9318ac3965e7a92e5153e8f468c03b287c156d90caa92"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#7516",
+      "score": 0.10091743119266056,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为导入compressed_tensors依赖链失败。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#7516",
+          "start": 6730,
+          "end": 8930,
+          "body_sha256": "ef007c7a1aa89cbe013e6d552552b106c866a386384f78cbb7bdfb997f432f62",
+          "view_sha256": "d4869cf79ada5c387f913d9e620ae4e0910be7bdefcccc495e1f9addd1c23f0a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2195",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.0999213217938631,
+      "decision": "no_additional_merge",
+      "finding": "Phi3视觉生成缺预期文字；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#2195",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "29b5a7b81a6ea8ee844faa1f095a589a52c83eefb3c2547db4a494cb4cf216a5",
+          "view_sha256": "ec51f2b1e3ef1f16ffc624e58c3c9a61ee2000a0fe3e54998d7a55440e9f4649"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4605",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.0997920997920998,
+      "decision": "no_additional_merge",
+      "finding": "Qwen LoRA加载局部变量未赋值；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4605",
+          "start": 6509,
+          "end": 8709,
+          "body_sha256": "e0145d2d7f556c8d7738e9141b07a113f6adb873b44e187cc07e5c9b8c6667de",
+          "view_sha256": "df911f508159138a2aaefcdcb97376e657c79f267520cebbd6c82f8c503604d9"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1916",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.09975961538461539,
+      "decision": "no_additional_merge",
+      "finding": "Phi3-medium引擎构建形状问题；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1916",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14fbd8106689659ed2fa8eced5282ec010afd8e373b0bc612b2dd10baff0f11",
+          "view_sha256": "66ce1ba16e968498feaf6e198980fdeaf73658207b76670de48f49b6e8ed8375"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2214",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.09961685823754789,
+      "decision": "no_additional_merge",
+      "finding": "Phi3 128k int8量化模型构建错误；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#2214",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940",
+          "view_sha256": "3c567c53194e803e3eb5883a2b90acd078a7123a25d39ecd830ccbfe6ba1ee9a"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6896",
+      "score": 0.09848484848484848,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为Ray Actor包装后某worker无CUDA可见设备。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6896",
+          "start": 5243,
+          "end": 7443,
+          "body_sha256": "3a2cf1611f221bde8ef911fdc1ec76a1797df3fed91605b48bb9eabd07350fd1",
+          "view_sha256": "03b8053ad4b6fd786a17efca037dff188dad9772ba56675481b3e499b97dc47e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#5405",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09845201238390093,
+      "decision": "no_additional_merge",
+      "finding": "NCCL初始化耗时很长；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5405",
+          "start": 7027,
+          "end": 9227,
+          "body_sha256": "4d9a5e60e2121fcfaa9e239ee9b5d37245bb00156b94cdb7f760ba338b454a87",
+          "view_sha256": "c472a7e81f066d3496900799f703c40170f15ac05bbf28d66986d87e56150d5c"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4883",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09765625,
+      "decision": "no_additional_merge",
+      "finding": "Qwen LoRA启动时base_model断言；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4883",
+          "start": 5982,
+          "end": 6501,
+          "body_sha256": "c2b9b0b89a8259acdb9724c30ecd23c642a773d8512ebcb02182d65e83e7055b",
+          "view_sha256": "eb5f88da26e955d26af280581dcd3df555dd969f27a22df2b4f0703bc64a5d21"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4257",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09724950884086445,
+      "decision": "no_additional_merge",
+      "finding": "NCCL动态库未找到后ncclGetVersion未定义；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4257",
+          "start": 6490,
+          "end": 8690,
+          "body_sha256": "f7a81f2c1a0dbfcd4ff983fa34ae3781f35dce5653edb162a6eaeafdf6126403",
+          "view_sha256": "22d937a2ac9dfa5e85aef040bf91d3d70b0f99b291aa4f6826ce157f747197f4"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4365",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.0969637610186092,
+      "decision": "no_additional_merge",
+      "finding": "同时指定min/max tokens后采样惩罚路径出错；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4365",
+          "start": 7023,
+          "end": 9223,
+          "body_sha256": "7197b6ecf1acedb2395aa7d723878bfd6c58fb539116af97064f9830e71beaff",
+          "view_sha256": "4855411f95b1358d0d6e159266b1eda35333e683674323f9eb381e5553abf391"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#5579",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09523809523809523,
+      "decision": "no_additional_merge",
+      "finding": "Mixtral四L40流式token间延迟尖峰；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5579",
+          "start": 5627,
+          "end": 7454,
+          "body_sha256": "8617ca0b95fdd0e96afd97f9fa6cb250cb0887891ee10a996d772b5ec16ca62e",
+          "view_sha256": "1fdaa4a81546edb388fdf0d85d2404eca85f6d21c6034a7bfd9743e518b0561f"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#5564",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09473684210526316,
+      "decision": "no_additional_merge",
+      "finding": "LoRA加载耗时升级后增加；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5564",
+          "start": 7194,
+          "end": 9394,
+          "body_sha256": "2546d6ca714c38e58435f30e9cea5aa99387a39f8130423685374b9c65ebfe8c",
+          "view_sha256": "a8a98c04956abf0d191bb84c11d26174f4fb8817e410aecb2ddf943755696a82"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6395",
+      "score": 0.094662638469285,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为Gemma2 FlashInfer短输入max_frags_z错误。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6395",
+          "start": 6695,
+          "end": 8895,
+          "body_sha256": "5b2e85f24780139dc153b1e0e0e928003d71d67be2c905de359c434b354b801a",
+          "view_sha256": "6f7d3b7691350fe029658b9b55dcfc47a87639e8d2a3e3b1a4f85091b6481e87"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6213",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09355509355509356,
+      "decision": "no_additional_merge",
+      "finding": "异构GPU将A800算力误识别为7.0；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6213",
+          "start": 8452,
+          "end": 9043,
+          "body_sha256": "c3c80f7a22c911047bb1e008279eed55b335f01295bbe6e21892e4c42f88f646",
+          "view_sha256": "d2774fbf33091dd9c5a7439b452fdbc2a4f00068d15f203b94f0484b578fd548"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "mlc-ai/mlc-llm#1723",
+      "b": "mlc-ai/mlc-llm#2006",
+      "score": 0.08923884514435695,
+      "decision": "no_additional_merge",
+      "finding": "Llama q4f16_ft转换时ceildiv收到字符串；对照为Phi group-quant在Vulkan转换时报告段错误。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "mlc-ai/mlc-llm#1723",
+          "start": 0,
+          "end": 7268,
+          "body_sha256": "5a6e4c5fb5ad0460be2a8c7508de3a809ee4a1864f29591b66f0029405689ec8",
+          "view_sha256": "5a6e4c5fb5ad0460be2a8c7508de3a809ee4a1864f29591b66f0029405689ec8"
+        },
+        {
+          "id": "mlc-ai/mlc-llm#2006",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "9aa295aa0a6941b424ec9cab2147c75499542429194b756a8d446c556c79e4cf",
+          "view_sha256": "25fcb23e558ea5d2a0683891b6e6b24dc4c57a0b20d81eea9301c0daf32c5c0f"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#3821",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.08669354838709678,
+      "decision": "no_additional_merge",
+      "finding": "多进程在所有GPU上重复占用显存；对照为Mistral TP8 LoRA CUDA错误仅外链日志。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3821",
+          "start": 5281,
+          "end": 7097,
+          "body_sha256": "b70e8aefeaa4ca1811bd2de4ea23f4e17c83bfd29f4f8109ab31b13983ac7941",
+          "view_sha256": "7057fb69dda9250da27cd6158d574e7cf569a56ff5c2d37c14611b59f4e1d5a6"
+        },
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#6231",
+      "score": 0.08666666666666667,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为LoRA含波浪号路径未展开。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#6231",
+          "start": 5357,
+          "end": 5860,
+          "body_sha256": "9283577bc7902796f174edd93ec2e2fa0ccf105b15aad61a184e8dc8597ff353",
+          "view_sha256": "64005c583fcc03e062ed1a1565ba7554fe79080bf87b5ebb2c71470c535e869d"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6325",
+      "score": 0.08662345315262228,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为Triton包装异步生成器aclose错误。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6325",
+          "start": 7261,
+          "end": 9461,
+          "body_sha256": "3ed60fee72e107c2abaac58d16bfac0a542b84c584877cc5046deb7b7db571d4",
+          "view_sha256": "ff82955ab486592d48a5c774d731a9b3328d977adf271c8ac5fa6ac31379d246"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6885",
+      "score": 0.08615948670944087,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为FlashInfer推测解码服务传输编码错误。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6885",
+          "start": 5341,
+          "end": 7541,
+          "body_sha256": "408452c3817f602f3c7ca16c8ebf33eb26854d8fa50bdd4f96ac5dad2439698b",
+          "view_sha256": "223c9f9326be7b134ba97368a83a8ade06ac8aac28cd1a31cad8a7dd4b4fdf84"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#6261",
+      "score": 0.08583690987124463,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为OpenVINO入口导入outlines.caching失败。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#6261",
+          "start": 4289,
+          "end": 5004,
+          "body_sha256": "a16a7e48d00547a9f2433f69902b63038e29a1cbffcfe8b25c3103d16ffc8e5f",
+          "view_sha256": "c5310e76be7bc2c5074b3f94fbc2e452654a529bd3cbe4f91c07461856797c60"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#7188",
+      "score": 0.08414872798434442,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为服务metrics缺模型统计。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#7188",
+          "start": 4476,
+          "end": 6676,
+          "body_sha256": "e51a76b98b59ee8bee03f692b15bd2bed69a838be0848f43a4b8bfe34af386fd",
+          "view_sha256": "955107f8d4c47c69594049c1b452e0fe98303b84d6f539a55f67e6415df82270"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6703",
+      "score": 0.0837404047452896,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为Llama405B推测解码多并发advance_step崩溃。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#6703",
+          "start": 9544,
+          "end": 11744,
+          "body_sha256": "517ed46558d53476190a3ff152c4ea7859735a1c3b55597c03464c81278d99b2",
+          "view_sha256": "15c1dc1f97a73fe610b3233ff682a7e68f6bfdb242f99a15a93b32b267f8e0b5"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#9002",
+      "score": 0.08320950965824665,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为视觉请求流式与非流式prompt token计数差异。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#9002",
+          "start": 7713,
+          "end": 9913,
+          "body_sha256": "3e5267bc37375ceb9031efb57be5c3b77f44e1f6ed9732e9804a6a3d7b6ab9b4",
+          "view_sha256": "af9d6bc62487f5dcf5f3afa1baf85080704345ad0dfdc80cd2f09678cae4f0c4"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#3764",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.0831758034026465,
+      "decision": "no_additional_merge",
+      "finding": "OPT在CUDA graph预热路径启动报错；对照为DeepSeek FP8加载cat_cuda不支持Float8。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3764",
+          "start": 6115,
+          "end": 8315,
+          "body_sha256": "a584634c695af1547c0dba449fa7546848dbe1a441c58b724f31adc5a8487bad",
+          "view_sha256": "ccef38c2af2fb33412ffd00840cb5375f7a1aedb669e8545fc31ea2da5d96a18"
+        },
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#9019",
+      "score": 0.08281573498964803,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为Mistral工具调用ID格式不符合模板要求。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#9019",
+          "start": 5524,
+          "end": 6599,
+          "body_sha256": "a4dd2b76b28d2a9686b6e3d8b00382f8b55cd0969a635e85bb2144cf66fb23ef",
+          "view_sha256": "33a9218172dba51f7e89ef53315db25b5d40a91e0af546cc786aeeab52124c59"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#8947",
+      "score": 0.08271474019088017,
+      "decision": "no_additional_merge",
+      "finding": "DeepSeek FP8加载cat_cuda不支持Float8；对照为YAML字段顺序导致model_tag缺失。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6249",
+          "start": 6967,
+          "end": 9167,
+          "body_sha256": "af05feec62e54b23ccd322fa99e52d9e860312f203873020fa24e8b5706529d4",
+          "view_sha256": "98ad179dfcd410b7b0389199636580ee4fd2a64543605892d105a0c0c9f4895a"
+        },
+        {
+          "id": "vllm-project/vllm#8947",
+          "start": 5369,
+          "end": 6455,
+          "body_sha256": "ed70e3849843c76b3347b087e3df7758ebf429cd3e977dcf1550b5aefa99f622",
+          "view_sha256": "d552d0c5eb77350baeb5a09cb5a26c0a395060aa87805b77cc43948769b5449f"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#8411",
+      "score": 0.08261617900172118,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为Pixtral图像token与文本长度断言。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#8411",
+          "start": 5691,
+          "end": 7891,
+          "body_sha256": "3997a4207ec4053c362fc3751ab82457bb29e253715bb3da0754938547efdb0a",
+          "view_sha256": "90350a74d3ae7c049d5bb516012a5abb96369630817fd33c3f618c448f7de222"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#3644",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.08221225710014948,
+      "decision": "no_additional_merge",
+      "finding": "MPT初始化socket超时；对照为Mistral TP8 LoRA CUDA错误仅外链日志。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3644",
+          "start": 4880,
+          "end": 7080,
+          "body_sha256": "7249b5417f6141cb1d034de79e7e1fccf84cac6c2d89ace9be7837015be7f9dd",
+          "view_sha256": "30b06c12e4d0c519cbf88a441da3931f5c1c9f6759cd74c3011668ea9c77ef07"
+        },
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#6896",
+      "score": 0.08121827411167512,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为Ray Actor包装后某worker无CUDA可见设备。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#6896",
+          "start": 5243,
+          "end": 7443,
+          "body_sha256": "3a2cf1611f221bde8ef911fdc1ec76a1797df3fed91605b48bb9eabd07350fd1",
+          "view_sha256": "03b8053ad4b6fd786a17efca037dff188dad9772ba56675481b3e499b97dc47e"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#4883",
+      "score": 0.08101851851851852,
+      "decision": "no_additional_merge",
+      "finding": "Mistral TP8 LoRA CUDA错误仅外链日志；对照为Qwen LoRA启动时base_model断言。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4756",
+          "start": 5972,
+          "end": 6334,
+          "body_sha256": "2e979b72453436a5fcefcfb061e10007f4421d7e9af3f39e1e6b0212304d3242",
+          "view_sha256": "cb9e4d79289f8ce92833f7bb39733d6460b280a9f52015078c73bc9186a9358e"
+        },
+        {
+          "id": "vllm-project/vllm#4883",
+          "start": 5982,
+          "end": 6501,
+          "body_sha256": "c2b9b0b89a8259acdb9724c30ecd23c642a773d8512ebcb02182d65e83e7055b",
+          "view_sha256": "eb5f88da26e955d26af280581dcd3df555dd969f27a22df2b4f0703bc64a5d21"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [
+    [
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1780"
+    ]
+  ],
+  "bound_inputs": {
+    "mlc-ai/mlc-llm#1723": "5a6e4c5fb5ad0460be2a8c7508de3a809ee4a1864f29591b66f0029405689ec8",
+    "mlc-ai/mlc-llm#1780": "23d3866bfadddfe87ab057003068fd6e0e156586442825dff66a8bec479285d4"
+  },
+  "additional_reporter_evidence": [
+    {
+      "id": "mlc-ai/mlc-llm#1723",
+      "receipt": {
+        "bytes": 13032,
+        "fetched_at_utc": "2026-12-12T14:57:57.728211+00:00",
+        "params": null,
+        "path": "raw/mlc-ai__mlc-llm__1723.json",
+        "sha256": "7f5c41a51ade57301658020635ebea19e79ae7f4de6a5e473e345008138b26ca",
+        "url": "https://api.github.com/repos/mlc-ai/mlc-llm/issues/1723"
+      },
+      "reporter_sha256": "9e77b47c8c96955754fc72dde8a403aaee67067c1bda59ea254b9e558ff39377"
+    },
+    {
+      "id": "mlc-ai/mlc-llm#1780",
+      "receipt": {
+        "bytes": 10268,
+        "fetched_at_utc": "2026-12-12T14:29:29.658169+00:00",
+        "params": null,
+        "path": "raw/mlc-ai__mlc-llm__1780.json",
+        "sha256": "921943da7a65b9ed88bf56a6eeb29500f79a90d54e2201e18b4fb13babdaff41",
+        "url": "https://api.github.com/repos/mlc-ai/mlc-llm/issues/1780"
+      },
+      "reporter_sha256": "9e77b47c8c96955754fc72dde8a403aaee67067c1bda59ea254b9e558ff39377"
+    }
+  ],
+  "semantic_duplicate_review_complete": false
+}

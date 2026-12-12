@@ -1,0 +1,145 @@
+{
+  "snapshot_sha256": "ab7be63d0280dd14c3e60447e0c3e6c69ef5b88692d35b5cf08db54be52bdac7",
+  "review_sha256": "7bf9b186b137e4d9f131e91ac0ad390980401cef7ce15e8be951803a1dc8c980",
+  "method": "Full admitted 5-gram Jaccard after repeated-line removal, threshold .08; reviewed mechanisms; full 673-case explicit link graph; conservative driver family merge.",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#5067",
+      "b": "vllm-project/vllm#4789",
+      "score": 0.1780821917808219,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-prompt-logprobs-profile-memory-1532 vs vllm-asyncio-cancel-cpython86296"
+    },
+    {
+      "a": "vllm-project/vllm#5067",
+      "b": "vllm-project/vllm#6477",
+      "score": 0.14904862579281183,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-prompt-logprobs-profile-memory-1532 vs vllm-flashinfer-copy-blocks"
+    },
+    {
+      "a": "vllm-project/vllm#9060",
+      "b": "vllm-project/vllm#5351",
+      "score": 0.14348302300109528,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-qwen2vl-flash-attn-build-sm vs vllm-torch-sdpa-cpu-only"
+    },
+    {
+      "a": "vllm-project/vllm#9019",
+      "b": "vllm-project/vllm#9060",
+      "score": 0.13882863340563992,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-mistral-tool-id-format-9020 vs vllm-qwen2vl-flash-attn-build-sm"
+    },
+    {
+      "a": "vllm-project/vllm#4908",
+      "b": "vllm-project/vllm#9060",
+      "score": 0.13672922252010725,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-encode-api-version-043 vs vllm-qwen2vl-flash-attn-build-sm"
+    },
+    {
+      "a": "vllm-project/vllm#4908",
+      "b": "vllm-project/vllm#5351",
+      "score": 0.13666666666666666,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-encode-api-version-043 vs vllm-torch-sdpa-cpu-only"
+    },
+    {
+      "a": "vllm-project/vllm#9060",
+      "b": "vllm-project/vllm#4742",
+      "score": 0.12942366026289182,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-qwen2vl-flash-attn-build-sm vs vllm-cohere-lora-support"
+    },
+    {
+      "a": "vllm-project/vllm#5067",
+      "b": "vllm-project/vllm#5351",
+      "score": 0.11945031712473574,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-prompt-logprobs-profile-memory-1532 vs vllm-torch-sdpa-cpu-only"
+    },
+    {
+      "a": "vllm-project/vllm#4789",
+      "b": "vllm-project/vllm#5351",
+      "score": 0.11925601750547046,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-asyncio-cancel-cpython86296 vs vllm-torch-sdpa-cpu-only"
+    },
+    {
+      "a": "vllm-project/vllm#9060",
+      "b": "vllm-project/vllm#4789",
+      "score": 0.10914179104477612,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-qwen2vl-flash-attn-build-sm vs vllm-asyncio-cancel-cpython86296"
+    },
+    {
+      "a": "deepspeedai/deepspeed#3285",
+      "b": "deepspeedai/deepspeed#2248",
+      "score": 0.10714285714285714,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: ds-single-device-replacement-3449 vs ds-transformers-opt-policy-version"
+    },
+    {
+      "a": "vllm-project/vllm#5067",
+      "b": "vllm-project/vllm#9060",
+      "score": 0.09570661896243292,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-prompt-logprobs-profile-memory-1532 vs vllm-qwen2vl-flash-attn-build-sm"
+    },
+    {
+      "a": "vllm-project/vllm#4908",
+      "b": "vllm-project/vllm#4789",
+      "score": 0.09391534391534391,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-encode-api-version-043 vs vllm-asyncio-cancel-cpython86296"
+    },
+    {
+      "a": "vllm-project/vllm#6477",
+      "b": "vllm-project/vllm#5351",
+      "score": 0.08633093525179857,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-flashinfer-copy-blocks vs vllm-torch-sdpa-cpu-only"
+    },
+    {
+      "a": "vllm-project/vllm#9019",
+      "b": "vllm-project/vllm#4742",
+      "score": 0.08503401360544217,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-mistral-tool-id-format-9020 vs vllm-cohere-lora-support"
+    },
+    {
+      "a": "vllm-project/vllm#3821",
+      "b": "vllm-project/vllm#6477",
+      "score": 0.08281053952321205,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-custom-allreduce-p2p-extra-context-memory vs vllm-flashinfer-copy-blocks"
+    },
+    {
+      "a": "vllm-project/vllm#9019",
+      "b": "vllm-project/vllm#6477",
+      "score": 0.08185053380782918,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-mistral-tool-id-format-9020 vs vllm-flashinfer-copy-blocks"
+    },
+    {
+      "a": "vllm-project/vllm#5067",
+      "b": "vllm-project/vllm#4908",
+      "score": 0.08010012515644556,
+      "same_problem": false,
+      "finding": "Full cases reviewed; common environment/log template, distinct mechanisms: vllm-prompt-logprobs-profile-memory-1532 vs vllm-encode-api-version-043"
+    }
+  ],
+  "manual_merge_pairs": [
+    [
+      "nvidia/tensorrt-llm#1760",
+      "nvidia/tensorrt-llm#83"
+    ],
+    [
+      "nvidia/tensorrt-llm#1112",
+      "nvidia/tensorrt-llm#83"
+    ]
+  ],
+  "review_complete": true,
+  "limitations": "Assistant review, not independent expert adjudication. Length-ordered expansion stopped after 69 full reviews before model runs; remaining 88 mapped eligible cases unreviewed."
+}

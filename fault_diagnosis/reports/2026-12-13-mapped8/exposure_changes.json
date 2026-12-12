@@ -1,0 +1,56 @@
+{
+  "vllm-project/vllm#5569": {
+    "before": {
+      "group": "g-0b68d1909ee80242",
+      "status": "unexposed",
+      "exposed_members": [],
+      "prior_splits": [],
+      "family_members": [
+        "vllm-project/vllm#5569"
+      ]
+    },
+    "after": {
+      "group": "g-0f563c5881713c70",
+      "status": "quarantined",
+      "exposed_members": [
+        "vllm-project/vllm#7294"
+      ],
+      "prior_splits": [
+        "test"
+      ],
+      "family_members": [
+        "vllm-project/vllm#5569",
+        "vllm-project/vllm#7294"
+      ]
+    }
+  },
+  "vllm-project/vllm#7294": {
+    "before": {
+      "group": "g-25498ed617536e88",
+      "status": "quarantined",
+      "exposed_members": [
+        "vllm-project/vllm#7294"
+      ],
+      "prior_splits": [
+        "test"
+      ],
+      "family_members": [
+        "vllm-project/vllm#7294"
+      ]
+    },
+    "after": {
+      "group": "g-0f563c5881713c70",
+      "status": "quarantined",
+      "exposed_members": [
+        "vllm-project/vllm#7294"
+      ],
+      "prior_splits": [
+        "test"
+      ],
+      "family_members": [
+        "vllm-project/vllm#5569",
+        "vllm-project/vllm#7294"
+      ]
+    }
+  }
+}

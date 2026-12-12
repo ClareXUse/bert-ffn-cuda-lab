@@ -1,0 +1,74 @@
+{
+  "sources": [
+    {
+      "name": "original_inference_pool",
+      "snapshots": "../2026-12-12/inference-pool-v1/snapshots.jsonl",
+      "history": "../2026-12-12/pool-history-v1/github-history.jsonl"
+    },
+    {
+      "name": "enriched_triage_discovery",
+      "snapshots": "../2026-12-13-data-expansion/external/snapshots.jsonl",
+      "history": "../2026-12-13-data-expansion/external/history/github-history.jsonl"
+    }
+  ],
+  "prior_datasets": [
+    "../2026-12-12/frozen-binary-v1",
+    "../2026-12-13/frozen-binary-v2"
+  ],
+  "reviews": [
+    "../2026-12-13/reviews.json",
+    "../2026-12-13-iteration3/additional_reviews.json",
+    "../2026-12-13-data-expansion/additional_reviews.json",
+    "../2026-12-13-data-expansion/external_remaining_reviews.json",
+    "../2026-12-13-dedup/additional_reviews.json",
+    "../2026-12-13-triage/additional_reviews.json",
+    "../2026-12-13-relations2/additional_reviews.json",
+    "../2026-12-13-triage2/additional_reviews.json",
+    "../2026-12-13-triage3/additional_reviews.json",
+    "../2026-12-13-mapped/additional_reviews.json",
+    "additional_reviews.json"
+  ],
+  "rereviews": [
+    "../2026-12-13-data-expansion/rereviews.json",
+    "../2026-12-13-triage/rereviews.json"
+  ],
+  "adjudications": "abstention_adjudications.json",
+  "rights": [
+    "../2026-12-13/rights-v2/reviewed_rights.json",
+    "../2026-12-13-data-expansion/external/rights/reviewed_rights.json",
+    "../2026-12-13-dedup/rights-v3/reviewed_rights.json",
+    "../2026-12-13-triage/rights-v1/reviewed_rights.json",
+    "../2026-12-13-triage2/rights-v1/reviewed_rights.json",
+    "../2026-12-13-mapped/rights-v1/reviewed_rights.json"
+  ],
+  "extra_exposed": [
+    "ggml-org/llama.cpp#9727",
+    "deepspeedai/deepspeed#3978",
+    "deepspeedai/deepspeed#2549",
+    "nvidia/tensorrt-llm#1404",
+    "nvidia/tensorrt-llm#1231"
+  ],
+  "relation_reviews": [
+    {
+      "review": "../2026-12-13-dedup/relation_review.json",
+      "scan": "../2026-12-13-data-expansion/near_duplicate_candidates.json",
+      "hardware_scan": "../2026-12-13-dedup/hardware_candidates.json"
+    },
+    {
+      "review": "../2026-12-13-relations2/relation_review.json",
+      "scan": "../2026-12-13-triage/near_duplicate_candidates.json",
+      "hardware_scan": "../2026-12-13-relations2/hardware_scope.json"
+    },
+    {
+      "review": "../2026-12-13-mapped/relation_review.json",
+      "scan": "../2026-12-13-mapped/near_duplicate_candidates.json",
+      "hardware_scan": "../2026-12-13-mapped/hardware_scope.json"
+    },
+    {
+      "review": "relation_review.json",
+      "scan": "relation_scan.json",
+      "hardware_scan": "hardware_scope.json"
+    }
+  ],
+  "known_adjudications": "../2026-12-13-mapped/known_adjudications.json"
+}

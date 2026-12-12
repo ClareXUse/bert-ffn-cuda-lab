@@ -1,0 +1,684 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "2a7ebbb54a00a1189940f4c8b4a698d55a612a04ecb9b86cff48ddf41b33685d",
+  "hardware_scan_sha256": "9d31efb2063ea616dc09a1ffe796389322ac698a3f0a015e8c003ab599c96683",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6957",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.24117295032914424,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Gemma2 FP8权重缺k/v_scale，不是meta参数卸载。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6957",
+          "start": 15800,
+          "end": 16450,
+          "body_sha256": "9c21e0f55eedf9e210c2c2be5bb2ead19152b47365a6c32f2d5cb83444f3fa45",
+          "view_sha256": "006cb2021d6a8317041d9b1ccd7cdcdaf5cbeb76a7ead0f8f1f9c582ef7fa857"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6201",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.20555188367481825,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Mixtral启动停在P2P缓存生成。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6201",
+          "start": 9174,
+          "end": 10474,
+          "body_sha256": "0734585538b34f80775543fcbd8be5f278451210a18782fd7319e19f21ce7bf7",
+          "view_sha256": "6a2c1104aa9ea506cddb82a535fa8de62f207b66caa88f7d367f2b248918ee0c"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#9232",
+      "score": 0.16876876876876876,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照profiling前后空闲显存相等的断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#9232",
+          "start": 13509,
+          "end": 14286,
+          "body_sha256": "166761fc593c84478035fb2aa4f417dcb4a88c6f9257737f79480fad46e922ca",
+          "view_sha256": "ac58f5e5aa218d09e3a274a8176b0ae606643e2ef70481fe76507302c5757f64"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#5523",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.15015197568389058,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Qwen多卡启动缓慢和共享内存resource_tracker错误。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5523",
+          "start": 5685,
+          "end": 6585,
+          "body_sha256": "3cc5523f0b4b1748010871aeb431a737080fdb7e6486f83433855e7e720af024",
+          "view_sha256": "cf2b040d189b40d11efc90564507a60fc47af967c3e5344de9c6eebb00e82f14"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7699",
+      "score": 0.1437125748502994,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照多节点NCCL初始化invalid usage。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#7699",
+          "start": 7117,
+          "end": 8017,
+          "body_sha256": "ef54b87e3b5941935d89a21c005e4aa5b59f19d7494e6bdd218669e5ae607a59",
+          "view_sha256": "b38370f3bde2a949dee29604ed2dbc4c887c1003dfd4febcb330a3f132b24a3e"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7718",
+      "score": 0.13894592744695414,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Phi3.5视觉模型加载时placeholder数量不符。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#7718",
+          "start": 7769,
+          "end": 9069,
+          "body_sha256": "8c3e4dccffa836305c0e1d8863bcc8cf693fac830c6cfb992a2ea13b7316c7ba",
+          "view_sha256": "cc9fa938a29f1c4918c6839a1315ddb84469d13c3067fb28c6d6880816c15dd3"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6314",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.13297515110812627,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照GPTBigCode启用LoRA时dummy adapter形状不匹配。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6314",
+          "start": 11735,
+          "end": 13035,
+          "body_sha256": "ba5bb028903c7057920431715e48601e423a401a233b4092cea0cfb7d6d75b90",
+          "view_sha256": "7dd3e874bc15f5ead51b8d6d8254e3b6771b78a4c2fca6dedfa63a8ea508ed29"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#8406",
+      "score": 0.1203223949337939,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Qwen2VL GPTQ Int8缺bias参数。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#8406",
+          "start": 14844,
+          "end": 16144,
+          "body_sha256": "f9c1b23180cc6321f165f4d1bae10d446928501bdb06fc71aaa866aa20225364",
+          "view_sha256": "b1426ad0ade32be688ffa5763c41b7bfeb52021f888d3e4462e851c0d39b2ec8"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6775",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.11849984242042232,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照多节点Gloo connectFullMesh失败。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6775",
+          "start": 6982,
+          "end": 7882,
+          "body_sha256": "46287ab2e2e4a5396bb164551d23562fc8f65336b8a568f43867dead830ecbf9",
+          "view_sha256": "95ca99aa6a6702185a9e92ce68624a2d84e82c0368ea50ebbc2b139977449f43"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6636",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.11835748792270531,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照TP启动停在safetensors加载信息。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6636",
+          "start": 168,
+          "end": 1068,
+          "body_sha256": "9bba20a4c59c4c381806135353a24985ea4df0b5c8a8d8586ace23ef0e28d14d",
+          "view_sha256": "f1ff8c6109b034067ddccb2034c7ebab10c91197ab36b91195eb7502ff4d7cc8"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6176",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.11678486997635934,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照LLaVA图像token与placeholder数量不匹配。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6176",
+          "start": 24710,
+          "end": 26010,
+          "body_sha256": "7ab0df680fd6ef845427a26c6f7a5a83b405319cefa46850b42cb377fc09b2af",
+          "view_sha256": "a2e25ad1bcd7c1356714d231b9d8be6d56e83435a864e0bd5c0cf2fe9cf03caa"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#8990",
+      "score": 0.11012564671101256,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照MiniCPMV缺图像占位符时token_ids未定义。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#8990",
+          "start": 5619,
+          "end": 6865,
+          "body_sha256": "17a3fb76ab932d1c2cef9e32bf8a0557494991826e7775f74ee8e43cba653a2b",
+          "view_sha256": "db6534999dd41ac4ec52dea1028037da763443cd816b847f3e178f2eae003be0"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#4614",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.10889570552147239,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照静态FP8输出感叹号，动态量化对照成功。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4614",
+          "start": 5543,
+          "end": 6843,
+          "body_sha256": "2b16c804937d9879c43eaf03250167a2258ae2a1f6c25c8244d2a5768b68be53",
+          "view_sha256": "3072f99a8bb04a8dc137f79183167728ed4d0110d0356d0ad7c7d61c5af71a76"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#4858",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.10547945205479452,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照指定CPU仍调用CUDA设备能力。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4858",
+          "start": 7648,
+          "end": 8948,
+          "body_sha256": "befbbb000e2e8672699613285bc80ebf1df9e395522d31e963d6e53184e2fa1e",
+          "view_sha256": "fbc02cc43ecceae9d565a6f37463450e8daeeee3e743baa1708ed5319047bcca"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#5513",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.1036036036036036,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照GPTBigCode加载FP8权重形状断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5513",
+          "start": 12283,
+          "end": 13583,
+          "body_sha256": "529025a4293d6145826849f405a8eafd4dec992aaa423e557456bae679a2ad5a",
+          "view_sha256": "108a6be85ee7a2fc533a4061adb47907a071b470e122034d89c1cac6fcefa561"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7294",
+      "score": 0.10138584974471189,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照BitsAndBytes非eager模式拒绝。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#7294",
+          "start": 4207,
+          "end": 5507,
+          "body_sha256": "bb0a9f59148d39edd53cca6eca500cd753492bb4240db99b60b003d1e795084d",
+          "view_sha256": "79222513a9fea3474399467273fa54b07709f4bba34aab41581cd5c8c574f810"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7472",
+      "score": 0.10036213140196586,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照混卡设备名称与算力枚举不一致。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#7472",
+          "start": 5469,
+          "end": 6369,
+          "body_sha256": "a7de7a072240e487847af5b675d45763f6757402fcc7235330e34c7a5876a5a2",
+          "view_sha256": "ba2f2091d34649b7d3c395cb6f47be8edcec60e9a44206cfd0dda633d3602476"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#9128",
+      "score": 0.09791216702663787,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Qwen2VL图像输入占位符索引数量断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#9128",
+          "start": 7203,
+          "end": 8503,
+          "body_sha256": "163c7259fd5204e407af371f55db079d2c8cff38cc1424ab8b9603eff6277112",
+          "view_sha256": "a058153efac72ee5dd34390998673762e9266ada57c8c8c627ec9630cc3ff5dc"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#8952",
+      "score": 0.09686609686609686,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照视觉模型结构化输出请求崩溃，现有片段不支持同一meta卸载机制。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#8952",
+          "start": 6140,
+          "end": 7040,
+          "body_sha256": "b776053984be8eea96dcb9ed6fd200eb56ff9f00b0e9c81696f6c416ef289ca3",
+          "view_sha256": "3d98eb7148a6383f9f1da7200a4c8c7c312a8e013ff6028c0a359f42b20c7807"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6334",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.09533468559837728,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Phi3 small缺scipy依赖。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6334",
+          "start": 5912,
+          "end": 7212,
+          "body_sha256": "96b964dacf7fc4e5d363b22fb08a638e9778413a4bdbc74839d4b518f9d4a932",
+          "view_sha256": "90314af1815c632151a1a8b43733b3c4fa42bc47756a5f74ec32ad975733d224"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#6564",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.09275664408546118,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照多节点共享内存文件找不到及析构属性缺失。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6564",
+          "start": 18357,
+          "end": 19657,
+          "body_sha256": "2cec60e91e9d85240671673f61b5a95324704071a0f42d19f9b34d035e9113a3",
+          "view_sha256": "d4500cab20f02264beaa62cedc9df8d58a5b3a2477e4e979681b0d23569c18a4"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#4019",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.08827785817655572,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照ROCm双卡压测indexSelect索引断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4019",
+          "start": 5018,
+          "end": 6318,
+          "body_sha256": "0ec2755cfd4e01f3c9bac653eee4e6b50c056a64b184eee1f696b8052459909d",
+          "view_sha256": "5113b760a188487735d1bbeef502d9b41e621518622ca92061ad61ad948c99d4"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#4422",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.08454608454608455,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照多采样长输出换入调度num_new_tokens断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4422",
+          "start": 6710,
+          "end": 7610,
+          "body_sha256": "83819790b1a1da5f63abb9580e5af966005e3ab77df1da69496bf76226bc6878",
+          "view_sha256": "6a5637ae4c74f2f8634738ea1a51c071ad8320c5a995996961dc0af146652b7f"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#8275",
+      "score": 0.08345053914674168,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照InternVL2多节点视觉embedding索引形状不符。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#8275",
+          "start": 5786,
+          "end": 6686,
+          "body_sha256": "881ebc0cdcbe9a7ed8597bc4f9975b15c492152e7c80e301a9f30ff0aa9787c6",
+          "view_sha256": "8aab76f33c894cd4596af00118c7a331bcbde586f75eb98a2fe67ff85dd7728c"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#5885",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.0826686004350979,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Phi3视觉并发图像batch切片索引类型错误。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5885",
+          "start": 7990,
+          "end": 9290,
+          "body_sha256": "7c37ea537ab92c1c987578c2ed04db2246bcfe31cbfd16c95700af05686799ad",
+          "view_sha256": "4eb3932c15d53e18ac839d82698b7367389059b5159151d84f1186a59856bc3d"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#5550",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.08194622279129321,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照批量prompt_logprobs在softmax分配显存时OOM。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5550",
+          "start": 13833,
+          "end": 15133,
+          "body_sha256": "5743d5c5e7da3455f026dc5b3158e39604fed316a22071464414c28e77add471",
+          "view_sha256": "56c8f20b9296ae78da4acad8619397ceb572041201db071eb4d8a4cc31cd7f94"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#4164",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.08178137651821862,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照Docker镜像与Git标签内容不同。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4164",
+          "start": 3686,
+          "end": 4022,
+          "body_sha256": "e4814981971e3d84e81b558b974d2c00e230ca21bb0e0a1fbb231de48fcafa31",
+          "view_sha256": "4b17d631e1b42df2002150951c12ed8f36a2c3b61dd36c9bfe4339fb7174acac"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7993",
+      "score": 0.0815347721822542,
+      "decision": "no_additional_merge",
+      "finding": "7204初始GPTQ Marlin CPU卸载复制meta tensor失败；对照无后缀GGUF文件按JSON读取失败。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 0,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708"
+        },
+        {
+          "id": "vllm-project/vllm#7993",
+          "start": 11254,
+          "end": 12554,
+          "body_sha256": "c0c9c65ec034f5431bbbcf0a574a253a7343a719c3e8fade084ac2d86ee284b0",
+          "view_sha256": "cffb4506399509144a92d1fd2706190a073a3a7bbd1b06a51346e3f7c71e2d69"
+        }
+      ],
+      "scope": "Candidate full thread; comparison bounded diagnostic excerpts."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "semantic_duplicate_review_complete": false
+}

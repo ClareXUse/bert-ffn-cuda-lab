@@ -1,0 +1,83 @@
+test_connector_payload_keeps_its_distinct_representation (test_audit_triage.ProvenanceTests) ... ok
+test_failed_snapshot_history_is_preserved_without_admitting_input (test_audit_triage.ProvenanceTests) ... ok
+test_rest_payload_and_comments_are_bound_not_only_hashed (test_audit_triage.ProvenanceTests) ... ok
+test_cache_tampering_and_wrong_request_fail_closed (test_collect_pilot.SnapshotIntegrity) ... ok
+a/b#7 downloaded
+test_comment_pagination_reaches_second_page (test_collect_pilot.SnapshotIntegrity) ... ok
+a/b#7 failed
+test_failed_comment_fetch_is_not_marked_complete (test_collect_pilot.SnapshotIntegrity) ... ok
+test_answer_and_old_revision_propagate_quarantine_across_sources (test_cross_source_graph.CrossSourceTests) ... ok
+test_duplicate_snapshot_keeps_old_link_and_shared_commit_prefix (test_cross_source_graph.CrossSourceTests) ... ok
+test_missing_or_inconsistent_prior_and_duplicate_answer_fail (test_cross_source_graph.CrossSourceTests) ... ok
+test_order_independence (test_cross_source_graph.CrossSourceTests) ... ok
+test_plain_numbers_do_not_become_stackoverflow_relations (test_cross_source_graph.CrossSourceTests) ... ok
+test_prior_family_retained_without_current_links (test_cross_source_graph.CrossSourceTests) ... ok
+test_shared_external_answer_and_question_links_merge (test_cross_source_graph.CrossSourceTests) ... ok
+test_audit_blocks_split_and_preserves_failures (test_data_audit.DataBoundaries) ... ok
+test_bare_links_and_renamed_repositories_are_grouped (test_data_audit.DataBoundaries) ... ok
+test_clean_looking_text_cannot_auto_approve (test_data_audit.DataBoundaries) ... ok
+test_empty_failed_inputs_do_not_form_duplicate_family (test_data_audit.DataBoundaries) ... ok
+test_link_transitivity_and_shared_external_fix (test_data_audit.DataBoundaries) ... ok
+test_multilabel_is_set_not_combination_class (test_data_audit.DataBoundaries) ... ok
+test_potential_fix_heading_is_not_missed (test_data_audit.DataBoundaries) ... ok
+test_selection_is_order_invariant_and_balanced (test_data_audit.DataBoundaries) ... ok
+test_solution_and_partial_comments_are_flagged (test_data_audit.DataBoundaries) ... ok
+test_target_text_never_enters_input_hash (test_data_audit.DataBoundaries) ... ok
+test_citations_are_input_substrings_and_not_claimed_causes (test_experiment.ExperimentTests) ... ok
+test_http_validation_stream_contract_and_duplicate (test_experiment.ExperimentTests) ... C:\Users\13475\.codex\fault-diagnosis-env\lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+  _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+ok
+test_invalid_output_is_abstention_and_counts_as_error (test_experiment.ExperimentTests) ... ok
+test_only_target_tokens_contribute_loss (test_experiment.ExperimentTests) ... ok
+test_tampering_and_cross_split_group_are_rejected (test_experiment.ExperimentTests) ... ok
+test_backpressure_cancel_active_timeout_and_recovery (test_experiment.QueueTests) ... ok
+test_batch_collection_and_queued_cancel (test_experiment.QueueTests) ... ok
+test_aliases_and_comments_are_not_dropped (test_exposure_graph.ExposureTests) ... ok
+test_excluded_bridge_propagates_old_test_exposure (test_exposure_graph.ExposureTests) ... ok
+test_missing_old_cases_fail_closed (test_exposure_graph.ExposureTests) ... ok
+test_prior_development_family_cannot_be_fresh_calibration (test_exposure_graph.ExposureTests) ... ok
+test_short_commit_and_old_snapshot_links_survive (test_exposure_graph.ExposureTests) ... ok
+test_unrecognized_prior_split_fails_closed (test_exposure_graph.ExposureTests) ... ok
+test_packet_binding_accepts_native_delimiters_but_rejects_changed_text (test_freeze_iteration.FreezeBindingTests) ... ok
+test_correction_preserves_source_and_does_not_confirm_root_or_approve_training (test_known_review.KnownReviewTests) ... ok
+test_tentative_unsupported_or_changed_input_is_rejected (test_known_review.KnownReviewTests) ... ok
+test_conservative_relation_propagates_exposure (test_relation_review.RelationTests) ... ok
+test_incomplete_or_stale_review_cannot_supply_edges (test_relation_review.RelationTests) ... ok
+test_nonmerge_never_splits_old_group_and_unjustified_edge_is_rejected (test_relation_review.RelationTests) ... ok
+test_false_rejection_of_known_cases_is_visible (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_native_abstentions_remain_in_coverage_denominator (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_nonfinite_and_duplicate_rows_are_rejected (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_reject_all_is_not_zero_risk_success (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_repeated_family_and_test_labels_cannot_calibrate (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_ties_are_indivisible_and_order_invariant (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_tiny_perfect_calibration_cannot_claim_low_risk (test_selective_metrics.SelectiveMetricsTests) ... ok
+test_empty_train_retrieval_is_rejected (test_short_label.ShortLabelTests) ... ok
+test_long_incident_stays_inside_shared_budget (test_short_label.ShortLabelTests) ... ok
+test_retrieval_cannot_index_heldout_or_comments (test_short_label.ShortLabelTests) ... ok
+test_incomplete_discussion_and_foreign_revision_rejected (test_stackexchange_history.HistoryTests) ... ok
+test_no_current_body_fallback_for_missing_history_fields (test_stackexchange_history.HistoryTests) ... ok
+test_offline_cache_miss_cannot_fetch (test_stackexchange_history.HistoryTests) ... ok
+test_only_initial_body_and_title_even_after_reverted_fix (test_stackexchange_history.HistoryTests) ... ok
+{"endpoint": "questions", "items": 1, "page": 1, "quota_remaining": 10}
+{"endpoint": "questions", "items": 1, "page": 1, "quota_remaining": 10}
+{"endpoint": "posts", "items": 1, "page": 1, "quota_remaining": 10}
+{"endpoint": "posts", "items": 1, "page": 1, "quota_remaining": 10}
+test_raw_binding_detects_body_comment_revision_and_completeness_tampering (test_stackexchange_history.HistoryTests) ... ok
+test_wrong_timestamp_or_noninitial_revision_fails_closed (test_stackexchange_history.HistoryTests) ... ok
+{"endpoint": "questions", "items": 0, "page": 1, "quota_remaining": null}
+test_cache_tampering_is_detected_without_network (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_code_indentation_and_values_are_preserved (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_completed_collection_cannot_be_overwritten (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_fixed_selection_is_order_independent_and_rejects_duplicates (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_initial_revision_is_not_inferred_from_current_body (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_pagination_and_quota_fail_closed (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_renderer_difference_is_separate_from_text_edit (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_reverted_solution_edit_remains_edited (test_stackexchange_intake.StackExchangeIntakeTests) ... ok
+test_category_is_not_auto_converted_or_training_approved (test_triage_review.TriageReviewTests) ... ok
+test_changed_input_or_partial_comments_cannot_enter (test_triage_review.TriageReviewTests) ... ok
+test_missing_information_and_source_support_are_mandatory (test_triage_review.TriageReviewTests) ... ok
+
+----------------------------------------------------------------------
+Ran 69 tests in 2.732s
+
+OK

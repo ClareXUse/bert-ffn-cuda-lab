@@ -1,0 +1,109 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#2058",
+    "state": "auxiliary",
+    "finding": "维护者确认Gemma TP Mapping未正确设置且内部修复；原Misused API标签与证据不符，不作用户配置或正常。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33",
+    "proposed_category": "implementation",
+    "proposal_status": "supported_correction_recorded_separately",
+    "adjudication_index": "known_candidates.json"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1667",
+    "state": "auxiliary",
+    "finding": "多节点设备序号错误，禁用custom all reduce仍失败；维护者说明nccl插件初始化修复提交。原Misconfiguration不可靠。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33",
+    "proposed_category": "implementation",
+    "proposal_status": "supported_correction_recorded_separately",
+    "adjudication_index": "known_candidates.json"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1355",
+    "state": "abstention_candidate",
+    "finding": "Llava图像特征重复8次时超过模型4096上下文，维护者明确说明；初始正文仅猜测未指明的内部限制，没有给出4096上限或修复。作为配置容量候选。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1587",
+    "state": "auxiliary",
+    "finding": "Vulkan模型metadata缺kv_cache_bytes，评论通过默认0绕过，但无维护者根因确认；不能当正常或用户配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#605",
+    "state": "auxiliary",
+    "finding": "Android静态库混入参数二进制，维护者建议新版；后续另有Apple元文件报错。打包问题与使用配置边界未确认。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "vllm-project/vllm#9708",
+    "state": "abstention_candidate",
+    "finding": "AsyncLLMEngine传了EngineArgs而非AsyncEngineArgs，评论指明参数类型，提问者接受。正文展示CPU栈并明确报告L40s同样发生；不声称本项目在GPU复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "vllm-project/vllm#4911",
+    "state": "auxiliary",
+    "finding": "初始正文包含更换废弃参数操作并进一步质疑CLI命名，零评论确认；不能确定是用户配置还是文档/API实现问题。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1771",
+    "state": "auxiliary",
+    "finding": "初始正文已解释logits post processor未序列化并提出告警，后续架构更改处理；不是无答案提示的诊断输入。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#508",
+    "state": "auxiliary",
+    "finding": "参数管理重构后q8f16暂不受支持，维护者确认并后续补支持；来源Misused API应重新审议兼容边界，不转正常。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33",
+    "proposed_category": "compatibility",
+    "proposal_status": "supported_correction_recorded_separately",
+    "adjudication_index": "known_candidates.json"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1855",
+    "state": "auxiliary",
+    "finding": "原文已有内部默认值/None分析，修改脚本及高层API又出现不同错误，不能合成单一配置原因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2120",
+    "state": "auxiliary",
+    "finding": "官方Phi2发布配置缺model_type，维护者修改HF仓库、提问者确认恢复；这是发布产物缺陷，不能用Misconfiguration标签当成用户配置。二类映射尚需明确。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1864",
+    "state": "auxiliary",
+    "finding": "同一构建接口新提交后prefill参数数量330/4不匹配，维护者关联PR1875；原Misused API标签与实现回归线索不一致。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_22_33",
+    "proposed_category": "implementation",
+    "proposal_status": "source_label_disagreement_pending_explicit_correction_protocol"
+  }
+]

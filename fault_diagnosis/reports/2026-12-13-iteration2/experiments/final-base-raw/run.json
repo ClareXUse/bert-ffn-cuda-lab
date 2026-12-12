@@ -1,0 +1,64 @@
+{
+  "args": {
+    "action": "evaluate",
+    "data": "<run_root>\\frozen-binary-v2",
+    "model": "<model_root>",
+    "out": "<run_root>\\final-base-raw",
+    "method": "llm",
+    "adapter": null,
+    "input_mode": "raw",
+    "splits": "test,cross_engine",
+    "learning_rate": 0.0001,
+    "epochs": 1,
+    "seed": 42
+  },
+  "freeze": {
+    "sha256": {
+      "dataset.jsonl": "d0fbda7c207755d4e911c6fdbe6fd396c215e469d02a6ee2783fbb7483367abb",
+      "quarantine.json": "e1eb212cb4109afc26d291818b4be9d0f2a76c913e266e95c92023286440bfab",
+      "previous_binding.json": "1b8f2568df03b67366b73af2e2cf86aea6ddec4f48f7471fc5dbeb3a7a12b922",
+      "split_manifest.json": "5b7f8f6bf224b7a6f010d98cca39794769bcaaa2f1ecb4393cdeb296f42fea8b",
+      "case_review.json": "7bf9b186b137e4d9f131e91ac0ad390980401cef7ce15e8be951803a1dc8c980",
+      "dedup_review.json": "58f1a031bbd2e24017e44a58038ff2aba91269cd5e8f96fa189996330645b536"
+    },
+    "sources": {
+      "snapshots": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683",
+      "history": "00141116c5d4b8317e6008d528879a3c00c9a6a6b8a5749d5f2b3331e1e114be",
+      "reviews": "7bf9b186b137e4d9f131e91ac0ad390980401cef7ce15e8be951803a1dc8c980",
+      "rights": "101426f7136c711d9f9bbd6e01ca80a9b9438a6c19f978ec55ad42e4a7a3a63b",
+      "dedup_review": "58f1a031bbd2e24017e44a58038ff2aba91269cd5e8f96fa189996330645b536"
+    },
+    "categories": [
+      "compatibility",
+      "implementation"
+    ],
+    "groups": 40,
+    "cases": 46,
+    "mapping": {
+      "compatibility": [
+        "Incompatible Backend",
+        "Incompatible Model",
+        "Incompatible Version"
+      ],
+      "implementation": [
+        "Concurrency Issue",
+        "Incorrect Algorithm Implementation",
+        "Incorrect Assignment",
+        "Incorrect Cache Management",
+        "Incorrect Character Encoding",
+        "Incorrect Conditional Logic",
+        "Incorrect Detokenization",
+        "Incorrect Exception Handling",
+        "Incorrect Formatting",
+        "Incorrect Job Context Management",
+        "Incorrect Multi-device Management",
+        "Incorrect Request Parsing",
+        "Incorrect Resource Allocation",
+        "Incorrect Synchronization",
+        "Incorrect Tokenization",
+        "Incorrect Type"
+      ]
+    }
+  },
+  "peak_gpu_bytes": 6535481856
+}

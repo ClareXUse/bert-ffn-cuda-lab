@@ -1,0 +1,77 @@
+{
+  "source_summary": [
+    {
+      "name": "original_inference_pool",
+      "records": 673,
+      "history": {
+        "unedited_body": 435,
+        "edited_requires_diff_reconstruction": 238
+      }
+    },
+    {
+      "name": "enriched_triage_discovery",
+      "records": 34,
+      "history": {
+        "unedited_body": 19,
+        "edited_requires_diff_reconstruction": 15
+      }
+    },
+    {
+      "name": "sglang_bounded_discovery",
+      "records": 43,
+      "history": {
+        "unedited_body": 25,
+        "edited_requires_diff_reconstruction": 18
+      }
+    }
+  ],
+  "snapshot_versions": 750,
+  "unique_cases": 744,
+  "unique_full_reviews": 380,
+  "rereviews": 5,
+  "review_states_as_first_recorded": {
+    "usable": 85,
+    "auxiliary": 234,
+    "excluded": 32,
+    "abstention_candidate": 29
+  },
+  "current_review_states": {
+    "usable": 85,
+    "auxiliary": 235,
+    "excluded": 30,
+    "abstention_candidate": 30
+  },
+  "exposure_cases": {
+    "development_only": 86,
+    "unexposed": 619,
+    "quarantined": 39
+  },
+  "exposure_groups": {
+    "development_only": 29,
+    "unexposed": 572,
+    "quarantined": 31
+  },
+  "abstention_candidates": 30,
+  "abstention_types": {
+    "normal_behavior": 5,
+    "configuration_only": 14,
+    "insufficient_evidence": 11
+  },
+  "abstention_exposure": {
+    "unexposed": 29,
+    "development_only": 1
+  },
+  "reviewed_relation_pairs": 277,
+  "corrected_known_candidates": 13,
+  "original_known_candidates": 85,
+  "known_candidates_total": 98,
+  "training_approved": false,
+  "near_duplicate_review_complete": false,
+  "new_model_runs": 0,
+  "limitations": [
+    "Assistant adjudication, not independent expert labels",
+    "Keyword and short-thread enriched discovery, not prevalence estimation",
+    "Explicit relation graph is not a complete semantic duplicate review",
+    "Insufficient evidence is conditional on initial_body_only text input"
+  ]
+}

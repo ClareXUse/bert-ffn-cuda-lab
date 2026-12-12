@@ -1,0 +1,30 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#457",
+    "state": "usable",
+    "finding": "GPT-J在模型类型和名称识别阶段不被接受，成员确认代码支持已过时并准备修复，保留原兼容类。用户修改白名单仍失败不是成功修复；后续Metal构建成功、WebGPU wasm初始内存不足和q4f32模式匹配错误分开，541只对应后者，不回填成最初架构识别错误的修复提交。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_140_142",
+    "family": "mlc-gptj-model-recognition-457",
+    "support_comment": 0
+  },
+  {
+    "id": "vllm-project/vllm#7907",
+    "state": "usable",
+    "finding": "投机解码访问不存在的CUDA graph批量40，max_num_seqs为32；成员指向7894。另核对已合并PR，实际捕获上限与全局候选列表上限混用导致错误走图路径，补丁改为max_batchsize_to_capture；保留实现类。无原报告者修复后确认，不声称完整四L40环境复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_140_142",
+    "family": "vllm-cudagraph-actual-capture-bound-7894",
+    "support_comment": 0
+  },
+  {
+    "id": "deepspeedai/deepspeed#2183",
+    "state": "auxiliary",
+    "finding": "初始Megatron MoE在init_inference注入策略ABCMeta不可迭代，训练初始化成功不等于目标推理路径修复。报告者加配置后遇返回值解包错误，贡献者建议生成入口但报告者称也失败，协作者转2030继续；不能因关闭线程确认原实现类根因或正常配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_140_142"
+  }
+]

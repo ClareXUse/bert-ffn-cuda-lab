@@ -1,0 +1,17 @@
+{
+  "source_case": "https://stackoverflow.com/questions/77555519",
+  "scope": "Self-authored minimal mechanism experiment, not the original model or historical environment",
+  "hypothesis": "A tensor factory traced on CPU can retain a CPU device constant after loading the artifact onto CUDA; tracing on CUDA avoids this mismatch for the registered input shape",
+  "input_shape": [2, 4],
+  "dtype": "float32",
+  "seed": 42,
+  "expected_value_rule": "input + 1",
+  "controls": ["CPU trace on CPU matches expected", "Untraced module on CUDA matches expected", "CPU trace loaded with map_location CUDA raises device mismatch", "CUDA trace loaded onto CUDA matches expected"],
+  "maximum_runs": 1,
+  "diagnosis_model_runs": 0,
+  "training_steps": 0,
+  "performance_claim": false,
+  "resource_preflight": "RTX 3090 24576 MiB total, 879 MiB used, 5 percent utilization observed before launch",
+  "user_services_modified": false,
+  "limitations": ["Does not reproduce original ALBEF code", "No claim that all TorchScript device bugs have this cause", "No performance measurement", "No modification of drivers, installed packages, or service processes"]
+}

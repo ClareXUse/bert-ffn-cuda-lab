@@ -1,0 +1,164 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "8d0213cf5a1e854625403aed9924ac6baeb6c01e192b9166d7a9f929ae36c5aa",
+  "hardware_scan_sha256": "da8e870a4cf0b04a6ca0fafc7f764ffe1a8b2617a3123021d0bb1ae4dd3180f5",
+  "pairs": [
+    {
+      "a": "ggml-org/llama.cpp#5137",
+      "b": "ggml-org/llama.cpp#5140",
+      "score": 0.14874551971326164,
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者于2024-01-26相隔约2.6小时，使用build1971/1182cf4d、16GB CUDA设备、32硬件线程和perplexity量化验证流程；5137为Mixtral部分卸载数值异常，5140为Mistral小batch分配断言。按共享构建/运行流程保守合并，不声称同一物理设备或同一根因；5137现有4991旧训练关联需传播。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#5137",
+          "start": 0,
+          "end": 11280,
+          "body_sha256": "220996cb3ba17feea933aee7136d84f0b8c4273c46ef1493ab7c6e171ab875ec",
+          "view_sha256": "220996cb3ba17feea933aee7136d84f0b8c4273c46ef1493ab7c6e171ab875ec"
+        },
+        {
+          "id": "ggml-org/llama.cpp#5140",
+          "start": 0,
+          "end": 6789,
+          "body_sha256": "ec7c0e327b69b6b93408aae7357f646c21fb2045b779a86073273ff469c58027",
+          "view_sha256": "ec7c0e327b69b6b93408aae7357f646c21fb2045b779a86073273ff469c58027"
+        }
+      ],
+      "scope": "Full bound body comparison; comparison-only comments not read and not counted as full-thread reviews."
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2192",
+      "b": "nvidia/tensorrt-llm#2214",
+      "score": 0.10477001703577513,
+      "decision": "no_additional_merge",
+      "finding": "前者Mixtral MoE LoRA在未适配层取lora_weights_pointers报None，后者Phi3量化ROPE解析失败；不同模型路径与数据对象。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#2192",
+          "start": 0,
+          "end": 11637,
+          "body_sha256": "11ee4fee75da44bb24348cc50edf17bd6b333df841c244f4a50f5ad6c282a2a6",
+          "view_sha256": "11ee4fee75da44bb24348cc50edf17bd6b333df841c244f4a50f5ad6c282a2a6"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2214",
+          "start": 0,
+          "end": 9356,
+          "body_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940",
+          "view_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940"
+        }
+      ],
+      "scope": "Full bound body comparison; comparison-only comments not read and not counted as full-thread reviews."
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1778",
+      "b": "nvidia/tensorrt-llm#2214",
+      "score": 0.10273972602739725,
+      "decision": "no_additional_merge",
+      "finding": "前者Llama3 TP4关于embed_positions未使用的提示与质量疑问，后者Phi3长ROPE构建ValueError；不将共同构建日志当同根因。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1778",
+          "start": 0,
+          "end": 16374,
+          "body_sha256": "5887ef2eb71d189be02ad8777817d379b817b70dcd4e4e3ea20da74c79e868a9",
+          "view_sha256": "5887ef2eb71d189be02ad8777817d379b817b70dcd4e4e3ea20da74c79e868a9"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2214",
+          "start": 0,
+          "end": 9356,
+          "body_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940",
+          "view_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940"
+        }
+      ],
+      "scope": "Full bound body comparison; comparison-only comments not read and not counted as full-thread reviews."
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1760",
+      "b": "nvidia/tensorrt-llm#2214",
+      "score": 0.09514563106796116,
+      "decision": "no_additional_merge",
+      "finding": "前者3090容器CUDA初始化804前向兼容错误，后者A6000的Phi3 int8长ROPE类型不识别，失败阶段和设备不同。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1760",
+          "start": 0,
+          "end": 9991,
+          "body_sha256": "ca20c710fe5a2349b2c7585cd3910cf4d5aa1011256a2cd90139512d8e7c1f38",
+          "view_sha256": "ca20c710fe5a2349b2c7585cd3910cf4d5aa1011256a2cd90139512d8e7c1f38"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2214",
+          "start": 0,
+          "end": 9356,
+          "body_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940",
+          "view_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940"
+        }
+      ],
+      "scope": "Full bound body comparison; comparison-only comments not read and not counted as full-thread reviews."
+    },
+    {
+      "a": "ggml-org/llama.cpp#5137",
+      "b": "ggml-org/llama.cpp#7217",
+      "score": 0.09513742071881606,
+      "decision": "no_additional_merge",
+      "finding": "前者CUDA部分卸载数值异常与非连续分配不足，后者3090+3060双卡开启nkvo后计算buffer大幅增加；设备、构建和症状不同，共同perplexity/卸载日志不证明同一事故。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#5137",
+          "start": 0,
+          "end": 11280,
+          "body_sha256": "220996cb3ba17feea933aee7136d84f0b8c4273c46ef1493ab7c6e171ab875ec",
+          "view_sha256": "220996cb3ba17feea933aee7136d84f0b8c4273c46ef1493ab7c6e171ab875ec"
+        },
+        {
+          "id": "ggml-org/llama.cpp#7217",
+          "start": 0,
+          "end": 6143,
+          "body_sha256": "cf41285fa4c8dc5827d8b8faeedcb07e9ef5648c45a8ebc7a763c4b8a510d49b",
+          "view_sha256": "cf41285fa4c8dc5827d8b8faeedcb07e9ef5648c45a8ebc7a763c4b8a510d49b"
+        }
+      ],
+      "scope": "Full bound body comparison; comparison-only comments not read and not counted as full-thread reviews."
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1916",
+      "b": "nvidia/tensorrt-llm#2214",
+      "score": 0.09277238403451996,
+      "decision": "no_additional_merge",
+      "finding": "前者Phi3 medium qkv权重形状7680/15360不匹配，后者Phi3长上下文int8 ROPE su类型不识别；同模型系列不足以新增合并。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1916",
+          "start": 0,
+          "end": 5520,
+          "body_sha256": "f14fbd8106689659ed2fa8eced5282ec010afd8e373b0bc612b2dd10baff0f11",
+          "view_sha256": "f14fbd8106689659ed2fa8eced5282ec010afd8e373b0bc612b2dd10baff0f11"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2214",
+          "start": 0,
+          "end": 9356,
+          "body_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940",
+          "view_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940"
+        }
+      ],
+      "scope": "Full bound body comparison; comparison-only comments not read and not counted as full-thread reviews."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [
+    [
+      "ggml-org/llama.cpp#5137",
+      "ggml-org/llama.cpp#5140"
+    ]
+  ],
+  "bound_inputs": {
+    "ggml-org/llama.cpp#5137": "220996cb3ba17feea933aee7136d84f0b8c4273c46ef1493ab7c6e171ab875ec",
+    "ggml-org/llama.cpp#5140": "ec7c0e327b69b6b93408aae7357f646c21fb2045b779a86073273ff469c58027"
+  },
+  "semantic_duplicate_review_complete": false
+}

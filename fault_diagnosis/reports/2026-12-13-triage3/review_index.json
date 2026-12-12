@@ -1,0 +1,50 @@
+[
+  {
+    "id": "vllm-project/vllm#8326",
+    "state": "auxiliary",
+    "finding": "A800上的Profiler启动RPC超时与停止时缺_run_workers混在后续讨论；贡献者承认多进程情况遗漏，但绕过与增大超时没有原事件修复确认，不按API误用或实现类监督。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_68_73"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1205",
+    "state": "auxiliary",
+    "finding": "单卡构建缓存影响双卡分片构建，成员建议禁用缓存，报告者确认双MI100生成成功；成员也称此行为奇怪并计划移除。成功绕过不能消除缓存失效实现与用户配置之间的边界争议，暂不作为纯配置或实现金标准。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_68_73"
+  },
+  {
+    "id": "vllm-project/vllm#7815",
+    "state": "abstention_candidate",
+    "finding": "原报告者明确发现Ray查找IP与集群启动IP不一致，并说明使用可工作的IP。仅将原始多节点调度事件记录为配置候选；后续不同用户、版本、模型与资源不足事件不共享统一修复标签。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_68_73"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2665",
+    "state": "auxiliary",
+    "finding": "OrangePi Mali/OpenCL运行元数据缺max_batch_size；仅另一参与者说开启LLVM解决，没有原报告者复测或维护者机制确认，不将该建议当已确认配置根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_68_73"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1063",
+    "state": "abstention_candidate",
+    "finding": "原始Meta权重目录不满足HF模型转换入口的config.json要求；报告者明确换HF版本后初始问题解决。后续MPI规模及peer access失败属于转换成功后的其他阶段，不拼成初始根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_68_73"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1236",
+    "state": "auxiliary",
+    "finding": "安装时连接重置并回退到小型源码包；协作者同容器命令成功并要求完整日志，但原报告者仅猜测网络或防火墙，没有确认修复。后续另一用户AMMO索引建议不证明原问题原因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_68_73"
+  }
+]

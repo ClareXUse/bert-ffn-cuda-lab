@@ -1,0 +1,110 @@
+[
+  {
+    "id": "so-28980541",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "MAXFLOAT是通用C/C++可移植性问题，出现于CUDA文件但未说明深度学习训练或推理任务；不计入主线故障。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-47969745",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "原始GPU路径可用，失败发生在云TPU准入/配额；不把GPU关键词命中当GPU运行故障。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-43659314",
+    "state": "auxiliary",
+    "proposed_category": null,
+    "finding": "CUDA trap与sticky error是机制问答，未给实际训练/推理事故；可作诊断机制参考，不充真实正常事件数。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-52528058",
+    "state": "candidate",
+    "proposed_category": "normal_behavior",
+    "finding": "TensorFlow 1.9同进程重复创建会话时显存比例沿用首次分配器，采纳答案与固定v1.9源码说明一致；限定历史版本，未作该旧环境GPU复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-20969766",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "GPU颜色转换属于图像格式处理，未见训练/推理任务；采纳答案还承认可能有其他问题，不自动当完整数值根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-51534685",
+    "state": "candidate",
+    "proposed_category": "configuration_only",
+    "finding": "Bazel配置CUDA时CreateProcessW无法启动grep；采纳答案指向PATH缺工具，与直接报错一致，但没有原报告者明确复测，仅保留silver配置建议候选。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-62332379",
+    "state": "auxiliary",
+    "proposed_category": null,
+    "finding": "异步CUDA报错定位的假设性API问答，没有已发生的训练/推理事故；不充正常或证据不足事件。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-72637215",
+    "state": "candidate",
+    "proposed_category": "configuration_only",
+    "finding": "2 GiB GPU上大尺寸Mask R-CNN输入耗尽显存，报告者确认缩小尺寸后能处理。仅作输入规模与显存资源匹配候选，不断言所有OOM均为配置问题，也不把缩图当原分辨率任务已完成。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-71793678",
+    "state": "candidate",
+    "proposed_category": "insufficient_evidence",
+    "finding": "初始文字只有DataLoader和就地修改报错，实际反向传播与optimizer更新顺序在外链notebook，文本输入无法定位具体写操作。外链与图片不进输入，采纳答案中的训练代码不能回填为诊断时观测。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-77555519",
+    "state": "candidate",
+    "proposed_category": "configuration_only",
+    "finding": "原作者自答确认检查张量创建位置并在CUDA跟踪模型后解决；初始C++与Python均失败，限定跟踪设备路径，不声称后续代码所有问题同因。当前环境的原创最小机制探针已运行，不等于原ALBEF案例复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-68453123",
+    "state": "candidate",
+    "proposed_category": "compatibility",
+    "finding": "原作者自答明确问题来自transformers/tokenizers版本而非DataParallel，升级后解决；另一个strict=False答案来自其他用户，不能取代原事件支持。只记录粗兼容类别，两个包一起升级不支持唯一致因包。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-66711799",
+    "state": "candidate",
+    "proposed_category": "configuration_only",
+    "finding": "环境清单明确CPU版PyTorch，原作者自答确认移除cpuonly后重装解决；普通重装未解决，不能仅凭系统CUDA安装或Numba识卡认定PyTorch具有GPU支持。",
+    "full_text_review": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  }
+]

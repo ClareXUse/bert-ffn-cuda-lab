@@ -1,0 +1,49 @@
+{
+  "source_commit": "fd3e0429e273d0efaf8c4e235f218f33e933eb1e",
+  "new_full_reviews": 5,
+  "unique_full_reviews": 349,
+  "original_known_candidates": 82,
+  "corrected_known_candidates": 13,
+  "known_candidates": 95,
+  "abstention_candidates": 26,
+  "all_121_candidates_rights_covered": true,
+  "audit_outputs_byte_equal": [
+    "candidates.json",
+    "exposure_graph.json",
+    "known_candidates.json",
+    "original_known_candidates.json",
+    "rights_summary.json",
+    "source_receipts.json",
+    "summary.json"
+  ],
+  "lexical_scan_byte_equal": true,
+  "cross_source_outputs_byte_equal": [
+    "cross_source_graph.json",
+    "graph_evidence.json"
+  ],
+  "new_relation_pairs": 45,
+  "reused_relation_pairs": 4,
+  "cumulative_unique_relation_pairs": 233,
+  "comparison_cases_with_diagnostic_excerpts": 42,
+  "additional_full_thread_reread_ids": [
+    "vllm-project/vllm#7294"
+  ],
+  "additional_environment_read_ids": [
+    "vllm-project/vllm#8406"
+  ],
+  "new_conservative_defect_guard_edges": 1,
+  "old_candidate_labels_and_evidence_unchanged": true,
+  "old_candidate_exposure_metadata_changed": [
+    "vllm-project/vllm#7294"
+  ],
+  "exposure_status_tightened_ids": [
+    "vllm-project/vllm#5569"
+  ],
+  "all_prior_families_preserved": true,
+  "prior_rights_unchanged": true,
+  "source_code_changed": false,
+  "tests_rerun_this_batch": false,
+  "previous_tests_passed": 71,
+  "new_model_runs": 0,
+  "training_approved": false
+}

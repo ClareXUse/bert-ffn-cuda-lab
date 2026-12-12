@@ -1,0 +1,18 @@
+[
+  {
+    "id": "vllm-project/vllm#6015",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "初始正文只有NoneType seed堆栈及未填环境模板，模型名与启动命令仅在标题而不在initial_body_only输入；其他用户换模型成功和后续相关PR不能替代原事件环境与调用证据。",
+    "contradiction_review": "标题不在指定输入；正文虽有/v1/embeddings及异常位置，但缺模型架构、版本和启动调用。其他用户使用生成模型是另一事件；贡献者所指7504未经原报告者复测，不能回填为初始文字已确定机制。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "正文中的模型标识与架构、vLLM和依赖版本",
+      "原始启动参数及触发embedding请求"
+    ]
+  }
+]

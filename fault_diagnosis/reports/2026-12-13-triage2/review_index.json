@@ -1,0 +1,66 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#375",
+    "state": "abstention_candidate",
+    "finding": "TVM导入ObjectPath注册失败，报告者确认移除误复制的libtvm并匹配轮子后解决，成员确认并提醒只安装一套变体；初始正文未给修复。按安装配置候选保存，不将这些历史操作当当前操作建议。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#962",
+    "state": "auxiliary",
+    "finding": "AWQ词表形状问题经量化/构建同时启用lm_head后绕过，但协作者明确AMMO有bug；不能判单纯用户配置。后续MPI和batch修改为其他阶段，未用绕过成功替代明确实现修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "vllm-project/vllm#10775",
+    "state": "excluded",
+    "finding": "OpenVINO纯CPU执行器初始化回归，成员给出hotfix；有明确软件修复但不属于当前GPU候选范围。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1261",
+    "state": "auxiliary",
+    "finding": "ROCm上预量化Mistral/Zephyr在两条编译流水线不被完整支持，成员明确当时支持边界及推荐原始权重流程；另存compatibility类别修订，后续换GPTQ失败不当作初始AWQ问题根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "vllm-project/vllm#6952",
+    "state": "auxiliary",
+    "finding": "AWQ Marlin结合CPU offload时权重不在GPU，关闭offload可用；唯一评论只是可能关联#6765，无确定修复或支持边界，不能按API误用或绕过效果提升为监督。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2611",
+    "state": "auxiliary",
+    "finding": "Gemma打包缺hidden_activation，成员明确PR2614修复且后续确认原配置问题；另存implementation修订。后续另一参与者Windows宏路径及链接问题为不同阶段，不与初始错误合并成一个原因。设备信息未给，不作为具体GPU设备泛化证据。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1676",
+    "state": "auxiliary",
+    "finding": "Metal的原生CLI参数加载崩溃，后续A100也可复现而Python可用；迁移CLI后的关闭不代表原实现修复，引用计数怀疑未确认，不沿用原API误用标签。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2386",
+    "state": "auxiliary",
+    "finding": "H20八卡all_reduce基准构建失败，协作者给出具体源码补丁，报告者确认有效；另存implementation修订，不能把API Usage Error日志或原配置标签当用户误配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_60_67"
+  }
+]

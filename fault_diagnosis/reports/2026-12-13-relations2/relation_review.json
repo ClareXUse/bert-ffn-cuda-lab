@@ -1,0 +1,636 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "ef75fc30c0e02321845d7deb8dcfab773aad0c44e6243f234648ad456196eb98",
+  "hardware_scan_sha256": "f0f83b9a34a7f360570f7b84b10a9909f54d45d10536d56be6a48f10183e99d7",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8983",
+      "score": 0.23508771929824562,
+      "decision": "no_additional_merge",
+      "finding": "Fuyu四卡视觉特征广播形状不匹配与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#8983",
+          "start": 5494,
+          "end": 6228,
+          "body_sha256": "bcb6c2d6d1c2a6f3938ba137a5581a10471d3978b5a27b42d4cc70cd23f28117",
+          "view_sha256": "2de5ead084ab8e7e58e14f1e186183ef910833df5821bcfb2c6582754184a581"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#4310",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.18,
+      "decision": "no_additional_merge",
+      "finding": "OLMo与Transformers重复注册配置键与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4310",
+          "start": 0,
+          "end": 5877,
+          "body_sha256": "10344d6592f1ad5de6c15629382e19bf7407b80257eec25e11b478b52f1b7b5e",
+          "view_sha256": "10344d6592f1ad5de6c15629382e19bf7407b80257eec25e11b478b52f1b7b5e"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#5517",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.16129032258064516,
+      "decision": "no_additional_merge",
+      "finding": "CUDA graph多卡显存差异与tensorizer可选依赖缺失为不同触发点；共同环境/启动段不证明同一故障。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5517",
+          "start": 6192,
+          "end": 7882,
+          "body_sha256": "f10a0778d851e9a865bc310335fd3696e378550ab4156a8c69d6423e5ef7487c",
+          "view_sha256": "2a7d3e275cf8bc60d9bacf6bbe45e1010548e1e7342041dd6e08ff6724ef5625"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#4904",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.1536624203821656,
+      "decision": "no_additional_merge",
+      "finding": "大量随机prompt在detokenize路径卡住与序列化_write_stream未定义不同；共同初始化段不证明同一事件。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4904",
+          "start": 9268,
+          "end": 17999,
+          "body_sha256": "4e27dd6f93f34fb57fa3d0c80650c4333e108ba26832207a079291364e383301",
+          "view_sha256": "1601046f89dfdea47f3184b26f2bd20f98889f260979379684f6c57d99297093"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#5182",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.1516155758077879,
+      "decision": "no_additional_merge",
+      "finding": "离线批量请求结束后的异步循环取消异常与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5182",
+          "start": 5092,
+          "end": 14507,
+          "body_sha256": "df2b75a8ddb5a690b0ee3fa3bf08bb92a1211327ba9af60def6cc45628387163",
+          "view_sha256": "290a78fddeccfd67c66230abd87cc23c0473d622bc2431faaddc930a011ea176"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.13912231559290383,
+      "decision": "no_additional_merge",
+      "finding": "Llama3 bitsandbytes量化后输出重复感叹号与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 5917,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "60d549e239280734b0e1b19ba0ea7a5ad7bd65cebcbd0aa0bda4528907d73c2a"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8397",
+      "score": 0.1318007662835249,
+      "decision": "no_additional_merge",
+      "finding": "0.6.1多步多卡worker创建CUDA stream失败与0.5.3序列化符号未定义不同；未发现相同触发点。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#8397",
+          "start": 6132,
+          "end": 18402,
+          "body_sha256": "bfd846159f71093d20885d0b63bc63cb997a63bd71946d8ec0999e649684d875",
+          "view_sha256": "41b474f647712d67e922ab1b07040ecaddad145895e330bcb00035827175b9a3"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7138",
+      "score": 0.1296928327645051,
+      "decision": "no_additional_merge",
+      "finding": "ZMQ绑定localhost端口时报No such device与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7138",
+          "start": 7312,
+          "end": 9249,
+          "body_sha256": "391fe491e408983b735679cab66211ab6124320588310f1f45d2ee21e0f32d33",
+          "view_sha256": "28d548868d6dbe8c6e9b3b622582d431866563070c102c970e4ad4571e9ff4d6"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8288",
+      "score": 0.12750716332378223,
+      "decision": "no_additional_merge",
+      "finding": "Phi3Vision配置类跨进程pickle对象身份不一致与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#8288",
+          "start": 7584,
+          "end": 10971,
+          "body_sha256": "ece9bf2fbb55a23e8f3d864561b9040d526785b432e642e5fb70e2b937bab0f1",
+          "view_sha256": "a41de72162e4136afacb1657c500ca6615ff913ac58b347be0d2973cf5713ecb"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#3892",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.12718204488778054,
+      "decision": "no_additional_merge",
+      "finding": "Command R长上下文输出乱码而HF对照正常与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3892",
+          "start": 3754,
+          "end": 13123,
+          "body_sha256": "9389a083ffc11937fce443cced32f358cb4d373c58adc9118d905f73e281ab23",
+          "view_sha256": "ef20eb8ef7df5b7739ba3ebb202f419f48396b3e1d856bf3557e5c1227214f01"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8326",
+      "score": 0.12320200125078173,
+      "decision": "no_additional_merge",
+      "finding": "正常请求后的Profiler启动RPC超时与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#8326",
+          "start": 8324,
+          "end": 23571,
+          "body_sha256": "46d4115a2a16bbff5a80b37118d8b38184251cf3b662306d5e7f98e8c4c07841",
+          "view_sha256": "344964aa197b4de111f2f90a525099c201626388e9ebb5f953fa94d29481df69"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#3764",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.12063134160090191,
+      "decision": "no_additional_merge",
+      "finding": "OPT模型CUDA graph线性层报设备无可用kernel image与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3764",
+          "start": 6115,
+          "end": 11905,
+          "body_sha256": "a584634c695af1547c0dba449fa7546848dbe1a441c58b724f31adc5a8487bad",
+          "view_sha256": "80093281e20254c51af2cb69d44b7fc6dd3afbf0c28e888c2a12f235da258b57"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8421",
+      "score": 0.11812297734627832,
+      "decision": "no_additional_merge",
+      "finding": "Llava-Next多模态token数与占位符数不匹配与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#8421",
+          "start": 6110,
+          "end": 7047,
+          "body_sha256": "ed318a87ac1e4e1929d656443def3796ca029b9e3d5bcf2175ee0690f71fdeed",
+          "view_sha256": "43f01438be598a7720674422d675f4845cd9d9b5300826b4a973f8d42072f83b"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#2640",
+      "b": "vllm-project/vllm#3416",
+      "score": 0.11734693877551021,
+      "decision": "no_additional_merge",
+      "finding": "Worker构造函数不接受cache_config与TP请求超过可见GPU数量不同；共同Ray启动日志不证明同一故障。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#2640",
+          "start": 0,
+          "end": 4345,
+          "body_sha256": "d2ac248eca9ab10c4d629d13b8cc023f57e95e2612969765674e0be68cfc6d01",
+          "view_sha256": "d2ac248eca9ab10c4d629d13b8cc023f57e95e2612969765674e0be68cfc6d01"
+        },
+        {
+          "id": "vllm-project/vllm#3416",
+          "start": 85,
+          "end": 3963,
+          "body_sha256": "eeb8eae1629b23e352508242f83c77131192b239254382f4160351625200c597",
+          "view_sha256": "a75e13947a4e00740de49f7e78ff8ee6d907007e77c0ffb8e0b2d717322d03d1"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11385199240986717,
+      "decision": "no_additional_merge",
+      "finding": "推测解码批次未命中CUDA graph runner并报KeyError 40与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 8431,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#3448",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.10295434198746643,
+      "decision": "no_additional_merge",
+      "finding": "CFGLogitsProcessor多候选解码状态互相干扰与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3448",
+          "start": 277,
+          "end": 10889,
+          "body_sha256": "a209ff50beaa1e887afb2180e6647538bcde68e03d7c2da82b61be340dd279e7",
+          "view_sha256": "dbab8af84b0e38fd1d39cdf3fefdacb267b3fc3d718e07b7d79fc71e22dd30f2"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.10172143974960876,
+      "decision": "no_additional_merge",
+      "finding": "GGUF多卡生成无法触发EOS而单卡正常与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#5162",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.09599561162918267,
+      "decision": "no_additional_merge",
+      "finding": "采样器_get_logprobs的next_token_ids与query_indices长度断言失败与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5162",
+          "start": 79528,
+          "end": 89528,
+          "body_sha256": "125a6c4ccca899aae075a00cc11d6c22c5c16159f312e541f16439ab35c15898",
+          "view_sha256": "a0a29f5c46e0a7f41a85e0ba2c45af33fc003156b6342e13149199c6d319f575"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#4858",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.09464082098061574,
+      "decision": "no_additional_merge",
+      "finding": "指定CPU仍走GPU执行器并报无CUDA设备与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4858",
+          "start": 3875,
+          "end": 8948,
+          "body_sha256": "befbbb000e2e8672699613285bc80ebf1df9e395522d31e963d6e53184e2fa1e",
+          "view_sha256": "77003168e3140ff6976ea496a620cdf54e61008eba938f3ddfc5b12b9a9a3f0f"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7349",
+      "score": 0.08840579710144927,
+      "decision": "no_additional_merge",
+      "finding": "InternVL2简单问候后持续生成不结束与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7349",
+          "start": 4246,
+          "end": 9412,
+          "body_sha256": "6ba9284dd8f304dd638417c8865158d59723ec6c7dc7ea3309c62c129c0ef0e9",
+          "view_sha256": "950c64c67f695df4178c2d9113db5772897638c961a001aa1c6c67542e0f5af5"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#4614",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.08791208791208792,
+      "decision": "no_additional_merge",
+      "finding": "FP8静态量化输出重复感叹号与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4614",
+          "start": 5227,
+          "end": 6843,
+          "body_sha256": "2b16c804937d9879c43eaf03250167a2258ae2a1f6c25c8244d2a5768b68be53",
+          "view_sha256": "1fece259a5dcef76c982199c66457a61312eb50eb29b4bcfad8f6f4f19086607"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#10600",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.08716707021791767,
+      "decision": "no_additional_merge",
+      "finding": "GGUF FP16模型加载后生成重复感叹号与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#10600",
+          "start": 7532,
+          "end": 20142,
+          "body_sha256": "96f0b7cfcff9ef73b567945032e5d3e965034912dd024a56040ce92223203694",
+          "view_sha256": "87fb1a1bb72a25151c0e8d2b7acf74b8d12949f2773b5432cf5270a9f0b8910f"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7166",
+      "score": 0.08591408591408592,
+      "decision": "no_additional_merge",
+      "finding": "Neuron Inf2运行环境导入triton default_dump_dir失败与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7166",
+          "start": 4620,
+          "end": 9686,
+          "body_sha256": "ed594d50a40262eb4921c9cd684c64b331fbb5f96f3d71d4c1b4b7891887a85b",
+          "view_sha256": "3a43fcf8a4bf2136d5b66b26cfbc9d95ded9a2471d18b00314fca3e1a0ca36b2"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.0833907649896623,
+      "decision": "no_additional_merge",
+      "finding": "GPTQ模型结合CPU offload时从meta tensor复制失败与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 6533,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "742db690a22d5a9fb1b29a0870367cb5278d5514251a970c183134eb42e3d338"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6201",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.08233117483811286,
+      "decision": "no_additional_merge",
+      "finding": "Mixtral双卡启动停在P2P访问缓存生成与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6201",
+          "start": 5712,
+          "end": 10474,
+          "body_sha256": "0734585538b34f80775543fcbd8be5f278451210a18782fd7319e19f21ce7bf7",
+          "view_sha256": "2cbc391335a5b270f78090428a71e7c8de32837bf39613a12813dc649c7bf947"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "semantic_duplicate_review_complete": false,
+  "reused_prior_views": {
+    "source": "../2026-12-13-dedup/relation_review.json",
+    "sha256": "e6a85c7bdf79776531eba6a07e1ff96c808fe55f3ba4a085495b1ab9cadd5e84",
+    "ids": [
+      "vllm-project/vllm#8983",
+      "vllm-project/vllm#4310",
+      "vllm-project/vllm#8421",
+      "vllm-project/vllm#4614",
+      "vllm-project/vllm#6201"
+    ]
+  },
+  "partial_long_body": {
+    "id": "vllm-project/vllm#5162",
+    "total_chars": 89528,
+    "bound_comparison_range": [
+      79528,
+      89528
+    ],
+    "additional_read_range": [
+      5768,
+      11768
+    ],
+    "full_body_read": false
+  }
+}

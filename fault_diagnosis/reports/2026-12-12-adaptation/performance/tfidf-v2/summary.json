@@ -1,0 +1,209 @@
+[
+  {
+    "concurrency": 1,
+    "n": 36,
+    "completed": 36,
+    "failures": 0,
+    "wall_seconds": 0.6502789000005578,
+    "requests_per_second": 55.36086131653529,
+    "client_latency_seconds": {
+      "n": 36,
+      "p50": 0.019570799999200972,
+      "p95": 0.03514519999953336,
+      "minimum": 0.004028400002425769,
+      "maximum": 0.03525179999996908,
+      "mean": 0.018010572222010524
+    },
+    "client_ttft_seconds": null,
+    "queue_seconds": {
+      "n": 36,
+      "p50": 0.00012724999942292925,
+      "p95": 0.00016250000044237822,
+      "minimum": 7.6299998909235e-05,
+      "maximum": 0.00017120000120485201,
+      "mean": 0.0001189055555086169
+    },
+    "model_seconds": {
+      "n": 36,
+      "p50": 0.0009451000005356036,
+      "p95": 0.0012404999979480635,
+      "minimum": 0.0005659000016748905,
+      "maximum": 0.001347399997030152,
+      "mean": 0.0009222861109366124
+    },
+    "preprocessing_seconds": {
+      "n": 36,
+      "p50": 0.002498000001651235,
+      "p95": 0.0052414999991015065,
+      "minimum": 0.00048610000158078037,
+      "maximum": 0.005378399997425731,
+      "mean": 0.0027283666667143633
+    },
+    "ttft_seconds": null,
+    "tpot_seconds": null,
+    "prefill_to_first_token_seconds": null,
+    "peak_gpu_bytes": null,
+    "kv_logical_bytes": {
+      "n": 36,
+      "p50": 0.0,
+      "p95": 0,
+      "minimum": 0,
+      "maximum": 0,
+      "mean": 0
+    },
+    "input_tokens": {
+      "n": 36,
+      "p50": 1094.0,
+      "p95": 1867,
+      "minimum": 67,
+      "maximum": 1867,
+      "mean": 1009.3333333333334
+    },
+    "output_tokens": {
+      "n": 36,
+      "p50": 0.0,
+      "p95": 0,
+      "minimum": 0,
+      "maximum": 0,
+      "mean": 0
+    }
+  },
+  {
+    "concurrency": 2,
+    "n": 36,
+    "completed": 36,
+    "failures": 0,
+    "wall_seconds": 0.3181671999991522,
+    "requests_per_second": 113.1480554881079,
+    "client_latency_seconds": {
+      "n": 36,
+      "p50": 0.01570654999886756,
+      "p95": 0.03752939999685623,
+      "minimum": 0.004778700000315439,
+      "maximum": 0.039487000001827255,
+      "mean": 0.0175637722219714
+    },
+    "client_ttft_seconds": null,
+    "queue_seconds": {
+      "n": 36,
+      "p50": 0.00017219999790540896,
+      "p95": 0.008230300001741853,
+      "minimum": 7.6299998909235e-05,
+      "maximum": 0.0082408000016585,
+      "mean": 0.0018761277779049124
+    },
+    "model_seconds": {
+      "n": 36,
+      "p50": 0.0008340000003954628,
+      "p95": 0.0016828000007080846,
+      "minimum": 0.0005271000009088311,
+      "maximum": 0.001748400001815753,
+      "mean": 0.0008939416665169927
+    },
+    "preprocessing_seconds": {
+      "n": 36,
+      "p50": 0.002663100000063423,
+      "p95": 0.0056843000020307954,
+      "minimum": 0.00047339999946416356,
+      "maximum": 0.0058792999989236705,
+      "mean": 0.0029093166668745754
+    },
+    "ttft_seconds": null,
+    "tpot_seconds": null,
+    "prefill_to_first_token_seconds": null,
+    "peak_gpu_bytes": null,
+    "kv_logical_bytes": {
+      "n": 36,
+      "p50": 0.0,
+      "p95": 0,
+      "minimum": 0,
+      "maximum": 0,
+      "mean": 0
+    },
+    "input_tokens": {
+      "n": 36,
+      "p50": 1094.0,
+      "p95": 1867,
+      "minimum": 67,
+      "maximum": 1867,
+      "mean": 1009.3333333333334
+    },
+    "output_tokens": {
+      "n": 36,
+      "p50": 0.0,
+      "p95": 0,
+      "minimum": 0,
+      "maximum": 0,
+      "mean": 0
+    }
+  },
+  {
+    "concurrency": 4,
+    "n": 36,
+    "completed": 36,
+    "failures": 0,
+    "wall_seconds": 0.21380389999831095,
+    "requests_per_second": 168.37859365654415,
+    "client_latency_seconds": {
+      "n": 36,
+      "p50": 0.02181025000027148,
+      "p95": 0.041217499998310814,
+      "minimum": 0.004363399999419926,
+      "maximum": 0.04242849999718601,
+      "mean": 0.022222825000022164
+    },
+    "client_ttft_seconds": null,
+    "queue_seconds": {
+      "n": 36,
+      "p50": 0.004916100000627921,
+      "p95": 0.014886500001011882,
+      "minimum": 6.950000170036219e-05,
+      "maximum": 0.019594199999119155,
+      "mean": 0.005561958333398959
+    },
+    "model_seconds": {
+      "n": 36,
+      "p50": 0.0008961000003182562,
+      "p95": 0.0010393999982625246,
+      "minimum": 0.0004883000001427718,
+      "maximum": 0.001041899999108864,
+      "mean": 0.0008185972221528775
+    },
+    "preprocessing_seconds": {
+      "n": 36,
+      "p50": 0.00263115000052494,
+      "p95": 0.006534000000101514,
+      "minimum": 0.00042889999895123765,
+      "maximum": 0.006770799998776056,
+      "mean": 0.0029839222219783957
+    },
+    "ttft_seconds": null,
+    "tpot_seconds": null,
+    "prefill_to_first_token_seconds": null,
+    "peak_gpu_bytes": null,
+    "kv_logical_bytes": {
+      "n": 36,
+      "p50": 0.0,
+      "p95": 0,
+      "minimum": 0,
+      "maximum": 0,
+      "mean": 0
+    },
+    "input_tokens": {
+      "n": 36,
+      "p50": 1094.0,
+      "p95": 1867,
+      "minimum": 67,
+      "maximum": 1867,
+      "mean": 1009.3333333333334
+    },
+    "output_tokens": {
+      "n": 36,
+      "p50": 0.0,
+      "p95": 0,
+      "minimum": 0,
+      "maximum": 0,
+      "mean": 0
+    }
+  }
+]

@@ -1,0 +1,453 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "5b6d09b56db369448e366b12524ad193758e3f65d16e11aefe88d7d542437492",
+  "hardware_scan_sha256": "d08a54964ff56c5d1c1bf2b26d3a6e2ab3121a6830b638387a7c87de98933f23",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#6322",
+      "score": 0.1520408163265306,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为LLaVA图像token与placeholder数量不匹配。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#6322",
+          "start": 86,
+          "end": 2686,
+          "body_sha256": "006e75d7ddf843ba7aacb1f16644ec5e5b2090b558283e339fa1d235ed923e47",
+          "view_sha256": "1b2759d9fb5fed4d921b1ded45cf5eead94a0241fdb9105e37eb57604876a637"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#7268",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.14693295292439373,
+      "decision": "no_additional_merge",
+      "finding": "GGUF额外rope_freqs.weight导致加载失败；对照为GGUF TP2 logits计算使停止token无法生成。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7268",
+          "start": 89,
+          "end": 2689,
+          "body_sha256": "42da5f53e64f55a391580c1b5ca812ec84f67a45ee0f7d42e470d87ed54bac79",
+          "view_sha256": "7fe0aab52e8710c266a8b3e7715823f8f15520ed06f89923d0114511f1b90544"
+        },
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#4293",
+      "b": "vllm-project/vllm#6015",
+      "score": 0.14127659574468085,
+      "decision": "no_additional_merge",
+      "finding": "Llama3并发服务运行后engine超时；对照为embedding请求在sampling_params为None处取seed失败。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4293",
+          "start": 7207,
+          "end": 9407,
+          "body_sha256": "211af59389aed7bafa63356af05f9a101bd2923645fc80a660638dd17d929d76",
+          "view_sha256": "ecabb09e816ac291c9f9318ac3965e7a92e5153e8f468c03b287c156d90caa92"
+        },
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#8397",
+      "score": 0.13765182186234817,
+      "decision": "no_additional_merge",
+      "finding": "GGUF TP2 logits计算使停止token无法生成；对照为多步多卡worker创建CUDA stream失败。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        },
+        {
+          "id": "vllm-project/vllm#8397",
+          "start": 6132,
+          "end": 18402,
+          "body_sha256": "bfd846159f71093d20885d0b63bc63cb997a63bd71946d8ec0999e649684d875",
+          "view_sha256": "41b474f647712d67e922ab1b07040ecaddad145895e330bcb00035827175b9a3"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7373",
+      "score": 0.1345707656612529,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为Phi3视觉多图张量stack尺寸不一致。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#7373",
+          "start": 1145,
+          "end": 3745,
+          "body_sha256": "dae54af136e5fda7a1bccf85453674e987dda20ca92077416994ab82960737d7",
+          "view_sha256": "82d214b89f9bc76f0b9b0bb73a9480a02d5e4d73e91f7f7925c18d2d2f6ec1c3"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#6703",
+      "score": 0.12432432432432433,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为推测解码多并发advance_step失败。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#6703",
+          "start": 9544,
+          "end": 11744,
+          "body_sha256": "517ed46558d53476190a3ff152c4ea7859735a1c3b55597c03464c81278d99b2",
+          "view_sha256": "15c1dc1f97a73fe610b3233ff682a7e68f6bfdb242f99a15a93b32b267f8e0b5"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#8194",
+      "score": 0.12158273381294964,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为FlashInfer多步调度advance_step路径异常。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#8194",
+          "start": 7380,
+          "end": 9980,
+          "body_sha256": "bf6cd42d4557e6b8cd5547046938735e0839d4f498813fd77c463dae11823ecb",
+          "view_sha256": "3f071a3398edd16c10823e7292fc1f5aff2b062f1f52d7fd7a4cf297fa433648"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11823149528067561,
+      "decision": "no_additional_merge",
+      "finding": "GGUF TP2 logits计算使停止token无法生成；对照为推测解码未命中CUDA graph runner KeyError40。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 8431,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#5162",
+      "b": "vllm-project/vllm#6015",
+      "score": 0.11394465545306566,
+      "decision": "no_additional_merge",
+      "finding": "采样器logprobs长度断言；对照为embedding请求在sampling_params为None处取seed失败。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5162",
+          "start": 79528,
+          "end": 89528,
+          "body_sha256": "125a6c4ccca899aae075a00cc11d6c22c5c16159f312e541f16439ab35c15898",
+          "view_sha256": "a0a29f5c46e0a7f41a85e0ba2c45af33fc003156b6342e13149199c6d319f575"
+        },
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#8321",
+      "score": 0.09541984732824428,
+      "decision": "no_additional_merge",
+      "finding": "GGUF TP2 logits计算使停止token无法生成；对照为Mistral IQ1_M GGUF加载后段错误。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        },
+        {
+          "id": "vllm-project/vllm#8321",
+          "start": 752,
+          "end": 2956,
+          "body_sha256": "68f2f4cf476aca3ae21ed1821b07de7298243c4e90f128358f385fc87052ddcf",
+          "view_sha256": "fb52cb37687b0d1295cd1a5cb3ff33ad175700653a6dc110317c646bf69fffbd"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09265944645006016,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为推测解码未命中CUDA graph runner KeyError40。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 8431,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#6176",
+      "score": 0.09231722428748451,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为LLaVA大图触发异常并使服务持续失败。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#6176",
+          "start": 5627,
+          "end": 8227,
+          "body_sha256": "7ab0df680fd6ef845427a26c6f7a5a83b405319cefa46850b42cb377fc09b2af",
+          "view_sha256": "a98d243cc4a5ef775518a071b00b9cdbe58f1d8f4f3d0655399d927ee8c3d46d"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#8351",
+      "score": 0.09040793825799338,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为Profiler启动调用缺失_run_workers。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#8351",
+          "body_sha256": "ec41c56728d7ab2e1ae502551226198869f7dcb423e3330dafe9fafe3cbd758f",
+          "start": 5521,
+          "end": 9698,
+          "view_sha256": "b4c12231b89c83f7d43f6eb96cacd72964d713346d3840d6cbc539d0b01dc4d7"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#4108",
+      "b": "vllm-project/vllm#6015",
+      "score": 0.0859106529209622,
+      "decision": "no_additional_merge",
+      "finding": "服务运行五天后NCCL watchdog报告CUDA非法访问；对照为embedding请求在sampling_params为None处取seed失败。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4108",
+          "start": 5947,
+          "end": 8547,
+          "body_sha256": "0aed6ce5cfb331e840d7851f50100fc44aa9847c66b72b4cabc9a202a46e32f5",
+          "view_sha256": "8f185272683bab707873bc0c4d7521291c2141fa738fba29d71252d975c8e855"
+        },
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.08159392789373814,
+      "decision": "no_additional_merge",
+      "finding": "bitsandbytes量化Llama3生成重复感叹号；对照为GGUF TP2 logits计算使停止token无法生成。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 5917,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "60d549e239280734b0e1b19ba0ea7a5ad7bd65cebcbd0aa0bda4528907d73c2a"
+        },
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "reused_prior_views": {
+    "views": [
+      {
+        "id": "vllm-project/vllm#4293",
+        "start": 7207,
+        "end": 9407,
+        "body_sha256": "211af59389aed7bafa63356af05f9a101bd2923645fc80a660638dd17d929d76",
+        "view_sha256": "ecabb09e816ac291c9f9318ac3965e7a92e5153e8f468c03b287c156d90caa92"
+      },
+      {
+        "id": "vllm-project/vllm#5162",
+        "start": 79528,
+        "end": 89528,
+        "body_sha256": "125a6c4ccca899aae075a00cc11d6c22c5c16159f312e541f16439ab35c15898",
+        "view_sha256": "a0a29f5c46e0a7f41a85e0ba2c45af33fc003156b6342e13149199c6d319f575"
+      },
+      {
+        "id": "vllm-project/vllm#5569",
+        "start": 5917,
+        "end": 12964,
+        "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+        "view_sha256": "60d549e239280734b0e1b19ba0ea7a5ad7bd65cebcbd0aa0bda4528907d73c2a"
+      },
+      {
+        "id": "vllm-project/vllm#6703",
+        "start": 9544,
+        "end": 11744,
+        "body_sha256": "517ed46558d53476190a3ff152c4ea7859735a1c3b55597c03464c81278d99b2",
+        "view_sha256": "15c1dc1f97a73fe610b3233ff682a7e68f6bfdb242f99a15a93b32b267f8e0b5"
+      },
+      {
+        "id": "vllm-project/vllm#6791",
+        "start": 4992,
+        "end": 8015,
+        "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+        "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+      },
+      {
+        "id": "vllm-project/vllm#7880",
+        "start": 5168,
+        "end": 15207,
+        "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+        "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+      },
+      {
+        "id": "vllm-project/vllm#7907",
+        "start": 8431,
+        "end": 33943,
+        "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+        "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+      },
+      {
+        "id": "vllm-project/vllm#8351",
+        "body_sha256": "ec41c56728d7ab2e1ae502551226198869f7dcb423e3330dafe9fafe3cbd758f",
+        "start": 5521,
+        "end": 9698,
+        "view_sha256": "b4c12231b89c83f7d43f6eb96cacd72964d713346d3840d6cbc539d0b01dc4d7"
+      },
+      {
+        "id": "vllm-project/vllm#8397",
+        "start": 6132,
+        "end": 18402,
+        "body_sha256": "bfd846159f71093d20885d0b63bc63cb997a63bd71946d8ec0999e649684d875",
+        "view_sha256": "41b474f647712d67e922ab1b07040ecaddad145895e330bcb00035827175b9a3"
+      }
+    ],
+    "source_bindings": [
+      {
+        "path": "E:\\fault-diagnosis-runs\\2026-12-13-dedup\\relation_review.json",
+        "sha256": "e6a85c7bdf79776531eba6a07e1ff96c808fe55f3ba4a085495b1ab9cadd5e84"
+      },
+      {
+        "path": "E:\\fault-diagnosis-runs\\2026-12-13-relations2\\relation_review.json",
+        "sha256": "4241c4a9fe9e6cd76e0213850bd10ea3ce9d20cc22343c7c40ff5616c60e33c7"
+      },
+      {
+        "path": "E:\\fault-diagnosis-runs\\2026-12-13-mapped\\relation_review.json",
+        "sha256": "139ab1d2469798b1d368de3899cc40095d02f104f4b9b191da4c5baa9b943d57"
+      }
+    ]
+  },
+  "semantic_duplicate_review_complete": false
+}

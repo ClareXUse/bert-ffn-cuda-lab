@@ -1,0 +1,162 @@
+[
+  {
+    "id": "deepspeedai/deepspeed#2602",
+    "state": "auxiliary",
+    "finding": "kernel injection模式无需传policy，但讨论同时指出内部dict到tuple赋值类型不一致；API澄清与实现缺陷边界混合，不直接转配置或已知类。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2372",
+    "state": "abstention_candidate",
+    "finding": "初始脚本将ZeRO offload配置交给init_inference；讨论明确需要zero.Init和initialize，另一参与者确认可以使用。初始正文只是询问替代API，未包含已验证改法。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2557",
+    "state": "abstention_candidate",
+    "finding": "正文只有dict.load报错及简略命令，模型路径、实际init_inference参数和环境在图片或讨论后补。初始文本不足以区分预分片模型参数、示例修改和加载路径问题。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1195",
+    "state": "abstention_candidate",
+    "finding": "AWQ加int8 KV构建失败，经添加attention plugin及strongly_typed配置后原作者确认构建成功；后续运行OOM是另一阶段，不将其也判为已修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#7188",
+    "state": "auxiliary",
+    "finding": "禁用frontend multiprocessing恢复metrics，讨论指向新多进程路径回归；这只是绕过，不能按原Misconfiguration转换为用户配置。缺明确修复证据，保留实现类修订线索。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1600",
+    "state": "auxiliary",
+    "finding": "ROCm LLVM向量/标量调用不匹配，建议修复提交后原作者确认有效；原Misused API可疑，但仓库关联陈述仍是should be fixed，不绕过现有明确修订规则。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2047",
+    "state": "auxiliary",
+    "finding": "engine反序列化读取字节不足，重新执行后恢复但原作者明确不知道原因；不能从重试成功推断配置、兼容或实现真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#6791",
+    "state": "abstention_candidate",
+    "finding": "tensorizer示例调用出现_write_stream未定义；原作者在讨论中确认缺可选tensorizer依赖及文档误导，按依赖安装配置候选保存，不把关闭状态本身当证据。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#451",
+    "state": "auxiliary",
+    "finding": "iOS构建依次涉及python命令、目标架构、签名和debug模式；初始只有缺库错误，混合后续问题及构建范围，不生成单一根因监督或直接判配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#6213",
+    "state": "auxiliary",
+    "finding": "异构GPU环境错误读取首卡算力，讨论指向current_platform回归及候选PR6216；未有本线程验证修复，不按原Misconfiguration转配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#7262",
+    "state": "auxiliary",
+    "finding": "每chunk usage来自新默认行为，但讨论决定改为与OpenAI一致且称将修复；设计选择与协议兼容边界未单独验证，既不机械判正常也不判API误用。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1700",
+    "state": "abstention_candidate",
+    "finding": "初始正文只有MPI signal 9及并行设置疑问，缺容器内存限制、宿主机终止原因和完整启动日志；后来改docker内存/交换空间后恢复不使这些证据出现在初始输入。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#9538",
+    "state": "excluded",
+    "finding": "故障发生在Google TPU元数据访问而非GPU，且恢复原因未确定；保留审阅记录，不扩入当前GPU训练候选。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1844",
+    "state": "auxiliary",
+    "finding": "Android Gemma workgroup错误存在多个潜在修复，维护者无法复现，原作者未测试，后续仍有人报错；不把潜在修复或原API标签当真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2332",
+    "state": "auxiliary",
+    "finding": "新版本引擎配置字段与Triton读取builder_config不一致，零评论确认，可能跨组件版本问题；不凭错误字段推定已验证根因或用户配置。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#7986",
+    "state": "auxiliary",
+    "finding": "ModelScope开关下仍请求HF图像处理配置，初始已有实现路径假设，讨论只有欢迎修复；不能当已确认配置或实现监督。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "ggml-org/llama.cpp#1283",
+    "state": "abstention_candidate",
+    "finding": "固定历史提交下短prompt与逐token生成不调用BLAS是尺寸阈值设计；维护者解释prompt至少32 token及decode不走BLAS。后续另一用户不同版本编译警告不等于原问题反证。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#3416",
+    "state": "abstention_candidate",
+    "finding": "初始compose仅暴露GPU0却请求TP4，评论确认降TP1解决原GPU数量错误；后续离线DNS故障属于不同阶段，不能将其拼成初始输入的根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1919",
+    "state": "auxiliary",
+    "finding": "Yi34B编译int32溢出，唯一评论说明重复#1911；保留关联，尚未用重复链接或Misconfiguration标签替代根因证据。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  },
+  {
+    "id": "vllm-project/vllm#8947",
+    "state": "auxiliary",
+    "finding": "YAML参数顺序吞掉model_tag，另伴随版本展示问题；初始包含成功的重排绕过，讨论还有不同版本复发及另一用户路径错误，不合成单一干净监督。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_34_53"
+  }
+]

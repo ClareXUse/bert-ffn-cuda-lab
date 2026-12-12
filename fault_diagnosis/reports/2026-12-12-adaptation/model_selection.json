@@ -1,0 +1,17 @@
+{
+  "selected_dev_run": "base-raw-dev-v1",
+  "selected_lora_dev_run": "lora-lr1e4-dev-v1",
+  "selected_lora_adapter": "<run_root>\\experiments\\lora-lr1e4-v1\\adapter",
+  "rule": "maximum dev macro-F1; ties rules, TF-IDF, base evidence, base raw, LoRA; test unseen until this file",
+  "dev_scores": {
+    "rules-dev-v1": 0.2,
+    "tfidf-dev-v1": 0.5833333333333333,
+    "base-evidence-dev-v1": 0.5833333333333333,
+    "base-raw-dev-v1": 0.8,
+    "lora-lr1e4-dev-v1": 0.2857142857142857
+  },
+  "dev_n": 5,
+  "claim": "tentative prototype choice; five dev cases cannot establish a reliable population gain",
+  "frozen_sha256": "4264d55ed5ce1a813293802392ba15992feb035c99f14da88b266a738509f152",
+  "selection_written_unix": 1797090483.4118552
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#476",
+    "state": "auxiliary",
+    "finding": "清理聊天历史被确认是设计，但正文另有模型加载挂起及慢的问题，不能整条标正常。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#860",
+    "state": "abstention_candidate",
+    "finding": "编译max-seq-len默认2048，改4096后提问者确认恢复；初始正文无该修复，作为配置候选，保留原实现类作者标签。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "vllm-project/vllm#7349",
+    "state": "auxiliary",
+    "finding": "生成循环可能缺少stop token配置，只有建议无成功反馈且图片未读取，不确认配置真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  }
+]

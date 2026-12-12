@@ -1,0 +1,564 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "2847b51b5405c41a94cc5537ede7d9ebaa7c325dbfa1418b7ffa9fa23f3e1930",
+  "hardware_scan_sha256": "7db73b286498457bac7689c204f7f4dfac183a85ad947ae64e8257d03a018832",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6314",
+      "score": 0.36981132075471695,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照GPTBigCode启用LoRA后张量2048/49536不匹配，失败在LoRA层赋值。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6314",
+          "start": 11735,
+          "end": 13035,
+          "body_sha256": "ba5bb028903c7057920431715e48601e423a401a233b4092cea0cfb7d6d75b90",
+          "view_sha256": "7dd3e874bc15f5ead51b8d6d8254e3b6771b78a4c2fca6dedfa63a8ea508ed29"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7718",
+      "score": 0.267538644470868,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Phi3.5视觉模型781图像token与2653占位不匹配，失败在视觉embedding合并。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7718",
+          "start": 7769,
+          "end": 9069,
+          "body_sha256": "8c3e4dccffa836305c0e1d8863bcc8cf693fac830c6cfb992a2ea13b7316c7ba",
+          "view_sha256": "cc9fa938a29f1c4918c6839a1315ddb84469d13c3067fb28c6d6880816c15dd3"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6334",
+      "score": 0.23132530120481928,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Phi3-small的BlockSparseAttention缺scipy依赖；与Gemma FlashInfer缺包虽同属安装阶段，包和模型路径不同，没有同一次构建缺陷确认。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6334",
+          "start": 5912,
+          "end": 7212,
+          "body_sha256": "96b964dacf7fc4e5d363b22fb08a638e9778413a4bdbc74839d4b518f9d4a932",
+          "view_sha256": "90314af1815c632151a1a8b43733b3c4fa42bc47756a5f74ec32ad975733d224"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#5513",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.21943231441048036,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Granite FP8权重加载时param_data与loaded_weight形状不匹配。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5513",
+          "start": 12283,
+          "end": 13583,
+          "body_sha256": "529025a4293d6145826849f405a8eafd4dec992aaa423e557456bae679a2ad5a",
+          "view_sha256": "108a6be85ee7a2fc533a4061adb47907a071b470e122034d89c1cac6fcefa561"
+        },
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6201",
+      "score": 0.21266073194856577,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Mixtral TP2启动停在生成GPU P2P缓存，未出现FlashInfer NoneType调用。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6201",
+          "start": 9174,
+          "end": 10474,
+          "body_sha256": "0734585538b34f80775543fcbd8be5f278451210a18782fd7319e19f21ce7bf7",
+          "view_sha256": "6a2c1104aa9ea506cddb82a535fa8de62f207b66caa88f7d367f2b248918ee0c"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6636",
+      "score": 0.1965648854961832,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Llama3多卡启动停在safetensors权重格式日志，未出现FlashInfer NoneType调用。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6636",
+          "start": 31984,
+          "end": 33284,
+          "body_sha256": "9bba20a4c59c4c381806135353a24985ea4df0b5c8a8d8586ace23ef0e28d14d",
+          "view_sha256": "3a585e157656cb70355c84a4c895e4bf591758897d39cd245102c0c72972a3ac"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6957",
+      "score": 0.18174539631705364,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Gemma2 FP8D权重缺k_scale/v_scale，而6169是在模型载入后调用缺失FlashInfer包装器；同模型系列不足以合并。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6957",
+          "start": 15800,
+          "end": 16450,
+          "body_sha256": "9c21e0f55eedf9e210c2c2be5bb2ead19152b47365a6c32f2d5cb83444f3fa45",
+          "view_sha256": "006cb2021d6a8317041d9b1ccd7cdcdaf5cbeb76a7ead0f8f1f9c582ef7fa857"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7294",
+      "score": 0.1767741935483871,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照BitsandBytes明确不支持enforce_eager=False组合，失败在配置验证。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7294",
+          "start": 4207,
+          "end": 5507,
+          "body_sha256": "bb0a9f59148d39edd53cca6eca500cd753492bb4240db99b60b003d1e795084d",
+          "view_sha256": "79222513a9fea3474399467273fa54b07709f4bba34aab41581cd5c8c574f810"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7472",
+      "score": 0.17615384615384616,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照混合GPU的NVML/CUDA设备排序导致设备名和算力不对应，初始正文已有组合环境变量绕过。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7472",
+          "start": 0,
+          "end": 16041,
+          "body_sha256": "a7de7a072240e487847af5b675d45763f6757402fcc7235330e34c7a5876a5a2",
+          "view_sha256": "a7de7a072240e487847af5b675d45763f6757402fcc7235330e34c7a5876a5a2"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#5523",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.1584601611459266,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Qwen2 TP8启动40分钟及resource_tracker键错误、P2P缓存日志，与FlashInfer依赖导入失败不同。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5523",
+          "start": 13807,
+          "end": 15107,
+          "body_sha256": "3cc5523f0b4b1748010871aeb431a737080fdb7e6486f83433855e7e720af024",
+          "view_sha256": "67c3267fca2e5ef9af60dba20809d21c86977477411e7e06ac2224b786edb6c6"
+        },
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#9232",
+      "score": 0.1472340425531915,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照GPU profiling前后空闲显存相等断言，与包装器为None不能调用不同。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#9232",
+          "start": 13509,
+          "end": 14286,
+          "body_sha256": "166761fc593c84478035fb2aa4f417dcb4a88c6f9257737f79480fad46e922ca",
+          "view_sha256": "ac58f5e5aa218d09e3a274a8176b0ae606643e2ef70481fe76507302c5757f64"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6176",
+      "score": 0.14471122647631407,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照LLaVA较大图片2144图像token与2043占位不匹配导致引擎停止。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6176",
+          "start": 24710,
+          "end": 26010,
+          "body_sha256": "7ab0df680fd6ef845427a26c6f7a5a83b405319cefa46850b42cb377fc09b2af",
+          "view_sha256": "a2e25ad1bcd7c1356714d231b9d8be6d56e83435a864e0bd5c0cf2fe9cf03caa"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#8406",
+      "score": 0.1404399323181049,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Qwen2-VL GPTQ Int8加载缺down_proj.bias键。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#8406",
+          "start": 14844,
+          "end": 16144,
+          "body_sha256": "f9c1b23180cc6321f165f4d1bae10d446928501bdb06fc71aaa866aa20225364",
+          "view_sha256": "b1426ad0ade32be688ffa5763c41b7bfeb52021f888d3e4462e851c0d39b2ec8"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.1376659678546471,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照GPTQ Marlin CPU offload从meta tensor拷贝失败，与FlashInfer包装器导入不同。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 20992,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "fbb978025907f52c894270d079f1c4d5d5d150b46526c0ac91958029ffcdd2da"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#4858",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.12017640573318633,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照显式CPU模式仍走CUDA设备能力检查，提示无GPU，与Gemma GPU上的FlashInfer依赖不同。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4858",
+          "start": 7648,
+          "end": 8948,
+          "body_sha256": "befbbb000e2e8672699613285bc80ebf1df9e395522d31e963d6e53184e2fa1e",
+          "view_sha256": "fbc02cc43ecceae9d565a6f37463450e8daeeee3e743baa1708ed5319047bcca"
+        },
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6564",
+      "score": 0.11698956780923994,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照两节点TP16的共享内存对象找不到，随后析构缺属性；主失败不在FlashInfer。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6564",
+          "start": 0,
+          "end": 19657,
+          "body_sha256": "2cec60e91e9d85240671673f61b5a95324704071a0f42d19f9b34d035e9113a3",
+          "view_sha256": "2cec60e91e9d85240671673f61b5a95324704071a0f42d19f9b34d035e9113a3"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7699",
+      "score": 0.11538461538461539,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照Ray多节点NCCL初始化invalid usage，非FlashInfer后端调用。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7699",
+          "start": 31538,
+          "end": 32838,
+          "body_sha256": "ef54b87e3b5941935d89a21c005e4aa5b59f19d7494e6bdd218669e5ae607a59",
+          "view_sha256": "041f86fae2a370ddaf7515bfc84819f2ee812333416c61221a2fd1ed3a5525dd"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7993",
+      "score": 0.11357340720221606,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照无扩展名GGUF被按JSON配置解析，Unicode/JSON错误，且初版已有改名成功。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7993",
+          "start": 11254,
+          "end": 12554,
+          "body_sha256": "c0c9c65ec034f5431bbbcf0a574a253a7343a719c3e8fade084ac2d86ee284b0",
+          "view_sha256": "cffb4506399509144a92d1fd2706190a073a3a7bbd1b06a51346e3f7c71e2d69"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.10571923743500866,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照BitsandBytes Llama3服务能启动但输出重复感叹号，非后端包装器缺失。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 11664,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "6235f5a13030a6eb86ac98a709e2beb38532df2f4c6eab01605306dea379ae17"
+        },
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#8275",
+      "score": 0.10160771704180065,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照InternVL2多节点PP推理时视觉embedding二维值向一维索引赋值失败。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#8275",
+          "start": 25462,
+          "end": 26762,
+          "body_sha256": "881ebc0cdcbe9a7ed8597bc4f9975b15c492152e7c80e301a9f30ff0aa9787c6",
+          "view_sha256": "30de8d12eadaa18db1edfa140e50aacafa812945ba5e120701db189c60b5f084"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#5843",
+      "b": "vllm-project/vllm#7240",
+      "score": 0.0859375,
+      "decision": "no_additional_merge",
+      "finding": "7240为T4 Marlin算力检查和自动分派；对照Phi3视觉请求复用连接后图像解析失败并警告协程未await。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5843",
+          "start": 4619,
+          "end": 5718,
+          "body_sha256": "e1719ccea4d3dc2cf950b9e5fc316ae4840e51ca0f6dd18a923e6aa26f523d2e",
+          "view_sha256": "8fd9ab8ef3d221de53c9306aa064576e89e057f649806df305a702556d229fbf"
+        },
+        {
+          "id": "vllm-project/vllm#7240",
+          "start": 0,
+          "end": 15579,
+          "body_sha256": "a6b411389cc510fc759821519ced919ea5558b94e4c5c34743dd6ac690742e2d",
+          "view_sha256": "a6b411389cc510fc759821519ced919ea5558b94e4c5c34743dd6ac690742e2d"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#3657",
+      "b": "vllm-project/vllm#7240",
+      "score": 0.08541846419327007,
+      "decision": "no_additional_merge",
+      "finding": "7240为T4 Marlin算力检查和自动分派；对照ChatCompletion未返回prompt_logprobs。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3657",
+          "start": 4361,
+          "end": 5661,
+          "body_sha256": "07256834f90c1bf4ce0fafe2435b332f478b521aa07faec1dfdc72c97271fe71",
+          "view_sha256": "1bab00a07f064c7fab73acc2cd6d265ec0fa1331f2cec3c746260180ccc4ce0d"
+        },
+        {
+          "id": "vllm-project/vllm#7240",
+          "start": 0,
+          "end": 15579,
+          "body_sha256": "a6b411389cc510fc759821519ced919ea5558b94e4c5c34743dd6ac690742e2d",
+          "view_sha256": "a6b411389cc510fc759821519ced919ea5558b94e4c5c34743dd6ac690742e2d"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6775",
+      "score": 0.08095238095238096,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照两节点Llama3.1在Gloo connectFullMesh连接阶段失败，析构又缺forward_dag。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#6775",
+          "start": 58619,
+          "end": 59919,
+          "body_sha256": "46287ab2e2e4a5396bb164551d23562fc8f65336b8a568f43867dead830ecbf9",
+          "view_sha256": "498668c36a600776f76ad37e4969a2b714218e93e64f2069003a9a3dfa7cc7c6"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "semantic_duplicate_review_complete": false
+}

@@ -1,0 +1,332 @@
+{
+  "method": "All unique results returned by three bounded searches, earliest-created ascending, top15 each; no outcome/body-based removal at acquisition. Keyword and closed-issue enrichment, not random sampling or prevalence evidence.",
+  "queries": [
+    {
+      "query": "repo:sgl-project/sglang is:issue is:closed created:2025-01-01..2026-06-30 \"fixed\" \"CUDA\"",
+      "sort": "created",
+      "order": "asc",
+      "topn": 15,
+      "raw_file": "discovery/search1.json"
+    },
+    {
+      "query": "repo:sgl-project/sglang is:issue is:closed created:2025-01-01..2026-06-30 \"expected behavior\"",
+      "sort": "created",
+      "order": "asc",
+      "topn": 15,
+      "raw_file": "discovery/search2.json"
+    },
+    {
+      "query": "repo:sgl-project/sglang is:issue is:closed created:2025-01-01..2026-06-30 \"configuration\"",
+      "sort": "created",
+      "order": "asc",
+      "topn": 15,
+      "raw_file": "discovery/search3.json"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "sgl-project/sglang#2719",
+      "number": 2719,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2721",
+      "number": 2721,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2728",
+      "number": 2728,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2739",
+      "number": 2739,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2741",
+      "number": 2741,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2746",
+      "number": 2746,
+      "query_indices": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2755",
+      "number": 2755,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2762",
+      "number": 2762,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2763",
+      "number": 2763,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2769",
+      "number": 2769,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2776",
+      "number": 2776,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2777",
+      "number": 2777,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2778",
+      "number": 2778,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2794",
+      "number": 2794,
+      "query_indices": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2795",
+      "number": 2795,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2800",
+      "number": 2800,
+      "query_indices": [
+        1
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2817",
+      "number": 2817,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2832",
+      "number": 2832,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2873",
+      "number": 2873,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2892",
+      "number": 2892,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2912",
+      "number": 2912,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#2943",
+      "number": 2943,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3049",
+      "number": 3049,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3073",
+      "number": 3073,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3196",
+      "number": 3196,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3219",
+      "number": 3219,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3277",
+      "number": 3277,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3278",
+      "number": 3278,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3304",
+      "number": 3304,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3318",
+      "number": 3318,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3328",
+      "number": 3328,
+      "query_indices": [
+        3
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3684",
+      "number": 3684,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#3797",
+      "number": 3797,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4244",
+      "number": 4244,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4263",
+      "number": 4263,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4270",
+      "number": 4270,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4330",
+      "number": 4330,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4415",
+      "number": 4415,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4425",
+      "number": 4425,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4645",
+      "number": 4645,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4711",
+      "number": 4711,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#4785",
+      "number": 4785,
+      "query_indices": [
+        2
+      ]
+    },
+    {
+      "id": "sgl-project/sglang#5184",
+      "number": 5184,
+      "query_indices": [
+        2
+      ]
+    }
+  ],
+  "training_approved": false
+}

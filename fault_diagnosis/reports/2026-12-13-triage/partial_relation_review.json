@@ -1,0 +1,234 @@
+{
+  "pair_decisions_complete": false,
+  "training_approved": false,
+  "scan_sha256": "ef75fc30c0e02321845d7deb8dcfab773aad0c44e6243f234648ad456196eb98",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#5517",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.16129032258064516,
+      "decision": "no_additional_merge",
+      "finding": "CUDA graph多卡显存差异与tensorizer可选依赖缺失为不同触发点；共同环境/启动段不证明同一故障。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5517",
+          "start": 6192,
+          "end": 7882,
+          "body_sha256": "f10a0778d851e9a865bc310335fd3696e378550ab4156a8c69d6423e5ef7487c",
+          "view_sha256": "2a7d3e275cf8bc60d9bacf6bbe45e1010548e1e7342041dd6e08ff6724ef5625"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#4904",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.1536624203821656,
+      "decision": "no_additional_merge",
+      "finding": "大量随机prompt在detokenize路径卡住与序列化_write_stream未定义不同；共同初始化段不证明同一事件。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4904",
+          "start": 9268,
+          "end": 17999,
+          "body_sha256": "4e27dd6f93f34fb57fa3d0c80650c4333e108ba26832207a079291364e383301",
+          "view_sha256": "1601046f89dfdea47f3184b26f2bd20f98889f260979379684f6c57d99297093"
+        },
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8397",
+      "score": 0.1318007662835249,
+      "decision": "no_additional_merge",
+      "finding": "0.6.1多步多卡worker创建CUDA stream失败与0.5.3序列化符号未定义不同；未发现相同触发点。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#8397",
+          "start": 6132,
+          "end": 18402,
+          "body_sha256": "bfd846159f71093d20885d0b63bc63cb997a63bd71946d8ec0999e649684d875",
+          "view_sha256": "41b474f647712d67e922ab1b07040ecaddad145895e330bcb00035827175b9a3"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    },
+    {
+      "a": "vllm-project/vllm#2640",
+      "b": "vllm-project/vllm#3416",
+      "score": 0.11734693877551021,
+      "decision": "no_additional_merge",
+      "finding": "Worker构造函数不接受cache_config与TP请求超过可见GPU数量不同；共同Ray启动日志不证明同一故障。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#2640",
+          "start": 0,
+          "end": 4345,
+          "body_sha256": "d2ac248eca9ab10c4d629d13b8cc023f57e95e2612969765674e0be68cfc6d01",
+          "view_sha256": "d2ac248eca9ab10c4d629d13b8cc023f57e95e2612969765674e0be68cfc6d01"
+        },
+        {
+          "id": "vllm-project/vllm#3416",
+          "start": 85,
+          "end": 3963,
+          "body_sha256": "eeb8eae1629b23e352508242f83c77131192b239254382f4160351625200c597",
+          "view_sha256": "a75e13947a4e00740de49f7e78ff8ee6d907007e77c0ffb8e0b2d717322d03d1"
+        }
+      ],
+      "scope": "Focused comparison only, not a complete incident/comment review"
+    }
+  ],
+  "pending_pairs": [
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8983",
+      "score": 0.23508771929824562
+    },
+    {
+      "a": "vllm-project/vllm#4310",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.18
+    },
+    {
+      "a": "vllm-project/vllm#5182",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.1516155758077879
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.13912231559290383
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7138",
+      "score": 0.1296928327645051
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8288",
+      "score": 0.12750716332378223
+    },
+    {
+      "a": "vllm-project/vllm#3892",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.12718204488778054
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8326",
+      "score": 0.12320200125078173
+    },
+    {
+      "a": "vllm-project/vllm#3764",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.12063134160090191
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#8421",
+      "score": 0.11812297734627832
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11385199240986717
+    },
+    {
+      "a": "vllm-project/vllm#3448",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.10295434198746643
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.10172143974960876
+    },
+    {
+      "a": "vllm-project/vllm#5162",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.09599561162918267
+    },
+    {
+      "a": "vllm-project/vllm#4858",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.09464082098061574
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7349",
+      "score": 0.08840579710144927
+    },
+    {
+      "a": "vllm-project/vllm#4614",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.08791208791208792
+    },
+    {
+      "a": "vllm-project/vllm#10600",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.08716707021791767
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7166",
+      "score": 0.08591408591408592
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.0833907649896623
+    },
+    {
+      "a": "vllm-project/vllm#6201",
+      "b": "vllm-project/vllm#6791",
+      "score": 0.08233117483811286
+    }
+  ],
+  "completed": 4,
+  "pending": 21,
+  "graph_changes_applied": false,
+  "additional_check": {
+    "a": "ggml-org/llama.cpp#1283",
+    "b": "ggml-org/llama.cpp#9727",
+    "finding": "历史BLAS尺寸门槛和CUDA graphs非法访存是不同症状；后者仍隔离且根因未确认。",
+    "views": [
+      {
+        "id": "ggml-org/llama.cpp#1283",
+        "start": 0,
+        "end": 11070,
+        "body_sha256": "b3becf183b9459254ab8cfe6829de1948e46515dfeb12b429022200c80c710a3",
+        "view_sha256": "b3becf183b9459254ab8cfe6829de1948e46515dfeb12b429022200c80c710a3"
+      },
+      {
+        "id": "ggml-org/llama.cpp#9727",
+        "start": 0,
+        "end": 6677,
+        "body_sha256": "16d5443f39cd08b031f69116ce44fc3d2f1426b0097214bb53b8b3990b66391c",
+        "view_sha256": "16d5443f39cd08b031f69116ce44fc3d2f1426b0097214bb53b8b3990b66391c"
+      }
+    ]
+  }
+}

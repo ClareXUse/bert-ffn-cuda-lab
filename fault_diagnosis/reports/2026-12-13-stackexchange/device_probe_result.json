@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "2026-12-12T19:33:02.479569+00:00",
+  "torch_version": "2.5.1+cu121",
+  "cuda_runtime": "12.1",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "nvidia_smi_before": "NVIDIA GeForce RTX 3090, 24576, 889, 3",
+  "cpu_trace_cpu_input_equal": true,
+  "eager_cuda_equal": true,
+  "cpu_trace_loaded_to_cuda_error": "The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript, serialized code (most recent call last):\n  File \"code/__torch__.py\", line 15, in forward\n    _3 = ops.prim.NumToTensor(torch.size(value, 1))\n    _4 = torch.ones([_2, int(_3)], dtype=None, layout=None, device=torch.device(\"cpu\"), pin_memory=False)\n    return torch.add(_0, _4)\n           ~~~~~~~~~ <--- HERE\n\nTraceback of TorchScript, original code (most recent call last):\nC:\\Users\\13475\\.codex\\worktrees\\fault-diagnosis-code\\bert-ffn-cuda-lab\\fault_diagnosis\\trace_device_probe.py(18): forward\nD:\\anaconda\\lib\\site-packages\\torch\\nn\\modules\\module.py(1726): _slow_forward\nD:\\anaconda\\lib\\site-packages\\torch\\nn\\modules\\module.py(1747): _call_impl\nD:\\anaconda\\lib\\site-packages\\torch\\nn\\modules\\module.py(1736): _wrapped_call_impl\nD:\\anaconda\\lib\\site-packages\\torch\\jit\\_trace.py(1278): trace_module\nD:\\anaconda\\lib\\site-packages\\torch\\jit\\_trace.py(698): _trace_impl\nD:\\anaconda\\lib\\site-packages\\torch\\jit\\_trace.py(1002): trace\nC:\\Users\\13475\\.codex\\worktrees\\fault-diagnosis-code\\bert-ffn-cuda-lab\\fault_diagnosis\\trace_device_probe.py(37): run\nC:\\Users\\13475\\.codex\\worktrees\\fault-diagnosis-code\\bert-ffn-cuda-lab\\fault_diagnosis\\trace_device_probe.py(78): main\nC:\\Users\\13475\\.codex\\worktrees\\fault-diagnosis-code\\bert-ffn-cuda-lab\\fault_diagnosis\\trace_device_probe.py(85): <module>\nD:\\anaconda\\lib\\runpy.py(86): _run_code\nD:\\anaconda\\lib\\runpy.py(196): _run_module_as_main\nRuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!\n",
+  "device_mismatch_observed": true,
+  "gpu_trace_loaded_to_cuda_equal": true,
+  "input_shape": [
+    2,
+    4
+  ],
+  "expected_value_rule": "input + 1",
+  "cuda_peak_allocated_bytes": 8704,
+  "cuda_peak_reserved_bytes": 2097152,
+  "source_sha256": "92e42b9a5c5871a1aa0510842dfb73c26b41b806230a29cda66ce91ea6f58376",
+  "scope": "Authored minimal device-factory mechanism probe on current environment, not original ALBEF model or historical PyTorch",
+  "diagnosis_model_runs": 0,
+  "training_steps": 0,
+  "performance_claim": false,
+  "expected_pattern_passed": true
+}

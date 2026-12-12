@@ -1,0 +1,122 @@
+[
+  {
+    "id": "so-77050375",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "PyCUDA动态并行编译示例，后补代码是平方计算；未说明训练/推理任务，不用GPU关键词充主线事故。采纳答案是建议，未执行其历史构建。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-76868277",
+    "state": "auxiliary",
+    "proposed_category": null,
+    "finding": "MAGMA DGEMM/SGEMM硬件能力问答，未给深度学习任务；可供精度与设备能力研究，不计正常GPU推理事件，截图未读取。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-52107718",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "Qt/CUDA设备链接与cuBLAS调用编译问题，无训练/推理任务；后加cublasCreate错误不能回填初版，历史编译步骤未执行。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-28968277",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "Thrust OpenMP hello-world的CMake编译标志缺失，无深度学习或GPU运行故障；原作者确认补flag仅支持该构建案例。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-58745032",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "通用CUDA图像数据指针类型转换，未说明训练/推理；采纳答案之后原作者仍说未解决，不能视为已验证修复。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-25237715",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "JCuda入门矩阵运算数组/指针接口错误，非训练/推理事件；采纳答案中矩阵行列序注释不作为技术真值使用。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-13228762",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "传统OpenCV背景分割/阈值示例的二进制配置，未涉及深度学习；后补正文包含成功步骤，原始版本与后续修复分开。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-6769368",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "信号FFT数据复制案例，原作者更换故障GPU后恢复；物理硬件缺陷且未涉及深度学习，不归为软件实现/兼容性问题。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-11532728",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "初始为CUDA原子操作SDK编译示例，原作者确认继承旧架构参数；他人几年后提boosted_learning不能反写为原事件任务。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-13994799",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "自定义积分/反应扩散kernel与设备malloc堆配置，未说明训练/推理；原作者同时修正多处内存设计，不能唯一归因于单条API。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-56654713",
+    "state": "auxiliary",
+    "proposed_category": null,
+    "finding": "手写矩阵乘流并发实验，未说明深度学习任务；共享设备缓冲区竞争的解释可供机制参考，原作者试用分流工作区后显存增加，不计主线事故或本项目测量。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-41698573",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "热方程矩阵构造的越界/同步代码问题，非训练/推理；完整文字及修订已读，示意图未读取，不把采纳答案当运行复现。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  }
+]

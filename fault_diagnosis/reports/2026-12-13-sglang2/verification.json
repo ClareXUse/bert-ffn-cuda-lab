@@ -1,0 +1,37 @@
+{
+  "unique_full_reviews": 380,
+  "new_full_reviews": 5,
+  "remaining_unedited_sglang_threads": 0,
+  "known_candidates": 98,
+  "abstention_candidates": 30,
+  "all_128_github_candidates_rights_covered": true,
+  "new_relation_pairs": 4,
+  "cumulative_unique_relation_pairs": 277,
+  "audit_outputs_byte_equal": [
+    "candidates.json",
+    "exposure_graph.json",
+    "known_candidates.json",
+    "original_known_candidates.json",
+    "rights_summary.json",
+    "source_receipts.json",
+    "summary.json"
+  ],
+  "lexical_scan_byte_equal": true,
+  "old_candidate_changes": [],
+  "github_exposure_graph_unchanged": true,
+  "cross_graph_reused": {
+    "path": "E:/fault-diagnosis-runs/2026-12-13-sglang/cross-source/cross_source_graph.json",
+    "sha256": "6e1cd1f395769955007553186393a8be574082ae97f9c4f47228c927d16ba929",
+    "cases": 776,
+    "groups": 663,
+    "reason": "No new snapshot/event/manual merge; GitHub exposure graph equals prior; prior cross graph reused, not rerun."
+  },
+  "source_code_changed": false,
+  "tests_rerun_this_batch": false,
+  "previous_tests_passed": 71,
+  "new_model_runs": 0,
+  "training_approved": false,
+  "failures_retained": [
+    "Capacity counting was attempted before both audit sessions finished; missing-output exception retained, then rerun after completion."
+  ]
+}

@@ -1,0 +1,95 @@
+[
+  {
+    "hit": {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.1376659678546471
+    },
+    "decision": {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.1376659678546471,
+      "decision": "no_additional_merge",
+      "finding": "6169为Gemma2 FlashInfer依赖缺失/版本问题；对照GPTQ Marlin CPU offload从meta tensor拷贝失败，与FlashInfer包装器导入不同。 当前已读片段不支持新增同事件合并，不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6169",
+          "start": 0,
+          "end": 7421,
+          "body_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477",
+          "view_sha256": "ee5e0c8f62392483e0935e975745bd17eb1ec4a7d03363361497ffb062713477"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 20992,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "fbb978025907f52c894270d079f1c4d5d5d150b46526c0ac91958029ffcdd2da"
+        }
+      ],
+      "scope": "Candidate and queue cases fully reviewed; comparison-only cases use bound diagnostic excerpts, not whole threads. Additional read ranges retained in comparison_view_receipts.json."
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.10627576729271644
+    },
+    "decision": {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.10627576729271644,
+      "decision": "no_additional_merge",
+      "finding": "7907为投机解码选择未捕获批量的CUDA graph；对照GPTQ CPU offload复制meta tensor失败。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 20992,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "fbb978025907f52c894270d079f1c4d5d5d150b46526c0ac91958029ffcdd2da"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 0,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947"
+        }
+      ],
+      "scope": "Candidate full thread, two same-reporter full bodies, and bounded diagnostic excerpts; additional ranges in comparison_view_receipts.json."
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.0833907649896623
+    },
+    "decision": {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.0833907649896623,
+      "decision": "no_additional_merge",
+      "finding": "GPTQ模型结合CPU offload时从meta tensor复制失败与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7204",
+          "start": 6533,
+          "end": 22292,
+          "body_sha256": "caedff96faf7b59201d59cc7470ece33a8b860a5e45986b5868ecde02e56a708",
+          "view_sha256": "742db690a22d5a9fb1b29a0870367cb5278d5514251a970c183134eb42e3d338"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    }
+  }
+]

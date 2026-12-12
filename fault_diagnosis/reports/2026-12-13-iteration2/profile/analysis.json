@@ -1,0 +1,18 @@
+{
+  "kernel_count": 11808,
+  "kernel_duration_sum_ns": 410384204,
+  "matrix_fraction": 0.7349980190758024,
+  "phases": {
+    "prefill": {
+      "ranges": 1,
+      "kernel_count": 1497,
+      "kernel_duration_sum_ns": 313282981
+    },
+    "decode": {
+      "ranges": 6,
+      "kernel_count": 10062,
+      "kernel_duration_sum_ns": 96623498
+    }
+  },
+  "note": "Real CUDA activity; summed kernel durations differ from end-to-end wall latency. Single selected training workload, profiled separately from service measurements."
+}

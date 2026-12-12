@@ -1,0 +1,34 @@
+[
+  {
+    "id": "vllm-project/vllm#5983",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "初始正文只有LLaVA-NeXT启动命令与未读取的截图，环境占位未填，完整异常与依赖版本仅在后续讨论；初始纯文本不足以判断依赖不匹配还是显存块规划/图像配置路径。",
+    "contradiction_review": "标题给出TypeError但正文纯文本未包含堆栈、版本与实际后端。评论4仅建议重装，评论5另提image_feature_size过大及后续移除参数；无报告者复测，后见猜测不进入初始输入。截图未读取，本判定限纯文本视图。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "初始文本中的完整错误堆栈及失败阶段",
+      "实际vLLM、Torch及依赖版本",
+      "GPU与显存资源和模型确切版本"
+    ]
+  },
+  {
+    "id": "mlc-ai/mlc-llm#883",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "mlc-tvm-export-dso-15693",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "TVM模块序列化export_dso断言，成员明确上游bug已修复且后续亲跑原notebook未报错；另存implementation类别修订，保留原Misconfiguration标签及非本项目复现限制。",
+    "correction_reason": "原作者类别为Misconfiguration，但完整讨论明确上游实现缺陷已修复；另存silver类别，不覆盖来源标签。",
+    "contradiction_review": "早期禁用缓存未解决，轮子更新也有用户失败记录；评论10成员后来运行原notebook未报错。修订仅粗粒度实现类，不声称所有参与者环境均恢复，不把升级依赖的交付方式当用户误配置。本项目未运行该重现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  }
+]

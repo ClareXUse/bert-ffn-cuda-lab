@@ -1,0 +1,10 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#1305",
+    "state": "auxiliary",
+    "finding": "初始Mistral v0.2重复输出与Transformers对照不同，去掉滑动窗口配置无效；后续混入Mixtral、不同量化和提示词。升级后多数案例消失，但维护者只称可能已修复，未给出原实现类根因。最后报告者确认一个Mixtral提示词在Transformers也循环，仅该后续例子支持正常行为，不能覆盖最初Mistral异常。新用户Llama3/Phi3为另一场景，不据关闭状态或升级有效准入已知实现/正常拒答。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_153_155"
+  }
+]

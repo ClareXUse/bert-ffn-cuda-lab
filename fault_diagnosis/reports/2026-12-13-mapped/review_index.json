@@ -1,0 +1,132 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#2212",
+    "state": "auxiliary",
+    "finding": "iOS教程的独立metadata步骤失败，而编译阶段已显示容量；贡献者建议去掉过时文档步骤并提交2235。未证明原版本兼容标签或具体运行缺陷，不把跳过步骤当引擎修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#6249",
+    "state": "auxiliary",
+    "finding": "DeepSeek-V2 FP8 MoE在A800失败，成员明确当时该模型及Ampere FP8 MoE支持边界；另存compatibility修订，保留原实现类。只适用于该历史路径，不泛化为Ampere不能以任何方式处理FP8。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#8411",
+    "state": "excluded",
+    "finding": "初始正文已经包含填充图像token后的成功绕过和代码，不能当无答案初始诊断输入；后续处理流程、图像修复及chunked prefill说明还混有相反布尔值，不照抄执行。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "ggml-org/llama.cpp#6112",
+    "state": "auxiliary",
+    "finding": "Metal上Command-R grammar崩溃可复现，但贡献者推翻最初空串诊断，try/catch仅绕过且自称不正确，无确定修复；不将空串或Unicode假设当实现真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1723",
+    "state": "auxiliary",
+    "finding": "Jetson上q4f16_ft转换失败，成员复现并给1731修复、报告者确认；另存implementation修订。后续SLM速度差距与Mixtral优化为其他阶段，不并入该初始根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2324",
+    "state": "abstention_candidate",
+    "finding": "Gemma2构建日志中的gelu融合警告只跳过该融合，初始日志随后明确完成engine生成和序列化；按原始构建观察保留正常行为候选，不证明生成内容正确或效率最优。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#6366",
+    "state": "auxiliary",
+    "finding": "PaliGemma加载Float/Half不一致，成员仅称已提交修复并询问float32对照；没有修复引用或报告者结果，不把提交意向当已验证修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "deepspeedai/deepspeed#4170",
+    "state": "auxiliary",
+    "finding": "Diffusers inpaint图捕获失败，贡献者按transformers.pipeline假设建议改包装对象且无原作者回应；该假设与实际堆栈不完全相符，不把建议或自动关闭作版本根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#7993",
+    "state": "excluded",
+    "finding": "初始正文含加gguf扩展名即可工作的绕过，环境又无CUDA；不作为无答案GPU故障输入，成员建议magic number识别未作为实际修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2121",
+    "state": "abstention_candidate",
+    "finding": "初始正文主要是TVM构建环境，具体错误在未读截图、命令仅引用教程，缺初始异常及加载模型/库参数。后续过时库、NumPy转换、Unsupported layout为多个阶段，不能回填成初始文字可确定根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#507",
+    "state": "usable",
+    "finding": "原始VM格式检查失败，成员明确编译端TVM0.14与CLI0.13不匹配，支持原兼容类；后续0.14/dev0及Windows案例不视为同一机器复测。初始预编译路径正常仅作不同产物对照，不是精确版本修复答案。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93",
+    "family": "mlc-tvm-vm-version-507",
+    "support_comment": 3
+  },
+  {
+    "id": "vllm-project/vllm#10025",
+    "state": "excluded",
+    "finding": "OpenVINO明确device_config=cpu的模型执行错误，即使成员关联回归且更新后恢复，也不计当前GPU故障范围。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#5779",
+    "state": "auxiliary",
+    "finding": "多节点Gloo连接失败，成员怀疑网卡环境变量，原报告者反复表示未解决，后续WSL/端口超时细节也未定因；不将他人成功步骤标为本事件配置修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#6765",
+    "state": "auxiliary",
+    "finding": "FP8与CPU offload的设备放置问题有成员定位和建议，但其他用户混合放置/静态FP8仍失败；未确认完整修复，兼容边界与实现缺陷不作强行裁决，保留与6952的旧关联。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#4756",
+    "state": "abstention_candidate",
+    "finding": "初版给TP8、LoRA、设备和调用，但CUDA错误全文只在未读gist；文字输入缺实际异常及失败kernel。后续维度实验和越界假设不能回填；TP2成功不证明TP8正常。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  },
+  {
+    "id": "vllm-project/vllm#6322",
+    "state": "auxiliary",
+    "finding": "LLaVA图片token与占位数不一致，成员可复现并怀疑特征尺寸计算，但没有确定修复或进一步机制证据；保持辅助，不把怀疑自动当已验证tokenizer根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_78_93"
+  }
+]

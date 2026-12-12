@@ -1,0 +1,82 @@
+[
+  {
+    "id": "so-41182155",
+    "state": "auxiliary",
+    "proposed_category": null,
+    "finding": "初始日志已经显示GPU放置；采纳答案同时改变矩阵大小、创建位置、计时范围和计算方式，不能从报告者20倍加速确定单一瓶颈。保留性能排查参考，不作正常行为或已知根因真值。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-75426868",
+    "state": "candidate",
+    "proposed_category": "insufficient_evidence",
+    "finding": "初版缺TensorFlow版本、GPU枚举结果及完整加载日志，只有可选TensorRT加载警告不能确定GPU不可用原因。第二版才加TF 2.11，不回填输入；降级成功不独立区分兼容性与实现缺陷。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-60798910",
+    "state": "candidate",
+    "proposed_category": "insufficient_evidence",
+    "finding": "初版有P100和训练变慢观察，缺数据存储路径、加载代码和分段计时；后加Drive路径及训练代码，后续自答才给本地解压后改善。不用事后I/O原因补足初始输入。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-54622842",
+    "state": "candidate",
+    "proposed_category": "configuration_only",
+    "finding": "旋转目标NMS中以CuPy数组索引Python列表，初始TypeError支持调用方API用法问题；报告者确认转换索引或采用答案后消除该错误。后续GPU慢和水平NMS不适用属于额外限制，不认定原性能目标完成。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-58581464",
+    "state": "candidate",
+    "proposed_category": "configuration_only",
+    "finding": "初版嵌入层保存在普通列表，model.cuda未迁移未注册模块；原作者自答确认注册为模型属性后解决。其他用户移动输入的建议被原作者否定，不能当同一修复。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-58756919",
+    "state": "candidate",
+    "proposed_category": "insufficient_evidence",
+    "finding": "初版只有TensorRT/cuDNN错误与版本，缺GPU硬件、上下文和buffer初始化次序、共存TensorFlow会话信息。后补会话与自答才出现allow_growth；原作者也仅推测内存冲突，不能把猜测写成确定根因。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-48347728",
+    "state": "auxiliary",
+    "proposed_category": null,
+    "finding": "初始多GPU训练NaN且降低学习率只能延后；自答同时改优化器和学习率，后续溢出变零/除零解释未获证明。采纳不等于真值，排除根因评分，不自动当证据不足样本。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  },
+  {
+    "id": "so-69752055",
+    "state": "excluded",
+    "proposed_category": null,
+    "finding": "初版明确CPU/GPU运行正常而TPU训练失败；即使属于深度学习，也不计GPU故障事件。后补版本、建议降级和数据API答案均未执行。",
+    "full_text_review": true,
+    "revision_diffs_read": true,
+    "reviewer": "assistant_not_independent_expert",
+    "images_or_linked_attachments_read": false
+  }
+]
