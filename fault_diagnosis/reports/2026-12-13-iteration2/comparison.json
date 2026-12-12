@@ -1,0 +1,1317 @@
+{
+  "scores": {
+    "dev-base-evidence-control": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.75,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-base-raw": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.6666666666666666,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.125,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-lora-1e-4-e1": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.6190476190476191,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-lora-1e-4-e3": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.75,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-lora-1e-4-e3-seed43": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.7333333333333334,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-lora-5e-5-e1": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.6190476190476191,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-lora-5e-5-e3": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.7333333333333334,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-retrieval-short": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.5636363636363637,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-rules": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.375,
+        "macro_f1": 0.4857142857142857,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.5,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-short-evidence": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.5,
+        "macro_f1": 0.3333333333333333,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-short-raw": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.5636363636363637,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "dev-tfidf": {
+      "dev": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.6190476190476191,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-base-evidence-control": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.5,
+        "macro_f1": 0.3333333333333333,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-base-raw": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.5,
+        "macro_f1": 0.3333333333333333,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-lora-1e-4-e3": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.7333333333333334,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-retrieval-short": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.75,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-rules": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.125,
+        "macro_f1": 0.2,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.875,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 0.0,
+        "macro_f1": 0.0,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 1.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-short-evidence": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.5636363636363637,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 0.3333333333333333,
+        "macro_f1": 0.25,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-short-raw": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.75,
+        "macro_f1": 0.7333333333333334,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 0.3333333333333333,
+        "macro_f1": 0.25,
+        "per_class": {
+          "compatibility": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "final-tfidf": {
+      "cross_engine": {
+        "n": 8,
+        "accuracy": 0.625,
+        "macro_f1": 0.5636363636363637,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 4
+          },
+          "implementation": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "support": 4
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "n": 3,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "compatibility": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "implementation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          }
+        },
+        "unknown_rate": 0.0,
+        "json_valid_rate": 1.0,
+        "errors": 0,
+        "confusion_labels": [
+          "compatibility",
+          "implementation",
+          "unknown"
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "intervals": {
+    "test": {
+      "groups": 3,
+      "base_f1": 1.0,
+      "selected_f1": 1.0,
+      "base_percentile95": [
+        0.5,
+        1.0
+      ],
+      "selected_percentile95": [
+        0.5,
+        1.0
+      ],
+      "paired_delta95": [
+        0.0,
+        0.0
+      ]
+    },
+    "cross_engine": {
+      "groups": 8,
+      "base_f1": 0.3333333333333333,
+      "selected_f1": 0.7333333333333334,
+      "base_percentile95": [
+        0.1111111111111111,
+        0.4666666666666667
+      ],
+      "selected_percentile95": [
+        0.3333333333333333,
+        1.0
+      ],
+      "paired_delta95": [
+        0.0,
+        0.6666666666666667
+      ]
+    }
+  },
+  "bootstrap": {
+    "replicates": 5000,
+    "seed": 20261213,
+    "method": "Ordinary paired problem-group bootstrap; fixed two-class macro-F1, missing class F1=0. Tiny samples make intervals descriptive, not reliable population guarantees."
+  }
+}

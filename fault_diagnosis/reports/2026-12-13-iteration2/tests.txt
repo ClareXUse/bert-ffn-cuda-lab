@@ -1,0 +1,33 @@
+a/b#7 downloaded
+a/b#7 failed
+test_cache_tampering_and_wrong_request_fail_closed (test_collect_pilot.SnapshotIntegrity) ... ok
+test_comment_pagination_reaches_second_page (test_collect_pilot.SnapshotIntegrity) ... ok
+test_failed_comment_fetch_is_not_marked_complete (test_collect_pilot.SnapshotIntegrity) ... ok
+test_audit_blocks_split_and_preserves_failures (test_data_audit.DataBoundaries) ... ok
+test_bare_links_and_renamed_repositories_are_grouped (test_data_audit.DataBoundaries) ... ok
+test_clean_looking_text_cannot_auto_approve (test_data_audit.DataBoundaries) ... ok
+test_empty_failed_inputs_do_not_form_duplicate_family (test_data_audit.DataBoundaries) ... ok
+test_link_transitivity_and_shared_external_fix (test_data_audit.DataBoundaries) ... ok
+test_multilabel_is_set_not_combination_class (test_data_audit.DataBoundaries) ... ok
+test_potential_fix_heading_is_not_missed (test_data_audit.DataBoundaries) ... ok
+test_selection_is_order_invariant_and_balanced (test_data_audit.DataBoundaries) ... ok
+test_solution_and_partial_comments_are_flagged (test_data_audit.DataBoundaries) ... ok
+test_target_text_never_enters_input_hash (test_data_audit.DataBoundaries) ... ok
+test_citations_are_input_substrings_and_not_claimed_causes (test_experiment.ExperimentTests) ... ok
+test_http_validation_stream_contract_and_duplicate (test_experiment.ExperimentTests) ... <user_home>\.codex\fault-diagnosis-env\lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+  _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+ok
+test_invalid_output_is_abstention_and_counts_as_error (test_experiment.ExperimentTests) ... ok
+test_only_target_tokens_contribute_loss (test_experiment.ExperimentTests) ... ok
+test_tampering_and_cross_split_group_are_rejected (test_experiment.ExperimentTests) ... ok
+test_backpressure_cancel_active_timeout_and_recovery (test_experiment.QueueTests) ... ok
+test_batch_collection_and_queued_cancel (test_experiment.QueueTests) ... ok
+test_packet_binding_accepts_native_delimiters_but_rejects_changed_text (test_freeze_iteration.FreezeBindingTests) ... ok
+test_empty_train_retrieval_is_rejected (test_short_label.ShortLabelTests) ... ok
+test_long_incident_stays_inside_shared_budget (test_short_label.ShortLabelTests) ... ok
+test_retrieval_cannot_index_heldout_or_comments (test_short_label.ShortLabelTests) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.607s
+
+OK

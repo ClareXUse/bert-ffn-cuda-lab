@@ -1,0 +1,72 @@
+{
+  "holdout": "nvidia/tensorrt-llm",
+  "groups": {
+    "train": [
+      "g-db235c0973a2473a",
+      "g-8fd59227aa2648c4",
+      "g-5e94fd754bca6395",
+      "g-41add2f662f18172",
+      "g-bceff4abea25e789",
+      "g-7181530820bc4181",
+      "g-f55c7ecf89a38e43",
+      "g-43cdf1d17393b0ea",
+      "g-6f7eba48a8bcf3df",
+      "g-9c7ff1e68583e3e1",
+      "g-f63e237a7e157ec0",
+      "g-ef7c3c4e8db325ec",
+      "g-8267637563e30c1b",
+      "g-7f917f86ca63f782",
+      "g-db53befd312f3a5b",
+      "g-22180318fdc0de5e",
+      "g-c095ee3ae39e2cea",
+      "g-2b166d746a82d99e",
+      "g-37f58c9cc309c034",
+      "g-3808d610224f1c22",
+      "g-77c92313f62a9530"
+    ],
+    "dev": [
+      "g-8a0d40ac115f0c7d",
+      "g-dd18404897aa1516",
+      "g-48354294b07d86f8",
+      "g-7a4a8cd4c5b58390",
+      "g-0ad96b4519f2185b",
+      "g-0bb3b6e19d6f8758",
+      "g-fd1711b37d282114",
+      "g-09fea38c3d115425"
+    ],
+    "cross_engine": [
+      "g-38d294d30c39711e",
+      "g-18678f1a386aa23d",
+      "g-51163696eb4ce448",
+      "g-fcb4784e4ad57505",
+      "g-e092f3740fb1d637",
+      "g-3122c2a791ea03f7",
+      "g-297b0c66494959af",
+      "g-0d0899af45e20f3d"
+    ],
+    "test": [
+      "g-14bc5ab04cd13444",
+      "g-48a63ead7a1194a2",
+      "g-ed13795f24187d3a"
+    ]
+  },
+  "counts": {
+    "train": {
+      "implementation": 14,
+      "compatibility": 13
+    },
+    "dev": {
+      "implementation": 4,
+      "compatibility": 4
+    },
+    "cross_engine": {
+      "implementation": 4,
+      "compatibility": 4
+    },
+    "test": {
+      "implementation": 2,
+      "compatibility": 1
+    }
+  },
+  "local_frozen_evaluation_not_blind": true
+}

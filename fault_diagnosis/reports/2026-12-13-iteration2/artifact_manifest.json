@@ -1,0 +1,614 @@
+{
+  "source_commit_before_export": "ec599550c1e78bc80caba796b194b0093c493c09",
+  "note": "Historical iteration1 manifest binds historical commit f69fc54, not current changed sources. This manifest covers exported bytes; raw issues, model, adapters and profiler databases remain local.",
+  "files": {
+    "fault_diagnosis/reports/2026-12-13-iteration2/ablation_registration.json": {
+      "sha256": "18c99ecc6eb72e5ac3062320d38590e8e0488a3a1ab5a2f6e22a32db03659d2e",
+      "bytes": 518
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/case_index.json": {
+      "sha256": "2abc6ebe1f5bab2ffe5aa0a2c486b4e58789a350121d8b257318a1c067af53b2",
+      "bytes": 23262
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/challenge.json": {
+      "sha256": "8812d67d5825772d27a0b01f8b01bd63b2bf7c71485af46e225863141584bd4d",
+      "bytes": 954
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/checkpoint_manifest.json": {
+      "sha256": "187174c5e7156f11c0ff0d8d5f3f835c2167fccef029fbd2fc433f0794396b4f",
+      "bytes": 2865
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/comparison.json": {
+      "sha256": "6091a9f90dc0617770b3ad62cdfd17df44561f281a2b4d8fd48e1a18e21d9d9e",
+      "bytes": 26651
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/dedup_review.json": {
+      "sha256": "73e1b8b8e662a74fa7fae3dfa5db9339b969d558c7b61b4d122e7453d2d3be59",
+      "bytes": 6421
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/deployment_selection.json": {
+      "sha256": "20749b169eabc9a59ad93ce09aba6fb21640aa85d203c16ffb73ed6ae55abe2c",
+      "bytes": 157
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/environment.json": {
+      "sha256": "5a015590db5bfe1f2d099f384c3e7a1c3b3a630ddeceb25ddbfd6556f5f8dec4",
+      "bytes": 409
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/freeze.json": {
+      "sha256": "94efeac5ea2108f548085da7229abc022241c88aac60a0847c1953b34d80250e",
+      "bytes": 1844
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/merge-checks.json": {
+      "sha256": "a8337617a11259cc88c10d683b873137873fc3da1f929e8e8b5380d078b7b183",
+      "bytes": 16023
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/model_selection.json": {
+      "sha256": "3cfd0e546edb1c9abe883ef5cd764ca2ffa41c6068339ff329e380f40c991b34",
+      "bytes": 8132
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/previous_binding.json": {
+      "sha256": "240a78a9bf1743ec05740c0a16c4ab527e02ac41a9b9ec3a2886b54bbdf617f2",
+      "bytes": 199
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/quarantine.json": {
+      "sha256": "b9329bda41526e6911c5c7883f09b998c4f0ae03060e014581dfb3f86380326e",
+      "bytes": 1358
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/report.md": {
+      "sha256": "f538b3615bbe9db72b7c561910d65992703ae216bc559897d36d0b597e32d496",
+      "bytes": 7681
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/review_summary.json": {
+      "sha256": "b59bef2115112364869fb262231aaf2af777d46558d2a93982e61f7f040241f8",
+      "bytes": 631
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/rights_summary.json": {
+      "sha256": "7550378e8773548011c244935b5e5b2c179ad3831f3c02518f14b3003dfb4d44",
+      "bytes": 3761
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/service-checks.json": {
+      "sha256": "98c409b90fc41d0070f752f91f75e994036995238c68b0e584c09fd91bafa209",
+      "bytes": 12484
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/service-equivalence.json": {
+      "sha256": "ff691de7a6e44142a28ecf5330ba6a14179c2348dff342741062ebe5eab92d90",
+      "bytes": 1117
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/split_manifest.json": {
+      "sha256": "44a0caeecd615b5eefc3f5f9e07ed995760d63ca0dad95e26fe7b08956b7c50d",
+      "bytes": 1630
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/tests.txt": {
+      "sha256": "c51cf1deacb761f262367f71cb72bf43469710967d04def6c3d2e71badd47114",
+      "bytes": 2574
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/training_selection.json": {
+      "sha256": "90575b8d45252f431cba02ae5e9d5580d31bc2dfcece4cfcee9d1f98d33c6cbc",
+      "bytes": 249
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-base-evidence-control/metrics.json": {
+      "sha256": "f9f48878560ebf070e552e1f90b89e5be6f2e30e89c421abb9d84d293a653c87",
+      "bytes": 697
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-base-evidence-control/predictions.json": {
+      "sha256": "f084d4b9cf37b3062d8f63a3124dbba6ddca39f1d24e207d9d432c3e847b36eb",
+      "bytes": 2630
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-base-evidence-control/run.json": {
+      "sha256": "70659ad14bc51aad81c1d62c2cc4ace22142fef7d8ed3d23940387b6c150c456",
+      "bytes": 2308
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-base-raw/metrics.json": {
+      "sha256": "3ba75a9a3a836fa9c9d184ffd314c264e9cbc881e6ebd56e7b72908df26fb525",
+      "bytes": 739
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-base-raw/predictions.json": {
+      "sha256": "a7d43b4f7d3eaddd06b20ab0d11042379cf316117e9bfe95d40432873fbd2db1",
+      "bytes": 2621
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-base-raw/run.json": {
+      "sha256": "c2292679e7d0fc06222e02e8fd901670366d817e8c6bcce7cb80ec4220ce4dc4",
+      "bytes": 2290
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e1/metrics.json": {
+      "sha256": "f1876912987f83c81b3d95c363039346e9dd3f9f0a11e6819f8b94a00dcbdf0e",
+      "bytes": 752
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e1/predictions.json": {
+      "sha256": "8cf6951358d12ab8f58265af4b20c51c3d75099b09f89f8227da2c024aa26517",
+      "bytes": 2621
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e1/run.json": {
+      "sha256": "abd57ce6af89c54bf5ff2b2497a651c4e0a7f26ba0d35d27d8da9f5e2d212b69",
+      "bytes": 2330
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e3/metrics.json": {
+      "sha256": "f9f48878560ebf070e552e1f90b89e5be6f2e30e89c421abb9d84d293a653c87",
+      "bytes": 697
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e3/predictions.json": {
+      "sha256": "48c48bb922aceccc6619c5995659650519f9a4f4a100b42855e668817598adf4",
+      "bytes": 2627
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e3/run.json": {
+      "sha256": "56afeaf4004e2eab0414c6ee32c0f2c8e5aa54d1eb4e24d467d7c79eb9c45957",
+      "bytes": 2330
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e3-seed43/metrics.json": {
+      "sha256": "0a43f84e45e93d272daffda635fbb9dc91c62ebae777621121ebd59b4b50f067",
+      "bytes": 735
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e3-seed43/predictions.json": {
+      "sha256": "194028669d6bcf6eb5a8dfec9689b4aa2200e09b064168edfd7d60b58e1b94b2",
+      "bytes": 2623
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-1e-4-e3-seed43/run.json": {
+      "sha256": "f49c9979d51994b447d968043adf71e087cc65fe984b9f152bc9d1643b16b53b",
+      "bytes": 2344
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-5e-5-e1/metrics.json": {
+      "sha256": "f1876912987f83c81b3d95c363039346e9dd3f9f0a11e6819f8b94a00dcbdf0e",
+      "bytes": 752
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-5e-5-e1/predictions.json": {
+      "sha256": "f7c96926db0dd0ad37d887c005265e813fabea19bb0f0343b9bccd4b3b7104db",
+      "bytes": 2624
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-5e-5-e1/run.json": {
+      "sha256": "29515cd7860e198b18ce74b40e3fe62c385b2a570aaacfc26b35bbbc1f8c45f4",
+      "bytes": 2330
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-5e-5-e3/metrics.json": {
+      "sha256": "0a43f84e45e93d272daffda635fbb9dc91c62ebae777621121ebd59b4b50f067",
+      "bytes": 735
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-5e-5-e3/predictions.json": {
+      "sha256": "765885173768bde29f88646df426df7064edfe3905ce8df54cbdd3a5db2215b7",
+      "bytes": 2620
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-lora-5e-5-e3/run.json": {
+      "sha256": "f1fcaedfa4043930740bf5b1e27bc422b09ad44f77b3cd467d7f6c884b93ab67",
+      "bytes": 2330
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-retrieval-short/metrics.json": {
+      "sha256": "beb49f107e12805eca40b5db9bad7f47654aa93106aab46d7ed19bc1dd5c3327",
+      "bytes": 737
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-retrieval-short/predictions.json": {
+      "sha256": "eb002e061286e90533017c4c835d56de96ac576f3b2704f07d8cd84a441b9709",
+      "bytes": 3990
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-retrieval-short/run.json": {
+      "sha256": "c723f4318a8c964c634210eab3a3eabd4d9799c484d84ad79bb04906c52a7121",
+      "bytes": 3116
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-rules/metrics.json": {
+      "sha256": "261319a8d604afda7a809e15eb6bfc71a62c3bc10bcd1ebdb96ba716da2723e4",
+      "bytes": 737
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-rules/predictions.json": {
+      "sha256": "afc1bbb042f9036e6f4e41751dbb6688a61eb6179980556c65dd237874724200",
+      "bytes": 1859
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-rules/run.json": {
+      "sha256": "57812aebe96838bb1e299228ef7d86b61e0fbbffc3fecc121c7d4b1e32e8cb9a",
+      "bytes": 2288
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-short-evidence/metrics.json": {
+      "sha256": "4283e07918635fcbf477c4a2b52b3209a56ff290e648091620c126fad61f83ea",
+      "bytes": 719
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-short-evidence/predictions.json": {
+      "sha256": "9ea272a5fe9bca9b13034f9ca76514f5e7987add1b420f1a8c48e7f8e6b95368",
+      "bytes": 3448
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-short-evidence/run.json": {
+      "sha256": "eb96d0927187a9fd8e7f56e8bfca209e5de07e67329d87efe63e03c3ea161906",
+      "bytes": 2339
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-short-raw/metrics.json": {
+      "sha256": "beb49f107e12805eca40b5db9bad7f47654aa93106aab46d7ed19bc1dd5c3327",
+      "bytes": 737
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-short-raw/predictions.json": {
+      "sha256": "b86e74a4d5e395011abf7d5960c1e9f353e11d16d6188ce2e09632c0e4427abc",
+      "bytes": 3451
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-short-raw/run.json": {
+      "sha256": "80d014028987b7b9ee99ab6aca2ff032ca6883f903b492ce9cb37338251ce2f3",
+      "bytes": 2329
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-tfidf/metrics.json": {
+      "sha256": "5323d55bb6a398759ea5107e3ded72622c4981908fdffe63f5129bce338b0fdf",
+      "bytes": 752
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-tfidf/predictions.json": {
+      "sha256": "0e1935d2a589537c86c81f8fee328cbe7a86d2176c88ec243a4ac13f1663f295",
+      "bytes": 1886
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/dev-tfidf/run.json": {
+      "sha256": "bcdbcd35e42a66828f9c3b24ae0043250a5ba867c30021ef1aaf3d4bb5ad7ea6",
+      "bytes": 2288
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-base-evidence-control/metrics.json": {
+      "sha256": "c1c05302078b5dfd73e7ed4af82c4080c266023fc5f259ffa98948dcaf9ff1c4",
+      "bytes": 1415
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-base-evidence-control/predictions.json": {
+      "sha256": "8618a99c219334225c69bb73c035e10c5677d21792b3f57ce7eaa0ac1224c37d",
+      "bytes": 3704
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-base-evidence-control/run.json": {
+      "sha256": "14ede9a35a5a6b01c57d586683968671e02a94c9713ec93f72adb88fb89c5e29",
+      "bytes": 2324
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-base-raw/metrics.json": {
+      "sha256": "c1c05302078b5dfd73e7ed4af82c4080c266023fc5f259ffa98948dcaf9ff1c4",
+      "bytes": 1415
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-base-raw/predictions.json": {
+      "sha256": "1d84771a748fe59d3931e9f4ee6188753265f6d4ce3a41c0d03aecf69f964e39",
+      "bytes": 3712
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-base-raw/run.json": {
+      "sha256": "dc5d9ee8a24ecd7bb2dc6433dbd6ce55ba0978d468da2f7325928dd9fb064581",
+      "bytes": 2306
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-lora-1e-4-e3/metrics.json": {
+      "sha256": "441cb147b1a65b620203d31466cc180846f4dba6787c78be93b62cc2c351dd0f",
+      "bytes": 1431
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-lora-1e-4-e3/predictions.json": {
+      "sha256": "867d089613ddb77b4180fc006145ad5d47c590b9774cfab2849317f774eafeed",
+      "bytes": 3700
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-lora-1e-4-e3/run.json": {
+      "sha256": "be0305f169125c047285e25ff385bf760768a88284766eda58207ddd48c0d597",
+      "bytes": 2346
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-retrieval-short/metrics.json": {
+      "sha256": "34b88a630dc99d8947f218e5bb03ee0fb8829d9da3d3d0a9742919aa5bfecc02",
+      "bytes": 1393
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-retrieval-short/predictions.json": {
+      "sha256": "3b6b40bb3fced67196cd1abcd4775ec6beaa97ffd0744dcf4843c0d7ef74177c",
+      "bytes": 5520
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-retrieval-short/run.json": {
+      "sha256": "4b96d28470578a9f07bf36c6dbe873de9bde6ddbfe21ad4c6c87f7d70cdc8a69",
+      "bytes": 3132
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-rules/metrics.json": {
+      "sha256": "6487b81612a959abf7dc6db168a6bcec43170d19f803698a5e183de0ff96c836",
+      "bytes": 1390
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-rules/predictions.json": {
+      "sha256": "e16fba558fc210322d709487b465b8fc568218ed74f84b7a455806737f5e97f1",
+      "bytes": 2614
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-rules/run.json": {
+      "sha256": "be4b0e968b37a18b68b321bd6343db1e524ff52a3087142c4044ed2514da1b0c",
+      "bytes": 2304
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-short-evidence/metrics.json": {
+      "sha256": "b17e28ef6ea74b33ee66801c476ef27885f42fdd63849ce83476e751f3ac9255",
+      "bytes": 1464
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-short-evidence/predictions.json": {
+      "sha256": "802f0e40a80c2323b53e3246cad27666b96d960c79289f89b0641ad847d93ff3",
+      "bytes": 4812
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-short-evidence/run.json": {
+      "sha256": "af85db900ad365403a41d3974ca26576112a3804081ac61d0484d4b4e592aea7",
+      "bytes": 2355
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-short-raw/metrics.json": {
+      "sha256": "6c5cf92f55b487c39bf1348a629915bfc35104789bfaaafab044e63b8e7ef8e0",
+      "bytes": 1462
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-short-raw/predictions.json": {
+      "sha256": "29804f043a4d6692d08b8f614b40e3bce292e14199996c0c16c60c442413203c",
+      "bytes": 4818
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-short-raw/run.json": {
+      "sha256": "3c44e2d25a428705366ca9624f10756263a35b19df8a38af129d64e979703743",
+      "bytes": 2345
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-tfidf/metrics.json": {
+      "sha256": "fac861aee06ad3eae44f81db03fc65d59e9ab4bd908e15bf35bf3a2df3536809",
+      "bytes": 1433
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-tfidf/predictions.json": {
+      "sha256": "b638a5314b46737345784924a9a80aca6bb697ba7eddc20d59fd2b586f718fac",
+      "bytes": 2682
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/final-tfidf/run.json": {
+      "sha256": "a274c55821fb4c038bbb953e6936659f17a195c69a8bff51c0e142019e808e46",
+      "bytes": 2304
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-1e-4-e1/run.json": {
+      "sha256": "d860723417a35356bbfbfd467e3f258ddc5dbf96eae75a1f11c43328f0335e06",
+      "bytes": 2565
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-1e-4-e1/train_log.json": {
+      "sha256": "e8f30a06708510c46480adf6619c808dfd32ad90c6f274cc92359829e20f27ee",
+      "bytes": 971
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-1e-4-e3/run.json": {
+      "sha256": "957609444225c8194cec53fbd59da168f1e14b0f30d8726b74af0dfa1fdfc288",
+      "bytes": 2566
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-1e-4-e3/train_log.json": {
+      "sha256": "badfe96437932c1a54d56ec274954264f65bdfda27b67c3feeb4feb7ad208307",
+      "bytes": 2913
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-1e-4-e3-seed43/run.json": {
+      "sha256": "85888da16c05a552c52bde3fc1b6bdcb95322e08d0d1810f924f8d504b76cc51",
+      "bytes": 2573
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-1e-4-e3-seed43/train_log.json": {
+      "sha256": "7ff9c461404dbde69da50edb316f8e481396e4290051fe2ae10afe27b8f01eec",
+      "bytes": 2912
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-5e-5-e1/run.json": {
+      "sha256": "62bc1e86f196333dd58109f2fd192b16e20dc39b3c038009bbdad07c6d256715",
+      "bytes": 2564
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-5e-5-e1/train_log.json": {
+      "sha256": "fe16f9598baf2318658da7bd919cc8f8e30052f38beddc3d96691b13e6b2b716",
+      "bytes": 970
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-5e-5-e3/run.json": {
+      "sha256": "87d5f15bbcbc8544c933b7231ef9aeed42546b4baee9f9b1a0ca0291299ee7a2",
+      "bytes": 2566
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/experiments/lora-5e-5-e3/train_log.json": {
+      "sha256": "7d20289c38ac0bd34091668a090531994ac0cb6c50ae213ef7ea1ba990e36d6f",
+      "bytes": 2912
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-1/requests.json": {
+      "sha256": "d28ba0637188c600285dc30b2b15cb0fa17521456fd6dc2a5f6e567ad72a58ff",
+      "bytes": 94481
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-1/summary.json": {
+      "sha256": "362727be712901010e7b82695271635048ee74b1eabfed912aa38b6750a18ba0",
+      "bytes": 7951
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-1/warmups.json": {
+      "sha256": "a348322570dbb929a3567e51e9594695d298863aeae4896ccd1cf2d8172efb15",
+      "bytes": 2568
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-1/workload.json": {
+      "sha256": "62118fb44d33a77f663fff301b2bd31a44a816c4e8192a45dbcb3b29b8c2163a",
+      "bytes": 2292
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-2/requests.json": {
+      "sha256": "9c19a077b4cef5d56256c21ab91351f098588654520a6ba5ceb5fbac3d828335",
+      "bytes": 94489
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-2/summary.json": {
+      "sha256": "6693b360986e0aad4f47ab4ea7c41ae889ded7e66844aabc10af74720a16d400",
+      "bytes": 7934
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-2/warmups.json": {
+      "sha256": "ce35232288b46fdc230074e1c7505d3cb515a980f0bb74a2cd59db204ebd5ae3",
+      "bytes": 2571
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-base-2/workload.json": {
+      "sha256": "62118fb44d33a77f663fff301b2bd31a44a816c4e8192a45dbcb3b29b8c2163a",
+      "bytes": 2292
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-candidate-unmerged/requests.json": {
+      "sha256": "fc00326ad1afb9b438fce85db738cde5a8f4ea55e1c63fa9a61b78da556dce88",
+      "bytes": 94223
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-candidate-unmerged/summary.json": {
+      "sha256": "aef737404f920208de86080c66dbf29e9046a3dfb044e1872d7374d168e8225d",
+      "bytes": 7934
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-candidate-unmerged/warmups.json": {
+      "sha256": "bd93d1e946cc56cd9e7b705ed686bdf8caf482ae938a8169fd4d1169972a77ec",
+      "bytes": 2561
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-candidate-unmerged/workload.json": {
+      "sha256": "d30a9b16059197ab73be72bee88b30f1775a10505686530f8ce7d29d747b511b",
+      "bytes": 2297
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-1/requests.json": {
+      "sha256": "21c7ce42d4c0aa62a431f503899fbd59a22ae220ce0b8d11b9c192ad1c353879",
+      "bytes": 94292
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-1/summary.json": {
+      "sha256": "bb97f41c0ccfe7845ce99ac2d5cef1c785df47863138e24db201e9f8040785ae",
+      "bytes": 7934
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-1/warmups.json": {
+      "sha256": "9d3f4f50bc262dfcf8861b65c4688edec79d58d8368fbee9434768fafefb95de",
+      "bytes": 2566
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-1/workload.json": {
+      "sha256": "d30a9b16059197ab73be72bee88b30f1775a10505686530f8ce7d29d747b511b",
+      "bytes": 2297
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-2/requests.json": {
+      "sha256": "1a60e62b2f9d9d35f42921b0642c2309488c4dd332bea9eb8b7969bf139316d2",
+      "bytes": 94310
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-2/summary.json": {
+      "sha256": "aa80ba5e8491d4e77417d25793e0bccd6479b511d67090639f06f2a55e8ae573",
+      "bytes": 7941
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-2/warmups.json": {
+      "sha256": "6f0e3ed977d5e0bc75d6c4943cd36630419cc3c9affa8a7696a6c72e51a95a6c",
+      "bytes": 2562
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/performance/performance-selected-2/workload.json": {
+      "sha256": "d30a9b16059197ab73be72bee88b30f1775a10505686530f8ce7d29d747b511b",
+      "bytes": 2297
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/profile/analysis.json": {
+      "sha256": "b5c74ce676245906c6668184c21f9dd7cb58ba2e812fa27875576b44b9b58027",
+      "bytes": 527
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/profile/artifact_receipts.json": {
+      "sha256": "71d8a0857ea9f466528cf010a5187dd2e30c3d8985d034b82c8a6887df591764",
+      "bytes": 854
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/profile/run.json": {
+      "sha256": "aa2ef3ea8bdc3c42c5a34c47c107c8d43afd51236e310a7ecd187928d64d2c9c",
+      "bytes": 2256
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/profile/stats_cuda_api_sum.csv": {
+      "sha256": "2ee8b2c9afe5d6c795c72a7c599167a2e305fd04a866322946017e0d49dae3e8",
+      "bytes": 799
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/profile/stats_cuda_gpu_kern_sum.csv": {
+      "sha256": "eb6c1d3e57fca6af1d05a76c1acf1631b451af06b97f96cbdda307de6aadc473",
+      "bytes": 19567
+    },
+    "fault_diagnosis/reports/2026-12-13-iteration2/profile/stats_nvtx_sum.csv": {
+      "sha256": "8fcc755df3ae0f1aca72fabe4bf247f5012ef7a539ee24153a6812759d5a2ef2",
+      "bytes": 343
+    },
+    "fault_diagnosis/analyze_nsys.py": {
+      "sha256": "3550d7b74abf262b1ad5b86f02fb06c7010b1d7e6db541a2ba66242d18c6fc4d",
+      "bytes": 2349
+    },
+    "fault_diagnosis/benchmark_service.py": {
+      "sha256": "bd455b5d3a22dcfa31d8a76b40af9821ded612df0ce32c675c451e3e6cadb56b",
+      "bytes": 4902
+    },
+    "fault_diagnosis/capture_metadata.py": {
+      "sha256": "86495fc1948e31564a3376c22b79159fd2046d0b81c95de29332f5051f0546a5",
+      "bytes": 3127
+    },
+    "fault_diagnosis/check_batch.py": {
+      "sha256": "e1b4cada03834fcb117fafbadeb0fa4db5ee65420a96c762cb1f5af9a1c33941",
+      "bytes": 2488
+    },
+    "fault_diagnosis/check_merge.py": {
+      "sha256": "15a7da4ad2ad7e1c428efc6e9e2d10632071be9e88132bf84fb7f64edf7fd167",
+      "bytes": 1997
+    },
+    "fault_diagnosis/check_service.py": {
+      "sha256": "b41969b2e2379949e40c89d6f2d4a98a3d2a86c53bd32eb0d09e40e6ecaf258e",
+      "bytes": 4348
+    },
+    "fault_diagnosis/collect_pilot.py": {
+      "sha256": "fd38005ba5e1601a046475382a14cead27b2e04678a688722aa626927527799d",
+      "bytes": 8670
+    },
+    "fault_diagnosis/collect_pool.py": {
+      "sha256": "2b42160b9a3a41a4eada66c381f3b0f2ec195dddc2e3ce438c09ca5a32b58624",
+      "bytes": 1483
+    },
+    "fault_diagnosis/data_audit.py": {
+      "sha256": "95eec4748f9c1987849160b5b182ca45c9da0b802b4b8d15770c1feb989b29b6",
+      "bytes": 7744
+    },
+    "fault_diagnosis/experiment.py": {
+      "sha256": "8827dde08de4217d55b4b7036486bb2ebec9a396f61c568a231d40976897a67c",
+      "bytes": 12102
+    },
+    "fault_diagnosis/freeze_dataset.py": {
+      "sha256": "4086a6b3da16ec2936f338f5015da2f196724311dcc75728b7aa6f7c3be38428",
+      "bytes": 12245
+    },
+    "fault_diagnosis/history.py": {
+      "sha256": "9aad0094bce1eb848a5fb711495940ac3715b531c414f933c5e5afe703464f23",
+      "bytes": 5038
+    },
+    "fault_diagnosis/modeling.py": {
+      "sha256": "657b610c342a30828ffb3204bc08c060b7b20030d00bf7a3497ecc9542995d0f",
+      "bytes": 5477
+    },
+    "fault_diagnosis/nsys_capture.py": {
+      "sha256": "1abed507420923adb8782d9c107ceaa587844b918672ea15621acfc2c4cf5a7e",
+      "bytes": 2076
+    },
+    "fault_diagnosis/profile_model.py": {
+      "sha256": "89eb79f3d9d24e3bba2ebeddb3395478ed3ca36f533723cf75391388d4499b1c",
+      "bytes": 3172
+    },
+    "fault_diagnosis/review_packet.py": {
+      "sha256": "e2dc2406bbfe54f4ad9feed841aafd58144d53622ef4712d68d6555846bda8b7",
+      "bytes": 1478
+    },
+    "fault_diagnosis/serving.py": {
+      "sha256": "440495553cbbb2d217bea2d653270779081c59989a1acde30c50425803c04664",
+      "bytes": 18097
+    },
+    "fault_diagnosis/short_label.py": {
+      "sha256": "27e17b1b92e121f21dfdc319cd164760a81af900338911363750f05e5a4f19c3",
+      "bytes": 6790
+    },
+    "fault_diagnosis/source_rights.py": {
+      "sha256": "6bfb8e6ee7b8b6dd9bffe8697751cf431715b569d0bed91a3b1d8eda870b196a",
+      "bytes": 4254
+    },
+    "fault_diagnosis/verify_pilot.py": {
+      "sha256": "b57fd6538a6c33ba93673d661b0c7133fbb9ee83e5c9eb653d0ef844767c1c89",
+      "bytes": 3817
+    },
+    "fault_diagnosis/verify_report.py": {
+      "sha256": "e390c75857922d60d90c9c0f0f7283dbec936e928d957e34b1cbf008f0c0f95d",
+      "bytes": 1553
+    },
+    "fault_diagnosis/__init__.py": {
+      "sha256": "5a0d23fb1b8614ec97f77701a0e4a56505a1f2e89e27be4ade09d375b7fb65fe",
+      "bytes": 54
+    },
+    "fault_diagnosis/tests/test_collect_pilot.py": {
+      "sha256": "24ffee91207b34b98a67d54d3248bbed17c906018ccede52440638c88179fddd",
+      "bytes": 2211
+    },
+    "fault_diagnosis/tests/test_data_audit.py": {
+      "sha256": "7d54af0ef419fa6eb42823c39b85a56ab1284352d77e791e605cd13137df7fa6",
+      "bytes": 4180
+    },
+    "fault_diagnosis/tests/test_experiment.py": {
+      "sha256": "f4b4a39b19a5781be665d590a82d64fce8f7ed195b613d673b2872ca311c4754",
+      "bytes": 7560
+    },
+    "fault_diagnosis/tests/test_freeze_iteration.py": {
+      "sha256": "e913b39be5e89c6c9e58c758ebefd40a63e6c9b2aab8c0f8c4e718bcdfdcb465",
+      "bytes": 715
+    },
+    "fault_diagnosis/tests/test_short_label.py": {
+      "sha256": "0de3517a08bbcca70aec57648f7c71f61bb3c6e1d694bce7153bc1f87c47bb80",
+      "bytes": 1898
+    },
+    "fault_diagnosis/dataset_card.md": {
+      "sha256": "3c4ef5977bf207eecdb307ebb690059054b032a157fd72b0aa51c8afc51a0b1e",
+      "bytes": 2764
+    },
+    "fault_diagnosis/DESIGN.md": {
+      "sha256": "6182982e032196407d3e0e26873659ecd63142b78649237326639c640058ab52",
+      "bytes": 2552
+    },
+    "fault_diagnosis/EXPERIMENT_PROTOCOL.md": {
+      "sha256": "95364c685b2846f86177216f1c1831322105247083736a3e11035f8cd3fac7f6",
+      "bytes": 3142
+    },
+    "fault_diagnosis/ITERATION_2_PROTOCOL.md": {
+      "sha256": "072f9605bc5772382d85dcb31fa27bb5ff82e4017cbb76571afb3937fa2eaedb",
+      "bytes": 3419
+    },
+    "fault_diagnosis/labeling_guide.md": {
+      "sha256": "018b73e059365b828d5c046a0d0342dee9eff9015631b791031a063baae9279b",
+      "bytes": 2434
+    },
+    "fault_diagnosis/MODEL_CARD.md": {
+      "sha256": "d4e9b0c4e82e1cf63aa71ad9738fc06bf19342ebe2860026c696a8d82ef00c92",
+      "bytes": 2532
+    },
+    "fault_diagnosis/README.md": {
+      "sha256": "6cd2239380da56dac856f37c66874467bbd238a15a4526ef1eab912ffaae75c0",
+      "bytes": 4532
+    },
+    "fault_diagnosis/RUNBOOK.md": {
+      "sha256": "646b82ebb601a354ebf0567e41d99f354f173a4aa0fbf2df7b836bdca95502bb",
+      "bytes": 8526
+    }
+  }
+}

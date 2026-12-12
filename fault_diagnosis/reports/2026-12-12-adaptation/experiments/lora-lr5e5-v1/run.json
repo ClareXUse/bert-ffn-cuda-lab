@@ -1,0 +1,69 @@
+{
+  "args": {
+    "action": "train",
+    "data": "<run_root>\\frozen-binary-v1",
+    "model": "<model_root>",
+    "out": "<run_root>\\experiments\\lora-lr5e5-v1",
+    "method": "llm",
+    "adapter": null,
+    "input_mode": "evidence",
+    "splits": "dev",
+    "learning_rate": 5e-05
+  },
+  "freeze": {
+    "sha256": {
+      "dataset.jsonl": "f7d2877e8c360e1e087f7b271ac25fb5f134bac7040f650e2a74e9e5d43548f4",
+      "split_manifest.json": "3b7f69ba39a5620586a97504e21f6d50669d990e8396cb59ee1e908fc5d3e4ac",
+      "case_review.json": "50e35b24429ba066a69ccbc93691d05ad847c4ec1d2184de38e4e8164833bdce",
+      "dedup_review.json": "1db4a2806f85cdfb694bafb10d72525bc4645f2121cbf4f0bf91db6f5eac42e1"
+    },
+    "sources": {
+      "snapshots": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683",
+      "history": "00141116c5d4b8317e6008d528879a3c00c9a6a6b8a5749d5f2b3331e1e114be",
+      "reviews": "9e8b56158ef4dd6bbddd7a36bd3fa9a0c3ad6142d7fcb64b1974f33ff9dc5c80",
+      "rights": "0908c8b804369f65dd219b201f0ea1a7225c1ac6e169271a6908a802df80cda1",
+      "dedup_review": "1db4a2806f85cdfb694bafb10d72525bc4645f2121cbf4f0bf91db6f5eac42e1"
+    },
+    "categories": [
+      "compatibility",
+      "implementation"
+    ],
+    "groups": 35,
+    "cases": 38,
+    "mapping": {
+      "compatibility": [
+        "Incompatible Backend",
+        "Incompatible Model",
+        "Incompatible Version"
+      ],
+      "implementation": [
+        "Concurrency Issue",
+        "Incorrect Algorithm Implementation",
+        "Incorrect Assignment",
+        "Incorrect Cache Management",
+        "Incorrect Character Encoding",
+        "Incorrect Conditional Logic",
+        "Incorrect Detokenization",
+        "Incorrect Exception Handling",
+        "Incorrect Formatting",
+        "Incorrect Job Context Management",
+        "Incorrect Multi-device Management",
+        "Incorrect Request Parsing",
+        "Incorrect Resource Allocation",
+        "Incorrect Synchronization",
+        "Incorrect Tokenization",
+        "Incorrect Type"
+      ]
+    }
+  },
+  "examples": 18,
+  "updates": 3,
+  "epochs": 1,
+  "trainable_parameters": 7372800,
+  "seconds": 14.801329999994778,
+  "peak_gpu_bytes": 10410597376,
+  "precision": "FP16 frozen base + autocast; FP32 LoRA and optimizer",
+  "initial_grad_scale": 1024,
+  "effective_updates": 3,
+  "target_only_loss": true
+}

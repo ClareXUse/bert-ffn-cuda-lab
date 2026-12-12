@@ -1,0 +1,22 @@
+{
+  "kernel_count": 16941,
+  "kernel_duration_sum_ns": 407054636,
+  "matrix_kernel_ns": 279289865,
+  "matrix_fraction": 0.6861237787253699,
+  "memcpy_count": 78,
+  "phases": {
+    "prefill": {
+      "nvtx_ranges": 1,
+      "cpu_range_ns": 21808499,
+      "kernel_count": 1497,
+      "kernel_duration_sum_ns": 261588009
+    },
+    "decode": {
+      "nvtx_ranges": 9,
+      "cpu_range_ns": 206079249,
+      "kernel_count": 15093,
+      "kernel_duration_sum_ns": 144799794
+    }
+  },
+  "note": "Kernel durations are sums, not wall time; NVTX ranges are CPU launch scope. Correlate launch API to phases. Profiler overhead excluded from benchmark."
+}
