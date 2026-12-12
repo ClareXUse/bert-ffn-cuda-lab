@@ -1,0 +1,50 @@
+[
+  {
+    "id": "vllm-project/vllm#5564",
+    "state": "auxiliary",
+    "finding": "LoRA CPU加载及缩放在版本升级后明显变慢，但只有报告者计时与定位猜测，讨论没有确认原因或修复；不能由原Misconfiguration标签转成配置真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_54_59"
+  },
+  {
+    "id": "vllm-project/vllm#5206",
+    "state": "auxiliary",
+    "finding": "初始正文已指出len(tokenizer)开销及替换方案，评论报告PR5207后恢复；属于有价值的性能修复线索，但不是干净的诊断时输入，不用于本轮监督。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_54_59"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2449",
+    "state": "auxiliary",
+    "finding": "ZeRO3无optimizer加载checkpoint在Lightning1.8可复现，后续贡献者说明新修复取消optimizer要求；不能按最初API解释判用户配置。支持者API关联为CONTRIBUTOR，按当前修订规则继续辅助，不冒充成员确认。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_54_59"
+  },
+  {
+    "id": "vllm-project/vllm#5983",
+    "state": "abstention_candidate",
+    "finding": "初始正文只有LLaVA-NeXT启动命令与未读取的截图，环境占位未填，完整异常与依赖版本仅在后续讨论；初始纯文本不足以判断依赖不匹配还是显存块规划/图像配置路径。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_54_59"
+  },
+  {
+    "id": "vllm-project/vllm#6461",
+    "state": "auxiliary",
+    "finding": "升级后metrics变404，讨论怀疑路由回归并要求代码修复，无已完成修复陈述；不能把暂时降级或原Misconfiguration标签当配置真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_54_59"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#883",
+    "state": "auxiliary",
+    "finding": "TVM模块序列化export_dso断言，成员明确上游bug已修复且后续亲跑原notebook未报错；另存implementation类别修订，保留原Misconfiguration标签及非本项目复现限制。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_triage_54_59"
+  }
+]

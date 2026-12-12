@@ -1,0 +1,173 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#2058",
+    "category": "implementation",
+    "family": "trt-gemma-tp-mapping-2058",
+    "original_author_label": "Misused API",
+    "input_view": "initial_body_only",
+    "input_sha256": "fabd5b6edd5345bc57d0b611472d9cf17807730e60c1bd2694acf20baa4459f2",
+    "support": [
+      {
+        "comment": 3,
+        "start": 34,
+        "end": 89,
+        "quote_sha256": "04c5f139ff7a776a9891bc21673d9e626f1139397d45645c7dd335828be3d1b5",
+        "author_association": "COLLABORATOR"
+      }
+    ],
+    "statement_kind": "explicit_fix_statement",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "assistant_adjudication_from_repository_statement_not_independent_expert_or_reproduction",
+    "review_status": "corrected_silver_category_pending_dedup_and_split",
+    "group": "g-b882896aef3d022d",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "nvidia/tensorrt-llm#2058"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/2058",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1667",
+    "category": "implementation",
+    "family": "trt-nccl-plugin-device-ordinal-f430a4b",
+    "original_author_label": "Misconfiguration",
+    "input_view": "initial_body_only",
+    "input_sha256": "b3ea4fcca57fd88ddc1092d8f4961981c45d2ea3bee1e8f3c196b919146f7db7",
+    "support": [
+      {
+        "comment": 3,
+        "start": 126,
+        "end": 167,
+        "quote_sha256": "51b38fd0964b9535f25c0657bc04df754cbcfb5c15ad724a63f437a712e56ae8",
+        "author_association": "COLLABORATOR"
+      }
+    ],
+    "statement_kind": "explicit_fix_statement",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "assistant_adjudication_from_repository_statement_not_independent_expert_or_reproduction",
+    "review_status": "corrected_silver_category_pending_dedup_and_split",
+    "group": "g-1eca02c22d5008c5",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "nvidia/tensorrt-llm#1667"
+    ],
+    "source_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/1667",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#508",
+    "category": "compatibility",
+    "family": "mlc-q8f16-framework-support-d800c78",
+    "original_author_label": "Misused API",
+    "input_view": "initial_body_only",
+    "input_sha256": "475f99903a6f2938b4aa1f14b08835caa5ed9b24db52cfda9d09ef6c9fab5580",
+    "support": [
+      {
+        "comment": 0,
+        "start": 46,
+        "end": 108,
+        "quote_sha256": "f4089afd0478c504238d212066e7944327dda81375f5b204ddfd28875dbaea5d",
+        "author_association": "MEMBER"
+      }
+    ],
+    "statement_kind": "explicit_support_boundary",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "unexposed",
+    "certainty": "assistant_adjudication_from_repository_statement_not_independent_expert_or_reproduction",
+    "review_status": "corrected_silver_category_pending_dedup_and_split",
+    "group": "g-96469bd6a31feca9",
+    "exposed_members": [],
+    "prior_splits": [],
+    "family_members": [
+      "mlc-ai/mlc-llm#508"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/508",
+    "local_research_rights_covered": true
+  },
+  {
+    "id": "mlc-ai/mlc-llm#883",
+    "category": "implementation",
+    "family": "mlc-tvm-export-dso-15693",
+    "original_author_label": "Misconfiguration",
+    "input_view": "initial_body_only",
+    "input_sha256": "0a44a695dfc3707541c20f583eacf7ba22e45bec0a20ae8c13ae3387c5a05b73",
+    "support": [
+      {
+        "comment": 4,
+        "start": 0,
+        "end": 51,
+        "quote_sha256": "56cdfae8acdca3663fa8a32cb6acf5956352ac5939802755fa10ae9e1daab17e",
+        "author_association": "MEMBER"
+      },
+      {
+        "comment": 10,
+        "start": 181,
+        "end": 213,
+        "quote_sha256": "70a568d41140dc150f433f4559c48aded42e30b1b0c04f84523848daf3e369be",
+        "author_association": "MEMBER"
+      }
+    ],
+    "statement_kind": "explicit_fix_statement",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "status": "development_only",
+    "certainty": "assistant_adjudication_from_repository_statement_not_independent_expert_or_reproduction",
+    "review_status": "corrected_silver_category_pending_dedup_and_split",
+    "group": "g-ef7c3c4e8db325ec",
+    "exposed_members": [],
+    "prior_splits": [
+      "train"
+    ],
+    "family_members": [
+      "mlc-ai/mlc-llm#1029",
+      "mlc-ai/mlc-llm#1060",
+      "mlc-ai/mlc-llm#1073",
+      "mlc-ai/mlc-llm#1105",
+      "mlc-ai/mlc-llm#1194",
+      "mlc-ai/mlc-llm#1200",
+      "mlc-ai/mlc-llm#1205",
+      "mlc-ai/mlc-llm#1223",
+      "mlc-ai/mlc-llm#1274",
+      "mlc-ai/mlc-llm#1309",
+      "mlc-ai/mlc-llm#1327",
+      "mlc-ai/mlc-llm#1433",
+      "mlc-ai/mlc-llm#1580",
+      "mlc-ai/mlc-llm#1600",
+      "mlc-ai/mlc-llm#1674",
+      "mlc-ai/mlc-llm#1676",
+      "mlc-ai/mlc-llm#1723",
+      "mlc-ai/mlc-llm#1728",
+      "mlc-ai/mlc-llm#1741",
+      "mlc-ai/mlc-llm#1779",
+      "mlc-ai/mlc-llm#1826",
+      "mlc-ai/mlc-llm#1919",
+      "mlc-ai/mlc-llm#1952",
+      "mlc-ai/mlc-llm#2296",
+      "mlc-ai/mlc-llm#2488",
+      "mlc-ai/mlc-llm#2587",
+      "mlc-ai/mlc-llm#3016",
+      "mlc-ai/mlc-llm#421",
+      "mlc-ai/mlc-llm#507",
+      "mlc-ai/mlc-llm#6",
+      "mlc-ai/mlc-llm#614",
+      "mlc-ai/mlc-llm#787",
+      "mlc-ai/mlc-llm#816",
+      "mlc-ai/mlc-llm#838",
+      "mlc-ai/mlc-llm#860",
+      "mlc-ai/mlc-llm#883",
+      "mlc-ai/mlc-llm#906",
+      "mlc-ai/mlc-llm#931",
+      "mlc-ai/mlc-llm#976"
+    ],
+    "source_url": "https://github.com/mlc-ai/mlc-llm/issues/883",
+    "local_research_rights_covered": true
+  }
+]
