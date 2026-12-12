@@ -1,0 +1,236 @@
+[
+  {
+    "id": "so-52528058",
+    "category": "unknown",
+    "abstention_type": "normal_behavior",
+    "finding": "TensorFlow 1.9同进程重复创建会话时显存比例沿用首次分配器，采纳答案与固定v1.9源码说明一致；限定历史版本，未作该旧环境GPU复现。",
+    "contradiction_review": "初始文字为观察及未确认进程作用域猜测；固定TensorFlow v1.9 ProcessState单例和GetGPUAllocator首次调用说明提供独立代码佐证。",
+    "missing_information": [],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "2000f8a69553a3faa7c65dd25e425c505170a4eec53a30f67cae2abd74c85a51",
+    "history": {
+      "status": "render_equivalent_body_history",
+      "body_revisions": 1,
+      "current_body_sha256": "2000f8a69553a3faa7c65dd25e425c505170a4eec53a30f67cae2abd74c85a51",
+      "initial_body_sha256": "33e64884a4af2e177dedbe3a4a65bf1ae2c082dbad2075dbf87c976fb2d7a45b",
+      "initial_revision_guid": "4CDAA733-0A2B-40D7-9AD3-2D20EE843189",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "answer",
+      "id": 52634209,
+      "start": 59,
+      "end": 116,
+      "quote_sha256": "359b1b33ba6a50aacd4f2ec87d97216a4c9dd5ab59fdfd9ef3ed845b1692fe85"
+    },
+    "source_url": "https://stackoverflow.com/questions/52528058/how-to-change-per-process-gpu-memory-fraction-in-tensorflow-using-c",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  },
+  {
+    "id": "so-51534685",
+    "category": "unknown",
+    "abstention_type": "configuration_only",
+    "finding": "Bazel配置CUDA时CreateProcessW无法启动grep；采纳答案指向PATH缺工具，与直接报错一致，但没有原报告者明确复测，仅保留silver配置建议候选。",
+    "contradiction_review": "仅采纳答案与初始进程启动错误相符；无原作者复测，历史安装命令未执行。",
+    "missing_information": [],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "f980e192f800d223101753ee65d177fc1b738791e61faa384b51f054b011557a",
+    "history": {
+      "status": "render_equivalent_body_history",
+      "body_revisions": 1,
+      "current_body_sha256": "f980e192f800d223101753ee65d177fc1b738791e61faa384b51f054b011557a",
+      "initial_body_sha256": "15f9a63aed6e475183d28a74e3f72d4fa7a5a7c6390eb8448408a73dbbea4a8c",
+      "initial_revision_guid": "1B7C3BDB-CBFA-42D1-A472-49A2B57AEDC9",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "answer",
+      "id": 51879261,
+      "start": 22,
+      "end": 55,
+      "quote_sha256": "0de33b4a4eece7170f90e0eda1b8848a84a58655b65bb4b966aee780b5b5e8d5"
+    },
+    "source_url": "https://stackoverflow.com/questions/51534685/tensorflow-1-9-bazel-build-error-with-cuda-on-windows",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  },
+  {
+    "id": "so-72637215",
+    "category": "unknown",
+    "abstention_type": "configuration_only",
+    "finding": "2 GiB GPU上大尺寸Mask R-CNN输入耗尽显存，报告者确认缩小尺寸后能处理。仅作输入规模与显存资源匹配候选，不断言所有OOM均为配置问题，也不把缩图当原分辨率任务已完成。",
+    "contradiction_review": "缩图改变任务输入，未验证原分辨率需求；没有采纳float16建议作为已测试方案，未读取图片。",
+    "missing_information": [],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "e1a65338f36b7fbc43b1c2b25636a33949de34156daba17d2c0a91e15527d69b",
+    "history": {
+      "status": "unedited_body",
+      "body_revisions": 1,
+      "current_body_sha256": "e1a65338f36b7fbc43b1c2b25636a33949de34156daba17d2c0a91e15527d69b",
+      "initial_body_sha256": "e1a65338f36b7fbc43b1c2b25636a33949de34156daba17d2c0a91e15527d69b",
+      "initial_revision_guid": "E2540859-AA55-42FF-8628-FCDDD957E60F",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "comment",
+      "id": 128361335,
+      "start": 0,
+      "end": 51,
+      "quote_sha256": "cfe8c4aece2c537621997398a7590131e30e4bc7fc83b6c51989a61cde168967"
+    },
+    "source_url": "https://stackoverflow.com/questions/72637215/how-to-avoid-runtimeerror-cuda-out-of-memory-during-inference-of-one-single",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  },
+  {
+    "id": "so-71793678",
+    "category": "unknown",
+    "abstention_type": "insufficient_evidence",
+    "finding": "初始文字只有DataLoader和就地修改报错，实际反向传播与optimizer更新顺序在外链notebook，文本输入无法定位具体写操作。外链与图片不进输入，采纳答案中的训练代码不能回填为诊断时观测。",
+    "contradiction_review": "仅判初始文字证据不足，不否定外部完整notebook可能足够；采纳答案及原作者致谢不证明本项目已验证其反向传播机制。",
+    "missing_information": [
+      "实际backward及optimizer.step代码",
+      "与该写操作对应的完整异常回溯"
+    ],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "c95c37380555035a85b2f60793ae43677c8bdc02bbc0f75d6911929ae2073302",
+    "history": {
+      "status": "unedited_body",
+      "body_revisions": 1,
+      "current_body_sha256": "c95c37380555035a85b2f60793ae43677c8bdc02bbc0f75d6911929ae2073302",
+      "initial_body_sha256": "c95c37380555035a85b2f60793ae43677c8bdc02bbc0f75d6911929ae2073302",
+      "initial_revision_guid": "1FB72680-D76E-475D-B77E-262C3488B905",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "question",
+      "id": 71793678,
+      "start": 859,
+      "end": 894,
+      "quote_sha256": "8a87f9896e89cd5cac253724a31cec6f3a96d2865d7c1f469d3bbcf332cadbc4"
+    },
+    "source_url": "https://stackoverflow.com/questions/71793678/i-am-running-into-a-gradient-computation-inplace-error",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  },
+  {
+    "id": "so-77555519",
+    "category": "unknown",
+    "abstention_type": "configuration_only",
+    "finding": "原作者自答确认检查张量创建位置并在CUDA跟踪模型后解决；初始C++与Python均失败，限定跟踪设备路径，不声称后续代码所有问题同因。当前环境的原创最小机制探针已运行，不等于原ALBEF案例复现。",
+    "contradiction_review": "原作者同时检查设备常量并在CUDA跟踪，不将此解释为所有device mismatch通用修复；初始C++还有未接收to返回值等潜在问题，Python路径也失败。",
+    "missing_information": [],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "065ca8dd45e3f37f72d582fe951cd76e0c2ca6cd92fa1e2d85b3dc95730cbd15",
+    "history": {
+      "status": "unedited_body",
+      "body_revisions": 1,
+      "current_body_sha256": "065ca8dd45e3f37f72d582fe951cd76e0c2ca6cd92fa1e2d85b3dc95730cbd15",
+      "initial_body_sha256": "065ca8dd45e3f37f72d582fe951cd76e0c2ca6cd92fa1e2d85b3dc95730cbd15",
+      "initial_revision_guid": "072F7238-FAC9-4912-825C-0A4EFB64B609",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "answer",
+      "id": 77560973,
+      "start": 116,
+      "end": 199,
+      "quote_sha256": "9cf0c53dd9f246aa229e0b7cc0b48b1e58e4b7d8905cf3a13ef2a7bbd812c0c5"
+    },
+    "source_url": "https://stackoverflow.com/questions/77555519/using-torchscript-model-and-got-issue-runtimeerror-expected-all-tensors-to-be",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  },
+  {
+    "id": "so-68453123",
+    "category": "compatibility",
+    "abstention_type": null,
+    "finding": "原作者自答明确问题来自transformers/tokenizers版本而非DataParallel，升级后解决；另一个strict=False答案来自其他用户，不能取代原事件支持。只记录粗兼容类别，两个包一起升级不支持唯一致因包。",
+    "contradiction_review": "保留初始DataParallel怀疑，不将其当答案泄漏；报告者明确版本修复，其他用户绕过不作原事件证据。",
+    "missing_information": [],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "70cc1f82ef859a59283d2a6af8023ea9e4843efec45f8bc8db1cfa79e49f770a",
+    "history": {
+      "status": "unedited_body",
+      "body_revisions": 1,
+      "current_body_sha256": "70cc1f82ef859a59283d2a6af8023ea9e4843efec45f8bc8db1cfa79e49f770a",
+      "initial_body_sha256": "70cc1f82ef859a59283d2a6af8023ea9e4843efec45f8bc8db1cfa79e49f770a",
+      "initial_revision_guid": "A1B366CD-9769-46F2-9AB2-9D1307B64BF4",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "answer",
+      "id": 69045400,
+      "start": 3,
+      "end": 120,
+      "quote_sha256": "5a3d31ff058d459fa37ab1af7ee9b141e60f6eab3f5aa81e4c287e05b4ae92c9"
+    },
+    "source_url": "https://stackoverflow.com/questions/68453123/runtimeerror-errors-in-loading-state-dict-for-dataparallel-unexpected-keys",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  },
+  {
+    "id": "so-66711799",
+    "category": "unknown",
+    "abstention_type": "configuration_only",
+    "finding": "环境清单明确CPU版PyTorch，原作者自答确认移除cpuonly后重装解决；普通重装未解决，不能仅凭系统CUDA安装或Numba识卡认定PyTorch具有GPU支持。",
+    "contradiction_review": "初始CPU包是客观环境信息，不是事后写入的修复；CPU map_location仅绕过GPU需求，不作为实际解决。",
+    "missing_information": [],
+    "input_view": "initial_question_body_only",
+    "input_sha256": "be9f07dc9317af2ed2da04830c53e350967e1dd82fa7f5df353f7acfc8c885c9",
+    "history": {
+      "status": "unedited_body",
+      "body_revisions": 1,
+      "current_body_sha256": "be9f07dc9317af2ed2da04830c53e350967e1dd82fa7f5df353f7acfc8c885c9",
+      "initial_body_sha256": "be9f07dc9317af2ed2da04830c53e350967e1dd82fa7f5df353f7acfc8c885c9",
+      "initial_revision_guid": "3E2B6A46-B93B-4A0F-BE09-2C0493ECFDBE",
+      "limitation": "API may collapse multiple edits into one revision; full text still needs leakage review"
+    },
+    "full_text_review": true,
+    "input_contains_confirmed_solution": false,
+    "support": {
+      "kind": "answer",
+      "id": 66734510,
+      "start": 261,
+      "end": 301,
+      "quote_sha256": "ded5cbe23b0f43e917c3212b547d72fdc74737f7832de2434d8e320fc2c9230e"
+    },
+    "source_url": "https://stackoverflow.com/questions/66711799/runtimeerror-attempting-to-deserialize-object-on-a-cuda-device-but-torch-cuda-i",
+    "certainty": "assistant_silver_not_expert",
+    "confirmed_root_cause": null,
+    "training_approved": false,
+    "integration_status": "pending_cross_source_graph_rights_and_split",
+    "model_exposure_status": "not_yet_assessed_in_combined_graph"
+  }
+]
