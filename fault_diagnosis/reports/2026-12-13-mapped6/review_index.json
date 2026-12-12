@@ -1,0 +1,54 @@
+[
+  {
+    "id": "vllm-project/vllm#322",
+    "state": "auxiliary",
+    "finding": "初始Ray主机内存超阈值与IPython版本报错并存，协作者减swap建议被报告者否定；后续分片成功、长时间泄漏、Triton重复实例和禁监控均为不同参与者或阶段，不能用最后一个绕过确认原始并发类根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_134_139"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2230",
+    "state": "auxiliary",
+    "finding": "最初单进程GPT-J低CPU内存加载后输出乱码，贡献者可复现但后续转到别人的多GPU问题；原报告者明确将low_cpu_mem_usage移到2275，最后2489修复不能回填最初单进程输入。未将正常浮点差异或关闭kernel注入成功当原始根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_134_139"
+  },
+  {
+    "id": "ggml-org/llama.cpp#5137",
+    "state": "usable",
+    "finding": "部分CUDA卸载Mixtral困惑度异常，成员明确非连续张量跨backend复制分配不足导致越界，5145为拟修复；提高alignment只是掩盖，不是正确修复。初版CPU、全GPU、29/30/31层是触发范围对照，无补丁或修复版本答案，不与成功修改代码的绕过混淆。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_134_139",
+    "family": "llama-noncontiguous-backend-allocation-5145",
+    "support_comment": 7
+  },
+  {
+    "id": "vllm-project/vllm#795",
+    "state": "usable",
+    "finding": "MPT30B在A100的attention bias对齐错误，协作者最初未复现，报告者补Hello后明确复现并指向未来834修复；保留原实现类，不声称PR已合并或本项目复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_134_139",
+    "family": "vllm-mpt-attention-bias-alignment-834",
+    "support_comment": 2
+  },
+  {
+    "id": "vllm-project/vllm#10042",
+    "state": "auxiliary",
+    "finding": "Molmo双L4 profiling dummy_data为tuple而读取seq_data，成员仅猜PR漏适配模型；大量vision FlashAttention回退警告不能直接作为此类型错误根因，缺明确修复或原事件确认。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_134_139"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2214",
+    "state": "auxiliary",
+    "finding": "Phi3长上下文int8构建最初ROPE su未识别，协作者确认新版测试通过，报告者先证实ROPE错误消失后遇NoneType与bindings问题，最终确认构建和benchmark无明显问题；另存实现类修订，三阶段错误不混为单一根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_134_139"
+  }
+]

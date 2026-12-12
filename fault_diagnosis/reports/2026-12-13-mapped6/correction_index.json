@@ -1,0 +1,22 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#2214",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "trt-phi3-int8-longrope-2214",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "Phi3长上下文int8构建最初ROPE su未识别，协作者确认新版测试通过，报告者先证实ROPE错误消失后遇NoneType与bindings问题，最终确认构建和benchmark无明显问题；另存实现类修订，三阶段错误不混为单一根因。",
+    "correction_reason": "原Incompatible Model不能概括已声明支持任务中的量化ROPE构建缺陷；协作者明确新版验证该错误消失，原报告者后续确认，单列实现类修订，原标签保留。",
+    "contradiction_review": "初版非量化和短上下文模型成功属于条件对照，不是同一int8长上下文任务的修复。0.13.0最初ROPE错误已消失，但继发NoneType.ndim，预览版又缺bindings；最终报告者确认完整构建及benchmark。协作者测试指向f6821ee提交，不把它直接当修复提交，也不声称所有Phi3规格均复现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "support": [
+      {
+        "comment": 4
+      }
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "hit": {
+      "a": "nvidia/tensorrt-llm#2214",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.09961685823754789
+    },
+    "decision": {
+      "a": "nvidia/tensorrt-llm#2214",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.09961685823754789,
+      "decision": "no_additional_merge",
+      "finding": "Phi3 128k int8量化模型构建错误；对照为Gemma2构建完成但出现gelu融合跳过警告。所读问题路径不同，共享环境、导入或启动文本不足以新增同事件关系；不证明独立，也不拆分既有组。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#2214",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "5303baaa8a9588bdf0ed76e60b57581a136d0309cd878f31241c510eeb529940",
+          "view_sha256": "3c567c53194e803e3eb5883a2b90acd078a7123a25d39ecd830ccbfe6ba1ee9a"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#2324",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "f14be94e13453f3a1ffa8e3aab9e2ccfcebc265575a241b989a7e1d24233d585",
+          "view_sha256": "db2684521bcfb36c6ce1d963931c354f96cc77bf4ddced030834d7a908466226"
+        }
+      ],
+      "scope": "Focused bound body-span comparison; does not add full-thread reviews or prove independence"
+    }
+  }
+]
