@@ -59,8 +59,10 @@ class Manager:
 
     def finish(self, job, state, payload=None):
         job.state = state
+        payload=dict(payload or {})
+        if state!='completed':payload.pop('diagnosis',None)
         event = dict(event='result', request_id=job.id, state=state,
-                     end_to_end_seconds=time.perf_counter()-job.submitted, **(payload or {}))
+                     end_to_end_seconds=time.perf_counter()-job.submitted, **payload)
         # <=32 generated token events + one final event fit without dropping a result.
         job.events.put_nowait(event)
         job.text = ''  # Do not retain incident text after completion.

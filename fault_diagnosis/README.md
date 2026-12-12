@@ -1,8 +1,10 @@
 # GPU 故障诊断实验
 
-当前交付是 D0/D1：数据采集、审计工具和首批 100 条初审。**尚未获得训练批准，未运行模型训练或性能评测。** 100 条不等于 100 条已验收：28 条核对了当前正文和全部已取讨论文本，72 条只看了标题及片段；全部尚缺初始正文与复用条件核验。
+当前已完成 673 条推理引擎候选的历史核验、108 条全文复核，冻结 38 条两类候选原因数据。训练/开发/测试/跨引擎分别为 18/5/5/10 条，按 35 个问题组隔离，TensorRT-LLM 整体留出。规则、TF-IDF 开发集对照和 TF-IDF HTTP 回放已运行；模型训练结果以后续实测报告为准。
 
-参见 [设计](DESIGN.md)、[数据卡](dataset_card.md)、[复核指南](labeling_guide.md) 和 [实测记录](reports/2026-12-12/data_audit.md)。代码运行在独立 Python 3.10 环境，不需要 GPU；原始响应放仓库外，公开目录只有索引和汇总。
+首批 100 条 D0/D1 初审是历史快照：当时 28 条全文、72 条片段、0 条可训练，不与后续 38 条混称。新一轮只使用未经编辑的初始正文；保留作者标签及逐条支持，助手复核不是独立专家验收。小样本二分类不代表完整 28 类根因任务。
+
+参见 [冻结协议](EXPERIMENT_PROTOCOL.md)、[运行说明](RUNBOOK.md)、[首轮索引与结果](reports/2026-12-12-adaptation/)、[历史数据卡](dataset_card.md) 和 [历史初审](reports/2026-12-12/data_audit.md)。原始响应、权重和 adapter 放仓库外，公开目录只有代码、索引和汇总。
 
 ```powershell
 python -m venv <独立环境目录>
@@ -26,4 +28,4 @@ python -m fault_diagnosis.verify_pilot --root <私有数据目录> --taxonomy <�
 
 作者分类表来源：`infbug/bugs-in-LLM-inference-engines@ef89a1684f26d3827897a7633795a08e7b0ac02a`，MIT；索引保留其原始标签，见 [许可](THIRD_PARTY_TAXONOMY_LICENSE.txt)。此许可不代替 Issue/评论各自复用条件。SO 原文作者和逐帖许可保存在私有快照。当前公开索引不含第三方正文、答案或评论。
 
-后续先补全文与历史版本核验，收窄可由输入支持的任务，冻结关联组及类别，再运行规则/TF-IDF 和未微调 3B 对照。Qwen 元数据可用 `python -m fault_diagnosis.capture_metadata --out <新元数据目录>` 获取；它不下载权重。LoRA、服务和 GPU 性能实验均未启动。
+新流程入口为 `history`、`collect_pool`、`source_rights`、`freeze_dataset`、`experiment`、`serving`、`benchmark_service` 和 `profile_model`。服务提供候选类别、输入逐字引用和明确标为模板的检查建议，不能把它们当作已确认根因或学到的修复解释。具体命令与局限见 [RUNBOOK](RUNBOOK.md)。

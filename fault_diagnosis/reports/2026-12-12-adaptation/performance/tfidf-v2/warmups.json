@@ -1,0 +1,77 @@
+[
+  {
+    "case": "ggml-org/llama.cpp#4991",
+    "client_seconds": 0.038320999999996275,
+    "client_ttft_seconds": null,
+    "http_status": 200,
+    "id": "4bf0def43cae4a74903f42a3b97055ca",
+    "server": {
+      "end_to_end_seconds": 0.03132299999924726,
+      "event": "result",
+      "input_tokens": 67,
+      "json_valid": true,
+      "kv_logical_bytes": 0,
+      "model_seconds": 0.0010775000009743962,
+      "output_tokens": 0,
+      "peak_gpu_bytes": null,
+      "prefill_to_first_token_seconds": null,
+      "preprocessing_seconds": 0.01228379999884055,
+      "queue_seconds": 0.017037000001437264,
+      "request_id": "4bf0def43cae4a74903f42a3b97055ca",
+      "state": "completed",
+      "tpot_seconds": null,
+      "ttft_seconds": null
+    },
+    "streamed_tokens": 0
+  },
+  {
+    "case": "vllm-project/vllm#8321",
+    "client_seconds": 0.027104400000098394,
+    "client_ttft_seconds": null,
+    "http_status": 200,
+    "id": "f4770ca82a31409d8e7e6856e1d34a49",
+    "server": {
+      "end_to_end_seconds": 0.005771199997980148,
+      "event": "result",
+      "input_tokens": 1094,
+      "json_valid": true,
+      "kv_logical_bytes": 0,
+      "model_seconds": 0.0009524999986751936,
+      "output_tokens": 0,
+      "peak_gpu_bytes": null,
+      "prefill_to_first_token_seconds": null,
+      "preprocessing_seconds": 0.0028371000007609837,
+      "queue_seconds": 0.00011950000043725595,
+      "request_id": "f4770ca82a31409d8e7e6856e1d34a49",
+      "state": "completed",
+      "tpot_seconds": null,
+      "ttft_seconds": null
+    },
+    "streamed_tokens": 0
+  },
+  {
+    "case": "vllm-project/vllm#4742",
+    "client_seconds": 0.011882999999215826,
+    "client_ttft_seconds": null,
+    "http_status": 200,
+    "id": "82b75e13bee34491aec90f245549a109",
+    "server": {
+      "end_to_end_seconds": 0.009023199996590847,
+      "event": "result",
+      "input_tokens": 1867,
+      "json_valid": true,
+      "kv_logical_bytes": 0,
+      "model_seconds": 0.0011456000029284041,
+      "output_tokens": 0,
+      "peak_gpu_bytes": null,
+      "prefill_to_first_token_seconds": null,
+      "preprocessing_seconds": 0.0050898999979835935,
+      "queue_seconds": 8.209999941755086e-05,
+      "request_id": "82b75e13bee34491aec90f245549a109",
+      "state": "completed",
+      "tpot_seconds": null,
+      "ttft_seconds": null
+    },
+    "streamed_tokens": 0
+  }
+]
