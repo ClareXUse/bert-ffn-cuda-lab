@@ -1,0 +1,88 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#1628",
+    "state": "usable",
+    "finding": "Llama3 int8 weight-only转换缺per_channel_scale，协作者给出明确已修复提交f430a4b，原报告者随后确认最新版没有问题；先前换模型成功不能替代本例确认，也不把析构期CUDA错误作为主根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123",
+    "family": "trt-weight-only-scales-f430a4b",
+    "support_comment": 4
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1048",
+    "state": "auxiliary",
+    "finding": "Windows main缺batch_manager静态库，复制rel文件又有链接缺符号；不同用户对是否已修复意见不同，缺明确支持边界或原事件根因确认，不能仅凭缺文件映射成后端不支持。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  },
+  {
+    "id": "vllm-project/vllm#9360",
+    "state": "auxiliary",
+    "finding": "Molmo文本API调用NoneType.get，容器用户也复现，但没有确定根因或修复；混合GPU警告和Python版本差异均不能直接当异常处理标签的证据。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1924",
+    "state": "usable",
+    "finding": "成员明确ChatModule错误假定EOS单值，与Qwen多值配置冲突，并在1940移除eos_token_ids依赖；原报告者改单值只消除初始断言，其他用户手机崩溃另开问题，不混为原始修复失败。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123",
+    "family": "mlc-eos-multiple-1940",
+    "support_comment": 12
+  },
+  {
+    "id": "vllm-project/vllm#5334",
+    "state": "auxiliary",
+    "finding": "Llama2 prompt logprobs字符串包含累积换行，用户给按模型名分支的BOS偏移补丁并称恢复，但仍不清楚原因且无维护者确认；保留定位线索，不把启发式补丁变成确定格式实现真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  },
+  {
+    "id": "vllm-project/vllm#9232",
+    "state": "auxiliary",
+    "finding": "H100 profiling前后显存相等，清理后仍失败；另一用户捕获所有异常并按总显存70%分配KV的绕过不能证明根因或正确内存预算，其云内存权限解释也未经维护者确认，不作为后端兼容或配置真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  },
+  {
+    "id": "vllm-project/vllm#4883",
+    "state": "auxiliary",
+    "finding": "初始正文只有环境和启动参数，断言仅在标题、堆栈后补评论；LoRA tensor键与checkpoint格式未提供，支持Qwen2的旧PR不证明该适配器兼容，不用评论回填初始输入或直接给已知类。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  },
+  {
+    "id": "ggml-org/llama.cpp#4296",
+    "state": "usable",
+    "finding": "CLBlast长上下文崩溃经成员ASAN复现确认4256引入ggml.c越界，4307后原报告者确认不再segfault；初始缩短prompt只是输入条件对照，早期OpenCL初始化LeakSanitizer结果与实际heap-buffer-overflow分开。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123",
+    "family": "llama-softmax-workspace-4307",
+    "support_comment": 11
+  },
+  {
+    "id": "vllm-project/vllm#7846",
+    "state": "excluded",
+    "finding": "初始正文已给0.5.4成功后再切0.5.5也成功的具体绕过；成员解释p2p缓存生成避免重走路径，但7853仍是should fix且无报告者复测，不把已含成功版本操作的输入纳入无答案评测。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1759",
+    "state": "auxiliary",
+    "finding": "A800不同GPU组合启动OOM与MPI退出异常，维护者H100未复现并要求运行前内存和拓扑；另一4H100事件和贡献者0.12修复说明未确定原A800根因，不能把相邻设备对照或致谢当充分修复确认。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_114_123"
+  }
+]
