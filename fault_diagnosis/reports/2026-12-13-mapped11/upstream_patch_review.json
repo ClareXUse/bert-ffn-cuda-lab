@@ -1,0 +1,22 @@
+{
+  "prs": [
+    {
+      "repo": "deepspeedai/DeepSpeed-MII",
+      "number": 69,
+      "merged": true,
+      "merge_commit": "55641d811a48d696f12edd03062da8fe7168596e",
+      "base_commit": "81aca4db2fe8aab9ca8b62ce61464ff212b88722",
+      "head_commit": "c0eff36461e261e4e5862429ea21801b9f606cbf",
+      "scope": "Complete returned diff and all seven returned comments/reviews read; body null.",
+      "finding": "旧版Transformers导入失败后使用huggingface_hub.snapshot_download和新缓存目录；保留旧API分支，新增分片模型处理并解除4.21.2固定依赖。PR评论先复现4.23.1导入失败，后确认修复有效及缓存路径语义改变。不是多卡/显存问题的统一修复。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "name": "pr69_response.json",
+      "bytes": 26906,
+      "sha256": "14dd799b373d860e6c733757b32dae321de3aecc5d1cb2adcf5dab1201afd2fd"
+    }
+  ],
+  "local_engine_execution": false
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "deepspeedai/deepspeed#2341",
+    "state": "usable",
+    "finding": "初始故障为DeepSpeed-MII导入Transformers已移动的cached_path/hf_bucket_url失败，来源库虽为DeepSpeed，具体组件为MII。贡献者给出MII PR69，已核对合并补丁在ImportError时切换huggingface_hub新缓存路径；PR参与者复测确认，原报告者后续也能启动及查询。保留原兼容类候选。后续protobuf、目录权限、旧缓存下载、pybind11缺失、TP4在8张40GB卡机器上OOM、Notebook环境及部署名不一致为逐次出现的其他故障，不能当初始根因或额外独立样本。没有本地BLOOM/8卡复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_156",
+    "family": "mii-transformers-cached-path-api-2341",
+    "support_comment": 1
+  }
+]

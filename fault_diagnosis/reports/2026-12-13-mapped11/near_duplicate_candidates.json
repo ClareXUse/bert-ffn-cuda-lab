@@ -1,0 +1,51 @@
+{
+  "method": "Initial revision body (HTML to text for Q&A) 5-word Jaccard; remove exact lines in >=3 unique cases; compare every nonempty current/historical question body and GitHub snapshot version. Answers excluded from this lexical scan but included in explicit relation graph.",
+  "threshold": 0.08,
+  "candidate_ids": [
+    "deepspeedai/deepspeed#2341"
+  ],
+  "unique_comparison_cases": 737,
+  "body_versions": 822,
+  "candidate_5gram_counts": {
+    "deepspeedai/deepspeed#2341": 651
+  },
+  "pairs": [],
+  "semantic_duplicate_completeness_claimed": false,
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-12\\inference-pool-v1\\snapshots.jsonl",
+      "bytes": 21254632,
+      "sha256": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-data-expansion\\external\\snapshots.jsonl",
+      "bytes": 645407,
+      "sha256": "d4502fc36ff0fb3b7e317b7d7255f5e645308da601cbbaf05b667c125f67baa3"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\intake-verification\\snapshots.jsonl",
+      "bytes": 910313,
+      "sha256": "7cdbde15d9cfa17dee8235768147f7e550c0341a4d1d9e67ca750654b9e55f1a"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\reconstruction\\inputs.jsonl",
+      "bytes": 186248,
+      "sha256": "7a9d03186840397c515c5aca2bec3a7fbe35b8d609277f042a4aa30d0d7eb0c7"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\candidate_proposals.json",
+      "bytes": 12771,
+      "sha256": "90801165c2c4891ba96666bddb2cf0cf37822e94ef9d31dba6161d6c6b7ec8fa"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\candidate_proposals.json",
+      "bytes": 6830,
+      "sha256": "41e6fa069f545b60ea316bc121582a8d755b28e42540da55289253983507bd1f"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-mapped11\\batch_scope.json",
+      "bytes": 413,
+      "sha256": "43c4d931774269ef71dc6b86467ace08670dd4b47c55e4320c4ca0e55bd85db9"
+    }
+  ]
+}
