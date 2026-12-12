@@ -18,6 +18,7 @@ def main():
     p.add_argument('--url',default='http://127.0.0.1:8765')
     p.add_argument('--data',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--batch-check',action='store_true')
     a=p.parse_args()
     if urlparse(a.url).hostname not in ('127.0.0.1','localhost','::1'):p.error('loopback only')
     a.out.mkdir(parents=True,exist_ok=False)
@@ -47,8 +48,29 @@ def main():
     if not rejected:raise RuntimeError('Burst did not exercise backpressure')
     recovered=request(a.url,row)
     if recovered.get('server',{}).get('state')!='completed':raise RuntimeError('Post-failure recovery failed')
+    mixed=[]
+    if a.batch_check:
+        launch=threading.Barrier(4)
+        def mixed_request(index):
+            id=uuid.uuid4().hex;cancelled=False;result=None
+            with requests.Session() as session:
+                session.trust_env=False;launch.wait()
+                with session.post(a.url+'/diagnose',json=dict(request_id=id,incident=row['input']),stream=True,timeout=30) as response:
+                    response.raise_for_status()
+                    for line in response.iter_lines(chunk_size=1):
+                        if not line.startswith(b'data: '):continue
+                        event=json.loads(line[6:])
+                        if index==0 and event['event']=='token' and not cancelled:
+                            session.post(a.url+'/requests/'+id+'/cancel',timeout=5).raise_for_status();cancelled=True
+                        if event['event']=='result':
+                            event.pop('diagnosis',None);result=event;break
+            return result
+        with ThreadPoolExecutor(max_workers=4) as pool:mixed=list(pool.map(mixed_request,range(4)))
+        if [r['state'] for r in mixed]!=['cancelled','completed','completed','completed']:
+            raise RuntimeError('One batch cancellation affected another request')
+        if not any(r.get('batch_size',1)>1 for r in mixed):raise RuntimeError('Mixed test did not actually batch')
     write_json(a.out/'checks.json',dict(case=row['id'],active_cancel=dict(response=cancel_response,events=events),
-                                      timeout=timed,burst=burst_records,rejected_429=rejected,recovery=recovered))
+                                      timeout=timed,burst=burst_records,rejected_429=rejected,recovery=recovered,mixed_cancel=mixed))
     print('active cancel, timeout, burst 429 and recovery passed; rejected',rejected,flush=True)
 
 

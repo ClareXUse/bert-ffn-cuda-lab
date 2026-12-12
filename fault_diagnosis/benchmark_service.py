@@ -54,6 +54,7 @@ def main():
     p.add_argument('--url',default='http://127.0.0.1:8765')
     p.add_argument('--data',type=Path,required=True)
     p.add_argument('--model',required=True)
+    p.add_argument('--input-mode',choices=['raw','evidence'],default='evidence')
     p.add_argument('--out',type=Path,required=True)
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=False)
@@ -62,7 +63,7 @@ def main():
     train=sorted((r for r in rows if r['split']=='train'),key=lambda r:(len(prompt_ids(tok,r['input'])),r['id']))
     workload=[train[0],train[len(train)//2],train[-1]]
     write_json(a.out/'workload.json',dict(freeze=frozen,ids=[r['id'] for r in workload],
-               prompt_tokens=[len(prompt_ids(tok,r['input'])) for r in workload],
+               input_mode=a.input_mode,prompt_tokens=[len(prompt_ids(tok,r['input'],a.input_mode)) for r in workload],
                pattern='closed-loop 3 train cases x 12 cycles =36 requests per concurrency; 3 warmups; no profiler',concurrency=[1,2,4]))
     warmups=[request(a.url,r) for r in workload]
     write_jsonl(a.out/'warmups.jsonl',warmups)

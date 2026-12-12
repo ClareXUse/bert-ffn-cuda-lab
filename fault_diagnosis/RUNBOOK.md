@@ -36,10 +36,12 @@ python -m fault_diagnosis.experiment evaluate --data <data> --model <model> --ad
 ## 本地服务与性能
 
 ```powershell
-python -m fault_diagnosis.serving --model <model> --method llm --adapter <选中adapter>/adapter
+# 本轮测试前选出的是原序基础模型，不加载 adapter：
+python -m fault_diagnosis.serving --model <model> --method llm --input-mode raw --batch-size 1
 # TF-IDF 服务只载入自己训练、可信的本地 joblib：
 python -m fault_diagnosis.serving --model <model> --method tfidf --classifier <tfidf-dev>/tfidf.joblib
-python -m fault_diagnosis.benchmark_service --data <data> --model <model> --out <新的性能目录>
+python -m fault_diagnosis.benchmark_service --data <data> --model <model> --input-mode raw --out <新的性能目录>
+python -m fault_diagnosis.check_service --data <data> --out <新的接口检查目录>
 python -m fault_diagnosis.profile_model --data <data> --model <model> --out <新的trace目录>
 python -m unittest discover -s fault_diagnosis/tests -v
 ```
@@ -48,4 +50,16 @@ python -m unittest discover -s fault_diagnosis/tests -v
 
 HTTP 评测只允许 loopback，并禁用环境代理，避免本机流量误入代理。训练集中按 token 长度选短、中、长三条，3 次预热，每并发 1/2/4 各 36 请求。保留每请求数据、失败率、p50/p95、排队、TTFT、TPOT、模型时间和显存；仅分类方法没有生成 token，其 TTFT/TPOT 记为 null。此短时回放不能代表生产 SLA。
 
+可选 `--batch-size 4` 使用有界静态小批处理，收集窗口至少 5 ms；Windows 调度可能使实际等待更长。左侧补齐、每行独立 EOS/取消，但已经结束的行仍占据批张量，整批完成才发最终结果，不是连续批处理。`shared_batch_metrics=true` 的模型耗时和峰值显存为整批共享值，不能按请求相加。先运行 `check_batch --data <data> --model <model> --out <新目录>` 核对训练/开发输出，再以 `check_service ... --batch-check` 检查真实混合取消。本轮负载没有提速，默认保持 1。
+
 Profiler 单独运行，保存 Chrome trace 与算子表；它的带探针耗时不能替代正式采样。`kv_logical_bytes` 为本模型 FP16 GQA 理论张量尺寸，不是 CUDA allocator 实测占用；peak_gpu_bytes 才是 PyTorch 峰值 allocated。服务尚无连续批处理、分页 KV、多租户认证或线上部署验证。
+
+本机 PyTorch profiler 只支持 CPU activity；算子 CUDA event 计时不能充当 CUDA kernel 时间线。使用已安装 Nsight Systems 2023.2.3 取得真实 CUDA trace，命令如下（先停止测试服务释放显存；路径含空格时加引号）：
+
+```powershell
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --capture-range=cudaProfilerApi --capture-range-end=stop --kill=false --output=<新的本地前缀> python -m fault_diagnosis.nsys_capture --data <data> --model <model> --out <新的run.json>
+nsys stats --report=cuda_gpu_kern_sum,cuda_api_sum,nvtx_sum --format=csv --output=<新的CSV前缀> <本地前缀>.nsys-rep
+python -m fault_diagnosis.analyze_nsys --sqlite <本地前缀>.sqlite --out <新的analysis.json>
+```
+
+这里只分析一个进程、一个受控请求；NVTX 按 CUDA launch correlation 关联 prefill/decode。kernel duration 的和不是墙钟耗时。原始 `.nsys-rep`/SQLite 可能带主机环境元数据，仅留本地；公开算子汇总、分析结果及原始文件 SHA256。PyTorch trace 先写系统临时盘再整文件复制，避免外置 exFAT 的小写入瓶颈。

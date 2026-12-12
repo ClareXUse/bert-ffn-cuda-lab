@@ -1,0 +1,46 @@
+{
+  "dev": {
+    "n": 5,
+    "accuracy": 0.4,
+    "macro_f1": 0.2857142857142857,
+    "per_class": {
+      "compatibility": {
+        "precision": 0.5,
+        "recall": 0.6666666666666666,
+        "f1": 0.5714285714285714,
+        "support": 3
+      },
+      "implementation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      }
+    },
+    "unknown_rate": 0.0,
+    "json_valid_rate": 1.0,
+    "errors": 0,
+    "confusion_labels": [
+      "compatibility",
+      "implementation",
+      "unknown"
+    ],
+    "confusion_matrix": [
+      [
+        2,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+}

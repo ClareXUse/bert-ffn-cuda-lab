@@ -84,11 +84,14 @@ def parse_output(text):
     return 'unknown', False
 
 
-def cited_result(category, text):
+def cited_result(category, text, visible_text=None):
     """Evidence is extractive; template checks are explicitly separate from model output."""
     if category not in (*CATEGORIES, 'unknown'):
         raise ValueError('Unknown category')
-    evidence = [{'line': n, 'quote': s[:600]} for n, s in ranked_lines(text)[:3]]
+    candidates=ranked_lines(text)
+    if visible_text is not None:
+        candidates=[(n,s) for n,s in candidates if s[:600] in visible_text]
+    evidence = [{'line': n, 'quote': s[:600]} for n, s in candidates[:3]]
     checks = {
         'compatibility': ['核对报错对应的模型、后端、GPU 架构及依赖版本支持表。', '在隔离环境比较相邻已知可用版本，保留命令和完整错误。'],
         'implementation': ['缩小触发条件，保留输入形状、dtype、并发设置及复现步骤。', '比较参考后端或已知可用提交；数值差异应声明容差。'],
@@ -96,6 +99,7 @@ def cited_result(category, text):
     }
     return dict(category=category, certainty='unknown' if category == 'unknown' else 'hypothesis',
                 evidence=evidence, evidence_kind='verbatim_input_not_causal_proof',
+                evidence_scope='model_visible_input' if visible_text is not None else 'full_input',
                 missing_information=['最小复现及对照结果', '与当前版本匹配的修复证据'],
                 suggested_checks=checks[category], checks_origin='static_template_not_learned_generation',
                 confirmed_root_cause=None)

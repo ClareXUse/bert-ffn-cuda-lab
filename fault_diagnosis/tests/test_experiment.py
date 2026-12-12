@@ -55,6 +55,9 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(result['certainty'],'hypothesis')
         for item in result['evidence']:
             self.assertTrue(text.splitlines()[item['line']-1].startswith(item['quote']))
+        truncated=cited_result('unknown',text,'hello')
+        self.assertEqual(truncated['evidence'],[{'line':1,'quote':'hello'}])
+        self.assertEqual(truncated['evidence_scope'],'model_visible_input')
 
     def test_http_validation_stream_contract_and_duplicate(self):
         from fastapi.testclient import TestClient
@@ -76,6 +79,27 @@ class ExperimentTests(unittest.TestCase):
 
 
 class QueueTests(unittest.IsolatedAsyncioTestCase):
+    async def test_batch_collection_and_queued_cancel(self):
+        class Backend:
+            sizes=[]
+            def batch(self,jobs,emit):
+                self.sizes.append(len(jobs))
+                return [{'job':j.id} for j in jobs]
+        backend=Backend();manager=Manager(backend,batch_size=4,batch_wait_ms=5)
+        manager.worker=asyncio.create_task(manager.run())
+        try:
+            jobs=[manager.submit(str(i),'incident',2) for i in range(4)]
+            manager.cancel('1')
+            async def completed():
+                while any(j.state in ('queued','running') for j in jobs):await asyncio.sleep(.002)
+            await asyncio.wait_for(completed(),1)
+            self.assertEqual(backend.sizes,[3])
+            event=await jobs[0].events.get()
+            self.assertGreaterEqual(event['queue_seconds'],.004)
+            self.assertEqual(jobs[1].state,'cancelled')
+            self.assertEqual([j.state for j in (jobs[0],jobs[2],jobs[3])],['completed']*3)
+        finally:await manager.close()
+
     async def test_backpressure_cancel_active_timeout_and_recovery(self):
         started=threading.Event()
         active=0
