@@ -1,0 +1,109 @@
+{
+  "manifest_n": 474,
+  "classes": [
+    "cuda_oom",
+    "nccl",
+    "cuda_runtime",
+    "ram_oom",
+    "segfault",
+    "file_not_found",
+    "permission",
+    "missing_module",
+    "div_zero",
+    "device_mismatch",
+    "nan_loss",
+    "oom_killer",
+    "traceback",
+    "assertion",
+    "runtime_error"
+  ],
+  "source_counts": {
+    "injected": 360,
+    "wild": 24,
+    "synthetic": 90
+  },
+  "class_counts": {
+    "ram_oom": 32,
+    "segfault": 32,
+    "file_not_found": 32,
+    "permission": 32,
+    "missing_module": 32,
+    "div_zero": 32,
+    "nan_loss": 32,
+    "traceback": 32,
+    "assertion": 32,
+    "runtime_error": 32,
+    "cuda_runtime": 32,
+    "device_mismatch": 32,
+    "cuda_oom": 30,
+    "nccl": 30,
+    "oom_killer": 30
+  },
+  "corpus_log_files": 510,
+  "unreferenced_log_files": [
+    "corpus/injected/assertion-injected-0031.log",
+    "corpus/injected/assertion-injected-0032.log",
+    "corpus/injected/cuda_oom-injected-0031.log",
+    "corpus/injected/cuda_oom-injected-0032.log",
+    "corpus/injected/cuda_runtime-injected-0031.log",
+    "corpus/injected/cuda_runtime-injected-0032.log",
+    "corpus/injected/device_mismatch-injected-0031.log",
+    "corpus/injected/device_mismatch-injected-0032.log",
+    "corpus/injected/div_zero-injected-0031.log",
+    "corpus/injected/div_zero-injected-0032.log",
+    "corpus/injected/file_not_found-injected-0031.log",
+    "corpus/injected/file_not_found-injected-0032.log",
+    "corpus/injected/missing_module-injected-0031.log",
+    "corpus/injected/missing_module-injected-0032.log",
+    "corpus/injected/nan_loss-injected-0031.log",
+    "corpus/injected/nan_loss-injected-0032.log",
+    "corpus/injected/nccl-injected-0031.log",
+    "corpus/injected/nccl-injected-0032.log",
+    "corpus/injected/oom_killer-injected-0031.log",
+    "corpus/injected/oom_killer-injected-0032.log",
+    "corpus/injected/permission-injected-0031.log",
+    "corpus/injected/permission-injected-0032.log",
+    "corpus/injected/ram_oom-injected-0031.log",
+    "corpus/injected/ram_oom-injected-0032.log",
+    "corpus/injected/runtime_error-injected-0031.log",
+    "corpus/injected/runtime_error-injected-0032.log",
+    "corpus/injected/segfault-injected-0031.log",
+    "corpus/injected/segfault-injected-0032.log",
+    "corpus/injected/traceback-injected-0031.log",
+    "corpus/injected/traceback-injected-0032.log",
+    "corpus/wild/cuda_oom-wild-01.log",
+    "corpus/wild/cuda_oom-wild-02.log",
+    "corpus/wild/nccl-wild-01.log",
+    "corpus/wild/nccl-wild-02.log",
+    "corpus/wild/oom_killer-wild-01.log",
+    "corpus/wild/oom_killer-wild-02.log"
+  ],
+  "exact_unique_log_files": 474,
+  "numeric_whitespace_normalized_unique": 42,
+  "normalization_warning": "Heuristic similarity count, not independently verified incident count",
+  "source_details": {
+    "injected": {
+      "n": 360,
+      "exact_unique": 360,
+      "normalized_unique": 15
+    },
+    "synthetic": {
+      "n": 90,
+      "exact_unique": 90,
+      "normalized_unique": 3
+    },
+    "wild": {
+      "n": 24,
+      "exact_unique": 24,
+      "normalized_unique": 24
+    }
+  },
+  "limits": [
+    "Builder mutates reference messages and randomly assigns GPU/driver metadata; do not claim hardware validation.",
+    "Checked-in labels differ from builder output; builder was not run.",
+    "Wild source documentation lacks per-example permalinks; not verified independent incidents.",
+    "Upstream sample bootstrap assumes independent records; template variants violate that interpretation.",
+    "Failure-only corpus does not validate normal/unknown rejection.",
+    "Fifteen symptom labels are not this project's two root-cause labels; no direct score comparison."
+  ]
+}

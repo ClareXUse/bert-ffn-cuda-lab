@@ -1,0 +1,42 @@
+{
+  "tool_commit": "0d04bd38b35ae2e41ff29af2aac1677414b4f33a",
+  "evaluation_commit": "f402b79fec11832bfb30aa02a8ca5fc6b4548a41",
+  "experiment": "Original exp1_classifier.run; only output directory redirected",
+  "python": "3.10.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "packages": {
+    "numpy": "1.22.0",
+    "matplotlib": "3.7.0",
+    "pydantic": "2.6.4",
+    "tomli": "2.0.1",
+    "tomli-w": "1.2.0"
+  },
+  "upstream_experiment_seconds": 7.650137399999949,
+  "input_files": {
+    "corpus/labels.jsonl": {
+      "bytes": 101207,
+      "sha256": "1eccc825b05c3335c8f94f55b269accce1abe6d343b362a8f7bb847d027fb3e6"
+    },
+    "corpus/build.py": {
+      "bytes": 5078,
+      "sha256": "b4ab14f45c18a5fe58dd38226128592d0a437735733e2e8f6480da6a45eeab2d"
+    },
+    "corpus/wild/sources.md": {
+      "bytes": 2181,
+      "sha256": "b5e158b7becf9ad9b2b3e0c344d9729390e29295126f4b6d1e1eca8acd18913c"
+    },
+    "eval/exp1_classifier.py": {
+      "bytes": 7695,
+      "sha256": "eb4567f83ab073961650df919199029778aecca88e7b79d13e66eea72d37588d"
+    }
+  },
+  "parser": {
+    "bytes": 5340,
+    "sha256": "5a71ec7e26adaf30c9d1571a27b8b70f9400ed7d1120bfde51e22cf4ec15ac34"
+  },
+  "runner": {
+    "bytes": 7849,
+    "sha256": "a492c4e7ce022836be3cd49692ef9c2c52cfa73a03df4f1db24e5734e0239e6b"
+  },
+  "no_external_actions": "Offline parser only; no fault injection, subprocess jobs, configuration load, notifier, or SMTP"
+}
