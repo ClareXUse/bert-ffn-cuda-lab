@@ -1,0 +1,173 @@
+{
+  "method": "Initial revision body (HTML to text for Q&A) 5-word Jaccard; remove exact lines in >=3 unique cases; compare every nonempty current/historical question body and GitHub snapshot version. Answers excluded from this lexical scan but included in explicit relation graph.",
+  "threshold": 0.08,
+  "candidate_ids": [
+    "vllm-project/vllm#4507",
+    "vllm-project/vllm#6169",
+    "vllm-project/vllm#6551",
+    "vllm-project/vllm#7240"
+  ],
+  "unique_comparison_cases": 737,
+  "body_versions": 822,
+  "candidate_5gram_counts": {
+    "vllm-project/vllm#4507": 2261,
+    "vllm-project/vllm#6169": 515,
+    "vllm-project/vllm#6551": 421,
+    "vllm-project/vllm#7240": 951
+  },
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6314",
+      "score": 0.36981132075471695
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7718",
+      "score": 0.267538644470868
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6334",
+      "score": 0.23132530120481928
+    },
+    {
+      "a": "vllm-project/vllm#5513",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.21943231441048036
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6201",
+      "score": 0.21266073194856577
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6636",
+      "score": 0.1965648854961832
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6957",
+      "score": 0.18174539631705364
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7294",
+      "score": 0.1767741935483871
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7472",
+      "score": 0.17615384615384616
+    },
+    {
+      "a": "vllm-project/vllm#5523",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.1584601611459266
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#9232",
+      "score": 0.1472340425531915
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6176",
+      "score": 0.14471122647631407
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#8406",
+      "score": 0.1404399323181049
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7204",
+      "score": 0.1376659678546471
+    },
+    {
+      "a": "vllm-project/vllm#4858",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.12017640573318633
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6564",
+      "score": 0.11698956780923994
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7699",
+      "score": 0.11538461538461539
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#7993",
+      "score": 0.11357340720221606
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6169",
+      "score": 0.10571923743500866
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#8275",
+      "score": 0.10160771704180065
+    },
+    {
+      "a": "vllm-project/vllm#5843",
+      "b": "vllm-project/vllm#7240",
+      "score": 0.0859375
+    },
+    {
+      "a": "vllm-project/vllm#3657",
+      "b": "vllm-project/vllm#7240",
+      "score": 0.08541846419327007
+    },
+    {
+      "a": "vllm-project/vllm#6169",
+      "b": "vllm-project/vllm#6775",
+      "score": 0.08095238095238096
+    }
+  ],
+  "semantic_duplicate_completeness_claimed": false,
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-12\\inference-pool-v1\\snapshots.jsonl",
+      "bytes": 21254632,
+      "sha256": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-data-expansion\\external\\snapshots.jsonl",
+      "bytes": 645407,
+      "sha256": "d4502fc36ff0fb3b7e317b7d7255f5e645308da601cbbaf05b667c125f67baa3"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\intake-verification\\snapshots.jsonl",
+      "bytes": 910313,
+      "sha256": "7cdbde15d9cfa17dee8235768147f7e550c0341a4d1d9e67ca750654b9e55f1a"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\reconstruction\\inputs.jsonl",
+      "bytes": 186248,
+      "sha256": "7a9d03186840397c515c5aca2bec3a7fbe35b8d609277f042a4aa30d0d7eb0c7"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\candidate_proposals.json",
+      "bytes": 12771,
+      "sha256": "90801165c2c4891ba96666bddb2cf0cf37822e94ef9d31dba6161d6c6b7ec8fa"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\candidate_proposals.json",
+      "bytes": 6830,
+      "sha256": "41e6fa069f545b60ea316bc121582a8d755b28e42540da55289253983507bd1f"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-mapped5\\batch_scope.json",
+      "bytes": 589,
+      "sha256": "f5ea2e9afaeab56575b1923ae81e2f252606e5b1adb9fd5023fcff3fdb79203a"
+    }
+  ]
+}

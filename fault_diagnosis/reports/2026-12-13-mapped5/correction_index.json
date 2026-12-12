@@ -1,0 +1,42 @@
+[
+  {
+    "id": "vllm-project/vllm#6551",
+    "decision": "supported_category_correction",
+    "category": "compatibility",
+    "statement_kind": "explicit_support_boundary",
+    "family": "vllm-native-mig-uuid-6551",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "MIG UUID被强转整数，成员明确当时只维护整数设备索引并要求Docker；另存支持边界兼容类修订。原实现标签保留，用户6582补丁成功不证明完整MIG支持，后续Docker和NVML失败也未解决。",
+    "correction_reason": "原类别为设备管理实现错误，但成员明确当时整数索引及MIG支持边界；按既定支持边界规则另存粗粒度兼容类，原标签不改。",
+    "contradiction_review": "成员拒绝扩大原生MIG支持；用户修改整数转换可过一处并不能证明完整运行，后续Docker及NVML问题没有由维护者确认解决。本项目未复现，不给具体根因真值。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "support": [
+      {
+        "comment": 8
+      }
+    ]
+  },
+  {
+    "id": "vllm-project/vllm#7240",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "vllm-marlin-device-capability-7264",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "T4自动选择Marlin后拒绝uint4b8，协作者明确7264已修复；另查合并PR显示最低要求误作实际算力导致错误分派，另存实现类修订。初始正文没有成功绕过，标题含旧版成功故该候选严格限正文输入；后续其他量化格式不视为同一修复验证。",
+    "correction_reason": "原Incompatible Model不能解释实际GPU算力被最低要求覆盖导致自动kernel分派错误；关联已合并PR明确修复实现回归，另存实现类别。",
+    "contradiction_review": "初始正文collect_env为旧版但运行日志为0.5.4，保留环境记录冲突；标题含旧版成功，正文未给成功操作，严格限定initial_body_only。PR作者称T4 GCP测试过，非本项目实测；其他用户Mistral量化格式仍失败不据此推翻或扩大原Qwen修复。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "support": [
+      {
+        "comment": 7
+      }
+    ]
+  }
+]

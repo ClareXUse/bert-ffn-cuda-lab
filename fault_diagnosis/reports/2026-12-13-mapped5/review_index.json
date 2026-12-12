@@ -1,0 +1,86 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#1105",
+    "state": "auxiliary",
+    "finding": "初始Orca调度tile非仿射错误与更新后Vulkan编译开关关闭是两阶段故障；成员仅推测调度已修复，后续打开USE_VULKAN成功不能证明原模型兼容类，也不据此给配置拒答。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "vllm-project/vllm#7472",
+    "state": "excluded",
+    "finding": "初始正文已给CUDA_VISIBLE_DEVICES与CUDA_DEVICE_ORDER组合成功操作，不能用作无答案输入；设备名与算力来自不同枚举顺序，后续7582消息一致性修复不等于所有混卡场景修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "vllm-project/vllm#6564",
+    "state": "auxiliary",
+    "finding": "两节点TP16共享内存找不到，析构又缺shared_memory属性；成员仅猜rank映射并要新日志，报告者的网络变量建议没有原错误复测，不能确认为异常处理根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "vllm-project/vllm#6169",
+    "state": "usable",
+    "finding": "Gemma2 FlashInfer容器缺安装，经协作者复现更新镜像；本地版本另有下载错误，报告者最后确认两路径工作。保留原兼容类候选，不把后续qo_indptr错误当初始NoneType的同一已确认机制；评论版本号写法不擅自规范化。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133",
+    "family": "vllm-flashinfer-dependency-6169",
+    "support_comment": 8
+  },
+  {
+    "id": "vllm-project/vllm#4507",
+    "state": "usable",
+    "finding": "离线LLM忽略truncate_prompt_tokens，成员明确该功能此前仅OpenAI入口支持，并说未合入的engine实现需rebase；报告者评论中手工tokenize截断后绕过。保留原实现类候选，不声称3512已修复或本项目跑通含变量名不一致的重现代码。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133",
+    "family": "vllm-offline-truncate-prompt-4507",
+    "support_comment": 1
+  },
+  {
+    "id": "vllm-project/vllm#6551",
+    "state": "auxiliary",
+    "finding": "MIG UUID被强转整数，成员明确当时只维护整数设备索引并要求Docker；另存支持边界兼容类修订。原实现标签保留，用户6582补丁成功不证明完整MIG支持，后续Docker和NVML失败也未解决。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "vllm-project/vllm#6703",
+    "state": "excluded",
+    "finding": "初始正文已经给关闭GPU advance step可成功绕过，保留排除；并发spec decode断言和后续eager成功仅作为证据背景，不混入无答案评测。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#614",
+    "state": "auxiliary",
+    "finding": "GEMV中block_infos为None仍取len，成员只要求primfunc，后续Android RedPajama打印代码未获根因或修复确认；不能把作者猜测599或模型重构当已证实根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "deepspeedai/deepspeed#3604",
+    "state": "excluded",
+    "finding": "初始正文已经说明0.9.2可成功运行；贡献者只修测试漏检而模型问题仍在处理，保留排除，不将3618测试修复当GPT-J推理修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  },
+  {
+    "id": "vllm-project/vllm#7240",
+    "state": "auxiliary",
+    "finding": "T4自动选择Marlin后拒绝uint4b8，协作者明确7264已修复；另查合并PR显示最低要求误作实际算力导致错误分派，另存实现类修订。初始正文没有成功绕过，标题含旧版成功故该候选严格限正文输入；后续其他量化格式不视为同一修复验证。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_124_133"
+  }
+]
