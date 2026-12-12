@@ -1,0 +1,60 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#375",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "TVM导入ObjectPath注册失败，报告者确认移除误复制的libtvm并匹配轮子后解决，成员确认并提醒只安装一套变体；初始正文未给修复。按安装配置候选保存，不将这些历史操作当当前操作建议。",
+    "contradiction_review": "早期修改注册函数仅调试，非修复。评论2报告错误库位置并说明已解决，评论3涉及CLI和编译两种运行时需求，评论5成员认可并强调只安装一套轮子。仅判安装/加载配置，不确认具体每个符号的机制，未运行这些系统修改，图片及外链未读取。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1261",
+    "decision": "supported_category_correction",
+    "category": "compatibility",
+    "statement_kind": "explicit_support_boundary",
+    "family": "mlc-prequantized-mistral-awq-1261",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "ROCm上预量化Mistral/Zephyr在两条编译流水线不被完整支持，成员明确当时支持边界及推荐原始权重流程；另存compatibility类别修订，后续换GPTQ失败不当作初始AWQ问题根因。",
+    "correction_reason": "原作者类别与完整讨论中的明确支持边界/具体修复证据不一致；另存silver类别，保留原标签。",
+    "contradiction_review": "仅限定2023事件时预量化Mistral/AWQ路径的支持状态；初始模型改名为llama失败是对照而非有效修复，评论后续GPTQ新尝试不拼入输入，尚无本项目复现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2611",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "mlc-gemma-hidden-activation-2614",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "Gemma打包缺hidden_activation，成员明确PR2614修复且后续确认原配置问题；另存implementation修订。后续另一参与者Windows宏路径及链接问题为不同阶段，不与初始错误合并成一个原因。设备信息未给，不作为具体GPU设备泛化证据。",
+    "correction_reason": "原作者类别与完整讨论中的明确支持边界/具体修复证据不一致；另存silver类别，保留原标签。",
+    "contradiction_review": "评论6再次确认原Gemma配置问题修复；Windows宏路径及链接错误来自后续另一参与者，修复PR2616不作为初始故障原因。只作引擎打包软件候选，初始设备未指定，不声称某GPU实测。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2386",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "trt-allreduce-benchmark-06bc528",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "H20八卡all_reduce基准构建失败，协作者给出具体源码补丁，报告者确认有效；另存implementation修订，不能把API Usage Error日志或原配置标签当用户误配置。",
+    "correction_reason": "原作者类别与完整讨论中的明确支持边界/具体修复证据不一致；另存silver类别，保留原标签。",
+    "contradiction_review": "协作者不是仅猜测PR应该修复，而是给出完整补丁，评论1明确已有效。补丁改Mapping调用、初始化及构建精度约束，初始只加初始化未解决；仅粗类别修订，不归因于唯一一行或宣称已合并上游。本项目无8卡复现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  }
+]
