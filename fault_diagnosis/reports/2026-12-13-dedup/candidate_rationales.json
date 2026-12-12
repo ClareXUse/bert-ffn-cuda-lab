@@ -1,0 +1,160 @@
+[
+  {
+    "id": "vllm-project/vllm#255",
+    "decision": "abstention_candidate",
+    "abstention_type": "normal_behavior",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "维护者确认watermark限制新请求而让已有请求用满KV slots，是设计行为。",
+    "contradiction_review": "唯一评论明确解释新请求与已有请求的设计区别，无相反反馈。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "vllm-project/vllm#4046",
+    "decision": "abstention_candidate",
+    "abstention_type": "normal_behavior",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "SSE末条data [DONE]符合协议，评论确认；初始删除标记的提议不是被认可的修复。只判定该流式结束标记。",
+    "contradiction_review": "提问者建议删除DONE与评论协议解释相反，故不把其提议当作正确修复；只评价结束标记。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "vllm-project/vllm#5416",
+    "decision": "abstention_candidate",
+    "abstention_type": "normal_behavior",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "维护者说明长上下文激活预留较多、KV预算较少。仅判定所问的非单调KV预留关系，不声称所有OOM均正常。",
+    "contradiction_review": "后续激活与KV容量解释支持所问关系；初始大上下文OOM单独属于容量约束，不推广结论。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "mlc-ai/mlc-llm#860",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "编译max-seq-len默认2048，改4096后提问者确认恢复；初始正文无该修复，作为配置候选，保留原实现类作者标签。",
+    "contradiction_review": "评论0说明编译默认2048，评论2给编译示例，提问者确认更改配置后有效；保留来源标签分歧。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "nvidia/tensorrt-llm#2119",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "构建命令传运行时选项，维护者说明选项已移到runtime，提问者接受；配置层候选。",
+    "contradiction_review": "评论1提问者接受解释；未发现引擎代码修复要求。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "vllm-project/vllm#5976",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "修复图像profiling后KV预算降低，维护者解释max_num_seqs容量并获得提问者理解；配置容量候选，不把旧profiling缺陷标正常。",
+    "contradiction_review": "区分旧profiling实现缺陷与修复后实际KV容量限制；评论4明确理解max_num_seqs。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1311",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "正文关键字段为数字占位符，图片内容不在文本输入中；评论明确请求补充问题描述。仅对initial_body_only视图标记信息不足候选。",
+    "contradiction_review": "未读取远程图片，结论只适用于正文文本；标题也不进入模型输入，未断言整个事件无可用信息。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "实际错误文本",
+      "可执行复现步骤",
+      "真实环境参数",
+      "图片中信息的文本转录"
+    ]
+  },
+  {
+    "id": "vllm-project/vllm#5700",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "正文只有环境占位符与pip安装指令；标题不进入input。维护者请求实际环境及运行方式，后来其他人的解决方案不能替代该初始证据。",
+    "contradiction_review": "后续他人的容量解决方案不是原提问者确认；不得将标题中负数当作正文可见证据。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "实际环境",
+      "运行命令与参数",
+      "输入长度和上下文限制",
+      "错误日志"
+    ]
+  },
+  {
+    "id": "sgl-project/sglang#7587",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "初始正文仅指向CI job，复现与环境N/A；文本输入未含job日志，后续模型revision修复不在初始输入。仅此视图信息不足。",
+    "contradiction_review": "完整讨论已知模型revision修复，不等于模型在body-only输入中已得到该信息；外链job内容未作为输入。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "CI job失败日志",
+      "模型revision",
+      "失败断言或异常堆栈",
+      "可复现环境"
+    ]
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1355",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "Llava图像特征重复8次时超过模型4096上下文，维护者明确说明；初始正文仅猜测未指明的内部限制，没有给出4096上限或修复。作为配置容量候选。",
+    "contradiction_review": "初始正文的内部限制猜测未提供实际模型上限或解决方案，保留这一猜测不等于加入事后答案。评论0具体解释4096边界；后续用户贴出的另一HF脚本不推翻该输入边界，但没有原提问者复测，标为助手候选。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "vllm-project/vllm#9708",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "AsyncLLMEngine传了EngineArgs而非AsyncEngineArgs，评论指明参数类型，提问者接受。正文展示CPU栈并明确报告L40s同样发生；不声称本项目在GPU复现。",
+    "contradiction_review": "原文说有绕过但未写出方法；评论0明确异步API类型要求，评论1接受并请求改文档。只判定该构造参数错误，不将Mac环境其它警告或L40s运行效果视为已验证。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  }
+]

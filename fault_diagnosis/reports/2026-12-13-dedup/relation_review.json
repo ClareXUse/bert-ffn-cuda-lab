@@ -1,0 +1,972 @@
+{
+  "scan_sha256": "54e014f53a5d9e12594eb0fedb92fd2a953e8d56de02cbee05d12189f9c85daf",
+  "hardware_scan_sha256": "eec70faad40d2572201f816ce28ca26b2429fcc87e04e2fe3d9c76c4f90cff39",
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-12\\inference-pool-v1\\snapshots.jsonl",
+      "bytes": 21254632,
+      "sha256": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-data-expansion\\external\\snapshots.jsonl",
+      "bytes": 645407,
+      "sha256": "d4502fc36ff0fb3b7e317b7d7255f5e645308da601cbbaf05b667c125f67baa3"
+    }
+  ],
+  "pair_decisions_complete": true,
+  "semantic_duplicate_completeness_claimed": false,
+  "training_approved": false,
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8990",
+      "score": 0.1726844583987441,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为MiniCPM-V缺少图片占位符触发token_ids未赋值；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8990",
+          "body_sha256": "17a3fb76ab932d1c2cef9e32bf8a0557494991826e7775f74ee8e43cba653a2b",
+          "start": 5619,
+          "end": 6865,
+          "view_sha256": "db6534999dd41ac4ec52dea1028037da763443cd816b847f3e178f2eae003be0"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#4164",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.162,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Docker镜像与Git标签包含的修复提交不同；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#4164",
+          "body_sha256": "e4814981971e3d84e81b558b974d2c00e230ca21bb0e0a1fbb231de48fcafa31",
+          "start": 3686,
+          "end": 4022,
+          "view_sha256": "4b17d631e1b42df2002150951c12ed8f36a2c3b61dd36c9bfe4339fb7174acac"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "mlc-ai/mlc-llm#2587",
+      "b": "mlc-ai/mlc-llm#860",
+      "score": 0.15426251691474965,
+      "decision": "no_additional_merge",
+      "finding": "MLC #860为提示超过2048时分配失败并经配置更改恢复；另一侧为短提示Llama3在Orin分配513024字节失败，改变max-seq-len无效。公共TVM调用栈不证明同一事件；保留既有39条关联组，不拆分。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": true,
+      "views": [
+        {
+          "id": "mlc-ai/mlc-llm#2587",
+          "body_sha256": "e8fa3bef3612c8222f7f20fe70efb059eea1dafe27f3c26210dab78b598f42c5",
+          "start": 0,
+          "end": 6459,
+          "view_sha256": "e8fa3bef3612c8222f7f20fe70efb059eea1dafe27f3c26210dab78b598f42c5"
+        },
+        {
+          "id": "mlc-ai/mlc-llm#860",
+          "body_sha256": "f080be0c6a293ac6e02b7e0ef396b889f257025cb1b56df252491e8600c237cc",
+          "start": 0,
+          "end": 5824,
+          "view_sha256": "f080be0c6a293ac6e02b7e0ef396b889f257025cb1b56df252491e8600c237cc"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#5523",
+      "score": 0.1519756838905775,
+      "decision": "merge_for_isolation",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为模型启动耗时变长，停在P2P访问缓存生成阶段；本轮比较未发现同一报错或修复机制的证据。但同一报告者、8张A100 40GB、CPU和宿主内核/驱动一致，按潜在共享设备保守合并。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#5523",
+          "body_sha256": "3cc5523f0b4b1748010871aeb431a737080fdb7e6486f83433855e7e720af024",
+          "start": 5685,
+          "end": 15107,
+          "view_sha256": "8908a1583d5b63a51fa44b9d13bc7b03fcfa32a7cb545e5698b032b414ca72b4"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "mlc-ai/mlc-llm#1327",
+      "b": "mlc-ai/mlc-llm#860",
+      "score": 0.1490857946554149,
+      "decision": "no_additional_merge",
+      "finding": "MLC #860为提示超过2048时分配失败并经配置更改恢复；另一侧为微调Alpaca模型在Softmax分配221184字节失败，改变max-seq-len无效。公共TVM调用栈不证明同一事件；保留既有39条关联组，不拆分。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": true,
+      "views": [
+        {
+          "id": "mlc-ai/mlc-llm#1327",
+          "body_sha256": "214ba7a523d9912992f2ec606172980a5a07ad9664adf20aebdd63072247409f",
+          "start": 0,
+          "end": 9400,
+          "view_sha256": "214ba7a523d9912992f2ec606172980a5a07ad9664adf20aebdd63072247409f"
+        },
+        {
+          "id": "mlc-ai/mlc-llm#860",
+          "body_sha256": "f080be0c6a293ac6e02b7e0ef396b889f257025cb1b56df252491e8600c237cc",
+          "start": 0,
+          "end": 5824,
+          "view_sha256": "f080be0c6a293ac6e02b7e0ef396b889f257025cb1b56df252491e8600c237cc"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#4614",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.14026402640264027,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为FP8静态量化输出重复感叹号；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#4614",
+          "body_sha256": "2b16c804937d9879c43eaf03250167a2258ae2a1f6c25c8244d2a5768b68be53",
+          "start": 5227,
+          "end": 6843,
+          "view_sha256": "1fece259a5dcef76c982199c66457a61312eb50eb29b4bcfad8f6f4f19086607"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#9128",
+      "score": 0.12573099415204678,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Qwen2-VL图片输入与占位索引数量断言失败；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#9128",
+          "body_sha256": "163c7259fd5204e407af371f55db079d2c8cff38cc1424ab8b9603eff6277112",
+          "start": 6202,
+          "end": 8503,
+          "view_sha256": "2c0b0758f514637822b66409bd9d83263a725a736c6c40fcd7279ea4ff12d1b6"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "sgl-project/sglang#10836",
+      "b": "sgl-project/sglang#7587",
+      "score": 0.12307692307692308,
+      "decision": "no_additional_merge",
+      "finding": "CI视频测试回归跟踪与HiCache开启后的性能对比是不同报告；相似部分是检查清单及N/A栏目，不能据此认定同一故障。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "sgl-project/sglang#10836",
+          "body_sha256": "9637d55dacb401b35b6f0bcae94af4e43528f72ddb3c65b25673a84731363c04",
+          "start": 637,
+          "end": 1933,
+          "view_sha256": "b2dc9d9711dc34e732e32abd31183c57f5bad4cf44c92324afc61c81c3b0bbb6"
+        },
+        {
+          "id": "sgl-project/sglang#7587",
+          "body_sha256": "9f797126c32837d06ff654c9001fcbb8c4e5b5aa91906f37676adf2c39ba410f",
+          "start": 637,
+          "end": 930,
+          "view_sha256": "17c34f8836e7b79c51e57403c19e58e54468b5e8592c8ccaa3e891b5fa69a084"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1306",
+      "b": "nvidia/tensorrt-llm#1311",
+      "score": 0.11764705882352941,
+      "decision": "merge_for_isolation",
+      "finding": "两条正文均为大部分未填的相同模板。缺少诊断证据，无法可靠判定根因关系；作为低信息模板保守合并，防止跨划分重复捷径。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#1306",
+          "body_sha256": "8606597cd5c794a58a94cce9838f382b7106e0994848f758a75523277f8b41e5",
+          "start": 0,
+          "end": 474,
+          "view_sha256": "8606597cd5c794a58a94cce9838f382b7106e0994848f758a75523277f8b41e5"
+        },
+        {
+          "id": "nvidia/tensorrt-llm#1311",
+          "body_sha256": "f0e40ce2aa2596a3a1b2aa0acc764507476a01248e269380790891312ea357ca",
+          "start": 0,
+          "end": 468,
+          "view_sha256": "f0e40ce2aa2596a3a1b2aa0acc764507476a01248e269380790891312ea357ca"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5976",
+      "b": "vllm-project/vllm#7718",
+      "score": 0.11345646437994723,
+      "decision": "no_additional_merge",
+      "finding": "Phi3-vision KV容量校验失败与Phi3.5视觉模型的图片token与占位符数量不符属于不同的报告触发点；公共初始化/profiling调用栈不证明同一事件。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5976",
+          "body_sha256": "0c43f5e498f4e14ec1f7486ae0eb2b588c60468cca3e8d7022860988f9202e2a",
+          "start": 85,
+          "end": 3956,
+          "view_sha256": "af499af6464068b6c9f8fa58dc9af0cb19d0f46d7a4423114a803ef3ca660688"
+        },
+        {
+          "id": "vllm-project/vllm#7718",
+          "body_sha256": "8c3e4dccffa836305c0e1d8863bcc8cf693fac830c6cfb992a2ea13b7316c7ba",
+          "start": 62,
+          "end": 9069,
+          "view_sha256": "f223626e798bfdfd6a42415cb2956d4cdd1a138222788341fd04e659acff8c29"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#4422",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.10504774897680765,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为多候选长生成在swapped调度路径触发num_new_tokens断言；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#4422",
+          "body_sha256": "83819790b1a1da5f63abb9580e5af966005e3ab77df1da69496bf76226bc6878",
+          "start": 6710,
+          "end": 9534,
+          "view_sha256": "675b1149e62c9fb89d02ce9f4aad8154b380d841f471da2948443ec64f0c5398"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#4019",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.10309278350515463,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为双卡ROCm吞吐测试中索引越界并SIGABRT；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#4019",
+          "body_sha256": "0ec2755cfd4e01f3c9bac653eee4e6b50c056a64b184eee1f696b8052459909d",
+          "start": 4332,
+          "end": 6318,
+          "view_sha256": "8827e9d3bcf7e4e3e88785134a9221d26bb8b3fdb955bc40c9a8aba78743b1a4"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#9834",
+      "score": 0.10154241645244216,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为推测采样验证步骤top_p参数与请求不一致；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#9834",
+          "body_sha256": "3b0d8fe743466c0a48bc9e2ba492d2aadc5d5aa33f920528ec004d60fd867ad4",
+          "start": 7036,
+          "end": 9905,
+          "view_sha256": "9b9f1044b52754e09ca11f3b9f04994abfbd71ccef4b44aa73a32ea3f95548c0"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8952",
+      "score": 0.10098176718092566,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Llama3.2视觉模型加入guided_json后崩溃；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8952",
+          "body_sha256": "b776053984be8eea96dcb9ed6fd200eb56ff9f00b0e9c81696f6c416ef289ca3",
+          "start": 6140,
+          "end": 8647,
+          "view_sha256": "cbed4a24483b66b5afd506a4767140eb9255f6f08b049a637804affa13c200f7"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#4742",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.10060975609756098,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Cohere模型显式报告不支持LoRA；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#4742",
+          "body_sha256": "aa6fce0a78f11d0311a8798dae27f2ce36fa44d7d10fdad974e425e6bc6607d4",
+          "start": 6789,
+          "end": 7645,
+          "view_sha256": "7a2b3146c66389a42d8037f845b7273783065bb0c52be81593fb9c0e3afe88fc"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8538",
+      "score": 0.09838472834067548,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为MI300X加载405B模型启用FP8后崩溃；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8538",
+          "body_sha256": "2cf3569585b43a7b3b3cb85d320f0a50238b5cc54e490873dca4cf2a57cf7e1a",
+          "start": 5316,
+          "end": 6592,
+          "view_sha256": "27b4b949d50d96cf9c838010912ce9831b19f8ba2465613faea19b1117e9b2c2"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#5885",
+      "score": 0.09010339734121123,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Phi3视觉并发请求发生张量索引TypeError，正文有客户端锁绕过；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#5885",
+          "body_sha256": "7c37ea537ab92c1c987578c2ed04db2246bcfe31cbfd16c95700af05686799ad",
+          "start": 5218,
+          "end": 9290,
+          "view_sha256": "6a87d42580af0c7dab3b7f5ca06ae53a5e2b008436f5586e5042f8b099fa7d91"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#4310",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.08976660682226212,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为OLMo与Transformers重复注册同一个模型配置键；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#4310",
+          "body_sha256": "10344d6592f1ad5de6c15629382e19bf7407b80257eec25e11b478b52f1b7b5e",
+          "start": 0,
+          "end": 5877,
+          "view_sha256": "10344d6592f1ad5de6c15629382e19bf7407b80257eec25e11b478b52f1b7b5e"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#6201",
+      "score": 0.08859470468431772,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Mixtral双卡启动停在P2P访问缓存生成；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#6201",
+          "body_sha256": "0734585538b34f80775543fcbd8be5f278451210a18782fd7319e19f21ce7bf7",
+          "start": 5712,
+          "end": 10474,
+          "view_sha256": "2cbc391335a5b270f78090428a71e7c8de32837bf39613a12813dc649c7bf947"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "mlc-ai/mlc-llm#1309",
+      "b": "mlc-ai/mlc-llm#860",
+      "score": 0.08460471567267684,
+      "decision": "no_additional_merge",
+      "finding": "MLC #860为提示超过2048时分配失败并经配置更改恢复；另一侧为DiscoWorker线程上下文检查失败。公共TVM调用栈不证明同一事件；保留既有39条关联组，不拆分。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": true,
+      "views": [
+        {
+          "id": "mlc-ai/mlc-llm#1309",
+          "body_sha256": "9bbe132c1ea23acc046d18a58c9d0d6e16ebaca43d5e33fe2876865c5bd8142d",
+          "start": 0,
+          "end": 5362,
+          "view_sha256": "9bbe132c1ea23acc046d18a58c9d0d6e16ebaca43d5e33fe2876865c5bd8142d"
+        },
+        {
+          "id": "mlc-ai/mlc-llm#860",
+          "body_sha256": "f080be0c6a293ac6e02b7e0ef396b889f257025cb1b56df252491e8600c237cc",
+          "start": 0,
+          "end": 5824,
+          "view_sha256": "f080be0c6a293ac6e02b7e0ef396b889f257025cb1b56df252491e8600c237cc"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8421",
+      "score": 0.08455882352941177,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Llava-Next多模态token数与占位符数不匹配；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8421",
+          "body_sha256": "ed318a87ac1e4e1929d656443def3796ca029b9e3d5bcf2175ee0690f71fdeed",
+          "start": 6110,
+          "end": 7047,
+          "view_sha256": "43f01438be598a7720674422d675f4845cd9d9b5300826b4a973f8d42072f83b"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8208",
+      "score": 0.08353221957040573,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Ray ADAG执行器退出时解释器模块已清理；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8208",
+          "body_sha256": "977198ddab815198194f6cdd46cabeba5d302f1f2f17c0a220b57e3f5c2d9b73",
+          "start": 7132,
+          "end": 11573,
+          "view_sha256": "6bc1230118eb7850a11aa5ac96cfce65593186fa304a5908c086c4845ac844f3"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5976",
+      "b": "vllm-project/vllm#6366",
+      "score": 0.08348134991119005,
+      "decision": "no_additional_merge",
+      "finding": "Phi3-vision KV容量校验失败与PaliGemma视觉卷积的Float/Half类型不一致属于不同的报告触发点；公共初始化/profiling调用栈不证明同一事件。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5976",
+          "body_sha256": "0c43f5e498f4e14ec1f7486ae0eb2b588c60468cca3e8d7022860988f9202e2a",
+          "start": 85,
+          "end": 3956,
+          "view_sha256": "af499af6464068b6c9f8fa58dc9af0cb19d0f46d7a4423114a803ef3ca660688"
+        },
+        {
+          "id": "vllm-project/vllm#6366",
+          "body_sha256": "040f6a58ba2935115117128abd0a0ef8ed3f0faf0123f2a10b74d88fc05f1357",
+          "start": 5280,
+          "end": 12869,
+          "view_sha256": "1254c864b8da94be33fe455f530afd298c31569f7c8f50fa81e48547f2846daa"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#5657",
+      "score": 0.08303249097472924,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Ray后端无法使用进程内注册的外部模型；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#5657",
+          "body_sha256": "9cef728c357899a28d274d1c5b161968b1eaf564325d7bcc85835e0bb84132b8",
+          "start": 4280,
+          "end": 4911,
+          "view_sha256": "0838e8a46ea52ff313be77223f68ae30359794218f0c98b13492a3a5cdd53eac"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8983",
+      "score": 0.08258527827648116,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Fuyu四卡并行出现视觉特征形状广播不匹配；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8983",
+          "body_sha256": "bcb6c2d6d1c2a6f3938ba137a5581a10471d3978b5a27b42d4cc70cd23f28117",
+          "start": 5494,
+          "end": 6228,
+          "view_sha256": "2de5ead084ab8e7e58e14f1e186183ef910833df5821bcfb2c6582754184a581"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5334",
+      "b": "vllm-project/vllm#5416",
+      "score": 0.08194774346793349,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为Llama2 echo/logprobs返回的token文本包含多余换行；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5334",
+          "body_sha256": "a204d848fedf0fba3e039dec786c78c8cc4710eabed4d220eb888adc9f6eb8c8",
+          "start": 8112,
+          "end": 13392,
+          "view_sha256": "d40335e8219234383d01037ea9cb6a8cc959745751d32a86be56cc24bb4e3bc9"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    },
+    {
+      "a": "vllm-project/vllm#5416",
+      "b": "vllm-project/vllm#8351",
+      "score": 0.08041504539559015,
+      "decision": "no_additional_merge",
+      "finding": "一侧为上下文长度变化时激活/KV预留关系，另一侧为启动Profiler调用不存在的GPUExecutorAsync._run_workers；本轮比较未发现同一报错或修复机制的证据。",
+      "same_root_cause": "not_adjudicated",
+      "already_connected": false,
+      "views": [
+        {
+          "id": "vllm-project/vllm#5416",
+          "body_sha256": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+          "start": 2732,
+          "end": 4280,
+          "view_sha256": "461f1350b68275f9a22716a8f3bb81cb9ef2a77342b63b8a14673ab68d9a4c45"
+        },
+        {
+          "id": "vllm-project/vllm#8351",
+          "body_sha256": "ec41c56728d7ab2e1ae502551226198869f7dcb423e3330dafe9fafe3cbd758f",
+          "start": 5521,
+          "end": 9698,
+          "view_sha256": "b4c12231b89c83f7d43f6eb96cacd72964d713346d3840d6cbc539d0b01dc4d7"
+        }
+      ],
+      "review_scope": "focused_body_comparison; prior full reviews used where available; no new full-incident label approval",
+      "reviewer": "assistant_not_independent_expert"
+    }
+  ],
+  "hardware_groups": [
+    {
+      "reporter_sha256": "3fb5ee0f3d306bc856dd5cef2e52458f5c581fe28a2fb2f5351606f6c5febaae",
+      "members": [
+        "vllm-project/vllm#6366",
+        "vllm-project/vllm#8288",
+        "vllm-project/vllm#6427"
+      ],
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者的GPU型号/数量、CPU型号和线程数一致。部分内核或驱动版本不同；只能推断可能共享设备/集群，保守合并而不认定同一物理服务器或故障。",
+      "verified_fields": {
+        "gpus": [
+          "nvidia a100 80gb pcie",
+          "nvidia a100 80gb pcie",
+          "nvidia a100 80gb pcie",
+          "nvidia a100 80gb pcie"
+        ],
+        "cpu": "amd epyc 7v13 64-core processor",
+        "cpu_threads": 96
+      },
+      "kernel_driver": [
+        {
+          "id": "vllm-project/vllm#6366",
+          "kernel": "Linux-6.5.0-1023-azure-x86_64",
+          "driver": "535.183.01"
+        },
+        {
+          "id": "vllm-project/vllm#8288",
+          "kernel": "Linux-6.5.0-1024-azure-x86_64",
+          "driver": "535.183.06"
+        },
+        {
+          "id": "vllm-project/vllm#6427",
+          "kernel": "Linux-6.5.0-1023-azure-x86_64",
+          "driver": "535.183.01"
+        }
+      ],
+      "reviewer": "assistant_metadata_review_not_independent_expert"
+    },
+    {
+      "reporter_sha256": "a46ee764c496a6c18cb94dd6fe6a34806a530a3ff97e6b2399b284181a283073",
+      "members": [
+        "vllm-project/vllm#5513",
+        "vllm-project/vllm#6137"
+      ],
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者的GPU型号/数量、CPU型号和线程数一致。部分内核或驱动版本不同；只能推断可能共享设备/集群，保守合并而不认定同一物理服务器或故障。",
+      "verified_fields": {
+        "gpus": [
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3",
+          "nvidia h100 80gb hbm3"
+        ],
+        "cpu": "intel(r) xeon(r) platinum 8474c",
+        "cpu_threads": 192
+      },
+      "kernel_driver": [
+        {
+          "id": "vllm-project/vllm#5513",
+          "kernel": "Linux-5.15.0-107-generic-x86_64",
+          "driver": "550.54.15"
+        },
+        {
+          "id": "vllm-project/vllm#6137",
+          "kernel": "Linux-5.15.0-107-generic-x86_64",
+          "driver": "550.54.15"
+        }
+      ],
+      "reviewer": "assistant_metadata_review_not_independent_expert"
+    },
+    {
+      "reporter_sha256": "ca3a626428bcf691e203b00f7cbcadada0a9609d0e02d20d554e1f6b87588f1a",
+      "members": [
+        "vllm-project/vllm#6176",
+        "vllm-project/vllm#5579"
+      ],
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者的GPU型号/数量、CPU型号和线程数一致。部分内核或驱动版本不同；只能推断可能共享设备/集群，保守合并而不认定同一物理服务器或故障。",
+      "verified_fields": {
+        "gpus": [
+          "nvidia l40",
+          "nvidia l40",
+          "nvidia l40",
+          "nvidia l40"
+        ],
+        "cpu": "intel(r) xeon(r) gold 6438y+",
+        "cpu_threads": 128
+      },
+      "kernel_driver": [
+        {
+          "id": "vllm-project/vllm#6176",
+          "kernel": "Linux-6.5.0-35-generic-x86_64",
+          "driver": "535.161.08"
+        },
+        {
+          "id": "vllm-project/vllm#5579",
+          "kernel": "Linux-6.5.0-35-generic-x86_64",
+          "driver": "535.161.08"
+        }
+      ],
+      "reviewer": "assistant_metadata_review_not_independent_expert"
+    },
+    {
+      "reporter_sha256": "a9fc886cae695155a4d92f0b24e2d60c2db2c2b96511c4675103551c1ddc5a29",
+      "members": [
+        "vllm-project/vllm#4883",
+        "vllm-project/vllm#3793"
+      ],
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者的GPU型号/数量、CPU型号和线程数一致。部分内核或驱动版本不同；只能推断可能共享设备/集群，保守合并而不认定同一物理服务器或故障。",
+      "verified_fields": {
+        "gpus": [
+          "nvidia geforce rtx 3090",
+          "nvidia geforce rtx 3090",
+          "nvidia geforce rtx 3090",
+          "nvidia geforce rtx 3090"
+        ],
+        "cpu": "intel(r) xeon(r) cpu e5-2696 v4 @ 2.20ghz",
+        "cpu_threads": 88
+      },
+      "kernel_driver": [
+        {
+          "id": "vllm-project/vllm#4883",
+          "kernel": "Linux-5.15.0-105-generic-x86_64",
+          "driver": "535.171.04"
+        },
+        {
+          "id": "vllm-project/vllm#3793",
+          "kernel": "Linux-5.15.0-100-generic-x86_64",
+          "driver": "535.161.07"
+        }
+      ],
+      "reviewer": "assistant_metadata_review_not_independent_expert"
+    },
+    {
+      "reporter_sha256": "a28ccc82f28a5441a1ad3122b164432c92ded7005bbe18e5f64cbec858634f41",
+      "members": [
+        "vllm-project/vllm#5523",
+        "vllm-project/vllm#5416"
+      ],
+      "decision": "merge_for_isolation",
+      "finding": "同一报告者的GPU型号/数量、CPU型号和线程数一致。部分内核或驱动版本不同；只能推断可能共享设备/集群，保守合并而不认定同一物理服务器或故障。",
+      "verified_fields": {
+        "gpus": [
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb",
+          "nvidia a100-sxm4-40gb"
+        ],
+        "cpu": "amd epyc 7642 48-core processor",
+        "cpu_threads": 192
+      },
+      "kernel_driver": [
+        {
+          "id": "vllm-project/vllm#5523",
+          "kernel": "Linux-3.10.0-1160.el7.x86_64-x86_64",
+          "driver": "535.86.10"
+        },
+        {
+          "id": "vllm-project/vllm#5416",
+          "kernel": "Linux-3.10.0-1160.el7.x86_64-x86_64",
+          "driver": "535.86.10"
+        }
+      ],
+      "reviewer": "assistant_metadata_review_not_independent_expert"
+    }
+  ],
+  "manual_merge_pairs": [
+    [
+      "nvidia/tensorrt-llm#1306",
+      "nvidia/tensorrt-llm#1311"
+    ],
+    [
+      "vllm-project/vllm#3793",
+      "vllm-project/vllm#4883"
+    ],
+    [
+      "vllm-project/vllm#5416",
+      "vllm-project/vllm#5523"
+    ],
+    [
+      "vllm-project/vllm#5513",
+      "vllm-project/vllm#6137"
+    ],
+    [
+      "vllm-project/vllm#5579",
+      "vllm-project/vllm#6176"
+    ],
+    [
+      "vllm-project/vllm#6366",
+      "vllm-project/vllm#6427"
+    ],
+    [
+      "vllm-project/vllm#6366",
+      "vllm-project/vllm#8288"
+    ]
+  ],
+  "bound_inputs": {
+    "nvidia/tensorrt-llm#1306": "8606597cd5c794a58a94cce9838f382b7106e0994848f758a75523277f8b41e5",
+    "nvidia/tensorrt-llm#1311": "f0e40ce2aa2596a3a1b2aa0acc764507476a01248e269380790891312ea357ca",
+    "vllm-project/vllm#3793": "2079d28240f6c80821e0c9e1d9579114629cffedc0e81a90ca339e809e5f9aa3",
+    "vllm-project/vllm#4883": "c2b9b0b89a8259acdb9724c30ecd23c642a773d8512ebcb02182d65e83e7055b",
+    "vllm-project/vllm#5416": "b0e110e9cba3f0087f81e454b8067182fc3429b52464db225f8ed8f9201a385a",
+    "vllm-project/vllm#5513": "529025a4293d6145826849f405a8eafd4dec992aaa423e557456bae679a2ad5a",
+    "vllm-project/vllm#5523": "3cc5523f0b4b1748010871aeb431a737080fdb7e6486f83433855e7e720af024",
+    "vllm-project/vllm#5579": "8617ca0b95fdd0e96afd97f9fa6cb250cb0887891ee10a996d772b5ec16ca62e",
+    "vllm-project/vllm#6137": "d3118b129fd97c2a9af457175e5bcc5d6db78e7d718f06fea2ad09afbee1465f",
+    "vllm-project/vllm#6176": "7ab0df680fd6ef845427a26c6f7a5a83b405319cefa46850b42cb377fc09b2af",
+    "vllm-project/vllm#6366": "040f6a58ba2935115117128abd0a0ef8ed3f0faf0123f2a10b74d88fc05f1357",
+    "vllm-project/vllm#6427": "a6ac8160668030ada59f1ad0b6ffacc235e7f7a2a7c95911a0bd39662b293a3c",
+    "vllm-project/vllm#8288": "ece9bf2fbb55a23e8f3d864561b9040d526785b432e642e5fb70e2b937bab0f1"
+  },
+  "limitations": "Only the registered 27 pairs and 5 hardware-proxy groups reviewed; focused comparisons do not add full incident labels. Hardware extraction covers 85 snapshot versions, not all devices."
+}

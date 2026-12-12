@@ -1,0 +1,47 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#2058",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "trt-gemma-tp-mapping-2058",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "Gemma检查点有4个rank但构建仅生成1个engine，协作者确认Mapping未正确设置TP且内部已修复。",
+    "correction_reason": "原始作者分类与完整讨论中仓库关联成员的明确陈述不一致，修订另存，不覆盖原标签。",
+    "contradiction_review": "最初建议添加tp参数被提问者反驳，第三条协作者评论明确引擎Mapping问题；不能沿用Misused API。内部修复未由本项目复现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1667",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "trt-nccl-plugin-device-ordinal-f430a4b",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "两节点TP/PP配置正确仍报设备序号错，协作者说明nccl插件初始化错误并关联f430a4b修复。",
+    "correction_reason": "原始作者分类与完整讨论中仓库关联成员的明确陈述不一致，修订另存，不覆盖原标签。",
+    "contradiction_review": "禁用custom all reduce没有解决；后续协作者改正初始猜测，未出现提问者复测记录，所以只修订粗粒度silver类别，不确认具体根因。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#508",
+    "decision": "supported_category_correction",
+    "category": "compatibility",
+    "statement_kind": "explicit_support_boundary",
+    "family": "mlc-q8f16-framework-support-d800c78",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "成员明确新量化框架当时未支持q8f16，后续重构补支持；保留问题发生时的支持边界。",
+    "correction_reason": "原始作者分类与完整讨论中仓库关联成员的明确陈述不一致，修订另存，不覆盖原标签。",
+    "contradiction_review": "后续版本支持不改变发生时尚未支持这一事实；原文换量化方案是对照，不是同一8位任务的已确认修复。原Misused API保留为来源标签。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  }
+]

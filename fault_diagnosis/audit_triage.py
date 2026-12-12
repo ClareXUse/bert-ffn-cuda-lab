@@ -11,6 +11,8 @@ from .data_audit import digest, read_jsonl, write_json
 from .exposure_graph import exposure_graph
 from .freeze_dataset import checked_json
 from .triage_review import validate_review
+from .relation_review import validated_merges
+from .known_review import validate_known_review
 
 
 def verify_snapshot(root, row):
@@ -102,7 +104,32 @@ def audit(config_path, out):
     revisits = [r for name in config.get('rereviews', []) for r in read(name)]
     if not {r['id'] for r in revisits} <= {r['id'] for r in reviews}:
         raise ValueError('Revisit must reference a prior full review')
-    graph = exposure_graph(snapshots, prior, reviews, merges, config['extra_exposed'])
+    reviewed_relation_pairs = 0
+    for entry in config.get('relation_reviews', []):
+        relation = read(entry['review'])
+        scan = read(entry['scan'])
+        hardware_scan = read(entry['hardware_scan'])
+        if relation['scan_sha256'] != digest(path(entry['scan']).read_bytes()):
+            raise ValueError('Relation review bound to a different scan')
+        if relation['hardware_scan_sha256'] != digest(path(entry['hardware_scan']).read_bytes()):
+            raise ValueError('Hardware review bound to a different scan')
+        scanned_groups={tuple(sorted(m['id'] for m in g['members'])) for g in hardware_scan['groups']}
+        reviewed_groups={tuple(sorted(g['members'])) for g in relation['hardware_groups']}
+        if scanned_groups != reviewed_groups:
+            raise ValueError('Hardware groups lack complete review')
+        scanned_by_members={tuple(sorted(m['id'] for m in g['members'])):g for g in hardware_scan['groups']}
+        for group in relation['hardware_groups']:
+            original=scanned_by_members[tuple(sorted(group['members']))]
+            if (group['reporter_sha256']!=original['reporter_sha256'] or
+                    group['verified_fields']!={k:original[k] for k in ('gpus','cpu','cpu_threads')}):
+                raise ValueError('Hardware proxy metadata changed after review')
+        merges.extend(validated_merges(relation,snapshots,scan))
+        reviewed_relation_pairs += len(relation['pairs'])
+    corrections=read(config['known_adjudications']) if config.get('known_adjudications') else []
+    if len({r['id'] for r in corrections})!=len(corrections):
+        raise ValueError('Duplicate known-category correction')
+    known_candidates=[validate_known_review(latest[r['id']],histories[r['id']],r) for r in corrections]
+    graph = exposure_graph(snapshots, prior, reviews+known_candidates, merges, config['extra_exposed'])
     rights_summary = []
     for name in config['rights']:
         values = read(name)
@@ -134,6 +161,17 @@ def audit(config_path, out):
             right['earliest_candidate'] <= latest[key]['created_at'] <= right['latest_candidate']
             for right in rights_summary)
         candidates.append(candidate)
+    if {r['id'] for r in candidates}&{r['id'] for r in known_candidates}:
+        raise ValueError('Case has conflicting known and abstention adjudications')
+    for candidate in known_candidates:
+        key=candidate['id']
+        candidate['review_status']=candidate['status']
+        candidate.update(graph[key])
+        candidate['source_url']=latest[key]['source_url']
+        candidate['local_research_rights_covered']=any(
+            right['repo']==key.split('#')[0] and right['reviewed_for_local_research'] and
+            right['earliest_candidate']<=latest[key]['created_at']<=right['latest_candidate']
+            for right in rights_summary)
     current_reviews = {r['id']:r for r in reviews}
     current_reviews.update({r['id']:r for r in revisits})
     summary = dict(source_summary=source_summary,snapshot_versions=len(snapshots),unique_cases=len(latest),
@@ -144,6 +182,9 @@ def audit(config_path, out):
         exposure_groups=dict(Counter(r['status'] for r in {r['group']:r for r in graph.values()}.values())),
         abstention_candidates=len(candidates),abstention_types=dict(Counter(r['abstention_type'] for r in candidates)),
         abstention_exposure=dict(Counter(r['status'] for r in candidates)),
+        reviewed_relation_pairs=reviewed_relation_pairs,
+        corrected_known_candidates=len(known_candidates),
+        known_candidates_total=len({r['id'] for r in reviews if r['state']=='usable'}|{r['id'] for r in known_candidates}),
         training_approved=False,near_duplicate_review_complete=False,new_model_runs=0,
         limitations=['Assistant adjudication, not independent expert labels',
                     'Keyword and short-thread enriched discovery, not prevalence estimation',
@@ -152,6 +193,7 @@ def audit(config_path, out):
     out.mkdir(parents=True,exist_ok=False)
     write_json(out/'summary.json',summary)
     write_json(out/'candidates.json',candidates)
+    write_json(out/'known_candidates.json',known_candidates)
     write_json(out/'exposure_graph.json',graph)
     write_json(out/'rights_summary.json',rights_summary)
     write_json(out/'source_receipts.json',receipts)
