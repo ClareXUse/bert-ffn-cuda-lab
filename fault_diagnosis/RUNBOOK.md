@@ -6,7 +6,7 @@
 
 适配器服务优化先运行 `python -m fault_diagnosis.check_merge --data <data> --model <model> --adapter <adapter> --out <new-checks>`。只有训练/开发逐条贪心输出一致后才给 `serving` 增加 `--merge-adapter`；FP16 合并有舍入差异，有限案例一致不证明任意输入数值等价。`nsys_capture` 同时支持 `--adapter` 与 `--merge-adapter`，保证 profiling 配置与实际服务一致。原始测试集不能用来调合并容差。
 
-选型后补充同证据输入的未微调消融，沿用第一轮固定提示，不改变已锁定的选型；登记文件明确该对照不是事前选型候选。正常行为/配置问题的小型拒答检查也只用于揭示局限，不据此重新调模型或修改测试。
+选型后补充同证据输入的未微调消融，沿用第一轮固定提示，不改变已锁定的选型；登记文件明确该对照不是事前选型候选。旧5条探索性拒答检查也未用于调参；[后续复查](reports/2026-12-13-triage/legacy_reassessment.json)指出至少一条参考未确认，不能作为可靠拒答错误率，原始输出和隔离保持不变。
 
 协议见 [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md)。这是两类候选原因的小样本研究流程，输出引用可核对，但不声称已经证实根因或学会生成修复方案。原始正文、讨论、逐条复核、模型和 adapter 均放仓库外。
 
