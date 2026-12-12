@@ -1,6 +1,6 @@
 import copy
 import unittest
-from fault_diagnosis.known_review import validate_known_review
+from fault_diagnosis.known_review import validate_known_review, validate_original_review
 
 
 class KnownReviewTests(unittest.TestCase):
@@ -28,6 +28,27 @@ class KnownReviewTests(unittest.TestCase):
         change=copy.deepcopy(self.row);change['comments'][0]['author_association']='NONE'
         with self.assertRaises(ValueError):validate_known_review(change,self.history,self.review)
         with self.assertRaises(ValueError):validate_known_review(dict(self.row,body='Changed'),self.history,self.review)
+
+    def test_original_category_needs_actual_support_and_preserves_mapping(self):
+        row = dict(self.row, root_cause_original='Incorrect Type')
+        review = dict(id=row['id'], state='usable', family='mapping', finding='Reviewed mapping failure',
+                      support_comment=0, quote='We fixed the incorrect mapping internally.')
+        result = validate_original_review(row, self.history, review)
+        self.assertEqual(result['category'], 'implementation')
+        self.assertEqual(result['original_author_label'], 'Incorrect Type')
+        self.assertFalse(result['training_approved'])
+        for change in [dict(review, quote='fabricated source support'), dict(review, support_comment=3),
+                       dict(review, support_comment=True), dict(review, family='')]:
+            with self.assertRaises(ValueError):
+                validate_original_review(row, self.history, change)
+
+    def test_original_category_cannot_bypass_input_or_taxonomy_checks(self):
+        review = dict(id=self.row['id'], state='usable', family='mapping', finding='Reviewed mapping failure',
+                      support_comment=0, quote='We fixed the incorrect mapping internally.')
+        for change in [self.row, dict(self.row, root_cause_original='Incorrect Type', body='changed'),
+                       dict(self.row, root_cause_original='Incorrect Type', comments_complete=False)]:
+            with self.assertRaises(ValueError):
+                validate_original_review(change, self.history, review)
 
 
 if __name__=='__main__':unittest.main()

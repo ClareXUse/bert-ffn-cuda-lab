@@ -1,0 +1,42 @@
+{
+  "audit_outputs_byte_equal": [
+    "candidates.json",
+    "exposure_graph.json",
+    "known_candidates.json",
+    "original_known_candidates.json",
+    "rights_summary.json",
+    "source_receipts.json",
+    "summary.json"
+  ],
+  "full_review_receipts_verified": 16,
+  "known_candidates": 76,
+  "abstention_candidates": 25,
+  "all_101_github_candidates_rights_covered": true,
+  "prior_audit_back_compatibility_verified": true,
+  "prior_candidate_labels_unchanged": true,
+  "new_pair_decisions": 58,
+  "cumulative_pair_decisions": 110,
+  "conservative_merge_edges_added": 1,
+  "exposure_status_tightened": [
+    "mlc-ai/mlc-llm#1780"
+  ],
+  "old_family_splits": 0,
+  "total_graph_events": 737,
+  "total_graph_groups": 630,
+  "graph_cases_by_status": {
+    "development_only": 85,
+    "unexposed": 616,
+    "quarantined": 36
+  },
+  "graph_groups_by_status": {
+    "development_only": 29,
+    "unexposed": 570,
+    "quarantined": 31
+  },
+  "tests_passed": 71,
+  "tests_command": "python -X utf8 -m unittest discover -s fault_diagnosis/tests",
+  "third_round_diagnosis_model_runs": 0,
+  "training_approved": false,
+  "cross_source_outputs_byte_equal": 2,
+  "lexical_scan_byte_equal": true
+}

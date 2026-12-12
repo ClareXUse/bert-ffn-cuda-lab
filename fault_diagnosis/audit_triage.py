@@ -12,7 +12,7 @@ from .exposure_graph import exposure_graph
 from .freeze_dataset import checked_json
 from .triage_review import validate_review
 from .relation_review import validated_merges
-from .known_review import validate_known_review
+from .known_review import validate_known_review, validate_original_review
 
 
 def verify_snapshot(root, row):
@@ -104,6 +104,10 @@ def audit(config_path, out):
     revisits = [r for name in config.get('rereviews', []) for r in read(name)]
     if not {r['id'] for r in revisits} <= {r['id'] for r in reviews}:
         raise ValueError('Revisit must reference a prior full review')
+    current_reviews = {r['id']: r for r in reviews}
+    current_reviews.update({r['id']: r for r in revisits})
+    original_known = [validate_original_review(latest[r['id']], histories[r['id']], r)
+                      for r in current_reviews.values() if r['state'] == 'usable']
     reviewed_relation_pairs = 0
     for entry in config.get('relation_reviews', []):
         relation = read(entry['review'])
@@ -129,6 +133,8 @@ def audit(config_path, out):
     if len({r['id'] for r in corrections})!=len(corrections):
         raise ValueError('Duplicate known-category correction')
     known_candidates=[validate_known_review(latest[r['id']],histories[r['id']],r) for r in corrections]
+    if {r['id'] for r in original_known} & {r['id'] for r in known_candidates}:
+        raise ValueError('Original and corrected categories must not double-count a case')
     graph = exposure_graph(snapshots, prior, reviews+known_candidates, merges, config['extra_exposed'])
     rights_summary = []
     for name in config['rights']:
@@ -161,9 +167,9 @@ def audit(config_path, out):
             right['earliest_candidate'] <= latest[key]['created_at'] <= right['latest_candidate']
             for right in rights_summary)
         candidates.append(candidate)
-    if {r['id'] for r in candidates}&{r['id'] for r in known_candidates}:
+    if {r['id'] for r in candidates}&{r['id'] for r in original_known + known_candidates}:
         raise ValueError('Case has conflicting known and abstention adjudications')
-    for candidate in known_candidates:
+    for candidate in original_known + known_candidates:
         key=candidate['id']
         candidate['review_status']=candidate['status']
         candidate.update(graph[key])
@@ -172,8 +178,6 @@ def audit(config_path, out):
             right['repo']==key.split('#')[0] and right['reviewed_for_local_research'] and
             right['earliest_candidate']<=latest[key]['created_at']<=right['latest_candidate']
             for right in rights_summary)
-    current_reviews = {r['id']:r for r in reviews}
-    current_reviews.update({r['id']:r for r in revisits})
     summary = dict(source_summary=source_summary,snapshot_versions=len(snapshots),unique_cases=len(latest),
         unique_full_reviews=len(reviews),rereviews=len(revisits),
         review_states_as_first_recorded=dict(Counter(r['state'] for r in reviews)),
@@ -184,7 +188,8 @@ def audit(config_path, out):
         abstention_exposure=dict(Counter(r['status'] for r in candidates)),
         reviewed_relation_pairs=reviewed_relation_pairs,
         corrected_known_candidates=len(known_candidates),
-        known_candidates_total=len({r['id'] for r in reviews if r['state']=='usable'}|{r['id'] for r in known_candidates}),
+        original_known_candidates=len(original_known),
+        known_candidates_total=len(original_known) + len(known_candidates),
         training_approved=False,near_duplicate_review_complete=False,new_model_runs=0,
         limitations=['Assistant adjudication, not independent expert labels',
                     'Keyword and short-thread enriched discovery, not prevalence estimation',
@@ -194,6 +199,7 @@ def audit(config_path, out):
     write_json(out/'summary.json',summary)
     write_json(out/'candidates.json',candidates)
     write_json(out/'known_candidates.json',known_candidates)
+    write_json(out/'original_known_candidates.json',original_known)
     write_json(out/'exposure_graph.json',graph)
     write_json(out/'rights_summary.json',rights_summary)
     write_json(out/'source_receipts.json',receipts)

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#2324",
+    "decision": "abstention_candidate",
+    "abstention_type": "normal_behavior",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "Gemma2构建日志中的gelu融合警告只跳过该融合，初始日志随后明确完成engine生成和序列化；按原始构建观察保留正常行为候选，不证明生成内容正确或效率最优。",
+    "contradiction_review": "初始日志继续完成序列化，仅警告不支持融合；另一用户随后如何转换模型是不同问题。仅限构建成功，不把推理正确性/速度提升标正常。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2121",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "初始正文主要是TVM构建环境，具体错误在未读截图、命令仅引用教程，缺初始异常及加载模型/库参数。后续过时库、NumPy转换、Unsupported layout为多个阶段，不能回填成初始文字可确定根因。",
+    "contradiction_review": "初始截图不在文字输入；后续成员解释过时模型库及后来修复不补入初版。NumPy问题后来出现且独立解决，不能把那个修复赋予最初事件。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "初始错误的完整文字回溯",
+      "初始ChatModule调用和模型/预编译库路径及版本"
+    ]
+  },
+  {
+    "id": "vllm-project/vllm#4756",
+    "decision": "abstention_candidate",
+    "abstention_type": "insufficient_evidence",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "初版给TP8、LoRA、设备和调用，但CUDA错误全文只在未读gist；文字输入缺实际异常及失败kernel。后续维度实验和越界假设不能回填；TP2成功不证明TP8正常。",
+    "contradiction_review": "评论中TP2对照改变并行度；后续kernel/形状定位与候选补丁属于事后讨论，原始外链日志未读取也不进入输入。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": [
+      "初始CUDA异常及完整堆栈",
+      "实际失败kernel与触发张量形状"
+    ]
+  },
+  {
+    "id": "vllm-project/vllm#6249",
+    "decision": "supported_category_correction",
+    "category": "compatibility",
+    "statement_kind": "explicit_support_boundary",
+    "family": "vllm-deepseek-v2-fp8-moe-6249",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "DeepSeek-V2 FP8 MoE在A800失败，成员明确当时该模型及Ampere FP8 MoE支持边界；另存compatibility修订，保留原实现类。只适用于该历史路径，不泛化为Ampere不能以任何方式处理FP8。",
+    "correction_reason": "原作者细类/粗类与维护者明确支持边界或修复证据不一致，另存silver类别并保留原标签。",
+    "contradiction_review": "仅记录当时DeepSeek-V2/FP8 MoE支持矩阵，不将torch.cat报错自动归为所有PyTorch FP8实现缺陷；没有模型/8卡复现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#1723",
+    "decision": "supported_category_correction",
+    "category": "implementation",
+    "statement_kind": "explicit_fix_statement",
+    "family": "mlc-ft-vocab-symbolic-1731",
+    "full_text_review": true,
+    "input_view": "initial_body_only",
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "Jetson上q4f16_ft转换失败，成员复现并给1731修复、报告者确认；另存implementation修订。后续SLM速度差距与Mixtral优化为其他阶段，不并入该初始根因。",
+    "correction_reason": "原作者细类/粗类与维护者明确支持边界或修复证据不一致，另存silver类别并保留原标签。",
+    "contradiction_review": "成员已复现且原报告者评论3确认转换恢复；后续CUDA Graph/吞吐与Mixtral问题分开。初始旧流水线成功是对照，不是该字符串维度修复。",
+    "reviewer": "assistant_full_text_review_not_independent_expert"
+  }
+]

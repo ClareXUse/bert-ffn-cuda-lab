@@ -1,0 +1,352 @@
+{
+  "method": "Initial revision body (HTML to text for Q&A) 5-word Jaccard; remove exact lines in >=3 unique cases; compare every nonempty current/historical question body and GitHub snapshot version. Answers excluded from this lexical scan but included in explicit relation graph.",
+  "threshold": 0.08,
+  "candidate_ids": [
+    "mlc-ai/mlc-llm#1723",
+    "mlc-ai/mlc-llm#2121",
+    "mlc-ai/mlc-llm#507",
+    "nvidia/tensorrt-llm#2324",
+    "vllm-project/vllm#4756",
+    "vllm-project/vllm#6249"
+  ],
+  "unique_comparison_cases": 737,
+  "body_versions": 822,
+  "candidate_5gram_counts": {
+    "mlc-ai/mlc-llm#1723": 546,
+    "mlc-ai/mlc-llm#2121": 80,
+    "mlc-ai/mlc-llm#507": 359,
+    "nvidia/tensorrt-llm#2324": 525,
+    "vllm-project/vllm#4756": 235,
+    "vllm-project/vllm#6249": 611
+  },
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#5657",
+      "score": 0.3786127167630058
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2147",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.2586903799514956
+    },
+    {
+      "a": "mlc-ai/mlc-llm#1723",
+      "b": "mlc-ai/mlc-llm#1780",
+      "score": 0.2153846153846154
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1543",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.19555143651529194
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1485",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.16878980891719744
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2192",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.16407766990291262
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#8650",
+      "score": 0.16350947158524426
+    },
+    {
+      "a": "vllm-project/vllm#3953",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.14541120381406436
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#7388",
+      "score": 0.14434330299089726
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1778",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.134640522875817
+    },
+    {
+      "a": "vllm-project/vllm#5206",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.12857142857142856
+    },
+    {
+      "a": "vllm-project/vllm#6231",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.1219195849546044
+    },
+    {
+      "a": "vllm-project/vllm#3593",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.11902113459399333
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1077",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.11764705882352941
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#5843",
+      "score": 0.11691022964509394
+    },
+    {
+      "a": "vllm-project/vllm#3657",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.11522633744855967
+    },
+    {
+      "a": "vllm-project/vllm#10457",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.11267605633802817
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#9060",
+      "score": 0.11124260355029586
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1416",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.11104331909701037
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6285",
+      "score": 0.10898876404494381
+    },
+    {
+      "a": "vllm-project/vllm#5563",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.10724106324472961
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#5938",
+      "score": 0.1037567084078712
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6767",
+      "score": 0.10313216195569137
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#7516",
+      "score": 0.10307898259705489
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#8361",
+      "score": 0.10303687635574837
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#7196",
+      "score": 0.10221285563751317
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1760",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.10160427807486631
+    },
+    {
+      "a": "vllm-project/vllm#4293",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.10107197549770292
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#7516",
+      "score": 0.10091743119266056
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2195",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.0999213217938631
+    },
+    {
+      "a": "vllm-project/vllm#4605",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.0997920997920998
+    },
+    {
+      "a": "nvidia/tensorrt-llm#1916",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.09975961538461539
+    },
+    {
+      "a": "nvidia/tensorrt-llm#2214",
+      "b": "nvidia/tensorrt-llm#2324",
+      "score": 0.09961685823754789
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6896",
+      "score": 0.09848484848484848
+    },
+    {
+      "a": "vllm-project/vllm#5405",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09845201238390093
+    },
+    {
+      "a": "vllm-project/vllm#4883",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09765625
+    },
+    {
+      "a": "vllm-project/vllm#4257",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09724950884086445
+    },
+    {
+      "a": "vllm-project/vllm#4365",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.0969637610186092
+    },
+    {
+      "a": "vllm-project/vllm#5579",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09523809523809523
+    },
+    {
+      "a": "vllm-project/vllm#5564",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09473684210526316
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6395",
+      "score": 0.094662638469285
+    },
+    {
+      "a": "vllm-project/vllm#6213",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.09355509355509356
+    },
+    {
+      "a": "mlc-ai/mlc-llm#1723",
+      "b": "mlc-ai/mlc-llm#2006",
+      "score": 0.08923884514435695
+    },
+    {
+      "a": "vllm-project/vllm#3821",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.08669354838709678
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#6231",
+      "score": 0.08666666666666667
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6325",
+      "score": 0.08662345315262228
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6885",
+      "score": 0.08615948670944087
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#6261",
+      "score": 0.08583690987124463
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#7188",
+      "score": 0.08414872798434442
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#6703",
+      "score": 0.0837404047452896
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#9002",
+      "score": 0.08320950965824665
+    },
+    {
+      "a": "vllm-project/vllm#3764",
+      "b": "vllm-project/vllm#6249",
+      "score": 0.0831758034026465
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#9019",
+      "score": 0.08281573498964803
+    },
+    {
+      "a": "vllm-project/vllm#6249",
+      "b": "vllm-project/vllm#8947",
+      "score": 0.08271474019088017
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#8411",
+      "score": 0.08261617900172118
+    },
+    {
+      "a": "vllm-project/vllm#3644",
+      "b": "vllm-project/vllm#4756",
+      "score": 0.08221225710014948
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#6896",
+      "score": 0.08121827411167512
+    },
+    {
+      "a": "vllm-project/vllm#4756",
+      "b": "vllm-project/vllm#4883",
+      "score": 0.08101851851851852
+    }
+  ],
+  "semantic_duplicate_completeness_claimed": false,
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-12\\inference-pool-v1\\snapshots.jsonl",
+      "bytes": 21254632,
+      "sha256": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-data-expansion\\external\\snapshots.jsonl",
+      "bytes": 645407,
+      "sha256": "d4502fc36ff0fb3b7e317b7d7255f5e645308da601cbbaf05b667c125f67baa3"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\intake-verification\\snapshots.jsonl",
+      "bytes": 910313,
+      "sha256": "7cdbde15d9cfa17dee8235768147f7e550c0341a4d1d9e67ca750654b9e55f1a"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\reconstruction\\inputs.jsonl",
+      "bytes": 186248,
+      "sha256": "7a9d03186840397c515c5aca2bec3a7fbe35b8d609277f042a4aa30d0d7eb0c7"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\candidate_proposals.json",
+      "bytes": 12771,
+      "sha256": "90801165c2c4891ba96666bddb2cf0cf37822e94ef9d31dba6161d6c6b7ec8fa"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\candidate_proposals.json",
+      "bytes": 6830,
+      "sha256": "41e6fa069f545b60ea316bc121582a8d755b28e42540da55289253983507bd1f"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-mapped\\batch_scope.json",
+      "bytes": 692,
+      "sha256": "4e7304a73c6aaaff2cbdfb262ad6da7771aea5a9507391bf19caae7cbb06ddbf"
+    }
+  ]
+}
