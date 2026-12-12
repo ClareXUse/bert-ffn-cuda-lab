@@ -122,12 +122,13 @@ def history_status(question: dict, revisions: list[dict]) -> dict:
 
 
 class Archive:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, allow_network: bool = True):
         self.root = root
         self.raw = root / 'raw'
         self.raw.mkdir(parents=True, exist_ok=True)
         self.session = requests.Session()
         self.next_call = 0.0
+        self.allow_network = allow_network
 
     def call(self, endpoint: str, params: dict) -> dict:
         params = {'site': 'stackoverflow', 'pagesize': 100, 'filter': 'withbody', **params}
@@ -149,6 +150,8 @@ class Archive:
             return data
         if body_path.exists() or receipt_path.exists():
             raise RuntimeError('Incomplete archive pair; preserve and inspect before resuming')
+        if not self.allow_network:
+            raise RuntimeError('Required archived response is missing; offline verification cannot fetch it')
         delay = self.next_call - time.time()
         while delay > 0:
             print(json.dumps(dict(waiting_for_api_backoff_seconds=round(delay, 1))), flush=True)
