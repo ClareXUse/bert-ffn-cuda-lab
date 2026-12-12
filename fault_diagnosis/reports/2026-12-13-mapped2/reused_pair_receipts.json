@@ -1,0 +1,32 @@
+[
+  {
+    "source": {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-relations2\\relation_review.json",
+      "sha256": "4241c4a9fe9e6cd76e0213850bd10ea3ce9d20cc22343c7c40ff5616c60e33c7"
+    },
+    "pair": {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7880",
+      "score": 0.10172143974960876,
+      "decision": "no_additional_merge",
+      "finding": "GGUF多卡生成无法触发EOS而单卡正常与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    }
+  }
+]

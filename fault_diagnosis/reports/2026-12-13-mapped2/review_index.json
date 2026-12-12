@@ -1,0 +1,102 @@
+[
+  {
+    "id": "mlc-ai/mlc-llm#930",
+    "state": "usable",
+    "finding": "初始ProcessSession/InitCCL缺失由成员明确定位到捆绑TVM子模块未更新，给具体提交后原报告者确认该错误消失；后续Windows pipe API编译错误另有修复，不混为初始原因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105",
+    "family": "mlc-tvm-submodule-processsession-930",
+    "support_comment": 0
+  },
+  {
+    "id": "vllm-project/vllm#6767",
+    "state": "auxiliary",
+    "finding": "FP8 Llama405B非法访问中sanitizer提示slice竞争，但成员指出可能是误导线索，6788仅使调试可继续；不把提示或另一MoE案例解释当已证实并发根因。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "mlc-ai/mlc-llm#2144",
+    "state": "auxiliary",
+    "finding": "ROCm链接器ld.lld缺失有完整堆栈，建议安装和should be fixed PR都无原报告者复测；用户缺依赖与工具发现路径缺陷未分清，不把建议或闭单当兼容真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "vllm-project/vllm#6340",
+    "state": "excluded",
+    "finding": "实际运行OpenVINO CPU、torch CPU和device_config=cpu，不在GPU故障主范围；遥测JSON异常与benchmark完成分开，也不借CPU成功输出扩充正常GPU样本。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "deepspeedai/deepspeed#2194",
+    "state": "auxiliary",
+    "finding": "P40半精度乱码被贡献者复现、T4对照正常，但讨论指向架构宏条件，PR仅should fix且无原报告者确认；不将Pascal完全不支持或确定兼容边界作为真值。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "vllm-project/vllm#8382",
+    "state": "excluded",
+    "finding": "初始正文包含添加limit_mm_per_prompt及缩短max_model_len后成功的具体命令；后续另一用户图片/长上下文问题不是同一个初始事件，不把后续配置成功转为本例标签。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "vllm-project/vllm#5182",
+    "state": "auxiliary",
+    "finding": "请求及输出完成后CancelledError，贡献者猜测退出日志问题且仍应修；未确认预期正常行为，也未给确定并发根因，不因输出存在自动标正常。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "vllm-project/vllm#6015",
+    "state": "abstention_candidate",
+    "finding": "初始正文只有NoneType seed堆栈及未填环境模板，模型名与启动命令仅在标题而不在initial_body_only输入；其他用户换模型成功和后续相关PR不能替代原事件环境与调用证据。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "vllm-project/vllm#7880",
+    "state": "usable",
+    "finding": "成员明确GGUF张量并行logits计算实现错误，支持原实现类；初始TP1是改变并行条件的对照，不是修复TP2计算。未来7954修复意向不写成已实际复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105",
+    "family": "vllm-gguf-tp-logits-7954",
+    "support_comment": 2
+  },
+  {
+    "id": "vllm-project/vllm#6314",
+    "state": "auxiliary",
+    "finding": "协作者明确与4442引入的绑定embedding模块有关，但解决方案仍为移除lm_head的建议，缺满足修订协议的明确已修复或支持边界声明；保留原兼容标签但不纳入已知类候选。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "ggml-org/llama.cpp#3780",
+    "state": "excluded",
+    "finding": "初始正文已写退回b1407不再OOM的具体版本绕过；后续多个版本的OOM和性能结果变化，不能拼成已确认多设备根因或完整修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  },
+  {
+    "id": "vllm-project/vllm#6427",
+    "state": "auxiliary",
+    "finding": "原始输入已给PNG/RGBA与通道数的诊断假设及JPG对照，后续成员承认遗漏异步fetch_image，报告者确认恢复；原模型兼容标签不可靠，但当前已修复声明措辞不足以按严格修订协议自动改类，保留完整证据供独立复核。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_94_105"
+  }
+]
