@@ -1,0 +1,179 @@
+{
+  "method": "Initial revision body (HTML to text for Q&A) 5-word Jaccard; remove exact lines in >=3 unique cases; compare every nonempty current/historical question body and GitHub snapshot version. Answers excluded from this lexical scan but included in explicit relation graph.",
+  "threshold": 0.08,
+  "candidate_ids": [
+    "mlc-ai/mlc-llm#457",
+    "vllm-project/vllm#7907"
+  ],
+  "unique_comparison_cases": 737,
+  "body_versions": 822,
+  "candidate_5gram_counts": {
+    "mlc-ai/mlc-llm#457": 420,
+    "vllm-project/vllm#7907": 1302
+  },
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#6176",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.16697163769441903
+    },
+    {
+      "a": "vllm-project/vllm#7907",
+      "b": "vllm-project/vllm#8397",
+      "score": 0.15884115884115885
+    },
+    {
+      "a": "vllm-project/vllm#7907",
+      "b": "vllm-project/vllm#8326",
+      "score": 0.15089402529437418
+    },
+    {
+      "a": "vllm-project/vllm#7907",
+      "b": "vllm-project/vllm#8194",
+      "score": 0.13821532492725508
+    },
+    {
+      "a": "vllm-project/vllm#6703",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.1304785894206549
+    },
+    {
+      "a": "vllm-project/vllm#5162",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.12917329093799682
+    },
+    {
+      "a": "vllm-project/vllm#6322",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.125
+    },
+    {
+      "a": "vllm-project/vllm#6957",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.12251984126984126
+    },
+    {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11823149528067561
+    },
+    {
+      "a": "vllm-project/vllm#7907",
+      "b": "vllm-project/vllm#8351",
+      "score": 0.11761006289308176
+    },
+    {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11385199240986717
+    },
+    {
+      "a": "vllm-project/vllm#5182",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11205179282868526
+    },
+    {
+      "a": "vllm-project/vllm#5885",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11096433289299867
+    },
+    {
+      "a": "vllm-project/vllm#7204",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.10627576729271644
+    },
+    {
+      "a": "vllm-project/vllm#7907",
+      "b": "vllm-project/vllm#8538",
+      "score": 0.1022801302931596
+    },
+    {
+      "a": "vllm-project/vllm#7907",
+      "b": "vllm-project/vllm#9232",
+      "score": 0.09994848016486348
+    },
+    {
+      "a": "vllm-project/vllm#10042",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09588400374181479
+    },
+    {
+      "a": "vllm-project/vllm#3892",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09348582794629537
+    },
+    {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09265944645006016
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08865435356200528
+    },
+    {
+      "a": "vllm-project/vllm#5523",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08725182863113898
+    },
+    {
+      "a": "vllm-project/vllm#6201",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08342303552206674
+    },
+    {
+      "a": "vllm-project/vllm#7373",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08277130594727161
+    },
+    {
+      "a": "vllm-project/vllm#4904",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08266414737836561
+    },
+    {
+      "a": "vllm-project/vllm#7272",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.08138351983723296
+    }
+  ],
+  "semantic_duplicate_completeness_claimed": false,
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-12\\inference-pool-v1\\snapshots.jsonl",
+      "bytes": 21254632,
+      "sha256": "0c375c82ae1069c35d367ce7a446003e949e6291a18531331eb334cd97deb683"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-data-expansion\\external\\snapshots.jsonl",
+      "bytes": 645407,
+      "sha256": "d4502fc36ff0fb3b7e317b7d7255f5e645308da601cbbaf05b667c125f67baa3"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\intake-verification\\snapshots.jsonl",
+      "bytes": 910313,
+      "sha256": "7cdbde15d9cfa17dee8235768147f7e550c0341a4d1d9e67ca750654b9e55f1a"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\reconstruction\\inputs.jsonl",
+      "bytes": 186248,
+      "sha256": "7a9d03186840397c515c5aca2bec3a7fbe35b8d609277f042a4aa30d0d7eb0c7"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange\\candidate_proposals.json",
+      "bytes": 12771,
+      "sha256": "90801165c2c4891ba96666bddb2cf0cf37822e94ef9d31dba6161d6c6b7ec8fa"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\candidate_proposals.json",
+      "bytes": 6830,
+      "sha256": "41e6fa069f545b60ea316bc121582a8d755b28e42540da55289253983507bd1f"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-mapped7\\batch_scope.json",
+      "bytes": 458,
+      "sha256": "a60ee1bf6544a766733a40c977a4fe4fcf6b2fe9bb6742632c01b9dca610c0db"
+    }
+  ]
+}

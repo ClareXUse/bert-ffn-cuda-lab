@@ -1,0 +1,95 @@
+[
+  {
+    "hit": {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11823149528067561
+    },
+    "decision": {
+      "a": "vllm-project/vllm#7880",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11823149528067561,
+      "decision": "no_additional_merge",
+      "finding": "GGUF TP2 logits计算使停止token无法生成；对照为推测解码未命中CUDA graph runner KeyError40。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#7880",
+          "start": 5168,
+          "end": 15207,
+          "body_sha256": "15ba8f62d82f707bbc7a15d4097074aa492e508c81c0ce3856660bd4cd73948d",
+          "view_sha256": "9a5a0ea9a5754a7a5a705586192a139872425e7e7e8f9760513f2bfefce5e3d0"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 8431,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11385199240986717
+    },
+    "decision": {
+      "a": "vllm-project/vllm#6791",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.11385199240986717,
+      "decision": "no_additional_merge",
+      "finding": "推测解码批次未命中CUDA graph runner并报KeyError 40与tensorizer序列化_write_stream未定义发生在不同路径；共享环境/初始化文本不足以支持新增合并。本项不证明统计独立，也不撤销原有隔离关系。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6791",
+          "start": 4992,
+          "end": 8015,
+          "body_sha256": "a4645a8446fbe6a87a6f74eeadb848b563b7803ca96908ef720e8954eb211236",
+          "view_sha256": "bdadea96d34ae3c74186f8b62ecbbf3e4c3f9b10b67858477bde0f7bbddc2a70"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 8431,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+        }
+      ],
+      "scope": "Focused body-span comparison only; not a full incident/comment review"
+    }
+  },
+  {
+    "hit": {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09265944645006016
+    },
+    "decision": {
+      "a": "vllm-project/vllm#6015",
+      "b": "vllm-project/vllm#7907",
+      "score": 0.09265944645006016,
+      "decision": "no_additional_merge",
+      "finding": "embedding请求在sampling_params为None处取seed失败；对照为推测解码未命中CUDA graph runner KeyError40。所读触发条件或执行阶段不同，共享堆栈/启动模板不足以新增合并；不证明独立，也不拆分既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#6015",
+          "start": 85,
+          "end": 2685,
+          "body_sha256": "6a06bca7eb1012d6ac0754d6924a74380a6b573c338acf50dcee999441c2c612",
+          "view_sha256": "d541ab842b92c26aa193dee1a70f8cc09b02ce41d102bce757821dc9556accee"
+        },
+        {
+          "id": "vllm-project/vllm#7907",
+          "start": 8431,
+          "end": 33943,
+          "body_sha256": "6b9a97507a42a8977b5f8e79323073168890d86d79520a787928be43f88d2947",
+          "view_sha256": "beb496dd373e4fe7700326918ef6fd952238f3745ecc1137d68fb1ec6ca236b9"
+        }
+      ],
+      "scope": "Bound focused body comparison only; not a full thread review"
+    }
+  }
+]

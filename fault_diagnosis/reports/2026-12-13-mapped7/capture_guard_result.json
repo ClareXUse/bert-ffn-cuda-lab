@@ -1,0 +1,190 @@
+{
+  "scope": "CPU-only execution of extracted pinned upstream graph selection functions with a synthetic captured-size map; not full engine/GPU reproduction or model accuracy evaluation.",
+  "python": "3.10.9",
+  "source_receipts": [
+    {
+      "ref": "f205c09854853172a446c92aa81eb7199da324ab",
+      "blob_sha": "de1a2e3235a8ce8cd4843e4489a391f607d423a3",
+      "source_sha256": "9765681eb2bfb5a2181e53b74f78523ee55f9b3f862d809be0414b4f85a018b6",
+      "response_sha256": "92748df7b09321f3d052081ef097ba40494e7b31e0c81aafdc52a4c70febca81",
+      "url": "https://github.com/vllm-project/vllm/blob/f205c09854853172a446c92aa81eb7199da324ab/vllm/worker/model_runner.py",
+      "extracted_nodes": [
+        {
+          "name": "_BATCH_SIZE_ALIGNMENT",
+          "start_line": 62,
+          "end_line": 62,
+          "sha256": "a0a9e5962a4b876bed259900bdca2f6c984532d6f1bc02081614ed12b6bdfb16"
+        },
+        {
+          "name": "_BATCH_SIZES_TO_CAPTURE",
+          "start_line": 65,
+          "end_line": 67,
+          "sha256": "9b0dfcd8ac29ff53ff49a9b895ffe680b87ceb2fd2c05de0cec8bce0cf37d407"
+        },
+        {
+          "name": "_get_graph_batch_size",
+          "start_line": 1662,
+          "end_line": 1674,
+          "sha256": "a1c310b8d9bca74b204564385e5af0b48b7d9ea8a7ce15cc34f44cf7bbfe76a7"
+        },
+        {
+          "name": "_use_captured_graph",
+          "start_line": 659,
+          "end_line": 663,
+          "sha256": "dc5192fd31ce23d80b622ebed891b53637acea521bcce70e9817fbe762ad2a55"
+        }
+      ]
+    },
+    {
+      "ref": "c334b1898b68812af73a6d491010d929ffdb9862",
+      "blob_sha": "e022f7481ee51c17416e4ff11e6ac292f744ba31",
+      "source_sha256": "3f75e031452a7f672608aed6a1ac8dc3f58f366cef0e55c5d6c913e5b477be3f",
+      "response_sha256": "d04b179e074d72f215b7901a58ff704fce42cf597625fef757ee5af428d916f9",
+      "url": "https://github.com/vllm-project/vllm/blob/c334b1898b68812af73a6d491010d929ffdb9862/vllm/worker/model_runner.py",
+      "extracted_nodes": [
+        {
+          "name": "_BATCH_SIZE_ALIGNMENT",
+          "start_line": 62,
+          "end_line": 62,
+          "sha256": "a0a9e5962a4b876bed259900bdca2f6c984532d6f1bc02081614ed12b6bdfb16"
+        },
+        {
+          "name": "_BATCH_SIZES_TO_CAPTURE",
+          "start_line": 69,
+          "end_line": 71,
+          "sha256": "10d67f44b64e815fccecf2dd3852fc48d54dc5c83016d45add05883a2e673fd5"
+        },
+        {
+          "name": "_get_graph_batch_size",
+          "start_line": 1668,
+          "end_line": 1680,
+          "sha256": "a1c310b8d9bca74b204564385e5af0b48b7d9ea8a7ce15cc34f44cf7bbfe76a7"
+        },
+        {
+          "name": "_get_max_graph_batch_size",
+          "start_line": 1683,
+          "end_line": 1699,
+          "sha256": "c48170e85a8c7beb912dca5542be9b64ace75600f8afffb4e0d9d7d632e97149"
+        },
+        {
+          "name": "_use_captured_graph",
+          "start_line": 664,
+          "end_line": 668,
+          "sha256": "398b2dec5380ca13dd0cdb3ef328707071c644ef5f2951737b9fe8b31d3c9de6"
+        }
+      ]
+    }
+  ],
+  "maximum_sequences_grid": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    16,
+    31,
+    32,
+    33,
+    64,
+    256,
+    512,
+    8192,
+    8193
+  ],
+  "batch_grid": {
+    "range_inclusive": [
+      1,
+      1100
+    ],
+    "extra": [
+      8192,
+      8193
+    ]
+  },
+  "results": [
+    {
+      "revision": "before",
+      "issue_shaped_case": {
+        "max_num_seqs": 32,
+        "batch_size": 40,
+        "padded_size": 40,
+        "actual_largest_captured": 32,
+        "use_graph": true,
+        "result": "missing_graph_key"
+      },
+      "sweep_cases": 16530,
+      "missing_graph_cases": 2605,
+      "negative_controls": [
+        {
+          "max_num_seqs": 32,
+          "batch_size": 40,
+          "padded_size": 40,
+          "actual_largest_captured": 32,
+          "use_graph": false,
+          "result": "eager_fallback"
+        },
+        {
+          "max_num_seqs": 32,
+          "batch_size": 40,
+          "padded_size": 40,
+          "actual_largest_captured": 32,
+          "use_graph": false,
+          "result": "eager_fallback"
+        },
+        {
+          "max_num_seqs": 32,
+          "batch_size": 40,
+          "padded_size": 40,
+          "actual_largest_captured": 32,
+          "use_graph": false,
+          "result": "eager_fallback"
+        }
+      ],
+      "rows_sha256": "c6e2e86041027180328bc57b4e97e477f965e0afc102f640e15f9b980a55f7fb"
+    },
+    {
+      "revision": "after",
+      "issue_shaped_case": {
+        "max_num_seqs": 32,
+        "batch_size": 40,
+        "padded_size": 40,
+        "actual_largest_captured": 32,
+        "use_graph": false,
+        "result": "eager_fallback"
+      },
+      "sweep_cases": 16530,
+      "missing_graph_cases": 0,
+      "negative_controls": [
+        {
+          "max_num_seqs": 32,
+          "batch_size": 40,
+          "padded_size": 40,
+          "actual_largest_captured": 32,
+          "use_graph": false,
+          "result": "eager_fallback"
+        },
+        {
+          "max_num_seqs": 32,
+          "batch_size": 40,
+          "padded_size": 40,
+          "actual_largest_captured": 32,
+          "use_graph": false,
+          "result": "eager_fallback"
+        },
+        {
+          "max_num_seqs": 32,
+          "batch_size": 40,
+          "padded_size": 40,
+          "actual_largest_captured": 32,
+          "use_graph": false,
+          "result": "eager_fallback"
+        }
+      ],
+      "rows_sha256": "01ca66122ccf52bdd8ba80aed6ba3ae3305d73d65e978148f9b4c43c7464a6a5"
+    }
+  ],
+  "passed": true,
+  "gpu_used": false,
+  "new_model_runs": 0
+}
