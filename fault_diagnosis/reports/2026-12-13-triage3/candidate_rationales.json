@@ -1,0 +1,28 @@
+[
+  {
+    "id": "vllm-project/vllm#7815",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "原报告者明确发现Ray查找IP与集群启动IP不一致，并说明使用可工作的IP。仅将原始多节点调度事件记录为配置候选；后续不同用户、版本、模型与资源不足事件不共享统一修复标签。",
+    "contradiction_review": "评论3原报告者说明使用可工作的IP；后续多位用户的驱动、GPU资源数量、容器地址、版本及模型不同，不能把之后的未解决事件视作原事件修复反证，也不能把VLLM_HOST_IP建议当全部事件通用修复。初始IP已隐去，无法独立验证具体地址，未进行本项目多节点复现。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  },
+  {
+    "id": "nvidia/tensorrt-llm#1063",
+    "decision": "abstention_candidate",
+    "abstention_type": "configuration_only",
+    "input_view": "initial_body_only",
+    "full_text_review": true,
+    "answer_leakage_checked": true,
+    "input_contains_answer": false,
+    "finding": "原始Meta权重目录不满足HF模型转换入口的config.json要求；报告者明确换HF版本后初始问题解决。后续MPI规模及peer access失败属于转换成功后的其他阶段，不拼成初始根因。",
+    "contradiction_review": "评论1明确初始config.json问题解决，随后MPI规模错误和评论5多进程peer access日志是后续阶段。协作者最后质疑两张V100与tp8不匹配，但未用该后续配置解释原始缺配置文件。只限定初始权重格式与转换入口组合，不宣称整个运行已成功。",
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "missing_information": []
+  }
+]
