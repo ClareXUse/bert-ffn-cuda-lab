@@ -1,0 +1,28 @@
+[
+  {
+    "id": "nvidia/tensorrt-llm#1305",
+    "state": "auxiliary",
+    "finding": "初始Mistral v0.2重复输出与Transformers对照不同，去掉滑动窗口配置无效；后续混入Mixtral、不同量化和提示词。升级后多数案例消失，但维护者只称可能已修复，未给出原兼容类根因。最后报告者确认一个Mixtral提示词在Transformers也循环，仅该后续例子支持正常行为，不能覆盖最初Mistral异常。新用户Llama3/Phi3为另一场景，不据关闭状态或升级有效准入已知兼容/正常拒答。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_153_155"
+  },
+  {
+    "id": "vllm-project/vllm#7204",
+    "state": "usable",
+    "finding": "初始GPTQ CPU offload在拷贝meta参数时报无数据，成员用小Qwen复现自动GPTQ Marlin失败、显式GPTQ成功，并称已给两问题补测试。后续动态FP8在A100失败/H100成功及预量化FP8对照是另一问题，不把7219当初始GPTQ修复。初始声称0.5.4但日志0.5.3.post1，后续报告者用0.5.4复现；保留版本矛盾，不回填正文。支持原实现类，未亲自复现。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_153_155",
+    "family": "vllm-gptq-marlin-cpu-offload-meta-7204",
+    "support_comment": 7
+  },
+  {
+    "id": "vllm-project/vllm#4108",
+    "state": "auxiliary",
+    "finding": "Mixtral服务运行五天后CUDA非法访存，NCCL watchdog和采样tolist为异步传播位置，不能直接当根因。后续混入LoRA、Llama、不同GPU场景；参与者提出MoE整数溢出但明确未知是否原事故原因，未有原报告者断言验证。最终仅称0.4.3后原Mixtral未再出现，无具体修复归因；不凭同错误、升级或关闭状态准入原实现标签。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "original_mapped_153_155"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "prs": [
+    {
+      "number": 7225,
+      "merged": true,
+      "merge_commit": "f9a56006497999a0ab8e32289f4fddabf2ed69bd",
+      "scope": "Complete returned body/diff and two returned comments/review read.",
+      "finding": "明确修复7204：GPTQ Marlin qzeros删除meta device分配；普通GPTQ首次forward权重shuffle移到加载后处理，避免CPU offload乱码；新增两种后端输出对照。Issue仅确认显式GPTQ可启动，不能据此认为输出已正确。没有本地历史引擎或上游测试复跑。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "name": "pr7225_response.json",
+      "bytes": 14787,
+      "sha256": "3af4b4a43efa30b97c5a603db347afd2dd728eb976fc3583b4e9b1417157ecb9"
+    }
+  ],
+  "reference_scan_sha256": "6a837e4ee45128352a3ac8bc45572f6d409f3c5aca5ff1c30e9241fcf52b55f4",
+  "local_engine_execution": false
+}
