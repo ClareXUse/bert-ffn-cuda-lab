@@ -1,0 +1,108 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "a96d26c00b45944a5a36a5122ea0679ebbc5c24a0f923681e8e8dc789d4ce5c1",
+  "hardware_scan_sha256": "84a1df6395777a408b05c631c361e65f663d4b9552c866d29deedf49a09415a9",
+  "pairs": [
+    {
+      "a": "sgl-project/sglang#2762",
+      "b": "sgl-project/sglang#3797",
+      "score": 0.15572232645403378,
+      "decision": "no_additional_merge",
+      "finding": "第二批DeepSeek请求触发detokenizer偏移越界和空输出断言；3797为Qwen工具调用正文缺失，阶段/模型/触发不同。 有限文本比较，不证明独立，不拆已有关系组。",
+      "views": [
+        {
+          "id": "sgl-project/sglang#3797",
+          "start": 0,
+          "end": 5590,
+          "body_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481",
+          "view_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481"
+        },
+        {
+          "id": "sgl-project/sglang#2762",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "a1c404776a01f8a80267a1809e16523cb2b0f7db004df74dd11908eb18c8d94e",
+          "view_sha256": "993872365828ccd4a27073d6bed2b0870a2422fcec147641e4440f7c9f8491ff"
+        }
+      ],
+      "scope": "3797 full thread; counterpart initial-body bounded span, with prior SGLang full reviews retained."
+    },
+    {
+      "a": "sgl-project/sglang#2795",
+      "b": "sgl-project/sglang#3797",
+      "score": 0.142570281124498,
+      "decision": "no_additional_merge",
+      "finding": "双节点DeepSeek普通请求达到max_tokens且content为空、tool_calls为空；3797涉及Qwen工具调用与提示/解析器，不能仅凭空content合并。 有限文本比较，不证明独立，不拆已有关系组。",
+      "views": [
+        {
+          "id": "sgl-project/sglang#3797",
+          "start": 0,
+          "end": 5590,
+          "body_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481",
+          "view_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481"
+        },
+        {
+          "id": "sgl-project/sglang#2795",
+          "start": 2200,
+          "end": 5000,
+          "body_sha256": "1ad6127f0168b73f3ec7568a90de49c77a1af42628f8f930c8a9291680188c1f",
+          "view_sha256": "794e4ca3cc794c694240e58468778c486922336c6b836322496dd6ed758e61e4"
+        }
+      ],
+      "scope": "3797 full thread; counterpart initial-body bounded span, with prior SGLang full reviews retained."
+    },
+    {
+      "a": "sgl-project/sglang#2778",
+      "b": "sgl-project/sglang#3797",
+      "score": 0.09761388286334056,
+      "decision": "no_additional_merge",
+      "finding": "router等待compile启动超过300秒；3797为已启动服务工具调用正文缺失，不同阶段。 有限文本比较，不证明独立，不拆已有关系组。",
+      "views": [
+        {
+          "id": "sgl-project/sglang#3797",
+          "start": 0,
+          "end": 5590,
+          "body_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481",
+          "view_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481"
+        },
+        {
+          "id": "sgl-project/sglang#2778",
+          "start": 0,
+          "end": 2200,
+          "body_sha256": "8c655851fbb16e9fec284618033925032ff8ed162548209d995f0ca839eff62b",
+          "view_sha256": "98d26bff9b4b0463469c8e3fbdfa41b05690841ecb56b6e691ce8514d7a3e1ab"
+        }
+      ],
+      "scope": "3797 full thread; counterpart initial-body bounded span, with prior SGLang full reviews retained."
+    },
+    {
+      "a": "sgl-project/sglang#3797",
+      "b": "vllm-project/vllm#5621",
+      "score": 0.0841300191204589,
+      "decision": "no_additional_merge",
+      "finding": "tie_word_embeddings支持不完整导致lm_head权重未加载的乱码；3797为工具调用输出正文预期，共享环境词片段不证明同故障。 有限文本比较，不证明独立，不拆已有关系组。",
+      "views": [
+        {
+          "id": "sgl-project/sglang#3797",
+          "start": 0,
+          "end": 5590,
+          "body_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481",
+          "view_sha256": "4a65b037a22a06b4f09c34ace10ff9552ef2554b9941f5da36ad17280d595481"
+        },
+        {
+          "id": "vllm-project/vllm#5621",
+          "start": 7895,
+          "end": 8525,
+          "body_sha256": "904133e046b4043ecd6621c52983080adccf9ce20ce466b3a3cf2d8c672fccca",
+          "view_sha256": "0ef1331270ea2edb14bd87058c5b03f1a34b58791dd8236f94dfb65e7230b9ff"
+        }
+      ],
+      "scope": "3797 full thread; counterpart initial-body bounded span, with prior SGLang full reviews retained."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [],
+  "bound_inputs": {},
+  "semantic_duplicate_review_complete": false
+}

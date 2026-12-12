@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sgl-project/sglang#3797",
+    "state": "abstention_candidate",
+    "finding": "初始正文缺完整请求、tools schema、服务启动与parser设置及可比较原始响应，无法区分提示、解析器和接口预期。后续补充示例并改变提示，协作者也给出content=None的对照，不能将缺正文直接定为正常或实现缺陷。只将初始输入归为证据不足，后续示例不回填。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_20_24"
+  },
+  {
+    "id": "sgl-project/sglang#3219",
+    "state": "auxiliary",
+    "finding": "初始是MI300X DeepSeek缺调优配置警告，后续升级/构建后改善来自多个版本与用户；新增乱码、MI300X_VF共享内存错误及watchdog挂起是不同后续现象。PR3325修复FP8展开矩阵乘且有用户反馈，但不能将该结论覆盖原初始警告。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_20_24"
+  },
+  {
+    "id": "sgl-project/sglang#2741",
+    "state": "auxiliary",
+    "finding": "双节点DeepSeek并发后挂起；末尾CancelledError在主动中止后出现，不当根因。原作者同时修改并发上限、调度、总token、compile、KV精度、内存比例和CUDA graph后称恢复但较慢，不能单独归因配置或实现，自动关闭不证明修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_20_24"
+  },
+  {
+    "id": "sgl-project/sglang#3196",
+    "state": "auxiliary",
+    "finding": "初始为多种GPU上DeepSeek性能低于广告值的比较，缺统一工作负载和测量条件。后续非流式完整响应耗时被记作TTFT，输出按空格计数；流式仍以片段空格数计token并把首事件当首token。并发脚本平均单请求TPS不是系统总吞吐。数字仅为上游报告，不作为引擎差距、正常行为或本项目实测。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_20_24"
+  },
+  {
+    "id": "sgl-project/sglang#2892",
+    "state": "auxiliary",
+    "finding": "IPv6多节点初始化挂起，尝试3301后仍挂起且日志enable_dp_attention=False。3301未合并，后继3949已合并但IPv6解析改动位于DP-attention分支；原场景仍缺复测，后续PyTorch归因是推测。不能据Closes关联和解析单测确认原挂起根因或修复。",
+    "full_text_review": true,
+    "reviewer": "assistant_full_text_review_not_independent_expert",
+    "cohort": "sglang_discovery_queue_20_24"
+  }
+]

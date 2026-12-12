@@ -1,0 +1,204 @@
+{
+  "scope": "Provisional graph-group capacity, not approved independent samples or a split. Count each group once per requested class; mixed category groups overlap and cannot fill two split slots.",
+  "summary": {
+    "unexposed": {
+      "cases": 68,
+      "groups": 68,
+      "by_category": {
+        "compatibility": {
+          "cases": 10,
+          "groups": 10
+        },
+        "implementation": {
+          "cases": 18,
+          "groups": 18
+        },
+        "unknown": {
+          "cases": 40,
+          "groups": 40
+        }
+      }
+    },
+    "development_only": {
+      "cases": 41,
+      "groups": 29,
+      "by_category": {
+        "compatibility": {
+          "cases": 19,
+          "groups": 15
+        },
+        "implementation": {
+          "cases": 21,
+          "groups": 15
+        },
+        "unknown": {
+          "cases": 1,
+          "groups": 1
+        }
+      }
+    },
+    "quarantined": {
+      "cases": 31,
+      "groups": 27,
+      "by_category": {
+        "compatibility": {
+          "cases": 16,
+          "groups": 14
+        },
+        "implementation": {
+          "cases": 15,
+          "groups": 14
+        }
+      }
+    }
+  },
+  "by_source": {
+    "GitHub": {
+      "cases": 128,
+      "groups": 112,
+      "by_category": {
+        "compatibility": {
+          "cases": 44,
+          "groups": 38
+        },
+        "implementation": {
+          "cases": 54,
+          "groups": 47
+        },
+        "unknown": {
+          "cases": 30,
+          "groups": 30
+        }
+      }
+    },
+    "StackOverflow": {
+      "cases": 12,
+      "groups": 12,
+      "by_category": {
+        "compatibility": {
+          "cases": 1,
+          "groups": 1
+        },
+        "unknown": {
+          "cases": 11,
+          "groups": 11
+        }
+      }
+    }
+  },
+  "unexposed_github_only": {
+    "cases": 56,
+    "groups": 56,
+    "by_category": {
+      "compatibility": {
+        "cases": 9,
+        "groups": 9
+      },
+      "implementation": {
+        "cases": 18,
+        "groups": 18
+      },
+      "unknown": {
+        "cases": 29,
+        "groups": 29
+      }
+    }
+  },
+  "unexposed_abstention_types": {
+    "normal_behavior": {
+      "cases": 6,
+      "groups": 6
+    },
+    "configuration_only": {
+      "cases": 19,
+      "groups": 19
+    },
+    "insufficient_evidence": {
+      "cases": 15,
+      "groups": 15
+    }
+  },
+  "mixed_category_groups": [
+    {
+      "group": "g-0f563c5881713c70",
+      "ids": [
+        "vllm-project/vllm#7294",
+        "vllm-project/vllm#5569"
+      ],
+      "categories": [
+        "compatibility",
+        "implementation"
+      ]
+    },
+    {
+      "group": "g-d84776a7c591288e",
+      "ids": [
+        "mlc-ai/mlc-llm#421",
+        "mlc-ai/mlc-llm#838",
+        "mlc-ai/mlc-llm#1194",
+        "mlc-ai/mlc-llm#816",
+        "mlc-ai/mlc-llm#906",
+        "mlc-ai/mlc-llm#1274",
+        "mlc-ai/mlc-llm#2488",
+        "mlc-ai/mlc-llm#507",
+        "mlc-ai/mlc-llm#6",
+        "mlc-ai/mlc-llm#883",
+        "mlc-ai/mlc-llm#1723",
+        "mlc-ai/mlc-llm#860"
+      ],
+      "categories": [
+        "compatibility",
+        "implementation",
+        "unknown"
+      ]
+    }
+  ],
+  "unexposed_known_unknown_overlap_groups": [],
+  "arithmetic_lower_bounds": {
+    "final_known_target": 30,
+    "final_unknown_target": 30,
+    "calibration_target": 60,
+    "required_unexposed_groups_before_any_new_train_dev_reserve": 120,
+    "available_unexposed_groups": 68,
+    "total_shortfall": 52,
+    "final_known_shortfall": 2,
+    "final_unknown_shortfall": 0,
+    "optimistic_groups_left_after_60_final": 8,
+    "does_not_reserve_unknown_training_or_dev": true
+  },
+  "limitations": [
+    "All labels are assistant-reviewed silver; independent expert adjudication remains outstanding.",
+    "Existing graph separation does not prove semantic or physical-device independence.",
+    "StackOverflow metadata is not full rights adjudication; separate source is not automatically training-admitted.",
+    "Mixed-label groups require whole-group assignment, and proposed count bounds are optimistic.",
+    "No new model, calibration, or final evaluation performed."
+  ],
+  "source_receipts": [
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-sglang2\\audit-v2\\original_known_candidates.json",
+      "bytes": 105629,
+      "sha256": "243cfe7d1c674c0f970db591487fe5353ab3f4791b3927f82158408887a54c12"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-sglang2\\audit-v2\\known_candidates.json",
+      "bytes": 17588,
+      "sha256": "92f715947837b13aed2c3be28975e363f443ff31f53ad81f7bbb70579c3cc083"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-sglang2\\audit-v2\\candidates.json",
+      "bytes": 36835,
+      "sha256": "c7e8d0542381e83b19d7edbb9c90992b5f3cdd9c15b39a644f6e8fce88539f9d"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-stackexchange2\\candidate_index.json",
+      "bytes": 10321,
+      "sha256": "5bcb79a21c653a23ba240055a4c3e89856d92c6c6e271220e46c8a5e582908d4"
+    },
+    {
+      "path": "E:\\fault-diagnosis-runs\\2026-12-13-sglang\\cross-source\\cross_source_graph.json",
+      "bytes": 310621,
+      "sha256": "6e1cd1f395769955007553186393a8be574082ae97f9c4f47228c927d16ba929"
+    }
+  ],
+  "training_approved": false
+}
