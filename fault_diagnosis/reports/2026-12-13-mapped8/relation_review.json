@@ -1,0 +1,1100 @@
+{
+  "pair_decisions_complete": true,
+  "training_approved": false,
+  "scan_sha256": "7e5c15b9952ecaf09526ac8f818752a13b7de52b8a72c1d41f0d1f2bd02ea0a2",
+  "hardware_scan_sha256": "d59060bbabdbac526db531137e12d7798b66330d3e880da6ffc6a3e114c107d2",
+  "pairs": [
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#8406",
+      "score": 0.1966966966966967,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照同一报告者，但八V100、96线程Xeon8160环境与5569的T4环境不同；Qwen2VL GPTQ Int8缺bias参数，未见共享构建或同根因证据。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#8406",
+          "start": 14844,
+          "end": 16144,
+          "body_sha256": "f9c1b23180cc6321f165f4d1bae10d446928501bdb06fc71aaa866aa20225364",
+          "view_sha256": "b1426ad0ade32be688ffa5763c41b7bfeb52021f888d3e4462e851c0d39b2ec8"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#3764",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.1581769436997319,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照2080Ti运行OPT时无可执行kernel image。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3764",
+          "start": 10605,
+          "end": 11905,
+          "body_sha256": "a584634c695af1547c0dba449fa7546848dbe1a441c58b724f31adc5a8487bad",
+          "view_sha256": "007a2a667d78e4c82f2aa070be6dd6815b4e05aa8755aac97289173b9dd498ac"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6564",
+      "score": 0.15105540897097625,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照跨节点共享内存文件缺失和析构属性错误。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6564",
+          "start": 18357,
+          "end": 19657,
+          "body_sha256": "2cec60e91e9d85240671673f61b5a95324704071a0f42d19f9b34d035e9113a3",
+          "view_sha256": "d4500cab20f02264beaa62cedc9df8d58a5b3a2477e4e979681b0d23569c18a4"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5182",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.13709677419354838,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照离线批量输出成功后CancelledError。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5182",
+          "start": 5092,
+          "end": 5992,
+          "body_sha256": "df2b75a8ddb5a690b0ee3fa3bf08bb92a1211327ba9af60def6cc45628387163",
+          "view_sha256": "6ce9328bd86a50221de6bd68e028ab7733a3ec64fbf7108fae5bdd7b6639fdf6"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5523",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.13653136531365315,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Qwen启动慢和共享内存resource_tracker键错误。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5523",
+          "start": 5685,
+          "end": 6585,
+          "body_sha256": "3cc5523f0b4b1748010871aeb431a737080fdb7e6486f83433855e7e720af024",
+          "view_sha256": "cf2b040d189b40d11efc90564507a60fc47af967c3e5344de9c6eebb00e82f14"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4883",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.13615560640732266,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照初版仅LoRA启动命令，标题断言未进入正文，不能靠模板相似判同事故。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4883",
+          "start": 5982,
+          "end": 6501,
+          "body_sha256": "c2b9b0b89a8259acdb9724c30ecd23c642a773d8512ebcb02182d65e83e7055b",
+          "view_sha256": "eb5f88da26e955d26af280581dcd3df555dd969f27a22df2b4f0703bc64a5d21"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#10600",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.13177762525737818,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照GGUF模型输出重复感叹号，症状相似但格式不是BitsAndBytes，未发现共同补丁证据。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#10600",
+          "start": 7532,
+          "end": 8432,
+          "body_sha256": "96f0b7cfcff9ef73b567945032e5d3e965034912dd024a56040ce92223203694",
+          "view_sha256": "fb08cd74bca38754590db081b3627f73dd0a719fc74bc2cab20e397c1c5daced"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6213",
+      "score": 0.13076199435559738,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照异构GPU设备名和compute capability不一致。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6213",
+          "start": 8452,
+          "end": 9043,
+          "body_sha256": "c3c80f7a22c911047bb1e008279eed55b335f01295bbe6e21892e4c42f88f646",
+          "view_sha256": "d2774fbf33091dd9c5a7439b452fdbc2a4f00068d15f203b94f0484b578fd548"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5513",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.1273779983457403,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照GPTBigCode FP8加载权重形状断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5513",
+          "start": 12283,
+          "end": 13583,
+          "body_sha256": "529025a4293d6145826849f405a8eafd4dec992aaa423e557456bae679a2ad5a",
+          "view_sha256": "108a6be85ee7a2fc533a4061adb47907a071b470e122034d89c1cac6fcefa561"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#3793",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.127208480565371,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Qwen LoRA Punica找不到匹配形状和dtype内核。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3793",
+          "start": 17537,
+          "end": 18837,
+          "body_sha256": "2079d28240f6c80821e0c9e1d9579114629cffedc0e81a90ca339e809e5f9aa3",
+          "view_sha256": "5f4808ffd2ecbd1936fc87c4ea814462716945ceca68cd49fd5268870d094ea1"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6395",
+      "score": 0.12352406902815623,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Gemma2 FlashInfer小输入max_frags_z为零。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6395",
+          "start": 10442,
+          "end": 11742,
+          "body_sha256": "5b2e85f24780139dc153b1e0e0e928003d71d67be2c905de359c434b354b801a",
+          "view_sha256": "8020b92ccf94a88b384fe5ee62707770575ae64205bc82d7b8731b0a5cff9057"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7993",
+      "score": 0.12210200927357033,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照GGUF文件无后缀被当JSON配置读取。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7993",
+          "start": 5157,
+          "end": 6057,
+          "body_sha256": "c0c9c65ec034f5431bbbcf0a574a253a7343a719c3e8fade084ac2d86ee284b0",
+          "view_sha256": "12b38172fc5a7d8ec298dd82b2a075b3597be6df5f4dc12e9f0cd33c241662f0"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6176",
+      "score": 0.12165178571428571,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照LLaVA图像token与placeholder数量不匹配。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6176",
+          "start": 24710,
+          "end": 26010,
+          "body_sha256": "7ab0df680fd6ef845427a26c6f7a5a83b405319cefa46850b42cb377fc09b2af",
+          "view_sha256": "a2e25ad1bcd7c1356714d231b9d8be6d56e83435a864e0bd5c0cf2fe9cf03caa"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7472",
+      "score": 0.11916771752837327,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照异构GPU枚举顺序导致设备算力识别不一致。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7472",
+          "start": 5469,
+          "end": 6369,
+          "body_sha256": "a7de7a072240e487847af5b675d45763f6757402fcc7235330e34c7a5876a5a2",
+          "view_sha256": "ba2f2091d34649b7d3c395cb6f47be8edcec60e9a44206cfd0dda633d3602476"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#8275",
+      "score": 0.11560364464692482,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照InternVL多节点图像embedding索引赋值形状不匹配。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#8275",
+          "start": 5786,
+          "end": 6686,
+          "body_sha256": "881ebc0cdcbe9a7ed8597bc4f9975b15c492152e7c80e301a9f30ff0aa9787c6",
+          "view_sha256": "8aab76f33c894cd4596af00118c7a331bcbde586f75eb98a2fe67ff85dd7728c"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6201",
+      "score": 0.1109433962264151,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Mixtral启动停在P2P缓存生成。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6201",
+          "start": 9174,
+          "end": 10474,
+          "body_sha256": "0734585538b34f80775543fcbd8be5f278451210a18782fd7319e19f21ce7bf7",
+          "view_sha256": "6a2c1104aa9ea506cddb82a535fa8de62f207b66caa88f7d367f2b248918ee0c"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6231",
+      "score": 0.11050328227571116,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照LoRA适配器含波浪号相对路径不展开。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6231",
+          "start": 5357,
+          "end": 5860,
+          "body_sha256": "9283577bc7902796f174edd93ec2e2fa0ccf105b15aad61a184e8dc8597ff353",
+          "view_sha256": "64005c583fcc03e062ed1a1565ba7554fe79080bf87b5ebb2c71470c535e869d"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7196",
+      "score": 0.10740740740740741,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照多个服务ZMQ内部端口冲突。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7196",
+          "start": 7172,
+          "end": 8472,
+          "body_sha256": "f840933cee33fa9c2fae68c825dc25d86232f93e41ea4039197ffe0e99c7282c",
+          "view_sha256": "facf6b8256df9065f4f29ab87e3907b4d8f6c27ca0e0819c7035812fe8012ba1"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7294",
+      "score": 0.1049618320610687,
+      "decision": "merge_for_isolation",
+      "finding": "5569包含BitsAndBytes图执行乱码；已合并PR6846明确为5569临时增加enforce_eager=False的ValueError，7294初版恰为该防护报错，成员确认eager支持边界。按缺陷及防护演变家族保守合并，不宣称同事故、同设备或GQA与CUDA graph同根因。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7294",
+          "start": 0,
+          "end": 5507,
+          "body_sha256": "bb0a9f59148d39edd53cca6eca500cd753492bb4240db99b60b003d1e795084d",
+          "view_sha256": "bb0a9f59148d39edd53cca6eca500cd753492bb4240db99b60b003d1e795084d"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#9060",
+      "score": 0.10222672064777327,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照FlashAttention编译sm目标范围不符。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#9060",
+          "start": 7808,
+          "end": 8562,
+          "body_sha256": "a1157dd70345129ec240e30eb3fdfeffdc989ce26963c316fb5c5c6ecbfa8bb9",
+          "view_sha256": "8e92cf8edb0188aa3485233a0c54f95c4e3e39b503198dfa3bf2400c796755bc"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5405",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.10194730813287514,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照多卡NCCL初始化耗时约两小时。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5405",
+          "start": 28423,
+          "end": 29723,
+          "body_sha256": "4d9a5e60e2121fcfaa9e239ee9b5d37245bb00156b94cdb7f760ba338b454a87",
+          "view_sha256": "5b1a78833b8baf4ec4b08f57c6c2c44193ed90ec527397cb879bcc56b28dab42"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4275",
+      "b": "vllm-project/vllm#4293",
+      "score": 0.09921671018276762,
+      "decision": "no_additional_merge",
+      "finding": "4275为CPU Docker工作目录遮蔽已安装扩展；对照Llama3多卡并发约十分钟后engine超时。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4275",
+          "start": 0,
+          "end": 40006,
+          "body_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f",
+          "view_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f"
+        },
+        {
+          "id": "vllm-project/vllm#4293",
+          "start": 7207,
+          "end": 8107,
+          "body_sha256": "211af59389aed7bafa63356af05f9a101bd2923645fc80a660638dd17d929d76",
+          "view_sha256": "89f8007c2ed71a447bf8e00e5819cf4f61f179fde3545f4cc114173c855d7605"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6314",
+      "score": 0.09876543209876543,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照GPTBigCode启用LoRA时dummy adapter张量尺寸不匹配。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6314",
+          "start": 11735,
+          "end": 13035,
+          "body_sha256": "ba5bb028903c7057920431715e48601e423a401a233b4092cea0cfb7d6d75b90",
+          "view_sha256": "7dd3e874bc15f5ead51b8d6d8254e3b6771b78a4c2fca6dedfa63a8ea508ed29"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4275",
+      "b": "vllm-project/vllm#6395",
+      "score": 0.09830932999373826,
+      "decision": "no_additional_merge",
+      "finding": "4275为CPU Docker工作目录遮蔽已安装扩展；对照Gemma2 FlashInfer小输入max_frags_z为零。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4275",
+          "start": 0,
+          "end": 40006,
+          "body_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f",
+          "view_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f"
+        },
+        {
+          "id": "vllm-project/vllm#6395",
+          "start": 10442,
+          "end": 11742,
+          "body_sha256": "5b2e85f24780139dc153b1e0e0e928003d71d67be2c905de359c434b354b801a",
+          "view_sha256": "8020b92ccf94a88b384fe5ee62707770575ae64205bc82d7b8731b0a5cff9057"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4275",
+      "b": "vllm-project/vllm#6213",
+      "score": 0.09560229445506692,
+      "decision": "no_additional_merge",
+      "finding": "4275为CPU Docker工作目录遮蔽已安装扩展；对照异构GPU设备名和compute capability不一致。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4275",
+          "start": 0,
+          "end": 40006,
+          "body_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f",
+          "view_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f"
+        },
+        {
+          "id": "vllm-project/vllm#6213",
+          "start": 8452,
+          "end": 9043,
+          "body_sha256": "c3c80f7a22c911047bb1e008279eed55b335f01295bbe6e21892e4c42f88f646",
+          "view_sha256": "d2774fbf33091dd9c5a7439b452fdbc2a4f00068d15f203b94f0484b578fd548"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#8326",
+      "score": 0.09327774882751433,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照启动Profiler的RPC超时。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#8326",
+          "start": 22271,
+          "end": 23571,
+          "body_sha256": "46d4115a2a16bbff5a80b37118d8b38184251cf3b662306d5e7f98e8c4c07841",
+          "view_sha256": "0729ad3d7bb72da961fbaab6f3cd806c884cb752e0ff01039299022a16145e9b"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7138",
+      "score": 0.09282700421940929,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照ZMQ绑定localhost提示无设备。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7138",
+          "start": 7949,
+          "end": 9249,
+          "body_sha256": "391fe491e408983b735679cab66211ab6124320588310f1f45d2ee21e0f32d33",
+          "view_sha256": "630d3fdca76231817002a82b653e27b2a4bc2ae0b9fd673b562d44b5fb2e5256"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7718",
+      "score": 0.09242298084929226,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Phi3视觉加载时图像token与placeholder不匹配。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7718",
+          "start": 7769,
+          "end": 9069,
+          "body_sha256": "8c3e4dccffa836305c0e1d8863bcc8cf693fac830c6cfb992a2ea13b7316c7ba",
+          "view_sha256": "cc9fa938a29f1c4918c6839a1315ddb84469d13c3067fb28c6d6880816c15dd3"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#8397",
+      "score": 0.09208103130755065,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照MultiStepModelRunner构造CUDA Stream时初始化错误。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#8397",
+          "start": 17102,
+          "end": 18402,
+          "body_sha256": "bfd846159f71093d20885d0b63bc63cb997a63bd71946d8ec0999e649684d875",
+          "view_sha256": "aac26ad5d50e654e158b3677c528e8772153dcf19a609fb95265d26e57f36fac"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4858",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.09169550173010381,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照指定CPU但仍调用CUDA设备能力。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4858",
+          "start": 7648,
+          "end": 8948,
+          "body_sha256": "befbbb000e2e8672699613285bc80ebf1df9e395522d31e963d6e53184e2fa1e",
+          "view_sha256": "fbc02cc43ecceae9d565a6f37463450e8daeeee3e743baa1708ed5319047bcca"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#8361",
+      "score": 0.09167446211412535,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照InternVL多prompt图像请求，错误在未读截图中，文字不足以确认共同机制。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#8361",
+          "start": 5245,
+          "end": 6545,
+          "body_sha256": "85c4612daa36200c9d645652e18309815ba79cdda7ce930cc925c9521f648ad5",
+          "view_sha256": "ca5863c862f24f85c3addeef0cf2c8058ff61ae64380a9743507b17b34baf469"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6334",
+      "score": 0.09028374892519346,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Phi3 small缺scipy依赖。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6334",
+          "start": 5912,
+          "end": 7212,
+          "body_sha256": "96b964dacf7fc4e5d363b22fb08a638e9778413a4bdbc74839d4b518f9d4a932",
+          "view_sha256": "90314af1815c632151a1a8b43733b3c4fa42bc47756a5f74ec32ad975733d224"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#3593",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.08953817153628653,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Phi2跨Ray节点反序列化缺transformers_modules。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3593",
+          "start": 5390,
+          "end": 6690,
+          "body_sha256": "923887e7c661b001d271112c984933f74dea9c45e396f540371cbb34219daea2",
+          "view_sha256": "43869288cfaa1336a013bbc1d4a4277d0f95a4dadd39ca86e6a749fa1a5c6cbb"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6957",
+      "score": 0.08849557522123894,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照FP8 Gemma权重缺k/v_scale。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6957",
+          "start": 15800,
+          "end": 16450,
+          "body_sha256": "9c21e0f55eedf9e210c2c2be5bb2ead19152b47365a6c32f2d5cb83444f3fa45",
+          "view_sha256": "006cb2021d6a8317041d9b1ccd7cdcdaf5cbeb76a7ead0f8f1f9c582ef7fa857"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "nvidia/tensorrt-llm#914",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.08800623052959501,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照TensorRT-LLM源码编译与依赖metadata失败。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "nvidia/tensorrt-llm#914",
+          "start": 8145,
+          "end": 9445,
+          "body_sha256": "3b21381f7ebc858ae1c606b3e41a10d8f936bf42509bb5c01d3b3ca30cca9bdc",
+          "view_sha256": "8eaa2f6ae4dbaa487808e3a95e10886bc451b7972c1956f0be3b9fdd5c2b3d9b"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#3892",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.08792650918635171,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Command-R超过8k序列输出异常，尚无与bnb共同根因证据。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#3892",
+          "start": 3754,
+          "end": 4654,
+          "body_sha256": "9389a083ffc11937fce443cced32f358cb4d373c58adc9118d905f73e281ab23",
+          "view_sha256": "503b177dfcf30a376492deb2a5b77d73b53e43c0fd298d493b1d9c71c3d60474"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#8288",
+      "score": 0.08791208791208792,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Phi3V动态配置类Pickling身份冲突。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#8288",
+          "start": 9671,
+          "end": 10971,
+          "body_sha256": "ece9bf2fbb55a23e8f3d864561b9040d526785b432e642e5fb70e2b937bab0f1",
+          "view_sha256": "c55887fb02686c97857414384a9ac90f1ebb2cc413809050358dc1b7e6162817"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4904",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.08757763975155279,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照随机token大量请求卡在detokenizer。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4904",
+          "start": 16699,
+          "end": 17999,
+          "body_sha256": "4e27dd6f93f34fb57fa3d0c80650c4333e108ba26832207a079291364e383301",
+          "view_sha256": "e22f181bbe8258d8d168377fe390bd6ed910082ac9db15d39fa6d9a2397af747"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#5579",
+      "score": 0.08756218905472637,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照Mixtral多卡流式输出延迟尖峰。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#5579",
+          "start": 5627,
+          "end": 6527,
+          "body_sha256": "8617ca0b95fdd0e96afd97f9fa6cb250cb0887891ee10a996d772b5ec16ca62e",
+          "view_sha256": "ff9c08577c0dfc2453d7acf704dc9195f36b9b9746a35a2f6b7195c192ccee0a"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "ggml-org/llama.cpp#3780",
+      "b": "vllm-project/vllm#5569",
+      "score": 0.08516746411483253,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照llama.cpp三P40生成时OOM，初版含降版本绕过。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "ggml-org/llama.cpp#3780",
+          "start": 0,
+          "end": 900,
+          "body_sha256": "07a2031c3eb6f5d8d80c1c76e9b65c19f6ccd92403594fe795181ca724ab40a1",
+          "view_sha256": "1a40a549181de7181b25ea271c3b2c4e8258354bfe0f39f74a2ac297d38a34fa"
+        },
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4275",
+      "b": "vllm-project/vllm#7196",
+      "score": 0.08486383787207093,
+      "decision": "no_additional_merge",
+      "finding": "4275为CPU Docker工作目录遮蔽已安装扩展；对照多个服务ZMQ内部端口冲突。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4275",
+          "start": 0,
+          "end": 40006,
+          "body_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f",
+          "view_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f"
+        },
+        {
+          "id": "vllm-project/vllm#7196",
+          "start": 7172,
+          "end": 8472,
+          "body_sha256": "f840933cee33fa9c2fae68c825dc25d86232f93e41ea4039197ffe0e99c7282c",
+          "view_sha256": "facf6b8256df9065f4f29ab87e3907b4d8f6c27ca0e0819c7035812fe8012ba1"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6636",
+      "score": 0.0838150289017341,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照TP启动停在safetensors加载提示。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6636",
+          "start": 168,
+          "end": 1068,
+          "body_sha256": "9bba20a4c59c4c381806135353a24985ea4df0b5c8a8d8586ace23ef0e28d14d",
+          "view_sha256": "f1ff8c6109b034067ddccb2034c7ebab10c91197ab36b91195eb7502ff4d7cc8"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#6461",
+      "score": 0.08353221957040573,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照升级后metrics接口404。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#6461",
+          "start": 15166,
+          "end": 15609,
+          "body_sha256": "e7dd82a8770d87efd148b000a1e57fd19b22a86247f0fb386227fa9419a29a40",
+          "view_sha256": "7870b7f4a3ffd944c0fb72da1d5a97243047c8062aa72e6061dd5a3e0747f0bc"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#4275",
+      "b": "vllm-project/vllm#6703",
+      "score": 0.08134437408670239,
+      "decision": "no_additional_merge",
+      "finding": "4275为CPU Docker工作目录遮蔽已安装扩展；对照投机解码advance step的decode token计数断言。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#4275",
+          "start": 0,
+          "end": 40006,
+          "body_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f",
+          "view_sha256": "7d6b3ecd98d9221894188443b7f69a13a01466e8b2941b84a06d97838c7f567f"
+        },
+        {
+          "id": "vllm-project/vllm#6703",
+          "start": 19887,
+          "end": 21187,
+          "body_sha256": "517ed46558d53476190a3ff152c4ea7859735a1c3b55597c03464c81278d99b2",
+          "view_sha256": "0b5c0a8c7e04a511e800714a923ce20ee17a8f76207e631e8670effbe5117ff8"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    },
+    {
+      "a": "vllm-project/vllm#5569",
+      "b": "vllm-project/vllm#7516",
+      "score": 0.08,
+      "decision": "no_additional_merge",
+      "finding": "5569为BitsAndBytes量化及图路径输出异常；对照transformer_engine扩展导入缺Torch符号。 不证明独立，不拆既有家族。",
+      "views": [
+        {
+          "id": "vllm-project/vllm#5569",
+          "start": 0,
+          "end": 12964,
+          "body_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+          "view_sha256": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63"
+        },
+        {
+          "id": "vllm-project/vllm#7516",
+          "start": 10064,
+          "end": 11364,
+          "body_sha256": "ef007c7a1aa89cbe013e6d552552b106c866a386384f78cbb7bdfb997f432f62",
+          "view_sha256": "930a901cad26315dde5b77928667f63e5d9c618470a8f336660692eb8187640d"
+        }
+      ],
+      "scope": "Candidates full threads; comparison diagnostic excerpts with bound receipts, 7294 full-thread reread, 8406 environment also read."
+    }
+  ],
+  "hardware_groups": [],
+  "manual_merge_pairs": [
+    [
+      "vllm-project/vllm#5569",
+      "vllm-project/vllm#7294"
+    ]
+  ],
+  "bound_inputs": {
+    "vllm-project/vllm#5569": "7a3d10969d77c64e392fcfdf7c258b622b2553570991dc26091e86b59333ce63",
+    "vllm-project/vllm#7294": "bb0a9f59148d39edd53cca6eca500cd753492bb4240db99b60b003d1e795084d"
+  },
+  "semantic_duplicate_review_complete": false
+}
