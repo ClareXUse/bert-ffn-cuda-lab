@@ -12,12 +12,14 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--data',type=Path,required=True)
     p.add_argument('--model',required=True)
+    p.add_argument('--adapter',help='Trusted local selected LoRA checkpoint')
+    p.add_argument('--merge-adapter',action='store_true')
     p.add_argument('--input-mode',choices=['raw','evidence'],default='raw')
     p.add_argument('--out',type=Path,required=True)
     a=p.parse_args()
     rows,frozen=load_dataset(a.data);tokenizer=tokenizer_at(a.model)
     row=max((r for r in rows if r['split']=='train'),key=lambda r:len(prompt_ids(tokenizer,r['input'])))
-    model=load_model(a.model)
+    model=load_model(a.model,a.adapter,merge_adapter=a.merge_adapter)
     ids=prompt_ids(tokenizer,row['input'],a.input_mode)
     generate(model,tokenizer,ids)
     original=model.forward
@@ -35,6 +37,7 @@ def main():
     finally:
         torch.cuda.synchronize();torch.cuda.nvtx.range_pop();torch.cuda.profiler.stop()
     write_json(a.out,dict(case=row['id'],input_mode=a.input_mode,input_tokens=len(ids),output_tokens=tokens,
+                         adapter=a.adapter,merge_adapter=a.merge_adapter,
                          output=output,profiled_seconds=seconds,not_a_benchmark=True,freeze=frozen))
     print('Nsight capture workload completed',flush=True)
 

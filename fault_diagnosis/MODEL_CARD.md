@@ -1,13 +1,15 @@
 # 本地故障分类适配器
 
-本卡对应首轮小样本实验，不是推荐部署的通用诊断模型。底座为 [Qwen2.5-3B-Instruct 固定修订](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/tree/aa8e72537993ba99e69dfaafa59ed015b17504d1)，3,085,938,688 个参数。原始权重 BF16，本轮统一 FP16 运行；不执行远程模型代码。
+2026-12-13 更新至第二轮，适用范围为人工核对的本地研究演示。底座固定 Qwen2.5-3B-Instruct@aa8e72537993ba99e69dfaafa59ed015b17504d1，3,085,938,688 参数；FP16 运行，不执行远程代码。完整比较见 [第二轮报告](reports/2026-12-13-iteration2/report.md)，[首轮报告](reports/2026-12-12-adaptation/adaptation_report.md) 保留历史结果。
 
-本地保存两个 LoRA adapter，学习率分别 1e-4 和 5e-5，其余配置相同：rank 16、alpha 32、dropout 0.05、q/k/v/o 投影、7,372,800 个可训练参数、seed 42、microbatch 1、累积 8、一个 epoch。训练集 18 条、15 个独立问题组，只有 3 次有效更新。FP32 adapter/优化器配合 FP16 底座和 autocast，目标 token 之外全部 loss mask=-100。adapter 重载已用于实际评测。
+按登记的开发选择规则锁定 LoRA 1e-4、3 epoch、seed 42，r=16、alpha=32、dropout=0.05，q/k/v/o，7,372,800 可训练参数。train 27 条/21 组，microbatch 1、累积8，12次更新；目标token之外loss mask=-100。另一个seed开发复测已运行，不用最终测试选择seed。全部四组和复测adapter仅存本地，保留文件哈希。
 
-输入为诊断时的初始 Issue 正文，输出严格 JSON `{"category":"compatibility|implementation|unknown"}`。两类是原作者根因标签的合并候选，不能视为已确认根因。训练没有解释或修复真值；运行时引用由确定性选择器从模型可见的输入片段中提取，检查建议来自静态模板。
+开发macro-F1 0.750，seed43为0.733；新test 3条为1.000，新TensorRT-LLM 8条为0.733。原序底座为0.667/1.000/0.333。选型后补充的相同证据输入底座在开发集也是0.750，不能称开发集已证明微调独有收益；跨引擎差值组bootstrap区间包含0。新测试组与旧测试全家族隔离，但属于助手复核的本地冻结评测，不是专家盲测。
 
-开发集上两次 LoRA 的 macro-F1 均为 0.286，低于同证据基础模型 0.583。固定选定的 1e-4 adapter 在 test/cross_engine 为 0.800/0.697，基础模型为 0.286/0.583，但样本仅 5/10 条，不能称稳定收益。保留预先按开发集选出的原序基础模型作为服务研究参考；不根据后验测试改选。全部方法与拒答情况见 [适配报告](reports/2026-12-12-adaptation/adaptation_report.md)。
+输入仅为未经编辑的初始Issue正文，输出JSON候选类别compatibility/implementation/unknown。未训练解释或修复真值；引用由确定性选择器从模型可见片段抽取，建议检查项为静态模板，不是学得的修复解释。短标签检索对照不属于该adapter，候选logits不是校准置信度。
 
-适用范围仅限本地、人工核对的研究演示。未评估分布外拒答、真实线上日志、多轮诊断、自动修复、其他语言、全 28 类多标签或多 GPU。助手复核存在标签错误风险；公开案例可能被基础模型预训练见过。没有自动执行建议的功能。
+LoRA可在加载时合并：35条训练/开发贪心输出逐字一致，实际服务8条开发输出和引用核对通过。FP16合并有舍入差异，有限案例一致不等于全输入数值等价。服务只监听loopback，GPU单worker，具备有界队列、协作取消、超时与背压；实测和独立Nsight见报告，不宣称生产SLA。
 
-底座适用 [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/aa8e72537993ba99e69dfaafa59ed015b17504d1/LICENSE)，不能默认 Apache-2.0。原始贡献复用记录、作者表格 MIT 许可和各历史仓库许可单列保存。本仓库不包含底座权重、训练正文或 adapter；本地 checkpoint 哈希在报告附件中登记。
+5条正常行为/配置案例中仅0条输出unknown。该探索性检查没有参与调参，不能据此证明分布外可靠性；模型可能强行分类无害告警。没有真实生产日志、多轮诊断、自动修复、完整28类多标签或多GPU验证。助手标签可能错误，公开案例可能已被底座预训练见过。当前研究结果不支持无人监督自动诊断上线。
+
+底座遵循Qwen Research License，不能默认Apache-2.0。原始Issue贡献历史许可、作者分类表MIT许可分别登记。公开仓库不包含底座、训练正文或adapter；checkpoint manifest仅记录本地文件哈希与大小。

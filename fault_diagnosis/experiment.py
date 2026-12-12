@@ -58,7 +58,7 @@ def tokenizer_at(path):
     return AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
 
 
-def load_model(path, adapter=None):
+def load_model(path, adapter=None, merge_adapter=False):
     import torch
     from transformers import AutoModelForCausalLM
     if not torch.cuda.is_available():
@@ -69,6 +69,10 @@ def load_model(path, adapter=None):
     if adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, adapter, local_files_only=True)
+        if merge_adapter:
+            model = model.merge_and_unload(safe_merge=True)
+    elif merge_adapter:
+        raise ValueError('Merging requires an adapter')
     model.eval()
     return model
 
@@ -152,8 +156,8 @@ def train(args, rows, frozen):
     import torch
     from peft import LoraConfig, get_peft_model
     args.out.mkdir(parents=True, exist_ok=False)
-    torch.manual_seed(42)
-    random.seed(42)
+    torch.manual_seed(getattr(args, 'seed', 42))
+    random.seed(getattr(args, 'seed', 42))
     tokenizer = tokenizer_at(args.model)
     model = load_model(args.model)
     model.config.use_cache = False
@@ -175,8 +179,12 @@ def train(args, rows, frozen):
     logs = []
     start = time.perf_counter()
     update = 0
-    for offset in range(0, len(train_rows), 8):
-        batch = train_rows[offset:offset+8]
+    batches = []
+    for epoch in range(getattr(args, 'epochs', 1)):
+        if epoch:
+            random.shuffle(train_rows)
+        batches.extend((epoch + 1, offset, train_rows[offset:offset+8]) for offset in range(0, len(train_rows), 8))
+    for epoch, offset, batch in batches:
         losses = []
         for row in batch:
             ids, labels = target_example(tokenizer, row['input'], row['category'])
@@ -195,14 +203,14 @@ def train(args, rows, frozen):
         scaler.update()
         optimizer.zero_grad(set_to_none=True)
         update += 1
-        logs.append(dict(update=update, examples=offset+len(batch), loss=sum(losses)/len(losses),
+        logs.append(dict(update=update, epoch=epoch, examples=(epoch-1)*len(train_rows)+offset+len(batch), loss=sum(losses)/len(losses),
                          grad_norm=norm, scale=scaler.get_scale(), skipped=scaler.get_scale()<old_scale,
                          seconds=time.perf_counter()-start, peak_gpu_bytes=torch.cuda.max_memory_allocated()))
         write_jsonl(args.out / 'train_log.jsonl', logs)
         print(json.dumps(logs[-1]), flush=True)
     model.save_pretrained(args.out / 'adapter', safe_serialization=True)
     write_json(args.out / 'run.json', dict(args=json_args(args), freeze=frozen, examples=len(train_rows), updates=update,
-               epochs=1, trainable_parameters=sum(p.numel() for p in parameters),
+               epochs=getattr(args, 'epochs', 1), trainable_parameters=sum(p.numel() for p in parameters),
                seconds=time.perf_counter()-start, peak_gpu_bytes=torch.cuda.max_memory_allocated(),
                precision='FP16 frozen base + autocast; FP32 LoRA and optimizer', initial_grad_scale=1024,
                effective_updates=sum(not r['skipped'] for r in logs), target_only_loss=True))
@@ -221,6 +229,8 @@ def main():
     p.add_argument('--input-mode', choices=['raw', 'evidence'], default='evidence')
     p.add_argument('--splits', default='dev')
     p.add_argument('--learning-rate', type=float, choices=[1e-4, 5e-5], default=1e-4)
+    p.add_argument('--epochs', type=int, choices=[1, 3], default=1)
+    p.add_argument('--seed', type=int, default=42)
     args = p.parse_args()
     rows, frozen = load_dataset(args.data)
     (train if args.action == 'train' else evaluate)(args, rows, frozen)

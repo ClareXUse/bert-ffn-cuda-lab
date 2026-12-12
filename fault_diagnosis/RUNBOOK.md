@@ -1,5 +1,13 @@
 # 本地首轮实验
 
+第二轮使用 [独立迭代协议](ITERATION_2_PROTOCOL.md)，保留下文的首轮复现命令。新划分时增加 `freeze_dataset --previous <上一轮冻结目录>`：旧 test/cross_engine 的整个关联组进入隔离清单，旧 train/dev 只能留在开发侧。旧冻结文件也会核对哈希。新报告见 [第二轮结果](reports/2026-12-13-iteration2/report.md)。
+
+第二轮训练支持 `--epochs 1|3 --seed 42`，固定四个学习率/轮数组合；额外 seed 43 仅检查开发稳定性。短标签对照入口是 `python -m fault_diagnosis.short_label --data <data> --model <model> --out <new-output> [--mode raw|evidence] [--retrieval]`。检索索引只含 train 正文；三个候选标签 logits 不是校准置信度，序列化成功率不能当作自由生成 JSON 的成功率。
+
+适配器服务优化先运行 `python -m fault_diagnosis.check_merge --data <data> --model <model> --adapter <adapter> --out <new-checks>`。只有训练/开发逐条贪心输出一致后才给 `serving` 增加 `--merge-adapter`；FP16 合并有舍入差异，有限案例一致不证明任意输入数值等价。`nsys_capture` 同时支持 `--adapter` 与 `--merge-adapter`，保证 profiling 配置与实际服务一致。原始测试集不能用来调合并容差。
+
+选型后补充同证据输入的未微调消融，沿用第一轮固定提示，不改变已锁定的选型；登记文件明确该对照不是事前选型候选。正常行为/配置问题的小型拒答检查也只用于揭示局限，不据此重新调模型或修改测试。
+
 协议见 [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md)。这是两类候选原因的小样本研究流程，输出引用可核对，但不声称已经证实根因或学会生成修复方案。原始正文、讨论、逐条复核、模型和 adapter 均放仓库外。
 
 ## 环境与模型

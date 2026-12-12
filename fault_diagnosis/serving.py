@@ -148,10 +148,10 @@ class Manager:
 
 
 class HFBackend:
-    def __init__(self, model_path, adapter=None, input_mode='evidence'):
+    def __init__(self, model_path, adapter=None, input_mode='evidence', merge_adapter=False):
         from .experiment import tokenizer_at, load_model
         self.tokenizer = tokenizer_at(model_path)
-        self.model = load_model(model_path, adapter)
+        self.model = load_model(model_path, adapter, merge_adapter=merge_adapter)
         self.input_mode=input_mode
 
     def __call__(self, job, emit):
@@ -337,15 +337,27 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--model',required=True)
     p.add_argument('--adapter')
+    p.add_argument('--merge-adapter',action='store_true',help='Merge local LoRA at load time after equivalence validation')
     p.add_argument('--input-mode',choices=['raw','evidence'],default='evidence')
-    p.add_argument('--method',choices=['llm','tfidf','rules'],default='llm')
+    p.add_argument('--method',choices=['llm','tfidf','rules','short','retrieval-short'],default='llm')
+    p.add_argument('--data',help='Frozen local training dataset for retrieval-short')
     p.add_argument('--classifier',help='Trusted local TF-IDF artifact')
     p.add_argument('--batch-size',type=int,choices=[1,2,4],default=1)
     p.add_argument('--port',type=int,default=8765)
     a=p.parse_args()
+    if a.merge_adapter and (a.method!='llm' or not a.adapter):p.error('--merge-adapter requires --method llm and --adapter')
     import uvicorn
     if a.method=='tfidf' and not a.classifier:p.error('--classifier required for tfidf')
-    backend=HFBackend(a.model,a.adapter,a.input_mode) if a.method=='llm' else ClassicalBackend(a.model,a.classifier if a.method=='tfidf' else None)
+    if a.method in ('short','retrieval-short'):
+        from .short_label import ShortBackend
+        from .experiment import load_dataset
+        from pathlib import Path
+        if a.adapter:p.error('Short-label candidates use the fixed base model')
+        if a.method=='retrieval-short' and not a.data:p.error('--data required for retrieval-short')
+        rows=load_dataset(Path(a.data))[0] if a.data else []
+        backend=ShortBackend(a.model,rows,a.method=='retrieval-short',a.input_mode)
+    else:
+        backend=HFBackend(a.model,a.adapter,a.input_mode,a.merge_adapter) if a.method=='llm' else ClassicalBackend(a.model,a.classifier if a.method=='tfidf' else None)
     uvicorn.run(create_app(backend,batch_size=a.batch_size), host='127.0.0.1', port=a.port, access_log=False)
 
 

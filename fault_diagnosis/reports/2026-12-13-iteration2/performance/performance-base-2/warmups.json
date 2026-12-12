@@ -1,0 +1,77 @@
+[
+  {
+    "case": "ggml-org/llama.cpp#4991",
+    "client_seconds": 0.5933095000000321,
+    "client_ttft_seconds": 0.35817530000349507,
+    "http_status": 200,
+    "id": "bda6918623304834a4e8890c526c849c",
+    "server": {
+      "end_to_end_seconds": 0.5888219999978901,
+      "event": "result",
+      "input_tokens": 205,
+      "json_valid": true,
+      "kv_logical_bytes": 7888896,
+      "model_seconds": 0.4770894999965094,
+      "output_tokens": 10,
+      "peak_gpu_bytes": 6318741504,
+      "prefill_to_first_token_seconds": 0.24347629999829223,
+      "preprocessing_seconds": 0.012458199998945929,
+      "queue_seconds": 0.09736210000119172,
+      "request_id": "bda6918623304834a4e8890c526c849c",
+      "state": "completed",
+      "tpot_seconds": 0.025862988888952207,
+      "ttft_seconds": 0.3546619999979157
+    },
+    "streamed_tokens": 10
+  },
+  {
+    "case": "deepspeedai/deepspeed#2233",
+    "client_seconds": 0.44459720000304515,
+    "client_ttft_seconds": 0.21061039999767672,
+    "http_status": 200,
+    "id": "9efc9a1775ab4406822d8a62765d2569",
+    "server": {
+      "end_to_end_seconds": 0.42419410000002244,
+      "event": "result",
+      "input_tokens": 1236,
+      "json_valid": true,
+      "kv_logical_bytes": 45895680,
+      "model_seconds": 0.4181609000006574,
+      "output_tokens": 10,
+      "peak_gpu_bytes": 6443178496,
+      "prefill_to_first_token_seconds": 0.18670769999880577,
+      "preprocessing_seconds": 0.004636000005120877,
+      "queue_seconds": 0.00019299999985378236,
+      "request_id": "9efc9a1775ab4406822d8a62765d2569",
+      "state": "completed",
+      "tpot_seconds": 0.02564097777778645,
+      "ttft_seconds": 0.19167249999736669
+    },
+    "streamed_tokens": 10
+  },
+  {
+    "case": "vllm-project/vllm#4742",
+    "client_seconds": 0.5117294000010588,
+    "client_ttft_seconds": 0.2739972999988822,
+    "http_status": 200,
+    "id": "c0cc55ee48234796b93fbdf636efb59a",
+    "server": {
+      "end_to_end_seconds": 0.49612489999708487,
+      "event": "result",
+      "input_tokens": 2008,
+      "json_valid": true,
+      "kv_logical_bytes": 74354688,
+      "model_seconds": 0.48856870000599883,
+      "output_tokens": 10,
+      "peak_gpu_bytes": 6534826496,
+      "prefill_to_first_token_seconds": 0.2530138000001898,
+      "preprocessing_seconds": 0.0061267999990377575,
+      "queue_seconds": 0.00013059999764664099,
+      "request_id": "c0cc55ee48234796b93fbdf636efb59a",
+      "state": "completed",
+      "tpot_seconds": 0.026066255556037907,
+      "ttft_seconds": 0.2594238999954541
+    },
+    "streamed_tokens": 10
+  }
+]

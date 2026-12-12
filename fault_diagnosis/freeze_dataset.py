@@ -30,6 +30,13 @@ def checked_json(root, path, sha):
     return json.loads(p.read_bytes())
 
 
+def admitted_snapshot_matches(snapshots, admitted, sha):
+    raw = ('\n'.join(json.dumps(r, ensure_ascii=False) for r in snapshots if r['id'] in admitted) + '\n').encode('utf-8')
+    # Review packets were saved by native text writers on Linux or Windows.
+    # Only JSONL delimiters differ; embedded newlines are JSON-escaped.
+    return sha in {digest(raw), digest(raw.replace(b'\n', b'\r\n'))}
+
+
 def build(args):
     snapshots = read_jsonl(args.snapshots / 'snapshots.jsonl')
     histories = {r['id']: r for r in read_jsonl(args.history / 'github-history.jsonl')}
@@ -41,6 +48,8 @@ def build(args):
     admitted = {r['id']: r for r in reviews if r['state'] == 'usable'}
     if len({r['id'] for r in reviews}) != len(reviews):
         raise ValueError('Duplicate reviews')
+    if not admitted_snapshot_matches(snapshots, admitted, dedup['snapshot_sha256']):
+        raise ValueError('Near-duplicate review does not match admitted snapshot bytes')
     rows = []
     all_links = []
     for r in snapshots:
@@ -122,6 +131,41 @@ def build(args):
         split_groups['dev'].extend(values[n_test:n_test+n_dev])
         split_groups['train'].extend(values[n_test+n_dev:])
     split_of = {g:s for s, values in split_groups.items() for g in values}
+    quarantine = []
+    if getattr(args, 'previous', None):
+        previous_freeze = json.loads((args.previous / 'freeze.json').read_text(encoding='utf-8'))
+        for name, sha in previous_freeze['sha256'].items():
+            if digest((args.previous / name).read_bytes()) != sha:
+                raise ValueError('Prior frozen artifact changed: ' + name)
+        previous = read_jsonl(args.previous / 'dataset.jsonl')
+        prior = defaultdict(set)
+        for old in previous:
+            prior[group_id[old['id']]].add(old['split'])
+        split_groups = defaultdict(list)
+        buckets = defaultdict(list)
+        for group, members in regular.items():
+            seen = prior[group]
+            if seen & {'test', 'cross_engine'}:
+                quarantine.extend(members)
+            elif seen:
+                # A newly merged old train/dev family stays development-only.
+                split_groups['train' if 'train' in seen else 'dev'].append(group)
+            elif group in cross:
+                split_groups['cross_engine'].append(group)
+            else:
+                buckets['+'.join(sorted({r['category'] for r in members}))].append(group)
+        for key, values in buckets.items():
+            values.sort(key=lambda g: digest(('fault-diagnosis-binary-v2\0' + g).encode()))
+            n = len(values)
+            if n < 3:
+                split_groups['train'].extend(values)
+                continue
+            n_test = max(1, round(n * .25)); n_dev = max(1, round(n * .25))
+            split_groups['test'].extend(values[:n_test])
+            split_groups['dev'].extend(values[n_test:n_test+n_dev])
+            split_groups['train'].extend(values[n_test+n_dev:])
+        split_of = {g:s for s, values in split_groups.items() for g in values}
+        rows = [r for r in rows if r['group'] in split_of]
     for r in rows:
         r['split'] = split_of[r['group']]
     for split in ('train','dev','test','cross_engine'):
@@ -129,6 +173,10 @@ def build(args):
             raise ValueError('Both categories required in '+split)
     args.out.mkdir(parents=True, exist_ok=False)
     write_jsonl(args.out / 'dataset.jsonl', rows)
+    if getattr(args, 'previous', None):
+        write_json(args.out / 'quarantine.json', [dict(id=r['id'], group=r['group']) for r in quarantine])
+        write_json(args.out / 'previous_binding.json', dict(dataset_sha256=digest((args.previous/'dataset.jsonl').read_bytes()),
+                   freeze_sha256=digest((args.previous/'freeze.json').read_bytes()), quarantined=len(quarantine)))
     write_json(args.out / 'split_manifest.json', dict(holdout=args.holdout, groups=split_groups,
                counts={s:dict(Counter(r['category'] for r in rows if r['split']==s)) for s in split_groups},
                local_frozen_evaluation_not_blind=True))
@@ -139,9 +187,9 @@ def build(args):
                             history=digest((args.history/'github-history.jsonl').read_bytes()),
                             reviews=digest(args.reviews.read_bytes()), rights=digest(args.rights.read_bytes()),
                             dedup_review=digest(args.dedup_review.read_bytes())),
-               categories=['compatibility','implementation'], groups=len(regular), cases=len(rows),
+               categories=['compatibility','implementation'], groups=len({r['group'] for r in rows}), cases=len(rows),
                mapping=dict(compatibility=sorted(COMPATIBILITY),implementation=sorted(IMPLEMENTATION))))
-    print(json.dumps(dict(cases=len(rows),groups=len(regular),splits={s:len(v) for s,v in split_groups.items()})), flush=True)
+    print(json.dumps(dict(cases=len(rows),groups=len({r['group'] for r in rows}),splits={s:len(v) for s,v in split_groups.items()})), flush=True)
 
 
 def main():
@@ -153,6 +201,7 @@ def main():
     p.add_argument('--dedup-review',type=Path,required=True)
     p.add_argument('--holdout',required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--previous',type=Path,help='Prior frozen iteration; quarantine all exposed test families')
     build(p.parse_args())
 
 
