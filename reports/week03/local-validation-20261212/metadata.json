@@ -1,0 +1,124 @@
+{
+  "run_id": "week03-local-validation-20261212",
+  "executed_at_utc": "2026-12-13T00:56:28.184840+00:00",
+  "source_commit": "9ab3a05f2d0a9c1f91984876930faaf1deead780",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "execution": "Current client CPU; Python standard library; no CUDA execution or timing benchmark",
+  "commands": [
+    {
+      "log": "graph-pass.log",
+      "command": [
+        "${PYTHON}",
+        "-X",
+        "utf8",
+        "coursework/week03/graph_pass.py",
+        "coursework/输入/图样例.json",
+        "${REPO}\\reports\\week03\\local-validation-20261212\\rewritten-graphs.json",
+        "--audit",
+        "${REPO}\\reports\\week03\\local-validation-20261212\\graph-audit.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "log": "original-lab.log",
+      "command": [
+        "${PYTHON}",
+        "-X",
+        "utf8",
+        "coursework/工具/lab.py",
+        "graph",
+        "${REPO}\\reports\\week03\\local-validation-20261212\\rewritten-graphs.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "log": "precision-run.log",
+      "command": [
+        "${PYTHON}",
+        "-X",
+        "utf8",
+        "coursework/week03/precision.py",
+        "--shapes",
+        "coursework/输入/形状.csv",
+        "--out",
+        "${REPO}\\reports\\week03\\local-validation-20261212"
+      ],
+      "exit_code": 0
+    },
+    {
+      "log": "tests.log",
+      "command": [
+        "${PYTHON}",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "coursework/week03",
+        "-p",
+        "test_week03.py",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "log": "independent-recalculation.json",
+      "command": [
+        "${PYTHON}",
+        "-X",
+        "utf8",
+        "coursework/week03/verify_results.py",
+        "${REPO}\\reports\\week03\\local-validation-20261212"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "sources": [
+    {
+      "path": "coursework/输入/图样例.json",
+      "sha256": "e616a84282f3e6405830d6c23e47a794ccf25614eebe1c29cf43d5ab5f3adedc"
+    },
+    {
+      "path": "coursework/输入/形状.csv",
+      "sha256": "dfab696dded2a00f999796188e4abf25fd0cdfc6551afaa50c24a0efaf4dfb42"
+    },
+    {
+      "path": "coursework/核对基准/边界.csv",
+      "sha256": "0fe6d3b4de812958cd2132a36309fe0a585370c9ee2638b967812cac56f5e684"
+    },
+    {
+      "path": "coursework/工具/lab.py",
+      "sha256": "20dcf0bd09c2a13c953389161f6f4e03c1fc85171a206d7249c3f231d0999d12"
+    },
+    {
+      "path": "coursework/briefs/第03周任务书.pdf",
+      "sha256": "4c2d83f428766dabf03a040bfbd929749afae41379d58b952b4f8e6005b0b720"
+    },
+    {
+      "path": "coursework/briefs/实验工作说明.pdf",
+      "sha256": "2fcfc5d179eaada5d7104983033678bc5533e24364478cc558b567117710cf13"
+    },
+    {
+      "path": "coursework/week03/fp8.py",
+      "sha256": "397230e7a000a2042113eda41d4d75febce61af6aaa48941a237a4f8b5d48890"
+    },
+    {
+      "path": "coursework/week03/graph_pass.py",
+      "sha256": "9be9374991cebe06cd6dc6a3bd6dcdf346d74cb35881c04a081efaf7d7a72a43"
+    },
+    {
+      "path": "coursework/week03/precision.py",
+      "sha256": "320d7ba52adb29389fc630ff8deaabace5f1d853e0484e57ea917af2a0a21e46"
+    },
+    {
+      "path": "coursework/week03/test_week03.py",
+      "sha256": "c6e7c95a2e9c443b546a74d0be98ff36676e6dd33ea93f5e28d603e55a53809d"
+    },
+    {
+      "path": "coursework/week03/verify_results.py",
+      "sha256": "d1e1cefc96e6700176fd6d0833ecaca8361bb60dcea900f1161ca6d56665b708"
+    }
+  ]
+}
