@@ -1,20 +1,25 @@
 """Build the review report from the recorded CSV; no experiment is run here."""
 from pathlib import Path
 import csv
+import json
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / 'reports/week03/local-validation-20261212'
+DATA = ROOT / 'reports/week03/graph-index-validation-20261213'
 OUT = ROOT / 'output/pdf'
 OUT.mkdir(parents=True, exist_ok=True)
-BASE = 'https://github.com/ClareXUse/bert-ffn-cuda-lab/tree/b36cb980565f68764de41e181c5f5c4d8af997f0'
+BASE = 'https://github.com/ClareXUse/bert-ffn-cuda-lab/tree/1573985e55fee085dd2bcf790e2b899abc35c0cc'
 rows = list(csv.DictReader((DATA / 'precision.csv').open(encoding='utf-8')))
 names = {'fp8': 'FP8', 'threshold': '阈值置零', 'fp8_then_threshold': 'FP8 后置零'}
 table = '\n'.join(
     f"{r['case']} ${r['tokens']}\\times {r['hidden']}$ & {names[r['path']]} & "
     f"{float(r['max_abs']):.5f} & {float(r['rmse']):.6f} & "
     f"{100*float(r['output_zero_rate']):.4f}\\% \\\\" for r in rows)
-tex = r'''\documentclass[UTF8,a4paper,zihao=5,fontset=windows]{ctexart}
+scaling = json.loads((DATA / 'pass-scaling.json').read_text(encoding='utf-8'))
+pass_table = '\n'.join(
+    f"{'可融合' if r['family']=='fusable' else '中间值可见'} & {r['nodes']:,} & "
+    f"{r['legacy_median_ms']:.3f} & {r['indexed_median_ms']:.3f} \\\\" for r in scaling['summary'])
+tex = r''' \documentclass[UTF8,a4paper,zihao=5,fontset=windows]{ctexart}
 \usepackage[left=19mm,right=19mm,top=16mm,bottom=17mm]{geometry}
 \usepackage{booktabs,amsmath,amssymb,array}
 \usepackage[hidelinks]{hyperref}
@@ -27,12 +32,12 @@ tex = r'''\documentclass[UTF8,a4paper,zihao=5,fontset=windows]{ctexart}
 \begin{document}
 \begin{center}
 {\Large\bfseries 第 3 周实验报告：图融合与低精度误差}\\[4pt]
-徐宗豪\quad 2026 年 12 月 12 日整理\quad 实验日期：12 月 12 日
+徐宗豪\quad 2026 年 12 月 13 日修订\quad 实验日期：12 月 12--13 日
 \end{center}
 \section*{一、任务与实现}
-本周按任务书实现独立图改写 Pass，并比较 E4M3FN 量化、阈值置零及两者组合的输出误差。实验在 Windows、Python 3.11.9 下使用标准库运行；本页是导师基础任务，补充检查另列第 2 页。本批没有 CUDA 运行或性能测量。
+本周按任务书实现独立图改写 Pass，并比较 E4M3FN 量化、阈值置零及两者组合的输出误差。实验在 Windows、Python 3.11.9 下使用标准库运行；本页是导师基础任务，修订验证另列第 2 页。本次没有新增 GPU 测量，CPU Pass 耗时单独比较。
 
-Pass 先统计消费者并检查图输出，只在 Add$(x,b)$ 的中间值不可见、且唯一消费者为 Relu 时替换为 BiasRelu，保留原输出名及拓扑。四张图用导师原脚本检查，12 组全部可见输出一致；再次改写没有新增融合，图结构保持不变。
+按本轮反馈，Pass 一次建立消费者索引和图输出集合，只在 Add$(x,b)$ 的中间值不可见、且唯一消费者为 Relu 时替换为 BiasRelu，保留原输出名及拓扑，并从深拷贝副本重建节点以避免共享对象。四张图用导师原脚本检查，12 组全部可见输出一致；再次改写没有新增融合，图结构保持不变。
 \begin{center}\small
 \begin{tabular}{lrrrr}\toprule
 图样例 & single & branch & visible & reverse \\\midrule
@@ -56,39 +61,35 @@ E4M3FN 编解码使用最近偶数舍入，有限值溢出饱和到 $\pm448$，�
 
 置零后的输出零值率仅小幅增加，因为偏置可能使置零后的输入仍产生正输出。不能把输入置零比例直接当作输出稀疏率，更不能据此认定有加速。
 \section*{四、代码与数据}
-\href{%%BASE%%/coursework/week03}{实现代码}、\href{%%BASE%%/reports/week03/local-validation-20261212/precision.csv}{完整精度 CSV}及\href{%%BASE%%/reports/week03/local-validation-20261212}{图文件、日志和复现说明}已按固定版本整理。
+\href{%%BASE%%/coursework/week03}{实现代码}、\href{%%BASE%%/reports/week03/graph-index-validation-20261213/precision.csv}{完整精度 CSV}及\href{%%BASE%%/reports/week03/graph-index-validation-20261213}{图文件、日志和复现说明}已按固定版本整理。
 \newpage
 \begin{center}
-{\Large\bfseries 图改写与低精度补充验证}\\[3pt]
-边界测试、分组误差与统计复算
+{\Large\bfseries 图改写修订与补充验证}\\[3pt]
+消费者索引、对象隔离与 CPU Pass 耗时
 \end{center}
-\section*{一、验证方法}
-为避免编码器和参考值使用同一实现而相互掩盖错误，额外用有理数检查全部 254 个有限码的解码与往返，并检查正负 252 个相邻中点及各自两侧的舍入方向。测试还覆盖符号零、饱和、NaN、严格阈值，以及非相邻节点、可见中间值、多消费者、非法拓扑和重复定义。共 9 项自动化测试通过；这里的测试项数不等于边界样本数。
+\section*{一、修订内容与检查范围}
+初版在每个 Add 节点内重新扫描整图寻找消费者，最坏为二次遍历；同时用列表检查图输出，多输出时也有重复线性查询。本次改为一次建立消费者索引与输出集合。索引保留每次输入使用，$\mathrm{Add}(t,t)$ 仍计两次，避免去重后改变融合条件。正常哈希查询条件下，分析与改写对节点、输入边和输出条目总量为线性，另有图深拷贝的代价。
 
-另写了一份不导入被测编解码、Pass 或精度模块的复算脚本，用 $1/512$ 为单位的整数及穷举码表重新计算 12 行结果。最大绝对误差、RMSE、输出零值率、形状和阈值均与 CSV 一致。输入与运行源码的 SHA256、命令、退出码和测试日志一并保留。此处是不同计算路径的自检，尚未经过另一执行者独立验收。
-\section*{二、分组误差与结果}
-按输入幅值分组后，prefill 的结果如下。每组误差仍对照原高精度输出；“零值状态变化”包含零变非零和非零变零，不是两次零值率的净差。
-\begin{center}\small
+另一处问题是先深拷贝图，重建列表时却取了原图的未融合节点，导致两图共享对象。现从副本的节点列表重建，并测试两个方向的后续修改。此前测试只检查改写时输入不变，没有覆盖返回后的引用隔离和规模增长，因而漏掉了这两处问题。
+\section*{二、回归结果与数值复核}
+修订后 15 项自动化测试通过，包括重复输入边、非相邻融合、多消费者、多输出与可见性、非法拓扑、幂等，以及节点、输出列表和嵌套元数据的双向修改隔离。两项隔离测试和一项遍历次数测试放回旧实现均失败，失败日志保留。原有 254 个有限 FP8 码、252 个相邻中点及两侧、9 条任务边界记录仍通过。
+
+另生成 64 张固定种子的混合结构图，新旧改写结果和审计逐项相等，192 组可见输出对照通过。重新生成的 12 行精度数据与初版一致，整数计算路径复算也通过；原四图输出、融合数和幂等结果不变。复算脚本中按行扫描 CSV 的查询也改为预建索引，固定 12 行本来不是性能瓶颈。
+\section*{三、不同规模的 Pass 耗时}
+两类合成图分别允许全部融合，或将 Add 中间值全部列为可见输出、禁止融合。Windows / Python 3.11.9，5 个独立子进程；每模式、形状预热 1 次，再测 3 次，共 180 条。各进程交替新旧顺序。表中先取每进程中位数，再取五进程中位数，单位 ms；计时覆盖整个 rewrite 调用，含校验与深拷贝，输出比较和写盘在计时外。
+\begin{center}\small\setlength{\tabcolsep}{7pt}
 \begin{tabular}{lrrr}\toprule
-输入区间 & 元素数 & FP8 RMSE & 置零 RMSE \\\midrule
-$|x|<0.25$ & 7,605 & 0 & 0.092165 \\
-$0.25\leq|x|<1$ & 24,326 & 0.012753 & 0 \\
-$|x|\geq1$ & 17,221 & 0.026242 & 0 \\\bottomrule
-\end{tabular}
+图族 & 节点数 & 旧版 / ms & 修订版 / ms \\\midrule
+%%PASS_TABLE%%
+\bottomrule\end{tabular}
 \end{center}
-该形状中，FP8 没有改变输出的零值状态；阈值和组合路径各改变了 1,093 个位置，均来自小幅值组。量化误差与置零误差在本批固定输入上位置分离，所以组合 RMSE 的平方等于两种单独路径 RMSE 平方之和（浮点精度内）。四种形状均满足这一关系，但换输入后不一定成立。分组统计见\href{%%BASE%%/reports/week03/local-validation-20261212/error-diagnostics.json}{原始诊断结果}。
-
-这些检查说明当前数值实现与任务约定一致，没有证明低精度方案适合真实模型。模型输出容差、任务指标、校准缩放及硬件收益都还需另做实验，不能由这张误差表推出。
-\section*{三、结果范围与限制}
-前两周主要检查 Bias + ReLU 的输出、索引和 CPU/CUDA 延迟。本周增加的是图上何时允许融合，以及改变数值表示后的误差。图 Pass 仅处理当前教学图格式，没有接入 PyTorch 编译器；E4M3FN 是软件编解码实验，没有使用原生 FP8 kernel。本次也没有新增 BERT、CUDA Graph 或 profiler 的性能数据。
+另行记录容器访问次数，4,096 节点时，输入节点访问由 8,409,088 次降为 16,384 次；三个规模均满足修订版 $4V$ 次访问，输出查询不再逐元素比较列表。计数运行与计时分开。背景负载未隔离，小样本墙钟仍有波动；这是 Python 处理合成图的耗时，不是 GPU kernel 或模型推理收益。
 \section*{四、后续安排与复现入口}
-先由另一执行者按固定提交重放本批 CPU 实验，核对图输出、边界和 12 行精度结果，再记录跨端复现与独立验收。第二周尚待完成的 CPU 行列遍历、计时前分派对照继续单独跟进，不用本周数值实验替换性能结论。
+后续由另一执行者按固定提交复现并交导师复审，本次仍为开发自检。第二周 CPU 循环与计时前分派的对照继续单独跟进；量化缩放与实际模型指标另做实验，不从本批数值表外推。旧报告、旧代码及第二处反馈到达前的中间测量均单独保留。
 
-扩展实验优先检查输入分布、量化缩放和阈值变化对误差的影响；如进一步接入实际模型，先确定可接受的输出或任务指标损失，再比较性能。诊断模型训练与推理 Runtime 扩展另行记录，本报告没有把尚未执行的训练或 GPU 路径列作完成项。
-
-\href{%%BASE%%/reports/week03/local-validation-20261212/REPRODUCE.md}{复现命令}、\href{%%BASE%%/reports/week03/local-validation-20261212/metadata.json}{运行来源与文件摘要}、\href{%%BASE%%/reports/week03/local-validation-20261212/tests.log}{测试日志}及\href{%%BASE%%/reports/week03/local-validation-20261212/independent-recalculation.json}{统计复算结果}均可单独查看。
+\href{%%BASE%%/reports/week03/graph-index-validation-20261213}{修订结果与复现说明}包含 180 条原始耗时、统计与遍历计数、15 项测试、旧版失败回放和源码摘要；\href{%%BASE%%/reports/week03/run_revision_validation.py}{一键验证脚本}要求指定新的输出目录，避免覆盖原始结果。初版报告保留在 \path{output/pdf/archive/}。本次未新增 CUDA、BERT 或 profiler 性能数据，尚未获得独立人员或导师复审验收。
 \end{document}
-'''.replace('%%TABLE%%', table).replace('%%BASE%%', BASE)
+'''.replace('%%TABLE%%', table).replace('%%PASS_TABLE%%', pass_table).replace('%%BASE%%', BASE)
 (OUT / 'week03-report.tex').write_text(tex, encoding='utf-8', newline='\n')
 for _ in range(2):
     subprocess.run(['xelatex', '-interaction=nonstopmode', '-halt-on-error',

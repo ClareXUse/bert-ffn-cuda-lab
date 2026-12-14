@@ -1,20 +1,18 @@
-# 第三周报告（审阅稿）
+# 第三周报告：修订稿
 
-2026 年 12 月 12 日整理。沿用前两周版式，第一页为导师任务，第二页为自行补充的验证、分析与后续安排。尚未向导师发送。
+2026 年 12 月 13 日按本轮代码审查反馈修订。保持前两周版式：第一页为导师任务及 12 行精度表，第二页为本次修正、补充回归和 CPU Pass 耗时。尚未取得本轮导师复审或另一执行者独立验收。
 
-- [两页报告 PDF](../../output/pdf/week03-report.pdf)
-- [LaTeX 源文件](../../output/pdf/week03-report.tex)
-- [实现代码](../../coursework/week03/)
-- [完整结果与分析文字](local-validation-20261212/README.md)
-- [12 行精度 CSV](local-validation-20261212/precision.csv)
-- [四张改写图](local-validation-20261212/rewritten-graphs.json)与[逐图审计](local-validation-20261212/graph-audit.json)
-- [运行来源与输入、源码摘要](local-validation-20261212/metadata.json)
-- [测试日志](local-validation-20261212/tests.log)与[独立计算路径复算](local-validation-20261212/independent-recalculation.json)
-- [复现命令](local-validation-20261212/REPRODUCE.md)
-- [精简交付清单](LINKS.md)
+- [两页报告 PDF](../../output/pdf/week03-report.pdf)与[LaTeX](../../output/pdf/week03-report.tex)
+- [当前实现](../../coursework/week03/)与[固定版本代码、数据链接](LINKS.md)
+- [本轮说明、原始耗时、计数与全部日志](graph-index-validation-20261213/README.md)
+- [15 项测试](graph-index-validation-20261213/tests.log)、[旧版缺陷回放](graph-index-validation-20261213/legacy-regression-failures.log)与[回归对照](graph-index-validation-20261213/regression-check.json)
+- [12 行精度结果](graph-index-validation-20261213/precision.csv)与[另一计算路径复算](graph-index-validation-20261213/independent-recalculation.json)
+- [实际运行源码、命令和摘要](graph-index-validation-20261213/metadata.json)
+- [复现脚本](run_revision_validation.py)：必须用 `--out` 指定不存在的新目录，不覆盖归档结果。
+- [初版结果](local-validation-20261212/README.md)与[初版 PDF](../../output/pdf/archive/week03-report-20261212.pdf)保持不变。
 
-本批是当前客户端的 CPU 实验，已实际完成实现、运行与不同计算路径自检，尚待另一执行者独立复现。没有新增 GPU 性能样本，没有把图 Pass 写成 PyTorch 编译器 Pass，也没有把软件 FP8 编解码写成硬件加速。诊断模型训练及 Runtime 扩展不在本次完成项内。
+本次改为一次建立消费者索引和图输出集合，保留重复输入的边计数；从深拷贝副本重建节点，避免未融合节点共享对象。另去掉精度复算脚本的逐行线性查找。两个方向的修改隔离与遍历次数上限回归可暴露旧版缺陷；修订版 15 项测试、64 张混合图新旧结构对照和 192 组输出对照通过。原四图、审计、幂等与 12 行精度数值均未改变。
 
-主要结果：四图十二组全部可见输出对照通过，融合数为 1/0/0/0，重复改写均为 0；四形状三路径共 12 行结果。单独 FP8 最大绝对误差为 0.0625，置零及组合路径为 0.21875。本批输入的两类误差位置分开，组合路径 RMSE 更大；输出零值率只略有增加，不能由此推断性能收益。
+CPU Pass 对照使用 5 个独立子进程，共 180 条原始记录。4,096 节点的可融合图，五进程中位耗时从 624.1304 ms 降为 12.9890 ms；原输入节点访问从 8,409,088 次减为 16,384 次。背景负载未隔离，结果只适用于本次合成图，不是模型或 GPU 运行时收益。运行口径及各进程统计见结果目录。
 
-报告表格由 `build_report.py` 读取真实 CSV 生成。生成 PDF 需要 XeLaTeX 与 Windows 中文字体，不影响标准库实验复现。两页已分别渲染检查。输入文件与运行源码摘要同固定源码提交逐项核对一致。发布文件摘要见 `artifact-manifest.json`；不改历史实验记录。
+没有新增 GPU 测量、模型训练或原生 FP8 加速结果。原本的数值检查不能证明复杂度或引用隔离，这是本次新增检查的原因。发布文件大小与 SHA256 见 `artifact-manifest.json`，原始结果不回填。
