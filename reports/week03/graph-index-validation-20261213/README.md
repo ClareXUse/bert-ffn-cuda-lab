@@ -38,7 +38,7 @@ Windows / Python 3.11.9。5 个独立子进程；每种模式、图族和规模�
 `tests.log`、`legacy-regression-failures.log`、`regression-check.json`、`independent-recalculation.json`、`metadata.json` 均可核对。本次为开发自检及不同计算路径复核，尚未取得另一执行者或导师复审验收。
 
 ```text
-python reports/week03/run_revision_validation.py
+python reports/week03/run_revision_validation.py --out reports/week03/reproductions/new-run
 ```
 
-该命令会启动 CPU 对照并写入本批目录。新复现请使用全新检出或先复制本批目录，不覆盖已归档原始结果；也可按命令日志指定另一输出目录分别执行图、精度、测试与 benchmark 脚本。需要提供旧固定提交的 legacy-graph-pass.py。CPU 标准库即可，无需安装 CUDA。
+该命令会启动 CPU 对照并写入指定的新目录；目录已存在则拒绝执行，避免覆盖原始结果。脚本读取本批保存的旧固定提交 legacy-graph-pass.py，不需要重新下载基线。也可按命令日志指定另一输出目录分别执行图、精度、测试与 benchmark 脚本。CPU 标准库即可，无需安装 CUDA。原正式运行使用 c12c70d 版 runner；此后的 runner 增加了输出目录保护，计算和计时流程未变。

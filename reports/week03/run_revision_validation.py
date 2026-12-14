@@ -1,5 +1,6 @@
 """Record a fresh revision run without replacing the initial week-three data."""
 import csv
+import argparse
 import datetime
 import hashlib
 import importlib.util
@@ -28,7 +29,13 @@ def run(command,log):
 
 
 def main():
-    OUT.mkdir(parents=True,exist_ok=True)
+    global OUT
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out',type=Path,required=True,help='new directory; existing data are never overwritten')
+    args=parser.parse_args()
+    OUT=args.out.resolve()
+    if OUT.exists():parser.error('--out must not already exist')
+    OUT.mkdir(parents=True)
     commands=[]
     commands.append(run(['coursework/week03/graph_pass.py','coursework/输入/图样例.json',
         str(OUT/'rewritten-graphs.json'),'--audit',str(OUT/'graph-audit.json')],'graph-pass.log'))
@@ -37,7 +44,7 @@ def main():
         '--out',str(OUT)],'precision-run.log'))
     commands.append(run(['-m','unittest','discover','-s','coursework/week03','-p','test_week03.py','-v'],'tests.log'))
     commands.append(run(['coursework/week03/verify_results.py',str(OUT)],'independent-recalculation.json'))
-    baseline=OUT/'legacy-graph-pass.py'
+    baseline=ROOT/'reports/week03/graph-index-validation-20261213/legacy-graph-pass.py'
     spec=importlib.util.spec_from_file_location('legacy_rewrite',baseline)
     old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
     # Demonstrate that the new regressions actually expose the original defects.
