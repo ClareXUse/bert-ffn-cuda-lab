@@ -1,0 +1,238 @@
+{
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "independent_processes": 5,
+  "raw_timing_rows": 180,
+  "warmups_per_mode_shape": 1,
+  "samples_per_process_mode_shape": 3,
+  "order": "legacy/indexed in even processes; indexed/legacy in odd processes",
+  "estimator": "median of 5 per-process medians; milliseconds",
+  "scope": "whole Python rewrite call; synthetic graph; no GPU/model latency",
+  "baseline_sha256": "9be9374991cebe06cd6dc6a3bd6dcdf346d74cb35881c04a081efaf7d7a72a43",
+  "summary": [
+    {
+      "family": "fusable",
+      "pairs": 128,
+      "nodes": 256,
+      "legacy_process_p50_ms": [
+        2.206,
+        2.3137,
+        2.1371,
+        3.3379,
+        2.5345
+      ],
+      "legacy_median_ms": 2.3137,
+      "indexed_process_p50_ms": [
+        0.5118,
+        0.5095,
+        0.5298,
+        0.7384,
+        0.7053
+      ],
+      "indexed_median_ms": 0.5298
+    },
+    {
+      "family": "fusable",
+      "pairs": 512,
+      "nodes": 1024,
+      "legacy_process_p50_ms": [
+        33.1661,
+        35.5261,
+        33.368,
+        37.4287,
+        40.2448
+      ],
+      "legacy_median_ms": 35.5261,
+      "indexed_process_p50_ms": [
+        2.5759,
+        2.3291,
+        2.6717,
+        3.5911,
+        2.5517
+      ],
+      "indexed_median_ms": 2.5759
+    },
+    {
+      "family": "fusable",
+      "pairs": 2048,
+      "nodes": 4096,
+      "legacy_process_p50_ms": [
+        624.1304,
+        520.4639,
+        531.5342,
+        637.3705,
+        642.0261
+      ],
+      "legacy_median_ms": 624.1304,
+      "indexed_process_p50_ms": [
+        12.989,
+        11.5867,
+        11.1261,
+        13.2629,
+        13.4883
+      ],
+      "indexed_median_ms": 12.989
+    },
+    {
+      "family": "visible",
+      "pairs": 128,
+      "nodes": 256,
+      "legacy_process_p50_ms": [
+        2.9045,
+        2.5205,
+        2.222,
+        3.2718,
+        3.2995
+      ],
+      "legacy_median_ms": 2.9045,
+      "indexed_process_p50_ms": [
+        0.8209,
+        0.9529,
+        0.5851,
+        0.8997,
+        0.7452
+      ],
+      "indexed_median_ms": 0.8209
+    },
+    {
+      "family": "visible",
+      "pairs": 512,
+      "nodes": 1024,
+      "legacy_process_p50_ms": [
+        43.6312,
+        33.1186,
+        34.6237,
+        43.6301,
+        39.0733
+      ],
+      "legacy_median_ms": 39.0733,
+      "indexed_process_p50_ms": [
+        3.1754,
+        2.8739,
+        2.6513,
+        4.5643,
+        3.7036
+      ],
+      "indexed_median_ms": 3.1754
+    },
+    {
+      "family": "visible",
+      "pairs": 2048,
+      "nodes": 4096,
+      "legacy_process_p50_ms": [
+        572.8186,
+        560.2056,
+        674.1902,
+        672.898,
+        686.6764
+      ],
+      "legacy_median_ms": 672.898,
+      "indexed_process_p50_ms": [
+        11.8955,
+        12.1842,
+        14.4985,
+        17.0957,
+        15.0987
+      ],
+      "indexed_median_ms": 14.4985
+    }
+  ],
+  "work_counts": [
+    {
+      "family": "fusable",
+      "pairs": 128,
+      "nodes": 256,
+      "mode": "legacy",
+      "source_node_visits": 34048,
+      "output_membership_comparisons": 16384
+    },
+    {
+      "family": "fusable",
+      "pairs": 128,
+      "nodes": 256,
+      "mode": "indexed",
+      "source_node_visits": 1024,
+      "output_membership_comparisons": 0
+    },
+    {
+      "family": "fusable",
+      "pairs": 512,
+      "nodes": 1024,
+      "mode": "legacy",
+      "source_node_visits": 529408,
+      "output_membership_comparisons": 262144
+    },
+    {
+      "family": "fusable",
+      "pairs": 512,
+      "nodes": 1024,
+      "mode": "indexed",
+      "source_node_visits": 4096,
+      "output_membership_comparisons": 0
+    },
+    {
+      "family": "fusable",
+      "pairs": 2048,
+      "nodes": 4096,
+      "mode": "legacy",
+      "source_node_visits": 8409088,
+      "output_membership_comparisons": 4194304
+    },
+    {
+      "family": "fusable",
+      "pairs": 2048,
+      "nodes": 4096,
+      "mode": "indexed",
+      "source_node_visits": 16384,
+      "output_membership_comparisons": 0
+    },
+    {
+      "family": "visible",
+      "pairs": 128,
+      "nodes": 256,
+      "mode": "legacy",
+      "source_node_visits": 34048,
+      "output_membership_comparisons": 16512
+    },
+    {
+      "family": "visible",
+      "pairs": 128,
+      "nodes": 256,
+      "mode": "indexed",
+      "source_node_visits": 1024,
+      "output_membership_comparisons": 0
+    },
+    {
+      "family": "visible",
+      "pairs": 512,
+      "nodes": 1024,
+      "mode": "legacy",
+      "source_node_visits": 529408,
+      "output_membership_comparisons": 262656
+    },
+    {
+      "family": "visible",
+      "pairs": 512,
+      "nodes": 1024,
+      "mode": "indexed",
+      "source_node_visits": 4096,
+      "output_membership_comparisons": 0
+    },
+    {
+      "family": "visible",
+      "pairs": 2048,
+      "nodes": 4096,
+      "mode": "legacy",
+      "source_node_visits": 8409088,
+      "output_membership_comparisons": 4196352
+    },
+    {
+      "family": "visible",
+      "pairs": 2048,
+      "nodes": 4096,
+      "mode": "indexed",
+      "source_node_visits": 16384,
+      "output_membership_comparisons": 0
+    }
+  ]
+}

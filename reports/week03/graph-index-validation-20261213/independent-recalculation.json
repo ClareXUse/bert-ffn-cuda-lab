@@ -1,0 +1,90 @@
+{
+  "status": "passed",
+  "independent_precision_rows": 12,
+  "rows": [
+    {
+      "case": "decode",
+      "path": "fp8",
+      "max_abs": 0.0625,
+      "rmse": 0.01761425684696443,
+      "output_zero_rate": 0.5104166666666666
+    },
+    {
+      "case": "decode",
+      "path": "threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.03396042019725254,
+      "output_zero_rate": 0.51171875
+    },
+    {
+      "case": "decode",
+      "path": "fp8_then_threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.038256661958994694,
+      "output_zero_rate": 0.51171875
+    },
+    {
+      "case": "prefill",
+      "path": "fp8",
+      "max_abs": 0.0625,
+      "rmse": 0.017937829877454063,
+      "output_zero_rate": 0.5055948893229166
+    },
+    {
+      "case": "prefill",
+      "path": "threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.03625303321513061,
+      "output_zero_rate": 0.5087483723958334
+    },
+    {
+      "case": "prefill",
+      "path": "fp8_then_threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.04044809214301519,
+      "output_zero_rate": 0.5087483723958334
+    },
+    {
+      "case": "long",
+      "path": "fp8",
+      "max_abs": 0.0625,
+      "rmse": 0.017947242138172954,
+      "output_zero_rate": 0.5055351257324219
+    },
+    {
+      "case": "long",
+      "path": "threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.03623658820035153,
+      "output_zero_rate": 0.5087203979492188
+    },
+    {
+      "case": "long",
+      "path": "fp8_then_threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.040437529904385434,
+      "output_zero_rate": 0.5087203979492188
+    },
+    {
+      "case": "tail",
+      "path": "fp8",
+      "max_abs": 0.0625,
+      "rmse": 0.017868749711054198,
+      "output_zero_rate": 0.5091956158276054
+    },
+    {
+      "case": "tail",
+      "path": "threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.035805964556312596,
+      "output_zero_rate": 0.5108675459780792
+    },
+    {
+      "case": "tail",
+      "path": "fp8_then_threshold",
+      "max_abs": 0.21875,
+      "rmse": 0.040016987818228066,
+      "output_zero_rate": 0.5108675459780792
+    }
+  ]
+}

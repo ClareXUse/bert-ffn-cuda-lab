@@ -1,0 +1,131 @@
+{
+  "executed_at_utc": "2026-12-14T03:43:09.466303+00:00",
+  "source_commit": "c12c70d9fcfafafb0d08655aba10f2fffaf756df",
+  "baseline_commit": "e3f1bdcd27291589849e2673fdb64b98118fac07",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "scope": "Current client CPU; desktop background load not isolated; no new GPU measurements.",
+  "commands": [
+    {
+      "command": [
+        "${PYTHON}",
+        "coursework/week03/graph_pass.py",
+        "coursework/输入/图样例.json",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213\\rewritten-graphs.json",
+        "--audit",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213\\graph-audit.json"
+      ],
+      "log": "graph-pass.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "${PYTHON}",
+        "coursework/工具/lab.py",
+        "graph",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213\\rewritten-graphs.json"
+      ],
+      "log": "original-lab.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "${PYTHON}",
+        "coursework/week03/precision.py",
+        "--shapes",
+        "coursework/输入/形状.csv",
+        "--out",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213"
+      ],
+      "log": "precision-run.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "${PYTHON}",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "coursework/week03",
+        "-p",
+        "test_week03.py",
+        "-v"
+      ],
+      "log": "tests.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "${PYTHON}",
+        "coursework/week03/verify_results.py",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213"
+      ],
+      "log": "independent-recalculation.json",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "${PYTHON}",
+        "coursework/week03/benchmark_graph_pass.py",
+        "--baseline",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213\\legacy-graph-pass.py",
+        "--out",
+        "C:\\Users\\13475\\.codex\\worktrees\\week03-report\\bert-ffn-cuda-lab\\reports\\week03\\graph-index-validation-20261213"
+      ],
+      "log": "benchmark-run.log",
+      "exit_code": 0
+    }
+  ],
+  "timing_recalculation": "180 rows, six groups, five process medians each verified",
+  "sources": [
+    {
+      "path": "coursework/week03/benchmark_graph_pass.py",
+      "sha256": "fd5a00e464ca44011260447d65a3a033751acebad3d096e18803cff70a008ebf"
+    },
+    {
+      "path": "coursework/week03/fp8.py",
+      "sha256": "397230e7a000a2042113eda41d4d75febce61af6aaa48941a237a4f8b5d48890"
+    },
+    {
+      "path": "coursework/week03/graph_pass.py",
+      "sha256": "25c277aeab68a33851296bca245b9a35c7cef695ab7d933649a11c1acc6aa956"
+    },
+    {
+      "path": "coursework/week03/precision.py",
+      "sha256": "320d7ba52adb29389fc630ff8deaabace5f1d853e0484e57ea917af2a0a21e46"
+    },
+    {
+      "path": "coursework/week03/test_week03.py",
+      "sha256": "7fc4f522bc99b04f202bcfd1fc3a91f3a4c7d9d6bf0cec9bad999aa3ffb0b987"
+    },
+    {
+      "path": "coursework/week03/verify_results.py",
+      "sha256": "45a6711780feff62bdb1053765781da2e440fd1994d874dde066a8895ae9cf88"
+    },
+    {
+      "path": "coursework/输入/图样例.json",
+      "sha256": "e616a84282f3e6405830d6c23e47a794ccf25614eebe1c29cf43d5ab5f3adedc"
+    },
+    {
+      "path": "coursework/输入/形状.csv",
+      "sha256": "dfab696dded2a00f999796188e4abf25fd0cdfc6551afaa50c24a0efaf4dfb42"
+    },
+    {
+      "path": "coursework/核对基准/边界.csv",
+      "sha256": "0fe6d3b4de812958cd2132a36309fe0a585370c9ee2638b967812cac56f5e684"
+    },
+    {
+      "path": "coursework/工具/lab.py",
+      "sha256": "20dcf0bd09c2a13c953389161f6f4e03c1fc85171a206d7249c3f231d0999d12"
+    },
+    {
+      "path": "reports/week03/run_revision_validation.py",
+      "sha256": "7cb9fb19bcb725c1057122f917045f2f2257036e170171adc6b24e998eb9adb8"
+    },
+    {
+      "path": "reports/week03/graph-index-validation-20261213/legacy-graph-pass.py",
+      "sha256": "9be9374991cebe06cd6dc6a3bd6dcdf346d74cb35881c04a081efaf7d7a72a43"
+    }
+  ]
+}

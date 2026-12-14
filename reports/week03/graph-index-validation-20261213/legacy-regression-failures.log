@@ -1,0 +1,39 @@
+test_result_mutation_does_not_change_original (test_week03.GraphTests.test_result_mutation_does_not_change_original) ... FAIL
+test_original_mutation_does_not_change_result (test_week03.GraphTests.test_original_mutation_does_not_change_result) ... FAIL
+test_source_node_visits_have_linear_bound (test_week03.GraphTests.test_source_node_visits_have_linear_bound) ... FAIL
+
+======================================================================
+FAIL: test_result_mutation_does_not_change_original (test_week03.GraphTests.test_result_mutation_does_not_change_original)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\13475\.codex\worktrees\week03-report\bert-ffn-cuda-lab\coursework\week03\test_week03.py", line 111, in test_result_mutation_does_not_change_original
+    self.assertTrue(all(node is not source for node in result['nodes']))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_original_mutation_does_not_change_result (test_week03.GraphTests.test_original_mutation_does_not_change_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\13475\.codex\worktrees\week03-report\bert-ffn-cuda-lab\coursework\week03\test_week03.py", line 124, in test_original_mutation_does_not_change_result
+    self.assertEqual(result,before)
+AssertionError: {'id'[98 chars]d', 'changed_in_source', 'b']], 'metadata': {'[16 chars]e']}} != {'id'[98 chars]d', 't', 'b']], 'metadata': {'labels': ['before']}}
+  {'id': 'branch',
+   'metadata': {'labels': ['before']},
++  'nodes': [['t', 'Add', 'x', 'b'], ['y', 'Relu', 't'], ['z', 'Add', 't', 'b']],
+-  'nodes': [['t', 'Add', 'x', 'b'],
+-            ['y', 'Relu', 't'],
+-            ['z', 'Add', 'changed_in_source', 'b']],
+   'outputs': ['y', 'z']}
+
+======================================================================
+FAIL: test_source_node_visits_have_linear_bound (test_week03.GraphTests.test_source_node_visits_have_linear_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\13475\.codex\worktrees\week03-report\bert-ffn-cuda-lab\coursework\week03\test_week03.py", line 155, in test_source_node_visits_have_linear_bound
+    self.assertLessEqual(nodes.visits,6*len(nodes))
+AssertionError: 8832 not less than or equal to 768
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (failures=3)
