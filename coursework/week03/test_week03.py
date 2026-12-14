@@ -96,5 +96,54 @@ class GraphTests(unittest.TestCase):
     def test_visible_add_and_branches_not_deleted(self):
         for g in self.graphs[1:]:self.assertEqual(rewrite(g)[0],g)
 
+    def test_repeated_argument_counts_as_two_uses(self):
+        g={'id':'twice','outputs':['y'],'nodes':[
+            ['t','Add','x','b'],['u','Add','t','t'],['y','Relu','u']]}
+        r,a=rewrite(g)
+        self.assertEqual(r,g)
+        self.assertEqual(a['decisions'][0]['reason'],'consumer_count_not_one')
+
+    def test_many_outputs_and_mixed_visibility(self):
+        nodes=[]; outputs=[]
+        for i in range(200):
+            nodes.extend([[f't{i}','Add','x','b'],[f'y{i}','Relu',f't{i}']])
+            outputs.append(f'y{i}')
+            if i%2==0:outputs.append(f't{i}')
+        g={'id':'mixed','nodes':nodes,'outputs':outputs}
+        r,a=rewrite(g)
+        self.assertEqual(a['fusions'],100)
+        self.assertEqual(r['outputs'],outputs)
+        self.assertEqual(lab.evaluate(g,[.125,-.25,.5],[.25]),
+                         lab.evaluate(r,[.125,-.25,.5],[.25]))
+        self.assertEqual(rewrite(r)[1]['fusions'],0)
+
+    def test_source_node_visits_have_linear_bound(self):
+        # Count node visits instead of asserting noisy wall-clock timings.
+        class VisitedNodes(list):
+            def __init__(self, values):
+                super().__init__(values);self.visits=0
+            def __iter__(self):
+                for n in super().__iter__():
+                    self.visits+=1;yield n
+            def __deepcopy__(self,memo):
+                return [copy.deepcopy(n,memo) for n in self]
+        for pairs in [64,256,1024]:
+            nodes=VisitedNodes([node for i in range(pairs) for node in
+                [[f't{i}','Add','x','b'],[f'y{i}','Relu',f't{i}']]])
+            r,a=rewrite({'id':'scale','nodes':nodes,'outputs':[f'y{i}' for i in range(pairs)]})
+            self.assertEqual(a['fusions'],pairs)
+            self.assertLessEqual(nodes.visits,6*len(nodes))
+            self.assertEqual(len(r['nodes']),pairs)
+
+    def test_empty_missing_consumer_and_wrong_consumer(self):
+        for nodes,outputs,reason in [
+            ([['t','Add','x','b']],['x'],'consumer_count_not_one'),
+            ([['t','Add','x','b'],['u','Add','t','b']],['u'],'sole_consumer_not_Relu')]:
+            g={'id':'unfused','nodes':nodes,'outputs':outputs}
+            r,a=rewrite(g)
+            self.assertEqual(r,g);self.assertEqual(a['decisions'][0]['reason'],reason)
+        empty={'id':'empty','nodes':[],'outputs':['x']}
+        self.assertEqual(rewrite(empty)[0],empty)
+
 
 if __name__=='__main__':unittest.main(verbosity=2)

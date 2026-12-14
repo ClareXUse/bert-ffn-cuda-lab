@@ -2,7 +2,7 @@
 import argparse
 import copy
 import json
-from collections import Counter
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -26,24 +26,29 @@ def validate(graph):
 def rewrite(graph):
     validate(graph)
     result = copy.deepcopy(graph)
-    uses = Counter(a for n in graph['nodes'] for a in n[2:])
+    # Index input occurrences, not distinct consumer nodes: Add(t,t) uses t twice.
+    consumers = defaultdict(list)
+    for node in graph['nodes']:
+        for arg in node[2:]:
+            consumers[arg].append(node)
+    visible = set(graph['outputs'])
     remove, replace, decisions = set(), {}, []
     for node in graph['nodes']:
         if node[1] != 'Add':
             continue
         name = node[0]
-        consumers = [n for n in graph['nodes'] if name in n[2:]]
+        users = consumers.get(name, ())
         reason = None
         if node[2:] != ['x', 'b']:
             reason = 'not_Add_x_b'
-        elif name in graph['outputs']:
+        elif name in visible:
             reason = 'intermediate_visible'
-        elif uses[name] != 1:
+        elif len(users) != 1:
             reason = 'consumer_count_not_one'
-        elif not consumers or consumers[0][1:] != ['Relu', name]:
+        elif users[0][1:] != ['Relu', name]:
             reason = 'sole_consumer_not_Relu'
         else:
-            consumer = consumers[0]
+            consumer = users[0]
             remove.add(name)
             replace[consumer[0]] = [consumer[0], 'BiasRelu', 'x', 'b']
         decisions.append({'add': name, 'reason': reason or 'fused'})

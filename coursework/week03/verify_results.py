@@ -31,12 +31,13 @@ def main():
     expected_keys={(s['case'],mode) for s in shapes for mode in ['fp8','threshold','fp8_then_threshold']}
     if len(actual)!=12 or {(r['case'],r['path']) for r in actual}!=expected_keys:
         raise ValueError('incomplete or duplicate twelve-row matrix')
+    actual_by_key={(r['case'],r['path']):r for r in actual}
     checked=[]
     for shape in shapes:
         t,h=int(shape['tokens']),int(shape['hidden'])
         n=t*h
         for mode in ['fp8','threshold','fp8_then_threshold']:
-            row=next(r for r in actual if (r['case'],r['path'])==(shape['case'],mode))
+            row=actual_by_key[shape['case'],mode]
             max_error,square_sum,zero=0,0,0
             for i in range(n):
                 original=(i%97-48)*16
