@@ -103,6 +103,26 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(r,g)
         self.assertEqual(a['decisions'][0]['reason'],'consumer_count_not_one')
 
+    def test_result_mutation_does_not_change_original(self):
+        for graph in self.graphs:
+            g=copy.deepcopy(graph);g['metadata']={'labels':['before']}
+            before=copy.deepcopy(g);result,_=rewrite(g)
+            for source in g['nodes']:
+                self.assertTrue(all(node is not source for node in result['nodes']))
+            result['nodes'][0][2]='changed_in_result'
+            result['outputs'].append('result_only')
+            result['metadata']['labels'].append('result_only')
+            self.assertEqual(g,before)
+
+    def test_original_mutation_does_not_change_result(self):
+        for graph in self.graphs:
+            g=copy.deepcopy(graph);g['metadata']={'labels':['before']}
+            result,_=rewrite(g);before=copy.deepcopy(result)
+            g['nodes'][-1][2]='changed_in_source'
+            g['outputs'].append('source_only')
+            g['metadata']['labels'].append('source_only')
+            self.assertEqual(result,before)
+
     def test_many_outputs_and_mixed_visibility(self):
         nodes=[]; outputs=[]
         for i in range(200):

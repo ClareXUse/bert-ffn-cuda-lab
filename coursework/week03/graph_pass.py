@@ -52,7 +52,8 @@ def rewrite(graph):
             remove.add(name)
             replace[consumer[0]] = [consumer[0], 'BiasRelu', 'x', 'b']
         decisions.append({'add': name, 'reason': reason or 'fused'})
-    result['nodes'] = [replace.get(n[0], n) for n in graph['nodes'] if n[0] not in remove]
+    # Keep untouched nodes from the deep copy, never reintroduce input aliases.
+    result['nodes'] = [replace.get(n[0], n) for n in result['nodes'] if n[0] not in remove]
     validate(result)
     return result, {'id': graph['id'], 'fusions': len(remove), 'decisions': decisions}
 
