@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-18",
+  "measurement_source_commit": "e62bf461d35e528b3c88156e17043e3f0a9e2cd1",
+  "clean_git_checkout_before_measurement": true,
+  "clean_checkout_after_measurement": true,
+  "wsl_tests_passed": 66,
+  "wsl_tests_skipped": 0,
+  "formal_requests": 240,
+  "formal_shard_receipts": 360,
+  "warmup_requests": 60,
+  "warmup_shard_receipts": 90,
+  "startup_library_receipts": 3,
+  "retained_raw_output_bytes": 95234100,
+  "formal_and_warmup_outputs_match": true,
+  "local_library_sha256": "eef4eeeb4df305f63aace9b08aebb274627da39ff1c870d00c084d527d37241b",
+  "native_kernel_changed": false,
+  "historical_datasets_replayed_separately": true,
+  "deliberate_failure": {
+    "command": "python3 -m coursework.week04.lab run results/week04-deliberate-build-failure --cxx /nonexistent-week04-cxx",
+    "exit_code": 1,
+    "error_type": "FileNotFoundError",
+    "failure_record_retained": true
+  },
+  "checks_are": "developer_self_checks_not_independent_review",
+  "gpu_runs": 0
+}

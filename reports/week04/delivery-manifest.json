@@ -1,6 +1,11 @@
 {
-  "source_commit": "2bcce665cf8badffe586801f82a3d995c982cf3d",
+  "measurement_source_commit": "e62bf461d35e528b3c88156e17043e3f0a9e2cd1",
   "validation_date": "2026-12-18",
+  "protocol_version": 2,
+  "historical_source_commits": [
+    "2bcce665cf8badffe586801f82a3d995c982cf3d",
+    "79af09b2ef1a84a5d16f58e8fa9956413884f2b7"
+  ],
   "files": {
     "coursework/briefs/实验工作说明.pdf": {
       "bytes": 190129,
@@ -15,12 +20,16 @@
       "sha256": "1c63cf818c6089033d019454353cf4df65e901792747ec6de29ccd8c82e2648d"
     },
     "coursework/week04/lab.py": {
+      "bytes": 17766,
+      "sha256": "c88115002f8df5e85a7a1af975ad88e5b8b003b8f426639fdf0cfc093a1bd5b3"
+    },
+    "coursework/week04/legacy/lab_v1.py": {
       "bytes": 11881,
       "sha256": "4df35f26ec0131b0482ce1879506e07d5fc7d1f3bdf46e04ea6a428862f16336"
     },
     "coursework/week04/verify_delivery.py": {
-      "bytes": 977,
-      "sha256": "08d68a27997cb69def882129fcaa98e61531420ff19b7fcc8b84fb57d1001d3b"
+      "bytes": 3072,
+      "sha256": "efe899ea6f88f8bb6144d28439bb72fed9f8cf3f61f36237cca69ae0c6f6d717"
     },
     "coursework/week04/wrapper.cpp": {
       "bytes": 335,
@@ -43,12 +52,16 @@
       "sha256": "dfab696dded2a00f999796188e4abf25fd0cdfc6551afaa50c24a0efaf4dfb42"
     },
     "README.md": {
-      "bytes": 7628,
-      "sha256": "61fa6a428bdb65010a83f5914ccc6cebb5cd8b3166ab1e0b4ccc166e760625da"
+      "bytes": 7650,
+      "sha256": "bcaabc1d38337bb4de1b8e208945c1d6bbfa5c5c3023084024aa3c8f6a736b54"
+    },
+    "reports/STATUS.md": {
+      "bytes": 3404,
+      "sha256": "6467f9e30d934022e4d9e7da3caac003f75557cdd2ea0a51c71334a9e30d8407"
     },
     "reports/week04/ACCEPTANCE.md": {
-      "bytes": 3915,
-      "sha256": "d68417ddd7ff94416374e00659952fbee93ed01900f70fad37681e4d31331e3c"
+      "bytes": 5775,
+      "sha256": "01a6e6f33a98d2ec5f77b2785c4addbe3f46db04405429b4797b22d54421fe73"
     },
     "reports/week04/data/artifact-manifest.json": {
       "bytes": 377,
@@ -66,9 +79,53 @@
       "bytes": 2209,
       "sha256": "056b18b29200b9ff5042c51275ba9829ddada68c608b5fffd11bc64a0b19ff14"
     },
+    "reports/week04/protocol2-20261218/data/artifact-manifest.json": {
+      "bytes": 622,
+      "sha256": "addcd4dd21bd3807b21b2d197ae895932043be34e4d7503cd550102ef41e90bc"
+    },
+    "reports/week04/protocol2-20261218/data/build.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reports/week04/protocol2-20261218/data/metadata.json": {
+      "bytes": 2579,
+      "sha256": "1c3bf8449c178ba3436061a12f9adeb0db86263e916c0ddfd71dfd2764d64cba"
+    },
+    "reports/week04/protocol2-20261218/data/raw.json": {
+      "bytes": 147454,
+      "sha256": "ea6e0aa5d3c7febfa8e04580a605837c17539605feeca1b306b12ad75bef2de9"
+    },
+    "reports/week04/protocol2-20261218/data/summary.json": {
+      "bytes": 2213,
+      "sha256": "f18567f628c0be318d55a71ed269ca9c1d8f7460cf377a8041230a17ec9b73e0"
+    },
+    "reports/week04/protocol2-20261218/data/warmups.json": {
+      "bytes": 36897,
+      "sha256": "2084106432108adb4fcce51a2ed5e8c9b3ff8f9a51dd0f81813eed1bd472c23f"
+    },
+    "reports/week04/protocol2-20261218/deliberate-build-failure.json": {
+      "bytes": 1187,
+      "sha256": "31d2457bfdb0740462e79b22dbad4c4fc7fa9fed937f500e1f363f63f2ea229b"
+    },
+    "reports/week04/protocol2-20261218/environment.json": {
+      "bytes": 486,
+      "sha256": "39fb19d9ce421ad7868012c3fad027a8dacc396ce622adf23b1e3a44c68a7427"
+    },
+    "reports/week04/protocol2-20261218/verification.json": {
+      "bytes": 989,
+      "sha256": "c2cbed48b5ee1ae0ad2c5915b7a6aaaf859aaaa4a677c489caa3a4f4afdddb35"
+    },
+    "reports/week04/PROTOCOL_REVIEW.md": {
+      "bytes": 4169,
+      "sha256": "53a696be47100a3fa47abf25eeb00d03b2f241fb50286e4ee64aa4afcadf7e22"
+    },
     "reports/week04/README.md": {
       "bytes": 4404,
       "sha256": "283e035a8895c5e47ed54679c56a6cc2869b9aae6cc3eed19525686ab3b3971f"
+    },
+    "reports/week04/validation-20261218/ACCEPTANCE_INITIAL.md": {
+      "bytes": 3915,
+      "sha256": "d68417ddd7ff94416374e00659952fbee93ed01900f70fad37681e4d31331e3c"
     },
     "reports/week04/validation-20261218/data/artifact-manifest.json": {
       "bytes": 377,
@@ -85,6 +142,10 @@
     "reports/week04/validation-20261218/data/summary.json": {
       "bytes": 2207,
       "sha256": "35aa8aba94cd211a6fedc370a45b3947cade45da4ed3852afeb60a5f2cc6c0d7"
+    },
+    "reports/week04/validation-20261218/delivery-manifest-initial.json": {
+      "bytes": 4282,
+      "sha256": "d378791a20606452e652161eb8eeb09a9c2ed471bbfcae72265fb35b3c419766"
     },
     "reports/week04/validation-20261218/verification.json": {
       "bytes": 1269,
@@ -105,6 +166,10 @@
     "tests/test_week04_native.py": {
       "bytes": 3321,
       "sha256": "2349eb2cdb94df926fa616880e8770d67f26ce5a12e850a5be702d114b437d8d"
+    },
+    "tests/test_week04_protocol.py": {
+      "bytes": 5608,
+      "sha256": "b0780ae636e7e25895e5a0b6785114dbc2a68a60d30b92fe0290bf392a851af6"
     },
     "tests/test_week04_validation.py": {
       "bytes": 2392,
