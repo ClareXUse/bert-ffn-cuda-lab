@@ -4,12 +4,14 @@ from array import array
 from contextlib import closing
 import ctypes
 from dataclasses import dataclass
+from functools import partial
 import json
 import multiprocessing
 import os
 from pathlib import Path
 import platform
 import random
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -27,11 +29,16 @@ SEED = 2026
 FLOAT_BYTES = ctypes.sizeof(ctypes.c_float)
 TIMEOUT = 30
 FILES = ("metadata.json", "raw.json", "summary.json")
+PROTOCOL_VERSION = 2
+LEGACY_SHA256 = "4df35f26ec0131b0482ce1879506e07d5fc7d1f3bdf46e04ea6a428862f16336"
+SAMPLING_POLICY = {"path_selection": "before_wall_clock", "output_validation": "after_all_sampling",
+                   "file_writes": "after_all_sampling", "warmup_scope": "per_shape_per_path",
+                   "independent_unit": "one_parent_process_and_pool"}
 _KERNEL = None
 
 
 def token_spans(tokens, workers):
-    if tokens < 0 or workers < 1:
+    if type(tokens) is not int or type(workers) is not int or tokens < 0 or workers < 1:
         raise ValueError("expected nonnegative tokens and positive workers")
     quotient, remainder = divmod(tokens, workers)
     offset = 0
@@ -67,7 +74,12 @@ def batches():
 
 
 def shards(x, bias, tokens, hidden, workers):
+    if (type(tokens) is not int or type(hidden) is not int or type(workers) is not int
+            or tokens < 0 or hidden < 1 or workers < 1):
+        raise ValueError("expected nonnegative tokens and positive integer hidden/workers")
     stride = hidden * FLOAT_BYTES
+    if len(x) != tokens * stride or len(bias) != stride:
+        raise ValueError("payload length does not match the declared shape")
     return [Shard(start, rows, hidden, x[start * stride:(start + rows) * stride], bias)
             for start, rows in token_spans(tokens, workers)]
 
@@ -79,7 +91,7 @@ def load_kernel(path, ready=None):
     _KERNEL.argtypes = (pointer, pointer, pointer, ctypes.c_int, ctypes.c_int)
     _KERNEL.restype = ctypes.c_int
     if ready is not None:
-        ready.put(os.getpid())
+        ready.put({"pid": os.getpid(), "library_sha256": digest(Path(path).read_bytes())})
 
 
 def measure_shard(job):
@@ -100,39 +112,62 @@ def measure_shard(job):
     return bytes(output), elapsed, os.getpid()
 
 
-def request(pool, path, batches_for_path):
-    jobs = [(path, shard) for shard in batches_for_path]
+def serial_request(jobs):
+    return [measure_shard(jobs[0])]
+
+
+def pooled_request(pool, jobs):
+    return pool.map_async(measure_shard, jobs, chunksize=1).get(timeout=TIMEOUT)
+
+
+def request(execute, jobs):
     start = perf_counter_ns()
-    if path == "serial":
-        replies = [measure_shard(jobs[0])]
-    else:
-        replies = pool.map_async(measure_shard, jobs, chunksize=1).get(timeout=TIMEOUT)
+    replies = execute(jobs)
     wall = perf_counter_ns() - start
+    return wall, replies
+
+
+def checked_record(case, tokens, hidden, path, trial, order, wall, replies, parts, expected):
+    check(len(replies) == len(parts), "worker reply count differs")
     combined = b"".join(value for value, _, _ in replies)
     rows = [{"pid": pid, "start_token": shard.start, "tokens": shard.tokens, "kernel_ns": elapsed,
              "input_bytes": len(shard.values), "bias_bytes": len(shard.bias), "output_bytes": len(value)}
-            for shard, (value, elapsed, pid) in zip(batches_for_path, replies)]
-    return wall, combined, rows
+            for shard, (value, elapsed, pid) in zip(parts, replies)]
+    return {"case": case, "tokens": tokens, "hidden": hidden, "path": path,
+            "trial": trial, "order": order, "unit": "ns", "wall_ns": wall,
+            "output_sha256": digest(combined), "output_matches_reference": combined == expected, "workers": rows}
 
 
 def collect(pool):
     rng = random.Random(SEED)
-    observations = []
-    for case, tokens, hidden, x, b, y in batches():
+    inputs = list(batches())
+    prepared = []
+    execute_pool = partial(pooled_request, pool)
+    executors = {"serial": serial_request, "two_process": execute_pool, "transport": execute_pool}
+    for case, tokens, hidden, x, b, y in inputs:
         serial = shards(x, b, tokens, hidden, 1)
         parallel = shards(x, b, tokens, hidden, PROCESSES)
-        expected = {"serial": y, "two_process": y, "transport": x}
-        for trial in range(-WARMUPS, TRIALS):
-            for order, path in enumerate(rng.sample(PATHS, len(PATHS))):
-                wall, combined, rows = request(pool, path, serial if path == "serial" else parallel)
-                if combined != expected[path]:
-                    raise ValueError(f"{case}/{path}/{trial}: output differs from reference")
-                if trial >= 0:
-                    observations.append({"case": case, "tokens": tokens, "hidden": hidden, "path": path,
-                                         "trial": trial, "order": order, "unit": "ns", "wall_ns": wall,
-                                         "output_sha256": digest(combined), "workers": rows})
-        print(f"{case}: {TRIALS * len(PATHS)} samples checked", flush=True)
-    return observations
+        parts = {"serial": serial, "two_process": parallel, "transport": parallel}
+        jobs = {path: [(path, shard) for shard in parts[path]] for path in PATHS}
+        schedule = [(trial, order, path) for trial in range(-WARMUPS, TRIALS)
+                    for order, path in enumerate(rng.sample(PATHS, len(PATHS)))]
+        prepared.append((case, tokens, hidden, x, y, parts, jobs, schedule))
+    # Retain raw replies; no concatenate/compare/hash/log/file write until ALL sampling ends.
+    captured = [None] * (len(inputs) * (WARMUPS + TRIALS) * len(PATHS))
+    index = 0
+    for case_index, (_, _, _, _, _, _, jobs, schedule) in enumerate(prepared):
+        for trial, order, path in schedule:
+            wall, replies = request(executors[path], jobs[path])
+            captured[index] = (case_index, trial, order, path, wall, replies)
+            index += 1
+    observations, warmups = [], []
+    for case_index, trial, order, path, wall, replies in captured:
+        case, tokens, hidden, x, y, parts, _, _ = prepared[case_index]
+        row = checked_record(case, tokens, hidden, path, trial, order, wall, replies,
+                             parts[path], x if path == "transport" else y)
+        (warmups if trial < 0 else observations).append(row)
+    print(f"Processed {len(observations)} samples and {len(warmups)} warmup requests after sampling", flush=True)
+    return observations, warmups
 
 
 def source_digests():
@@ -147,19 +182,27 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def summary(rows, meta):
-    check(meta["sources"] == source_digests(), "experiment source hashes differ")
-    check(meta["byteorder"] == sys.byteorder and meta["warmups"] == WARMUPS and meta["trials"] == TRIALS
-          and meta["seed"] == SEED and meta["processes"] == PROCESSES, "experiment protocol differs")
+def verify_sources(meta):
+    expected = source_digests()
+    if "protocol_version" not in meta:
+        legacy = Path(__file__).with_name("legacy") / "lab_v1.py"
+        check(digest(legacy.read_bytes()) == LEGACY_SHA256, "historical runner archive differs")
+        expected["coursework/week04/lab.py"] = LEGACY_SHA256
+    else:
+        check(type(meta["protocol_version"]) is int and meta["protocol_version"] == PROTOCOL_VERSION,
+              "unsupported protocol version")
+    check(meta["sources"] == expected, "experiment source hashes differ")
+
+
+def group_records(rows, meta, layouts, trial_range):
     parent, workers = meta["parent_pid"], set(meta["worker_pids"])
-    check(len(workers) == PROCESSES and parent not in workers and
+    check(len(meta["worker_pids"]) == len(workers) == PROCESSES and parent not in workers and
           all(type(pid) is int and pid > 0 for pid in workers | {parent}), "invalid process identities")
-    layouts = {case: (tokens, hidden, digest(x), digest(y)) for case, tokens, hidden, x, _, y in batches()}
     groups = {}
     seen = {}
     for item in rows:
         case, path, trial, order = (item[key] for key in ("case", "path", "trial", "order"))
-        check(case in layouts and path in PATHS and type(trial) is int and 0 <= trial < TRIALS
+        check(case in layouts and path in PATHS and type(trial) is int and trial in trial_range
               and type(order) is int and 0 <= order < len(PATHS), "unexpected case, path or trial")
         key = (case, path, trial)
         check(key not in seen, "duplicate sample")
@@ -167,14 +210,19 @@ def summary(rows, meta):
         tokens, hidden, x_hash, y_hash = layouts[case]
         wall = item["wall_ns"]
         check(type(wall) is int and wall > 0 and item["unit"] == "ns", "invalid wall time or unit")
-        check((item["tokens"], item["hidden"]) == (tokens, hidden), "unexpected shape")
+        check(type(item["tokens"]) is int and type(item["hidden"]) is int and
+              (item["tokens"], item["hidden"]) == (tokens, hidden), "unexpected shape")
         check(item["output_sha256"] == (x_hash if path == "transport" else y_hash), "output hash differs")
+        if meta.get("protocol_version") == PROTOCOL_VERSION:
+            check(item.get("output_matches_reference") is True, "output comparison failed")
         receipt = item["workers"]
         expected = list(token_spans(tokens, 1 if path == "serial" else PROCESSES))
         check([(row["start_token"], row["tokens"]) for row in receipt] == expected,
               "worker shard offsets or sizes differ")
         for row in receipt:
             pid, kernel = row["pid"], row["kernel_ns"]
+            check(all(type(row[k]) is int for k in ("pid", "start_token", "tokens", "input_bytes",
+                                                    "bias_bytes", "output_bytes")), "non-integer receipt field")
             check(pid in ({parent} if path == "serial" else workers), "unexpected worker PID")
             check(type(kernel) is int and (kernel == 0 if path == "transport" else 0 < kernel <= wall),
                   "invalid worker kernel time")
@@ -187,8 +235,26 @@ def summary(rows, meta):
     for case in layouts:
         for trial in range(-WARMUPS, TRIALS):
             for order, path in enumerate(rng.sample(PATHS, len(PATHS))):
-                if trial >= 0:
+                if trial in trial_range:
                     check(seen.get((case, path, trial)) == order, "missing sample or mismatched order")
+    return groups
+
+
+def summary(rows, meta, warmups=None):
+    verify_sources(meta)
+    check(meta["byteorder"] == sys.byteorder and meta["warmups"] == WARMUPS and meta["trials"] == TRIALS
+          and meta["seed"] == SEED and meta["processes"] == PROCESSES, "experiment protocol differs")
+    layouts = {case: (tokens, hidden, digest(x), digest(y)) for case, tokens, hidden, x, _, y in batches()}
+    groups = group_records(rows, meta, layouts, range(TRIALS))
+    if meta.get("protocol_version") == PROTOCOL_VERSION:
+        check(meta.get("sampling_policy") == SAMPLING_POLICY, "sampling policy differs")
+        check(isinstance(warmups, list), "warmup receipts required")
+        group_records(warmups, meta, layouts, range(-WARMUPS, 0))
+        startup = meta["startup_receipts"]
+        check(len(startup) == PROCESSES + 1 and {r["pid"] for r in startup} ==
+              {meta["parent_pid"], *meta["worker_pids"]}, "startup receipts differ")
+        check(all(r["library_sha256"] == meta["library_sha256"] for r in startup),
+              "loaded library hashes differ")
     result = {}
     for case in layouts:
         result[case] = {}
@@ -205,42 +271,64 @@ def summary(rows, meta):
 
 
 def build_and_run(directory, compiler):
-    directory.mkdir(parents=True, exist_ok=False)
     source = source_digests()
     with TemporaryDirectory(prefix="bert-week04-") as tmp:
         library = Path(tmp) / ("libop.dylib" if sys.platform == "darwin" else "libop.so")
         flags = ["-O2", "-std=c++17", "-Wall", "-Wextra", "-Werror"]
         flags.extend(["-dynamiclib"] if sys.platform == "darwin" else ["-shared", "-fPIC"])
-        subprocess.run([compiler, *flags, str(Path(__file__).with_name("wrapper.cpp")),
-                        "-o", str(library)], check=True, timeout=TIMEOUT)
+        command = [compiler, *flags, str(Path(__file__).with_name("wrapper.cpp")), "-o", str(library)]
+        build = subprocess.run(command, text=True, capture_output=True, timeout=TIMEOUT)
+        (directory / "build.log").write_text(build.stdout + build.stderr, encoding="utf-8")
+        build.check_returncode()
         identity = subprocess.run([compiler, "--version"], text=True, capture_output=True,
                                   check=True, timeout=TIMEOUT).stdout.splitlines()[0]
         load_kernel(library)
+        library_hash = digest(library.read_bytes())
+        parent_receipt = {"pid": os.getpid(), "library_sha256": library_hash}
+        # Keep the actual local build; the small public records contain its digest only.
+        shutil.copyfile(library, directory / library.name)
         context = multiprocessing.get_context("spawn")
         with closing(context.Queue()) as ready:
             with context.Pool(PROCESSES, initializer=load_kernel, initargs=(library, ready)) as pool:
-                pids = [ready.get(timeout=TIMEOUT) for _ in range(PROCESSES)]
-                rows = collect(pool)
-        meta = {"sources": source, "library_sha256": digest(library.read_bytes()),
+                startup = [ready.get(timeout=TIMEOUT) for _ in range(PROCESSES)]
+                check(len({s["pid"] for s in startup}) == PROCESSES and
+                      all(s["library_sha256"] == library_hash for s in startup), "worker startup verification failed")
+                rows, warmups = collect(pool)
+        meta = {"sources": source, "library_sha256": library_hash,
+                "protocol_version": PROTOCOL_VERSION, "sampling_policy": SAMPLING_POLICY,
+                "startup_receipts": [parent_receipt, *startup], "build_command": command,
                 "compiler": identity, "flags": flags, "platform": platform.platform(),
                 "processor": platform.processor(), "python": platform.python_version(),
-                "byteorder": sys.byteorder, "parent_pid": os.getpid(), "worker_pids": sorted(pids),
+                "byteorder": sys.byteorder, "parent_pid": os.getpid(), "worker_pids": sorted(s["pid"] for s in startup),
                 "processes": PROCESSES, "warmups": WARMUPS, "trials": TRIALS, "seed": SEED}
-        stats = summary(rows, meta)
+        # Preserve measured evidence even if the subsequent correctness/statistics gate fails.
+        for name, value in (("metadata.json", meta), ("raw.json", rows), ("warmups.json", warmups)):
+            (directory / name).write_bytes(json_data(value))
+        stats = summary(rows, meta, warmups)
 
     artifacts = dict(zip(FILES, map(json_data, (meta, rows, stats))))
+    artifacts["warmups.json"] = json_data(warmups)
+    artifacts["build.log"] = (directory / "build.log").read_bytes()
     artifacts["artifact-manifest.json"] = json_data(manifest(artifacts))
     for name, content in artifacts.items():
         (directory / name).write_bytes(content)
 
 
 def verify(directory):
-    data = {name: (directory / name).read_bytes() for name in FILES}
+    meta = json.loads((directory / "metadata.json").read_bytes())
+    names = FILES + (("warmups.json", "build.log") if meta.get("protocol_version") == PROTOCOL_VERSION else ())
+    data = {name: (directory / name).read_bytes() for name in names}
     check(json.loads((directory / "artifact-manifest.json").read_bytes()) == manifest(data),
           "artifact hashes differ")
-    meta, rows, stored = map(json.loads, data.values())
-    check(summary(rows, meta) == stored, "stored statistics differ")
+    rows, stored = json.loads(data["raw.json"]), json.loads(data["summary.json"])
+    warmups = json.loads(data["warmups.json"]) if "warmups.json" in data else None
+    check(summary(rows, meta, warmups) == stored, "stored statistics differ")
+    for name in ("libop.so", "libop.dylib"):
+        if (directory / name).exists():
+            check(digest((directory / name).read_bytes()) == meta["library_sha256"], "local build artifact differs")
     print(f"Verified {len(rows)} samples and {sum(len(row['workers']) for row in rows)} shard receipts")
+    if warmups is not None:
+        print(f"Verified {len(warmups)} warmup requests and {len(meta['startup_receipts'])} library loads")
 
 
 def main():
@@ -252,7 +340,13 @@ def main():
     if args.action == "run":
         if sys.platform not in ("darwin", "linux"):
             parser.error("build and run on Linux, WSL2 or macOS; offline verify works with native binary32")
-        build_and_run(args.directory, args.cxx)
+        args.directory.mkdir(parents=True, exist_ok=False)
+        try:
+            build_and_run(args.directory, args.cxx)
+        except Exception as exc:
+            (args.directory / "failure.json").write_bytes(json_data({"error_type": type(exc).__name__,
+                                                                    "message": str(exc), "sources": source_digests()}))
+            raise
     else:
         verify(args.directory)
 
