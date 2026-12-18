@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-18",
+  "source_commit": "2bcce665cf8badffe586801f82a3d995c982cf3d",
+  "production_sources_unchanged": true,
+  "library_bytes_match_historical_build": true,
+  "baseline_tests_passed": 52,
+  "final_wsl_tests_passed": 60,
+  "final_wsl_tests_skipped": 0,
+  "historical_samples_verified": 240,
+  "historical_shard_receipts_verified": 360,
+  "new_samples_checked": 240,
+  "new_shard_receipts_verified": 360,
+  "uneven_native_shards": [
+    3,
+    2,
+    2
+  ],
+  "invalid_abi_scenarios": 9,
+  "negative_record_checks": [
+    "missing request",
+    "duplicate request",
+    "wrong shard offset",
+    "computed output substituted for transport",
+    "unknown PID",
+    "nonzero transport compute time",
+    "wrong time unit"
+  ],
+  "verification_kind": "developer_self_check_not_independent_review",
+  "gpu_run": false,
+  "benchmark_purpose": "Clean-build and protocol reproducibility, not optimization comparison",
+  "historical_python": "3.12.16",
+  "new_python": "3.14.4",
+  "commands": [
+    "python -m coursework.week04.lab verify reports/week04/data",
+    "python -m coursework.week04.lab run results/week04-clean-20261218",
+    "python -m coursework.week04.lab verify results/week04-clean-20261218",
+    "python -m unittest discover -s tests"
+  ]
+}
