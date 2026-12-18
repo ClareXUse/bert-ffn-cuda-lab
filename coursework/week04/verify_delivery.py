@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .lab import SHAPES, csv_rows, verify
+from .audit_results import audit_directory
 
 
 def latency_table(stats):
@@ -36,6 +37,7 @@ def main():
     verify(report / "validation-20261218/data")
     current = report / "protocol2-20261218/data"
     verify(current)
+    audit_directory(current)
     rows = json.loads((current / "raw.json").read_bytes())
     warmups = json.loads((current / "warmups.json").read_bytes())
     meta = json.loads((current / "metadata.json").read_bytes())

@@ -22,7 +22,7 @@
 
 第三周完成了 Bias+ReLU 图改写和 E4M3FN、置零及组合策略的同输入误差比较。四张图的 12 组可见输出一致，四种形状的误差可离线复算。[第三周报告与复算入口](reports/week03/README.md)
 
-第四周完成CPU共享库与token分片对照，并修正样本间输出检查干扰。当前协议从干净检出运行，240条正式记录、60条预热及三进程加载指纹核验通过，WSL下66项测试通过；当前结果仍未显示双进程端到端收益。[第四周验收入口](reports/week04/ACCEPTANCE.md) · [计时修正记录](reports/week04/PROTOCOL_REVIEW.md) · [历史报告](reports/week04/README.md)
+第四周完成CPU共享库与token分片对照，并修正样本间输出检查干扰。当前协议从干净检出运行，240条正式记录、60条预热及三进程加载指纹核验通过；新增独立实现的公式与统计复算，WSL下69项测试通过。当前结果仍未显示双进程端到端收益。[第四周验收入口](reports/week04/ACCEPTANCE.md) · [公式与统计复核](reports/week04/AUDIT_20261219.md) · [计时修正记录](reports/week04/PROTOCOL_REVIEW.md) · [历史报告](reports/week04/README.md)
 
 ## 环境
 
