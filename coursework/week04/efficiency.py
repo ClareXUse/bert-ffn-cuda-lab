@@ -141,11 +141,11 @@ def verify(directory):
     return computed
 
 
-def run(directory, compiler):
+def run(directory, compiler, git):
     lab.check(sys.platform in ("linux", "darwin"), "use Linux, WSL2 or macOS for native measurements")
-    clean = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+    clean = subprocess.check_output([git, "status", "--porcelain"], cwd=ROOT, text=True)
     lab.check(not clean.strip(), "commit source and measurement plan before collecting")
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    commit = subprocess.check_output([git, "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     environment = {"platform": platform.platform(), "python": platform.python_version(),
                    "logical_cpus": os.cpu_count(), "processor": platform.processor(),
                    "affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
@@ -157,6 +157,7 @@ def run(directory, compiler):
                                         for line in Path("/proc/cpuinfo").read_text().splitlines()
                                         if line.startswith("model name")), "unknown")
     save(directory / "index.json", {"source_commit": commit, "clean_checkout_before_run": True,
+                                  "git_executable": git,
                                   "started_utc": datetime.now(timezone.utc).isoformat(),
                                   "sources": sources(), "order": order(), "environment": environment})
     identity = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]
@@ -194,6 +195,7 @@ def main():
     parser.add_argument("action", choices=("run", "verify", "sample"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "c++"))
+    parser.add_argument("--git", default="git", help="use git.exe for a Windows-created worktree accessed from WSL")
     parser.add_argument("--variant", choices=tuple(VARIANTS))
     args = parser.parse_args()
     directory = args.directory.resolve()
@@ -205,7 +207,7 @@ def main():
     elif not args.variant:
         parser.error("sample requires --variant")
     try:
-        run(directory, args.cxx) if args.action == "run" else sample(directory, args.variant)
+        run(directory, args.cxx, args.git) if args.action == "run" else sample(directory, args.variant)
     except Exception as exc:
         save(directory / "failure.json", {"error_type": type(exc).__name__, "message": str(exc),
                                           "sources": sources()})
