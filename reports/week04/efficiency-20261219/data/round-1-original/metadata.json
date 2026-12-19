@@ -1,0 +1,91 @@
+{
+  "sources": {
+    "coursework/week04/lab.py": "c88115002f8df5e85a7a1af975ad88e5b8b003b8f426639fdf0cfc093a1bd5b3",
+    "coursework/week04/wrapper.cpp": "e246fae1f08ead977c4b0d333538725ae04d137c90182458e4612e82cc89fc6e",
+    "coursework/输入/形状.csv": "dfab696dded2a00f999796188e4abf25fd0cdfc6551afaa50c24a0efaf4dfb42",
+    "coursework/核对基准/边界.csv": "0fe6d3b4de812958cd2132a36309fe0a585370c9ee2638b967812cac56f5e684",
+    "coursework/工具/candidate.hpp": "e405ecc2698941b910e8e36796982421c5a9f49fc5bca809112a37528258fc87",
+    "coursework/工具/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "coursework/week03/precision.py": "7a6fa498c608898eaed4113c3504fd6a0df8bbe5b1736146026ebdda1a1c7f57",
+    "coursework/week03/run.py": "1c63cf818c6089033d019454353cf4df65e901792747ec6de29ccd8c82e2648d",
+    "scripts/summarize.py": "80c89d375b7b23e4e75984063caa43d86be35e3883abf59e1c9a9a0bc9616b86",
+    "coursework/briefs/实验工作说明.pdf": "2fcfc5d179eaada5d7104983033678bc5533e24364478cc558b567117710cf13"
+  },
+  "efficiency_sources": {
+    "coursework/week04/lab.py": "c88115002f8df5e85a7a1af975ad88e5b8b003b8f426639fdf0cfc093a1bd5b3",
+    "coursework/week04/wrapper.cpp": "e246fae1f08ead977c4b0d333538725ae04d137c90182458e4612e82cc89fc6e",
+    "coursework/输入/形状.csv": "dfab696dded2a00f999796188e4abf25fd0cdfc6551afaa50c24a0efaf4dfb42",
+    "coursework/核对基准/边界.csv": "0fe6d3b4de812958cd2132a36309fe0a585370c9ee2638b967812cac56f5e684",
+    "coursework/工具/candidate.hpp": "e405ecc2698941b910e8e36796982421c5a9f49fc5bca809112a37528258fc87",
+    "coursework/工具/element.cuh": "7a3d6bbbbb42caa249331fb142464976dae360f645f6c85aface272ddcb44962",
+    "coursework/week03/precision.py": "7a6fa498c608898eaed4113c3504fd6a0df8bbe5b1736146026ebdda1a1c7f57",
+    "coursework/week03/run.py": "1c63cf818c6089033d019454353cf4df65e901792747ec6de29ccd8c82e2648d",
+    "scripts/summarize.py": "80c89d375b7b23e4e75984063caa43d86be35e3883abf59e1c9a9a0bc9616b86",
+    "coursework/briefs/实验工作说明.pdf": "2fcfc5d179eaada5d7104983033678bc5533e24364478cc558b567117710cf13",
+    "coursework/week04/efficiency.py": "c6d92e4236534c8054eb948e341b7bd7bc39039ac92d8df895599078305423c4",
+    "coursework/week04/row_wrapper.cpp": "0f14381e3d83a2a78d787f8e7d771a63de259a3421487bfb43b178a105420565",
+    "coursework/week04/audit_results.py": "a320c1cf6d642c2e1480acb918324de9f753b344c8e45f42d21b8afe69209075",
+    "coursework/week03/graph_pass.py": "d1490f9371e062950ced7649578baf0359f1c0668f90c869d79d9ba1c526dd9c",
+    "reports/week04/EFFICIENCY_PLAN.md": "28dd7553fe81e97a57aa22a62cc3a13607dc7919b117239c48047d3c5aba2ef6",
+    "coursework/briefs/项目介绍(1).pdf": "abfff60a42fcd0328f8bd11f5d28d5752ee6d14f3dbb8892c69247686f899d4e"
+  },
+  "variant": "original",
+  "library_sha256": "eef4eeeb4df305f63aace9b08aebb274627da39ff1c870d00c084d527d37241b",
+  "protocol_version": 2,
+  "sampling_policy": {
+    "path_selection": "before_wall_clock",
+    "output_validation": "after_all_sampling",
+    "file_writes": "after_all_sampling",
+    "warmup_scope": "per_shape_per_path",
+    "independent_unit": "one_parent_process_and_pool"
+  },
+  "startup_receipts": [
+    {
+      "pid": 502,
+      "library_sha256": "eef4eeeb4df305f63aace9b08aebb274627da39ff1c870d00c084d527d37241b"
+    },
+    {
+      "pid": 504,
+      "library_sha256": "eef4eeeb4df305f63aace9b08aebb274627da39ff1c870d00c084d527d37241b"
+    },
+    {
+      "pid": 505,
+      "library_sha256": "eef4eeeb4df305f63aace9b08aebb274627da39ff1c870d00c084d527d37241b"
+    }
+  ],
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-O2",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-shared",
+    "-fPIC"
+  ],
+  "build_command": [
+    "c++",
+    "-O2",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-shared",
+    "-fPIC",
+    "/mnt/c/Users/13475/.codex/worktrees/week04-protocol-replay/bert-ffn-cuda-lab/coursework/week04/wrapper.cpp",
+    "-o",
+    "/mnt/c/Users/13475/.codex/worktrees/week04-protocol-replay/bert-ffn-cuda-lab/results/week04-efficiency-20261219-r1/original.so"
+  ],
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "byteorder": "little",
+  "parent_pid": 502,
+  "worker_pids": [
+    504,
+    505
+  ],
+  "processes": 2,
+  "warmups": 5,
+  "trials": 20,
+  "seed": 2026
+}

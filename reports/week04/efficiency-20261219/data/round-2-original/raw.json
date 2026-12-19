@@ -1,0 +1,6602 @@
+[
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 0,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 10843,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4531,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 0,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 242544,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4700,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 0,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 336352,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 1,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 19652,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4918,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 1,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 357179,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 16227,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 1,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 442122,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 2,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1091770,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4755,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 2,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 251125,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 2,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 16305,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11386,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 3,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 248258,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 3,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 7510,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 3318,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 3,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 241273,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4803,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 4,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 17447,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11881,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 4,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 355347,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4203,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 4,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1121766,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 5,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 250169,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4320,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 5,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 16443,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11307,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 5,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 594881,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 6,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 16844,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11394,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 6,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 649472,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4331,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 6,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 233830,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 7,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 251747,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4363,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 7,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 908881,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 7,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 9542,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4172,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 8,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 3631376,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4223,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 8,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 214138,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 8,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 18347,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 12515,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 9,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 352381,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4410,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 9,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 525216,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 9,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 16944,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11614,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 10,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 2494213,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 10,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 292060,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4719,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 10,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 12179,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4827,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 11,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 253197,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 11,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1173793,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4623,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 11,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 17401,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11800,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 12,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 404604,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 12,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 9337,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4257,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 12,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 269694,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4441,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 13,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 12099,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4737,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 13,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 661375,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 13,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 521103,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4288,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 14,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 689347,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4500,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 14,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 9040,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4130,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 14,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 968479,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 15,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 14897,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11015,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 15,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 429299,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 15,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 405366,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4596,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 16,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 996582,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 16,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 234991,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4417,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 16,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 16904,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11527,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 17,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 276217,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 17,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 645645,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4427,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 17,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 15805,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11423,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 18,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 268692,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 18,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 3111756,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4410,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 18,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 17512,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11623,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 19,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 2319403,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 4355,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 19,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 15526,
+    "output_sha256": "5f585acce37dffb8bcb1ee5e17648e6b9ae8ee3b7549a46a519341296c3ad1fc",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 11187,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "decode",
+    "tokens": 1,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 19,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 2242029,
+    "output_sha256": "b70823322dfbe77239e0c06c9f56cfa8b709da94e12257953bb5a21f8adbe78d",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 514,
+        "start_token": 0,
+        "tokens": 1,
+        "kernel_ns": 0,
+        "input_bytes": 3072,
+        "bias_bytes": 3072,
+        "output_bytes": 3072
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 0,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 2421657,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 0,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 143787,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 67881,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 0,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4777595,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 36007,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30362,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 1,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 3822350,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30788,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30598,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 1,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 4244154,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 1,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 139389,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 67392,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 2,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1598884,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30401,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 35538,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 2,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 2199314,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 2,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 126884,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 57889,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 3,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 107268,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 54998,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 3,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 609071,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30617,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30282,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 3,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4768407,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 4,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 133800,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 66072,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 4,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1091713,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 33154,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30413,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 4,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 894972,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 5,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1193850,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30681,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 224649,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 5,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 143471,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 67172,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 5,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 2353828,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 6,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 614676,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 6,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 2045593,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 31022,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 31292,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 6,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 143610,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 66717,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 7,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1665883,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30705,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30874,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 7,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 133567,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65587,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 7,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 663802,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 8,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 132018,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65925,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 8,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1429469,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30465,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30804,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 8,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 3104927,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 9,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 2728081,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 9,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 135345,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 66755,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 9,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 721866,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 31146,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 31042,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 10,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 123231,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 57717,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 10,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 5873118,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 10,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 942421,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 35621,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 36039,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 11,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 584086,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 11,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1380414,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30630,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30053,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 11,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 132940,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 66114,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 12,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 110946,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 57131,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 12,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1829597,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30732,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30065,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 12,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1284548,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 13,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1124835,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 13,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 130462,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65713,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 13,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 831781,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30912,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30028,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 14,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 632062,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 31079,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30068,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 14,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 133169,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65409,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 14,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1279304,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 15,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 126950,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 58102,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 15,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 639922,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30851,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30166,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 15,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4884550,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 16,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 130782,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65722,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 16,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1319136,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30482,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 46888,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 16,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 2607472,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 17,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 2766923,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30768,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30662,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 17,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 130036,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 57796,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 17,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1009058,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 18,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 646934,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 30675,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 30768,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 18,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 147564,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65820,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 18,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 8417397,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "two_process",
+    "trial": 19,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 731658,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 35764,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 32000,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "serial",
+    "trial": 19,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 128763,
+    "output_sha256": "6ed1daa1fd45a1825db4c2cda43a74f49d102455deea6ccbf2cde19d1ed1ded9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 64,
+        "kernel_ns": 65381,
+        "input_bytes": 196608,
+        "bias_bytes": 3072,
+        "output_bytes": 196608
+      }
+    ]
+  },
+  {
+    "case": "prefill",
+    "tokens": 64,
+    "hidden": 768,
+    "path": "transport",
+    "trial": 19,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4196450,
+    "output_sha256": "279fa66009d8c2eeb9365c22e167d6ce0f741293ef3e290f683fbeeac09ede32",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      },
+      {
+        "pid": 514,
+        "start_token": 32,
+        "tokens": 32,
+        "kernel_ns": 0,
+        "input_bytes": 98304,
+        "bias_bytes": 3072,
+        "output_bytes": 98304
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 0,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 3802663,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 0,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 801648,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 338550,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 0,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4970412,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 151410,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 150238,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 1,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 6467168,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 1,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 5231472,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 153035,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 153964,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 1,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 773429,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 316090,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 2,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 5494722,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 2,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1085306,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 317945,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 2,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 3808724,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 150861,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 151622,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 3,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 4074875,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 3,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 4027397,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 153682,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 152744,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 3,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1230865,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 405517,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 4,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 976635,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 298577,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 4,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 5128648,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 4,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 3625864,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 154435,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 176703,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 5,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 3709714,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 5,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1098583,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 315737,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 5,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4562780,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 150639,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 150321,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 6,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 3755960,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 6,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1046241,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 315327,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 6,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 3133523,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 151437,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 150865,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 7,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 7346131,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 7,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 950707,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 313596,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 7,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 3396401,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 150629,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 162016,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 8,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 3288199,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 8,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1041582,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 352440,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 8,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4705075,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 151136,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 150631,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 9,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 976339,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 313011,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 9,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 4635456,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 9,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4876145,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 202943,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 151449,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 10,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 4621357,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 151409,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 163178,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 10,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 6569907,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 10,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1179275,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 317667,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 11,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1013012,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 340730,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 11,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 5509947,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 163891,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 152405,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 11,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 6280112,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 12,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1245515,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 322455,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 12,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 5110089,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 152982,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 151662,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 12,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 3091101,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 13,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 7629947,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 152021,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 149118,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 13,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 14302745,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 13,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1028188,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 345671,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 14,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 9483350,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 182186,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 150381,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 14,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 5662701,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 14,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1090833,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 314282,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 15,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1035396,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 323936,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 15,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 9405553,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 152446,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 151363,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 15,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4978731,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 16,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 10375294,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 158546,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 149641,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 16,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1156496,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 338292,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 16,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 4259554,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 17,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 1088374,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 319220,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 17,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 6970784,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 17,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 7583391,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 155856,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 152026,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 18,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 991772,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 316591,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 18,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 3504671,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 18,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 6254743,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 153882,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 157407,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "transport",
+    "trial": 19,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 4367412,
+    "output_sha256": "6b6fa03ee6d3c4cc59d331a4a1b291b809e3d725864db2aeddc178ac9d7509e1",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 0,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "two_process",
+    "trial": 19,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 6729328,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 128,
+        "kernel_ns": 240657,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      },
+      {
+        "pid": 514,
+        "start_token": 128,
+        "tokens": 128,
+        "kernel_ns": 152272,
+        "input_bytes": 524288,
+        "bias_bytes": 4096,
+        "output_bytes": 524288
+      }
+    ]
+  },
+  {
+    "case": "long",
+    "tokens": 256,
+    "hidden": 1024,
+    "path": "serial",
+    "trial": 19,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1064326,
+    "output_sha256": "6c3738641dab9da1c3eb336f03c7876e871cf33757facf956952bebe0f9d5eb2",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 256,
+        "kernel_ns": 321782,
+        "input_bytes": 1048576,
+        "bias_bytes": 4096,
+        "output_bytes": 1048576
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 0,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 478312,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 0,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 172713,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 158001,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 0,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 324116,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7216,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6411,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 1,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 246611,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6113,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 5230,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 1,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 65197,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 55780,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 1,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 638783,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 2,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 15742,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 9041,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 2,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 302445,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 2,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1790459,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7054,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6452,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 3,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 287697,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7146,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 5692,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 3,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 56539,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 48008,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 3,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 1984435,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 4,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 733896,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 4,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 557674,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7298,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6188,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 4,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 22631,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 13213,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 5,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 254606,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 5,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 90882,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 80186,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 5,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 267301,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6703,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6262,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 6,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 508400,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7189,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6248,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 6,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 86676,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 78186,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 6,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 371769,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 7,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 6326105,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6542,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 5755,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 7,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 19697,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 10556,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 7,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 434795,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 8,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 563370,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7907,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 7126,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 8,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 447868,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 8,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 19815,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 10275,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 9,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 10327,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 7007,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 9,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 220653,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 9,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 544568,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7050,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6650,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 10,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 54009,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 45551,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 10,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1352956,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 10,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 268791,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7462,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6988,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 11,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 56123,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 47993,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 11,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 296007,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 11,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 244953,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6347,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6237,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 12,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 239285,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6435,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6080,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 12,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 1383289,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 12,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 105812,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 95039,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 13,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 369077,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6502,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6433,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 13,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 272608,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 13,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 42940,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 33081,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 14,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 304405,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 14,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 254068,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6801,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6070,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 14,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 16893,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 9079,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 15,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 758823,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 15,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 45254,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 37067,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 15,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 440475,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 6739,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6539,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 16,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 317575,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 16,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 305706,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7710,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 9503,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 16,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 22051,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 10077,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 17,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 277023,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7106,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 6014,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 17,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 331373,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 17,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 77448,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 68301,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 18,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 541902,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 18,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 269140,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7098,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 5952,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 18,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 52911,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 44269,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "two_process",
+    "trial": 19,
+    "order": 0,
+    "unit": "ns",
+    "wall_ns": 337115,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 7040,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 5800,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "transport",
+    "trial": 19,
+    "order": 1,
+    "unit": "ns",
+    "wall_ns": 744007,
+    "output_sha256": "e5f564c85d79a6d3da9365bf270387a7f2e9d158c9cf03fa6b846fa817aed223",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 515,
+        "start_token": 0,
+        "tokens": 4,
+        "kernel_ns": 0,
+        "input_bytes": 12304,
+        "bias_bytes": 3076,
+        "output_bytes": 12304
+      },
+      {
+        "pid": 514,
+        "start_token": 4,
+        "tokens": 3,
+        "kernel_ns": 0,
+        "input_bytes": 9228,
+        "bias_bytes": 3076,
+        "output_bytes": 9228
+      }
+    ]
+  },
+  {
+    "case": "tail",
+    "tokens": 7,
+    "hidden": 769,
+    "path": "serial",
+    "trial": 19,
+    "order": 2,
+    "unit": "ns",
+    "wall_ns": 56349,
+    "output_sha256": "acf3eb5123a82e5d9556f98738fc0eaec093810d79b35034c7a974bb325206e9",
+    "output_matches_reference": true,
+    "workers": [
+      {
+        "pid": 512,
+        "start_token": 0,
+        "tokens": 7,
+        "kernel_ns": 48434,
+        "input_bytes": 21532,
+        "bias_bytes": 3076,
+        "output_bytes": 21532
+      }
+    ]
+  }
+]

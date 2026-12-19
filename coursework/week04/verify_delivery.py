@@ -5,6 +5,8 @@ from pathlib import Path
 
 from .lab import SHAPES, csv_rows, verify
 from .audit_results import audit_directory
+from .efficiency import verify as verify_efficiency
+from .efficiency_report import verify_report
 
 
 def latency_table(stats):
@@ -55,6 +57,9 @@ def main():
     table = text.split("<!-- latency-table-start -->\n", 1)[1].split("\n<!-- latency-table-end -->", 1)[0]
     if table != latency_table(stats):
         raise ValueError("current report latency table differs from recomputed statistics")
+    efficiency = report / "efficiency-20261219/data"
+    verify_efficiency(efficiency)
+    verify_report(efficiency, report / "EFFICIENCY.md")
     print(f"Verified {len(manifest['files'])} delivery files and current report table; protocols remain separate")
 
 
